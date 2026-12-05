@@ -13,6 +13,7 @@ from ..template_utils import (
 
 from ...tag.tag import getReTag, createTag
 from ...element.base import replaceTextInRuns
+from .element import posterProblem
 
 debug = False
 
@@ -61,6 +62,13 @@ class ImageTemplate:
                 print(
                     f"new relative position for element ({i}): {element.attrs.top} {element.attrs.left}"
                 )
+
+    def tagAddress(self) -> str:
+        """the tag this template is addressed by, for a message"""
+        for element in self.elements:
+            if element.type == "image" and element.tags:
+                return element.tags[0].puretag
+        return "an image template"
 
     def copyAndFill(self, slide, baseshape, value, actions) -> None:
         """do the full copy and fill operation
@@ -210,8 +218,17 @@ class AnimationTemplate(ImageTemplate):
             # need to define the fail action
             warning = f"non existing video file {value.object.filename!r}"
         else:
-            warning = False
             posterimage = actions.get("image:poster") or actions.get("image")
+            problem = posterProblem(posterimage)
+            if problem:
+                # no poster frame, no movie: report it at the tag and leave
+                # the note where the video would have stood, the way a
+                # missing video file does
+                print(f"ERROR: video {value.object.filename!r} at "
+                      f"{self.tagAddress()} {problem} -- not placed")
+                warning = f"video {value.object.filename!r} {problem}"
+            else:
+                warning = False
             #print('PO',actions, type(posterimage))
 
         for element in self.elements:

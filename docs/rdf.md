@@ -445,7 +445,10 @@ marker.
 ```
 
 PowerPoint only. The poster image is mandatory — the video's size is taken
-from it, because the video file itself is never opened.
+from it, because the video file itself is never opened. A video whose poster
+is missing or not named is reported and left out: one `ERROR:` line names the
+video, the tag and the reason, that reason stands where the video would have
+been, as it does for a video file that is not there, and the run continues.
 
 ### Parameter files
 
