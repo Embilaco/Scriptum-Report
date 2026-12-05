@@ -105,13 +105,42 @@ def unguarded_imports(source: str) -> list:
                   if guards.get(library, sys.maxsize) > line)
 
 
+def tracked_modules():
+    """Every **tracked** ``*.py`` under ``tests/``.
+
+    ``git ls-files`` rather than ``rglob``, the choice ``test_repo_hygiene``
+    and the corpus checks already made and for the same reason: what is not
+    tracked is not this check's business. ``tests/xx*`` is gitignored by
+    design and is where prototypes are written -- scratch code that imports
+    pptx at the top because it is a script, not a test module -- and while
+    this walked the filesystem, carrying one made the suite red in that
+    worktree and green in every other. A check that answers to untracked
+    files teaches people to stop reading it.
+
+    A failure of git itself is a **skip** carrying git's own words, as there:
+    in WSL against a worktree, the ``.git`` file names the main checkout with
+    a Windows path git cannot follow. Run from ``tests/`` so the pathspec
+    needs no prefix; git's ``*`` matches across directories, and it lists no
+    caches, so nothing has to be filtered out afterwards.
+    """
+
+    listed = subprocess.run(['git', 'ls-files', '*.py'], cwd=TESTS_ROOT,
+                            capture_output=True, text=True)
+    if listed.returncode != 0:
+        said = ' '.join(listed.stderr.split())
+        pytest.skip(f'git ls-files failed, nothing to scan here: '
+                    f'{said or f"exit {listed.returncode}, nothing on stderr"}')
+    found = sorted(TESTS_ROOT / line for line in listed.stdout.splitlines()
+                   if line)
+    assert found, 'git listed no test module at all -- the pathspec is wrong'
+    return found
+
+
 def test_every_backend_import_in_tests_is_declared():
     """No test module may need an Office library without saying so."""
 
     problems = []
-    for py in sorted(TESTS_ROOT.rglob('*.py')):
-        if '__pycache__' in py.parts or '.ipynb_checkpoints' in py.parts:
-            continue
+    for py in tracked_modules():
         for line, library in unguarded_imports(py.read_text(encoding='utf-8')):
             rel = py.relative_to(TESTS_ROOT)
             problems.append(f"{rel}:{line} imports {library} without a prior "
