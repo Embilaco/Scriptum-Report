@@ -15,6 +15,8 @@ option and run on demand, not on every change (decided 2026-12-06).
   - `values` — the value types (text, date, image, table, colour, length, ...)
   - `parameter` — the parameter-file reader (`.par`/`.nv`)
   - `tag` — the `<tag arg=.../>` parser
+  - `element` — the shared element layer, back-end free: the table
+    role model both back ends fill by
   - `docx_basic` — one directory per Word case (document + template +
     `expected/` reference + `CheckReport.ipynb`): `simple`, `text`, `images`,
     `tables`; plus `ladder` — a clean template down every rung of the ladder

@@ -428,9 +428,36 @@ A `description` is written wherever the template's table has a
 first row of the CSV instead.
 
 A table grows to its data: rows and columns are added when the CSV holds more
-than the template's table. It never shrinks — a template table larger than
-the CSV keeps every row and column it draws, and the cells the data does not
-reach are left empty, with the formatting the template gives them.
+than the template's table, and each one is a copy of the row or column of the
+template that plays its part, so that a table longer than its sample looks
+like the sample and not like a bare new row. The words themselves land in the
+runs the template put there, which is what keeps a cell's alignment, font,
+size and colour the template's own.
+
+Which part a row or column plays is what the template says in **Table
+Design** (*Table Style Options*), the six boxes every table carries:
+
+| Ticked | Says |
+|---|---|
+| Header Row | the sample's first row is the header |
+| Total Row | its last row is the total, and has to land last |
+| Banded Rows | the rows between them alternate between two |
+| First Column | the sample's first column is its own |
+| Last Column | its last column is its own |
+| Banded Columns | the columns between them alternate between two |
+
+Nothing is read off the sample's size: four rows with no Total Row ticked are
+four body rows, not three and a total.
+
+A table never shrinks, so a template table larger than the CSV keeps every
+row and column it draws, and the cells the data does not reach are left
+empty, with the formatting the template gives them. **Total Row** says the
+opposite, because a total cannot sit in an empty row below the data: a sample
+with one comes out exactly as long as the data, and **Last Column** does the
+same for the width. Every other row and column the template drew keeps
+itself, cells and all, since a template is as often a fixed layout — a
+form, a table whose empty cells are part of its design — as a format
+sample.
 
 ### Pictures
 
