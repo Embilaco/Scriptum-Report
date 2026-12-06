@@ -4,8 +4,9 @@ This is the test folder for the package Scriptum. Run `pytest` from this
 directory and everything is collected — there is no pytest configuration;
 discovery is entirely the default. `TestOverview.ipynb` explains how the
 suite is driven and shows live results; `Instructions.md` is the venv/kernel
-procedure for Python version changes. Run the suite with every `.venv3XX`
-the worktree carries before committing.
+procedure for Python version changes. Before committing, run the suite with
+`.venv314` and in WSL (`python3 -m pytest -q`); `.venv310` is kept as an
+option and run on demand, not on every change (decided 2026-12-06).
 
 ## Layout
 
