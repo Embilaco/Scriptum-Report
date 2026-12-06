@@ -427,6 +427,11 @@ A `description` is written wherever the template's table has a
 `<table:default:description/>` child tag; `{from: row1}` takes it from the
 first row of the CSV instead.
 
+A table grows to its data: rows and columns are added when the CSV holds more
+than the template's table. It never shrinks — a template table larger than
+the CSV keeps every row and column it draws, and the cells the data does not
+reach are left empty, with the formatting the template gives them.
+
 ### Pictures
 
 ```yaml
