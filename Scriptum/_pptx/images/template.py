@@ -252,6 +252,7 @@ class AnimationTemplate(ImageTemplate):
                     #print('N', img_width, img_height)
                     slide.shapes.add_movie(
                         movie_file=value.content,
+                        mime_type=value.object.mime_type,
                         poster_frame_image=posterimage.object.filename,
                         top=element_top,
                         left=element_left,

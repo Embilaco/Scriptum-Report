@@ -7,6 +7,8 @@
 # covers some image AND video processing tools
 # for now avoid using opencv2 or similar
 
+import os
+
 class ImageValue:
     """from task to content used in elements etc."""
     def __init__(self, filename: str, exists: bool):
@@ -44,6 +46,21 @@ class ImageValue:
     def __repr__(self) -> str:
         return f"{self.filename!r} exists: {self.exists} ({self.subtype})"
 
+#: What python-pptx has to be told a movie is: it writes 'video/unknown'
+#: into [Content_Types].xml when nobody says. A table of our own rather than
+#: mimetypes.guess_type, which on Windows reads the registry -- the same
+#: document must pack the same file the same way on every machine.
+VIDEO_MIME = {
+    '.mp4': 'video/mp4',
+    '.m4v': 'video/mp4',
+    '.mov': 'video/quicktime',
+    '.wmv': 'video/x-ms-wmv',
+    '.avi': 'video/x-msvideo',
+    '.mpg': 'video/mpeg',
+    '.mpeg': 'video/mpeg',
+    '.webm': 'video/webm',
+}
+
 class AnimationValue(ImageValue):
     def __init__(self, filename: str, exists: bool):
         super().__init__(filename, exists)
@@ -60,6 +77,18 @@ class AnimationValue(ImageValue):
             return content
         else:
             return str(self)
+
+    @property
+    def mime_type(self) -> str:
+        """the content type the movie part is stored with, from the extension
+
+        Both PowerPoint video paths ask this one object, so a deck cannot end
+        up with two answers for the same file, and rdf needs no back end to
+        know it. An extension nobody listed stays 'video/unknown', which is
+        what python-pptx would have written anyway.
+        """
+        return VIDEO_MIME.get(os.path.splitext(self.filename)[1].lower(),
+                              'video/unknown')
 
     def __str__(self) -> str:
         if self.exists:

@@ -4,6 +4,8 @@ from pathlib import Path
 
 from _setup_values import *
 
+from Scriptum.rdf.values import AnimationValue, ImageValue
+
 # ``ImageValue`` depends on Pillow. Provide a light-weight stub when Pillow is not
 # installed so the module can be imported in isolation.
 try:  # pragma: no cover - optional dependency guard
@@ -110,3 +112,70 @@ def test_image_value_propagates_open_errors(monkeypatch: pytest.MonkeyPatch, wor
 
     with pytest.raises(OSError):
         task.value.load()
+
+
+# ---------------------------------------------------------------------------
+# AnimationValue: what to tell python-pptx a movie is.
+
+#: a document whose one fill is a video, read from ``data``
+VIDEO_DOCUMENT = """_scriptum_:
+  version: 4
+  documenttype: pptx
+  datadir: ./data
+_content_:
+  - TitleContent:
+      - video:clip: {file: world_avi.avi}
+"""
+
+#: extension -> content type, and the fall-back for anything unlisted
+MIME_CASES = [
+    ('clip.mp4', 'video/mp4'),
+    ('clip.m4v', 'video/mp4'),
+    ('clip.MOV', 'video/quicktime'),
+    ('clip.wmv', 'video/x-ms-wmv'),
+    ('clip.avi', 'video/x-msvideo'),
+    ('clip.mpg', 'video/mpeg'),
+    ('clip.mpeg', 'video/mpeg'),
+    ('clip.webm', 'video/webm'),
+    ('clip.mkv', 'video/unknown'),
+    ('clip', 'video/unknown'),
+    ('clip.mp4.bak', 'video/unknown'),
+    ('data/sub.dir/clip.mp4', 'video/mp4'),
+]
+
+
+@pytest.mark.parametrize('filename, mime', MIME_CASES)
+def test_animation_value_names_its_content_type(filename: str, mime: str) -> None:
+    """The extension decides it, case does not, the unlisted stays unknown.
+
+    A table of our own rather than ``mimetypes.guess_type``, which reads the
+    Windows registry: the same video would be packed as ``video/avi`` on one
+    machine and ``video/x-msvideo`` on the next, and the same document must
+    render the same everywhere.
+    """
+
+    assert AnimationValue(filename, True).mime_type == mime
+
+
+def test_only_a_video_names_a_content_type() -> None:
+    """The property sits on the video, not on every file-backed image.
+
+    An image part gets its type from python-pptx, which reads the image
+    itself; moving this up to ``ImageValue`` would offer a .jpg a video type.
+    """
+
+    assert not hasattr(ImageValue('photo.jpg', True), 'mime_type')
+
+
+def test_the_video_a_document_builds_knows_its_type(
+        monkeypatch: pytest.MonkeyPatch, workspace: Path) -> None:
+    """The value a video fill carries is the one the back ends ask."""
+
+    document = workspace / 'video.yaml'
+    document.write_text(VIDEO_DOCUMENT, encoding='utf-8')
+    monkeypatch.chdir(workspace)
+
+    rdf = ReportDataFile(str(document))
+    task = next(task for task in rdf.tasks if task.target == 'video:clip')
+
+    assert task.value.object.mime_type == 'video/x-msvideo'

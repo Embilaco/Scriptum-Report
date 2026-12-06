@@ -54,6 +54,7 @@ class PptImageElement(PptElement):
             slide = self.thing._parent._parent
             slide.shapes.add_movie(
                 movie_file=value.content,
+                mime_type=value.object.mime_type,
                 poster_frame_image=posterimage.object.filename,
                 top=top,
                 left=left,
