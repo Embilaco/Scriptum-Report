@@ -25,7 +25,7 @@ from typing import Any, List, Optional
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 
-from ...element.table_roles import StyleOptions
+from ...element.table_roles import StyleOptions, widthRoles
 
 #: ``w:tblLook/@w:val``, the bitmask Word 2007 wrote instead of attributes
 BITS = {'firstRow': 0x0020, 'lastRow': 0x0040, 'firstColumn': 0x0080,
@@ -158,8 +158,8 @@ def sizeByRole(table: Any, size, rowRoles: List[int],
     widths = gridWidths(tbl)
     wanted = keepTotalWidth(
         widths,
-        [widths[colRoles[j]] if colRoles[j] < len(widths) else None
-         for j in range(cols)]) if widths else [None] * cols
+        [widths[role] for role
+         in widthRoles(len(widths), colRoles, cols)]) if widths else [None] * cols
 
     standing = []
     for i in range(rows):

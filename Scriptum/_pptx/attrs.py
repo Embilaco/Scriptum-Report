@@ -227,7 +227,7 @@ class FontAttrs:
             self.font_bold = r0.font.bold
             self.font_underline = r0.font.underline
             self.font_name = r0.font.name
-            self.font_color = r0.font.color
+            self.font_color = colorOf(r0)
             #print('GETF',self.font_name, p0.font.bold, p0.text)
         else:
             self.alignment = None
@@ -271,6 +271,25 @@ class FontAttrs:
                 pass
         #print('APPLYFONT',p0.font.bold, p0.font.underline, p0.font.size, p0.font.name)
         
+
+def colorOf(run: Any) -> Any:
+    """the run's colour, read without writing one
+
+    `font.color` is a mutating read: python-pptx answers it with
+    `fill.solid()` first, which puts an empty `<a:solidFill/>` into the
+    run's `a:rPr` where there was no fill at all. An empty solidFill is
+    invalid -- it has to carry a colour -- and the shape being read here is
+    the *template*, so reading it broke what was read: PowerPoint drops a
+    table whose cells carry one, which is what role-cell cloning made
+    visible by copying those cells into the result.
+
+    So the fill is looked for first, and a run that has none keeps none.
+    """
+    properties = run._r.find(qn('a:rPr'))
+    if properties is None or properties.find(qn('a:solidFill')) is None:
+        return None
+    return run.font.color
+
 
 def getColorFromSolidFill(solidFill: Any) -> Tuple[str, Any]:
     """

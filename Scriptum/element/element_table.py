@@ -123,6 +123,29 @@ class TableElement(Element):
         """
         return StyleOptions()
 
+    def sampleSize(self):
+        """the size of the table that says what the roles look like
+
+        Normally the table being filled: it is its own sample, and the fill
+        keeps the look of every row and column it finds. PowerPoint's table
+        template is the exception -- there the new table is built *beside*
+        the template, and the sample is the template's own table.
+        """
+        table = self.thing.table
+        return (len(table.rows), len(table.columns))
+
+    def keepsSurplus(self) -> bool:
+        """whether the template's surplus rows and columns stand
+
+        True where the table being filled is the template itself: the rows
+        and columns it draws are part of its design and the cells the data
+        does not reach are only emptied (2026-12-05). False where the table
+        is built beside its template and has nothing of its own to keep, so
+        that it comes out exactly the size of the data -- which is what
+        PowerPoint's table template has always built.
+        """
+        return True
+
     def sizeTable(self, size, rowRoles, colRoles) -> None:
         """make the table *size* (rows, columns), by role
 
@@ -155,9 +178,10 @@ class TableElement(Element):
             # the roles of the template: which of its rows and columns the
             # finished table's rows and columns are made after
             options = self.styleOptions()
-            sample = (len(table.rows), len(table.columns))
-            self.sizeTable(tableSize(sample, (rows, cols), options),
-                           *roleTable(sample, (rows, cols), options))
+            sample = self.sampleSize()
+            size = tableSize(sample, (rows, cols), options,
+                             self.keepsSurplus())
+            self.sizeTable(size, *roleTable(sample, size, options))
             # the data is rectangular: Table pads a short row to the widest
             # one, which is the 2.1.0 rule that an empty cell is a blank
             for i,row in enumerate(table.rows):

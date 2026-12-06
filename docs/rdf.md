@@ -459,6 +459,20 @@ itself, cells and all, since a template is as often a fixed layout — a
 form, a table whose empty cells are part of its design — as a format
 sample.
 
+**A PowerPoint table template** is not filled where it stands: the table is
+built beside the template and is exactly the size of the data, so there are
+no surplus cells there to keep — none of the template's cells are in the
+result to begin with, every one of them being a copy. What comes over with
+them is the template's own table style and its Table Style Options, instead
+of PowerPoint's default *Medium Style 2 — Accent 1*, and its column
+proportions, scaled to the width the template asks for: a first column twice
+as wide as the others stays twice as wide. A table *on a slide* — a table
+shape with a tag in it — is filled where it stands, as Word's are.
+
+A copied cell cannot keep a merge: the row it joins has the grid's own
+cells, so `gridSpan` and the rest are dropped where a row or column is
+copied. A row or column the template keeps keeps its merges with it.
+
 ### Pictures
 
 ```yaml

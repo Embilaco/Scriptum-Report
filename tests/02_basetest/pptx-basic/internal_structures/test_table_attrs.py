@@ -25,6 +25,7 @@ import pytest
 
 pytest.importorskip('pptx')             # Scriptum._pptx needs the library
 from pptx import Presentation
+from pptx.oxml.ns import qn
 from pptx.util import Emu, Inches
 
 from Scriptum._pptx.attrs import ShapeAttrs
@@ -135,3 +136,26 @@ def test_the_six_table_style_options_reach_the_new_table(slide):
         == [getattr(template.table, name) for name in FLAGS]
     assert [getattr(filled, name) for name in FLAGS] \
         == [False, True, True, True, False, True]
+
+
+def test_reading_a_font_colour_does_not_write_one(slide):
+    """``ShapeAttrs`` reads the *template*, so it must not change it.
+
+    ``font.color`` is a mutating read: python-pptx answers it with
+    ``fill.solid()`` first, which puts an empty ``<a:solidFill/>`` into the
+    run's ``a:rPr`` where there was no fill at all. That is invalid -- a
+    solid fill has to say which colour -- and PowerPoint answers a table
+    whose cells carry one by dropping the table from the file it rewrites,
+    with no repair dialog and no message. It stayed invisible while the
+    template's own cells were never copied anywhere; role-cell cloning
+    copies them into the result, which is how it surfaced.
+    """
+    shape = slide.shapes.add_textbox(0, 0, Inches(2), Inches(1))
+    shape.text_frame.paragraphs[0].add_run().text = 'no colour of its own'
+    run = shape.text_frame.paragraphs[0].runs[0]
+
+    ShapeAttrs(shape)
+
+    properties = run._r.find(qn('a:rPr'))
+    fill = None if properties is None else properties.find(qn('a:solidFill'))
+    assert fill is None, 'reading the colour wrote an empty solidFill'

@@ -119,27 +119,30 @@ def colRoles(sample: int, count: int, options: StyleOptions,
                  options.bandedCols, keepOwn)
 
 
-def roleTable(sample: Tuple[int, int], data: Tuple[int, int],
-              options: StyleOptions,
-              keepOwn: bool = True) -> Tuple[List[int], List[int]]:
-    """the two role lists of a filled table: (rows, columns)
+def roleTable(sample: Tuple[int, int], size: Tuple[int, int],
+              options: StyleOptions) -> Tuple[List[int], List[int]]:
+    """the two role lists of a table of *size*: (rows, columns)
 
-    The one entry both back ends use, so that the rule about shrinking is
-    written once: an axis that has to shrink to the data -- Total Row for
-    the rows, Last Column for the columns -- is rebuilt from the sample's
-    roles, because the special place has to land at the end of it. Pass
-    *keepOwn* as False for a table built from scratch, PowerPoint's template
-    route, where no cell has anything of its own to keep.
+    The one entry both back ends use, so that the rule about rebuilding is
+    written once: an axis whose end is special -- Total Row for the rows,
+    Last Column for the columns -- is built from the sample's roles all the
+    way, because that end has to land last; every other axis leaves the
+    places the sample holds as themselves.
+
+    Whether a place that stays itself is *copied* is the back end's
+    business, not this list's: a table built beside its template has
+    nothing of its own, so it copies the sample even where the role is the
+    place itself.
     """
-    rows, cols = tableSize(sample, data, options)
-    ownRows = keepOwn and not (options.total and sample[0] >= 2)
-    ownCols = keepOwn and not (options.lastCol and sample[1] >= 2)
-    return (rowRoles(sample[0], rows, options, ownRows),
-            colRoles(sample[1], cols, options, ownCols))
+    ownRows = not (options.total and sample[0] >= 2)
+    ownCols = not (options.lastCol and sample[1] >= 2)
+    return (rowRoles(sample[0], size[0], options, ownRows),
+            colRoles(sample[1], size[1], options, ownCols))
 
 
 def tableSize(sample: Tuple[int, int], data: Tuple[int, int],
-              options: StyleOptions) -> Tuple[int, int]:
+              options: StyleOptions,
+              keepSurplus: bool = True) -> Tuple[int, int]:
     """how big the filled table is: (rows, columns)
 
     It grows to the data, always. Whether it also *shrinks* to it is what
@@ -147,10 +150,40 @@ def tableSize(sample: Tuple[int, int], data: Tuple[int, int],
     in an empty row below the data, so a sample with one comes out exactly
     as long as the data. Without it the template's own rows stand and the
     cells the data does not reach are emptied where they are.
+
+    A table with nothing of its own (``keepSurplus`` False, PowerPoint's
+    table template) has no surplus cells to keep either: it is exactly the
+    size of the data, which is what that route has always built.
     """
+    if not keepSurplus:
+        return max(data[0], 1), max(data[1], 1)
     rows = data[0] if options.total and sample[0] >= 2 else max(data[0], sample[0])
     cols = data[1] if options.lastCol and sample[1] >= 2 else max(data[1], sample[1])
     return max(rows, 1), max(cols, 1)
+
+
+def widthRoles(sample: int, colRoles: List[int],
+               cols: int) -> List[int]:
+    """which sample column each column takes its width from
+
+    A width is not a look. A column the sample holds keeps the width it was
+    drawn with, whatever part it plays -- a template whose first column is
+    twice the others means that, even where its columns all look alike --
+    and only a column the sample does not hold takes the width of its role.
+    The last column is the exception that shows the rule: where the sample's
+    last column plays the part, it brings its own width with it.
+    """
+    last = sample - 1
+    found = []
+    for j in range(cols):
+        role = colRoles[j] if j < len(colRoles) else last
+        if j == cols - 1 and role == last:
+            found.append(last)
+        elif j < sample:
+            found.append(j)
+        else:
+            found.append(min(role, last))
+    return found
 
 
 def wordsFor(data: Sequence[Sequence[Any]], i: int, j: int) -> Optional[str]:

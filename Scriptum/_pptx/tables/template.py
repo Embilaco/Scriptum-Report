@@ -3,6 +3,7 @@
 from copy import deepcopy
 
 from .element import PptTableElement
+from .roles import styleOptions
 from ..paragraphs import PptTextElement
 from ..template_utils import (
     compute_template_bounds,
@@ -10,6 +11,7 @@ from ..template_utils import (
 )
 from ...tag.tag import getReTag, createTag
 from ...element.base import replaceTextInRuns
+from ...element.table_roles import tableSize
 
 debug = True
 
@@ -74,11 +76,21 @@ class TableTemplate:
             element_height = min(attrs.height, box.height)
 
             if element.type == "table":
+                # the template's table is the format sample: it says how
+                # many rows and columns the filled table has -- it grows to
+                # the data and shrinks to it only where a total row has to
+                # land last -- and every cell of it is a copy of the sample
+                # cell that plays the same part (tables/roles.py)
+                sample = element.thing.table
+                height, span = tableSize(
+                    (len(sample.rows), len(sample.columns)),
+                    (rows, columns), styleOptions(sample), keepSurplus=False)
                 shape = slide.shapes.add_table(
-                    rows, columns, element_left, element_top, element_width, element_height
+                    height, span, element_left, element_top, element_width, element_height
                 )
                 
-                new_element = PptTableElement(shape, deepcopy(element.tags))
+                new_element = PptTableElement(shape, deepcopy(element.tags),
+                                              sample=sample)
                 if not warning:
                     value.object.fill(new_element)
                 else:
@@ -88,7 +100,11 @@ class TableTemplate:
                     )
                     text_shape.text_frame.paragraphs[0].text = warning
 
-                attrs.setTableAttrs(shape.table)
+                # no setTableAttrs: the clone carries a:tblPr, the cell
+                # fills, the fonts of the runs themselves and the borders,
+                # where the role table could only re-apply a hand-picked
+                # list -- and wrote the fonts to the paragraph default,
+                # which the run's own look then overrode
             else:
                 shape = slide.shapes.add_textbox(
                     element_left, element_top, element_width, element_height

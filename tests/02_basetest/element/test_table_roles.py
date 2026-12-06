@@ -27,6 +27,7 @@ from Scriptum.element.table_roles import (
     roles,
     rowRoles,
     tableSize,
+    widthRoles,
     wordsFor,
 )
 
@@ -124,12 +125,19 @@ def test_a_total_row_shrinks_the_table_to_the_data():
     assert tableSize((4, 3), (2, 2), FULL) == (2, 2)
 
 
-def test_the_role_table_shrinks_and_rebuilds_the_axis_that_has_to():
+def test_a_table_with_no_surplus_to_keep_is_the_size_of_the_data():
+    """PowerPoint's template route, which builds beside the template."""
+    assert tableSize((4, 3), (2, 2), DEFAULT, keepSurplus=False) == (2, 2)
+    assert tableSize((4, 3), (7, 5), DEFAULT, keepSurplus=False) == (7, 5)
+
+
+def test_the_role_table_rebuilds_the_axis_that_has_to():
     """One call for both axes, each reading the option that is its own.
 
     Two data rows against a header-and-total sample come out as the header
     and the total: a CSV written for a template that promises a total row
-    ends with it, and the last row is where it lands.
+    ends with it, and the last row is where it lands. The columns keep their
+    places, and the new one takes the body's look.
     """
     rows, cols = roleTable((4, 3), (2, 4), StyleOptions(total=True))
 
@@ -137,12 +145,34 @@ def test_the_role_table_shrinks_and_rebuilds_the_axis_that_has_to():
     assert cols == [0, 1, 2, 0], 'kept, then the body for the new column'
 
 
-def test_a_table_built_from_scratch_keeps_nothing():
-    """PowerPoint's template route: no cell has anything of its own."""
-    rows, cols = roleTable((4, 3), (6, 3), DEFAULT, keepOwn=False)
+def test_the_role_table_leaves_the_places_the_sample_holds():
+    """Whether such a place is *copied* is the back end's business.
 
-    assert rows == [0, 1, 2, 1, 2, 1]
-    assert cols == [0, 0, 0]
+    A table built beside its template copies the sample even where the role
+    is the place itself -- there is nothing of its own there to keep -- and
+    the list says the same thing either way.
+    """
+    rows, cols = roleTable((4, 3), (6, 3), DEFAULT)
+
+    assert rows == [0, 1, 2, 3, 2, 1]
+    assert cols == [0, 1, 2]
+
+
+@pytest.mark.parametrize('sample, colRoles, cols, want', [
+    (3, [0, 1, 2], 3, [0, 1, 2]),
+    (3, [0, 1, 2, 1, 1], 5, [0, 1, 2, 1, 1]),
+    (3, [0, 0, 0], 3, [0, 1, 2]),
+    (4, [0, 3], 2, [0, 3]),
+    (1, [0, 0, 0], 3, [0, 0, 0]),
+])
+def test_a_width_follows_the_place_before_the_role(sample, colRoles, cols,
+                                                   want):
+    """A template whose first column is twice the others means it.
+
+    Only a column the sample does not hold takes the width of the role it
+    plays, and a last column that plays the part brings its own width.
+    """
+    assert widthRoles(sample, colRoles, cols) == want
 
 
 def test_the_data_decides_where_the_words_end():
