@@ -7,6 +7,7 @@ from ...rdf.values import ImageValue
 from ...tag import Tag
 from ..base import PptElement
 from ..units import units
+from .playback import applyPlayback, playbackFrom
 
 
 class PptImageElement(PptElement):
@@ -52,7 +53,7 @@ class PptImageElement(PptElement):
 
             width, height, top, left = getSizeFrom(tag=tag, image=posterimage.object, shape=self, units=units)
             slide = self.thing._parent._parent
-            slide.shapes.add_movie(
+            movie = slide.shapes.add_movie(
                 movie_file=value.content,
                 mime_type=value.object.mime_type,
                 poster_frame_image=posterimage.object.filename,
@@ -61,6 +62,7 @@ class PptImageElement(PptElement):
                 width=width,
                 height=height,
             )
+            applyPlayback(slide, movie, playbackFrom(tag, actions))
             delete_shape(self.thing)
         else:
             self.leaveAMissingNote(tag, str(value.object))

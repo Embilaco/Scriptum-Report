@@ -1,6 +1,7 @@
 """Image template handling."""
 
 from copy import deepcopy
+from typing import Any
 
 from ..paragraphs import PptTextElement
 from ..units import units
@@ -14,6 +15,7 @@ from ..template_utils import (
 from ...tag.tag import getReTag, createTag
 from ...element.base import replaceTextInRuns
 from .element import posterProblem
+from .playback import applyPlayback, playbackFrom
 
 debug = False
 
@@ -63,12 +65,21 @@ class ImageTemplate:
                     f"new relative position for element ({i}): {element.attrs.top} {element.attrs.left}"
                 )
 
-    def tagAddress(self) -> str:
-        """the tag this template is addressed by, for a message"""
+    def imageTag(self) -> Any:
+        """the tag the template's picture carries
+
+        It is the template's address, and where its own arguments stand --
+        <video:generic loop autoplay/> -- which the fill may override.
+        """
         for element in self.elements:
             if element.type == "image" and element.tags:
-                return element.tags[0].puretag
-        return "an image template"
+                return element.tags[0]
+        return None
+
+    def tagAddress(self) -> str:
+        """the tag this template is addressed by, for a message"""
+        tag = self.imageTag()
+        return tag.puretag if tag is not None else "an image template"
 
     def copyAndFill(self, slide, baseshape, value, actions) -> None:
         """do the full copy and fill operation
@@ -250,7 +261,7 @@ class AnimationTemplate(ImageTemplate):
                         posterimage.object, element_width, element_height
                         )
                     #print('N', img_width, img_height)
-                    slide.shapes.add_movie(
+                    movie = slide.shapes.add_movie(
                         movie_file=value.content,
                         mime_type=value.object.mime_type,
                         poster_frame_image=posterimage.object.filename,
@@ -259,6 +270,8 @@ class AnimationTemplate(ImageTemplate):
                         width=img_width,
                         height=img_height,
                         )
+                    applyPlayback(slide, movie,
+                                  playbackFrom(self.imageTag(), actions))
                 else:
                     # a pure warning on top?
                     shape = slide.shapes.add_textbox(

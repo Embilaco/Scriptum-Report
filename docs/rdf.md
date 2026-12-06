@@ -455,6 +455,37 @@ is missing or not named is reported and left out: one `ERROR:` line names the
 video, the tag and the reason, that reason stands where the video would have
 been, as it does for a video file that is not there, and the run continues.
 
+**Playback.** Seven options say how the video behaves in a slide show, each
+of them an entry of PowerPoint's own Playback panel:
+
+| Option | PowerPoint | What it does |
+|---|---|---|
+| `loop` | Loop until Stopped | plays again until the slide is left |
+| `autoplay` | Start: Automatically | starts with the slide instead of on a click |
+| `mute` | Mute | plays silently |
+| `hide` | Hide While Not Playing | nothing stands there until it plays |
+| `fullscreen` | Play Full Screen | plays filling the screen |
+| `volume` | Volume | 0 to 100 |
+| `trimstart`, `trimend` | Trim Video | seconds cut off the front and off the end |
+
+The five flags are `yes` or `no` (`on`/`off`/`1`/`0` read the same way;
+`true`/`false` are refused as values throughout this format), the other three
+numbers. The look belongs to the template, so the tag carries what every video
+of that blueprint does — `<video:generic autoplay loop volume=30/>`,
+see [tags.md](./tags.md) — and a modifier of the same name in the report
+document overrides it for one video:
+
+```yaml
+- video:generic: {file: harmonic.mp4, image:poster: {file: harmonic.jpg}, loop: no, trimstart: 1.5}
+```
+
+What neither names is PowerPoint's default: a click starts the video, it plays
+once, at the volume the file carries, inside the slide. A flag that is neither
+yes nor no is named in a `WARNING:` line and ignored; a volume outside 0 to 100
+is named and taken as the nearest end. The video file itself is never opened,
+here as everywhere, so nothing knows how long it is: a trim that overshoots is
+PowerPoint's business.
+
 ### Parameter files
 
 ```yaml
@@ -516,8 +547,9 @@ the first value. Numbering is only partially wired into the back ends.
 
 Every key of a value mapping that is neither the source key nor one of its
 companions is a **modifier** — `description`, `width`, `height`, `scale`,
-`top`, `left`, `bottom`, `right`, `image:poster`, and free-form ones the
-template's child tags name. A modifier's value takes the same forms as a main
+`top`, `left`, `bottom`, `right`, `image:poster`, the video playback
+options (*Videos* above), and free-form ones the template's child tags
+name. A modifier's value takes the same forms as a main
 value (`description: {from: row1}`), but no modifiers of its own.
 
 **Lengths** — `width`, `height`, `top`, `left`, `bottom`, `right` — need a

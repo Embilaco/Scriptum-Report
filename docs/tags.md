@@ -42,7 +42,7 @@ Arguments after a ` ` blank cannot include colons `:` or blanks themselves; the 
 ## Other characters
 
  * Comma `,` or semicolon `;` are useful only in `<comment: bla, bla, bla/>` which is an ignored tag
- * The equal character `=` gives an argument a value. Two kinds are read: `width=` and `height=` on an image — a number with a unit, `mm`, `cm`, `in`/`inch` or `pt`, as in `width=9cm`, and anything else is ignored — and `id=` below. Sizes and offsets can also come from the report document as *modifiers* (`width`, `height`, `top`, `left`, `bottom`, `right` — see [rdf.md](./rdf.md)); those are written in the document, never in the tag.
+ * The equal character `=` gives an argument a value. Three kinds are read: `width=` and `height=` on an image — a number with a unit, `mm`, `cm`, `in`/`inch` or `pt`, as in `width=9cm`, and anything else is ignored — `volume=`, `trimstart=` and `trimend=` on a video, plain numbers (*Playback arguments* below), and `id=` below. Sizes and offsets can also come from the report document as *modifiers* (`width`, `height`, `top`, `left`, `bottom`, `right` — see [rdf.md](./rdf.md)); those are written in the document, never in the tag.
 
 ## Special arguments:
 
@@ -83,6 +83,16 @@ Only the indentation is taken; everything else — the style, the fonts, the col
 ### Example:
 
 `<marker:content takeindent/>`
+
+ - `loop`, `autoplay`, `mute`, `hide`, `fullscreen`, `volume=N`, `trimstart=N`, `trimend=N` — on a **video** tag (Powerpoint only)
+
+The **Playback arguments**: what PowerPoint's Playback panel offers for a movie, written on the tag so that every video built from that blueprint behaves the same way — which is where such a decision belongs, next to the size and the position the template also gives it. The five flags may stand bare, as a flag does, or carry a value: `loop` and `loop=yes` are the same, `loop=no` is the opposite. The three numbers are plain — a percentage for `volume`, seconds for the two trims — and carry no unit.
+
+Any of them can also come from the report document, as a *modifier* of the same name, and the document wins: a blueprint that loops holds a video that does not, if that one video says `loop: no`. What each option does, and what happens to a value that cannot be read, is in *Videos* in [rdf.md](./rdf.md).
+
+### Example:
+
+`<video:generic autoplay loop mute volume=30/>`
 
 ### Fixed tag naming
 These tags are predefined
