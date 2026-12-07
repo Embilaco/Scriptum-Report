@@ -27,5 +27,5 @@ that does not name this number, or that names a dev one, which is the last
 gate before an upload; and Distribution.md is the procedure around both.
 """
 
-__version__ = "2.3.0"
+__version__ = "2.3.1.dev0"
 version = __version__
