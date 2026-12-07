@@ -255,3 +255,19 @@ def test_a_volume_out_of_range_is_named_and_clamped(tmp_path, monkeypatch,
 
     assert media_node(slide).get('vol') == '100000'
     assert 'not between 0 and 100' in printed, printed
+
+
+def test_a_flag_can_come_from_a_file(tmp_path, monkeypatch):
+    """A modifier says what it says through ``words()``, file-backed or not.
+
+    ``str()`` of a file-backed value is ``''`` by design -- the words are
+    what ``words()`` answers -- so a flag written this way used to arrive as
+    neither yes nor no and be ignored with a warning.
+    """
+    (tmp_path / 'data').mkdir(exist_ok=True)
+    (tmp_path / 'data' / 'loop.txt').write_text('yes\n', encoding='utf-8')
+
+    slide, movie = build(tmp_path, monkeypatch,
+                         ON_THE_SLIDE % ', loop: {file: loop.txt}')
+
+    assert media_node(slide).find(qn('p:cTn')).get('repeatCount') == 'indefinite'

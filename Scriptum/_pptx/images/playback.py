@@ -97,18 +97,6 @@ def _said(written: Any, where: str) -> Optional[bool]:
     return None
 
 
-def _scalar(action: Any) -> Any:
-    """What a modifier of the fill says, as ``float_from_actions`` reads it.
-
-    A playback option is a scalar -- ``loop: no``, ``volume: 30`` -- so the
-    value object's own typed value is the answer. Not ``str()`` of the value:
-    that is ``''`` for the file-backed kinds by design.
-    """
-    obj = getattr(action, 'object', action)
-    said = getattr(obj, 'value', None)
-    return str(action) if said is None else said
-
-
 def _number(written: Any, where: str) -> Optional[float]:
     try:
         return float(str(written).strip())
@@ -137,7 +125,10 @@ def playbackFrom(tag: Any, actions: Mapping[str, Any]) -> dict:
             state = True if written is None else _said(
                 written, f'{name}={written} on <{tag.puretag}/>')
         if name in actions:
-            said = _said(_scalar(actions[name]),
+            # a modifier says what it says through `words()`, like every
+            # other consumer of one -- `str()` is '' for the file-backed
+            # kinds by design, so a flag read from a file went unheard
+            said = _said(actions[name].words(),
                          f'{name} of the video fill')
             if said is not None:
                 state = said
