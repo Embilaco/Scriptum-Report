@@ -149,6 +149,10 @@ def renderedText(tag, value):
 
     if value.type == 'parfile':
         if not value.object.exists:
+            # the note goes where the value stood; the run names the
+            # parameter too, which the note cannot
+            print(f'WARNING: {value.object.missing()} -- said where the '
+                  f'value stood')
             return f'file {value.object.filename!r} not found'
         # load() fills value.content; reading it as the return value put the
         # word 'None' on the page once

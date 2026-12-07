@@ -30,6 +30,17 @@ class NameValue:
            
     @property
     def content(self):
+        # A file that is not there says so, in the words `Value.words()` and
+        # the Word fill already use for it: the run goes on and the document
+        # carries the reason where the value stood, the way a missing text
+        # file or video does. Reading a reader built for a missing file
+        # raised instead -- AttributeError: no attribute 'parsed' -- which
+        # ended the whole run where a value's content is read straight (the
+        # pptx marker route) and, where `Value.load()` reads it, quietly
+        # wrote nothing: load() asks hasattr(object, 'content') first, and a
+        # raising property answers that with False.
+        if not self.exists:
+            return f'file {self.filename!r} not found'
         if not self._parsed:
             self._raw_content = NameValueReader(self)
             self._parsed = True
@@ -38,6 +49,16 @@ class NameValue:
             self.parameter.lower().replace(' ', ''),
             f'Not found: {self.parameter!r}'
         )
+
+    def missing(self) -> str:
+        """What the run says about a parameter file that is not there.
+
+        The note in the document names the file; this names the parameter
+        that wanted it, which is what points at the entry to correct. The
+        back ends print it: nothing in ``rdf`` writes to the console.
+        """
+        return (f'parameter {self.parameter!r} wants {self.filename!r}, '
+                f'which is not there')
 
     def __repr__(self) -> str:
         if self.parameter:
@@ -84,7 +105,16 @@ class NameValueReader:
 
             self.parseRest()
         else:
+            # Nothing is in a file that is not there -- but a whole reader
+            # all the same. Setting only the flag left an object whose first
+            # read raised AttributeError, and it is read once per parameter
+            # the document asks that file for.
             self.exists = False
+            self.raw_content = []
+            self.names = {}
+            self.unparsed = {}
+            self.parsed = {}
+            self.full_to_parsed = {}
 
 
     def parseTimes(self):

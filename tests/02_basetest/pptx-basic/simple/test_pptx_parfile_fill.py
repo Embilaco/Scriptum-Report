@@ -106,3 +106,45 @@ def test_a_numeric_parfile_value_is_added_at_a_marker(tmp_path, monkeypatch):
                   '          - p:default: {parfile: model.nv, parameter: NPoints}\n')
 
     assert '12474' in texts, texts
+
+
+#: the three routes a parameter reaches a slide by, each naming a file that
+#: is not there
+MISSING = [
+    ('a placeholder',
+     '_content_:\n'
+     '  - TitleSlide:\n'
+     '      - title: {parfile: gone.nv, parameter: Title}\n'),
+    ('_global_',
+     '_global_:\n'
+     '  reference: {parfile: gone.nv, parameter: Title}\n'
+     '_content_:\n'
+     '  - TitleContent:\n'
+     '      - title: Counts\n'),
+    ('a marker',
+     '_content_:\n'
+     '  - TitleContent:\n'
+     '      - title: Counts\n'
+     '      - marker:content:\n'
+     '          - p:default: {parfile: gone.nv, parameter: Title}\n'),
+]
+
+
+@pytest.mark.parametrize('document', [body for _, body in MISSING],
+                         ids=[route for route, _ in MISSING])
+def test_a_parameter_file_that_is_not_there_is_named_and_the_deck_is_written(
+        document, tmp_path, monkeypatch, capsys):
+    """Each route says so where the value stood, and the run goes on.
+
+    The marker route ended the whole run on
+    ``AttributeError: 'NameValueReader' object has no attribute 'parsed'``
+    -- it reads ``value.object.content`` straight -- while the placeholder
+    and ``_global_`` routes wrote nothing at all and said nothing about it,
+    ``Value.load()`` having asked ``hasattr(object, 'content')``, which a
+    raising property answers with False.
+    """
+    texts = build(tmp_path, monkeypatch, document)
+    printed = capsys.readouterr().out
+
+    assert any("gone.nv' not found" in text for text in texts), texts
+    assert "parameter 'Title' wants" in printed, printed
