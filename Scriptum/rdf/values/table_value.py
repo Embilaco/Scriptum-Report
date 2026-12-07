@@ -6,7 +6,7 @@
 
 import csv, types
 
-from .number_format import as_text
+from .number_format import as_text, auto_spec, is_auto
 
 class TableValue:
     """always use this class to open the table and provide its content
@@ -137,28 +137,52 @@ class CSVTable:
                 if len(r) < self.cols:
                     r += [''] * (self.cols - len(r))
 
-            newdata = []
+            # Typed first, written after. `auto` chooses a column's spec
+            # from that column, so no cell of it can be written before every
+            # cell has been read -- which is also why this is the one place a
+            # format is applied to more than one number at a time.
+            typed = []
             for r in data:
                 row = []
                 for v in r:
                     if v == '':
                         # an empty cell reads as a blank so the fill really
                         # overwrites the template's cell
-                        v = ' '
-                    else:
-                        try:
-                            v = int(v)
-                        except:
-                            try:
-                                # as_text never raises, which leaves the
-                                # except below the one thing it is for: a
-                                # cell that is no number, keeping its text
-                                v = as_text(float(v), obj.floatformat)
-                            except (TypeError, ValueError):
-                                pass
-                    row += [v]
-                newdata += [row]
-            self.data = newdata
+                        row += [' ']
+                        continue
+                    try:
+                        row += [int(v)]
+                        continue
+                    except (TypeError, ValueError):
+                        pass
+                    try:
+                        row += [float(v)]
+                    except (TypeError, ValueError):
+                        row += [v]          # no number at all; it stays text
+                typed += [row]
+
+            specs = _columnSpecs(typed, self.cols, obj.floatformat)
+            self.data = [
+                [as_text(v, specs[i]) if isinstance(v, float) else v
+                 for i, v in enumerate(row)]
+                for row in typed
+            ]
             if desc:
                 self.caption = desc
             
+
+
+def _columnSpecs(rows, cols, spec):
+    """One format spec per column.
+
+    The document's own spec for every column, unless it says ``auto`` -- then
+    each column answers for itself, from the numbers standing in it. Per
+    column and not per table, because the columns of a result table are
+    different quantities: a mass, a count, a percentage. An int is left alone
+    here as everywhere, so only the floats of a column decide its spec.
+    """
+    if not is_auto(spec):
+        return [spec] * cols
+    return [auto_spec([row[i] for row in rows
+                       if i < len(row) and isinstance(row[i], float)])
+            for i in range(cols)]

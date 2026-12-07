@@ -78,7 +78,7 @@ import re
 from ..values import (AnimationValue, ColorValue, DateValue, FileValue,
                       FloatValue, ImageValue, IntegerValue, LengthValue,
                       NameValue, NumberValue, StringValue, TableValue,
-                      TextValue, Value, spec_problem)
+                      TextValue, Value, AUTO, is_auto, spec_problem)
 from ..common import getCorrectFile
 from .nodes import describe, is_mapping, is_null, is_scalar, is_sequence, items
 
@@ -439,6 +439,9 @@ def _number_spec(entries, scalar, report):
     if spec is None:                       # not a single value; already said
         return False, None
 
+    if is_auto(spec):
+        return True, AUTO
+
     problem = spec_problem(spec)
     if problem:
         # An unquoted 7.4f is text to YAML and an unquoted 7.4 is a number,
@@ -446,7 +449,8 @@ def _number_spec(entries, scalar, report):
         hint = ('' if isinstance(spec, str)
                 else ' Quote it: YAML reads an unquoted 7.4 as a number.')
         report(f"'format' {spec!r} is not a number format: {problem}. It is "
-               "a Python format spec such as '7.4f', '.3e' or '.4g'." + hint,
+               "a Python format spec such as '7.4f', '.3e' or '.4g', or "
+               "'auto' to have one chosen from the numbers." + hint,
                at=entries['format'][2])
         return False, None
     return True, spec

@@ -138,3 +138,62 @@ def test_a_table_is_written_the_way_the_document_asks(monkeypatch: MonkeyPatch,
     # row 0 is the caption line of table1.csv, row 1 its header
     assert own.value.content.data[2] == [1, '0.300', 'mm']
     assert setting.value.content.data[2] == [1, '0.3', 'mm']
+
+
+#: Four columns that want four different formats, which is the whole case for
+#: deciding one per column: a mass, a count, a share and a quantity so small
+#: that the default spec writes it as zero.
+WIDE_CSV = [
+    "Part;Mass;Count;Share;Tiny",
+    "bracket;4.0386641E-03;12474;0.875;1.2e-07",
+    "screw;1.5;8;0.5;3.4e-07",
+    "n/a;n/a;0;0.125;5.6e-07",
+]
+
+
+def test_auto_gives_every_column_the_format_it_asks_for(monkeypatch: MonkeyPatch,
+                                                        tmp_path: Path):
+    """``format: auto`` reads the column and writes what the data says.
+
+    The decimals are the most any cell of that column needs to come out as it
+    was written, so nothing invents precision the file never carried and the
+    column still aligns -- and where the cap cannot show a value at all the
+    column goes to e-notation, because the ``7.4f`` default wrote that whole
+    column as `` 0.0000``. An int stays an int, text stays text.
+    """
+    workdir = tmp_path / "workspace"
+    workdir.mkdir()
+    (workdir / "wide.csv").write_text("\n".join(WIDE_CSV), encoding='utf-8')
+
+    base = workdir / "testAuto.yaml"
+    base.write_text("\n".join([
+        "_scriptum_:",
+        "  version: 4",
+        "  documenttype: docx",
+        "  datadir: .",
+        "_content_:",
+        "  - section:new:",
+        "      - table:auto: {file: wide.csv, format: auto}",
+        "      - table:default: {file: wide.csv}",
+    ]), encoding='utf-8')
+
+    monkeypatch.chdir(workdir)
+
+    rdf = ReportDataFile(str(base))
+
+    assert rdf.errors == []
+
+    auto = next(t for t in rdf.tasks if t.target == 'table:auto')
+    default = next(t for t in rdf.tasks if t.target == 'table:default')
+    auto.value.load()
+    default.value.load()
+
+    assert auto.value.content.data[1:] == [
+        ['bracket', '0.004039', 12474, '0.875', '1.200e-07'],
+        ['screw', '1.500000', 8, '0.500', '3.400e-07'],
+        ['n/a', 'n/a', 0, '0.125', '5.600e-07'],
+    ]
+    # the one spec for everything, which is what `auto` is for: four
+    # significant digits of the mass gone, and the last column all zeros
+    assert default.value.content.data[1] == [
+        'bracket', ' 0.0040', 12474, ' 0.8750', ' 0.0000']

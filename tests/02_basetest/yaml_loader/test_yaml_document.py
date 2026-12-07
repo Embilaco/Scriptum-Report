@@ -355,6 +355,16 @@ def test_a_float_format_setting_is_a_python_format_spec():
     assert header.settings.floatformat == '.4g'
 
 
+def test_a_float_format_setting_may_be_auto():
+    """Then every float the document writes keeps the precision it was
+    written with, rather than one shape imposed on all of them -- and the
+    word is normalised, so a value class tests for one spelling."""
+    header, diagnostics = read(MINIMAL + "  floatformat: AUTO\n")
+
+    assert not diagnostics, diagnostics.report()
+    assert header.settings.floatformat == 'auto'
+
+
 @pytest.mark.parametrize('written, says', [
     ("'q'", 'is not a number format'),
     ("''", 'is empty'),

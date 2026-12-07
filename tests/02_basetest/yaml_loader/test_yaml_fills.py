@@ -532,6 +532,21 @@ def test_a_parameter_with_no_format_has_none():
     assert fill.value.object.numberformat is None
 
 
+@pytest.mark.parametrize('written', ['auto', 'AUTO', 'Auto'])
+def test_a_table_can_have_its_number_format_chosen_for_it(written):
+    """`auto` is a spec wherever a spec goes, and it is normalised here, so
+    the value classes test one word instead of three."""
+    fill = one("- table:results: {file: r.csv, format: " + written + "}")
+
+    assert fill.value.object.floatformat == 'auto'
+
+
+def test_a_parameter_can_have_its_number_format_chosen_for_it():
+    fill = one("- mass: {parfile: job.nv, parameter: Mass, format: auto}")
+
+    assert fill.value.object.numberformat == 'auto'
+
+
 def test_a_format_on_a_file_that_holds_no_numbers_is_refused():
     report = failing("- image:generic: {file: a.png, format: '5.2f'}")
 

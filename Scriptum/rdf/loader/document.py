@@ -67,7 +67,7 @@ from pathlib import Path
 
 from ..namespaces import SECTION_NAMESPACES
 from ..settings import SETTINGS
-from ..values.number_format import spec_problem
+from ..values.number_format import AUTO, is_auto, spec_problem
 from .nodes import describe, is_mapping, is_sequence, items
 
 #: The YAML format is version 4. The text format required 3, and giving the
@@ -182,10 +182,16 @@ def _number_format(key, value, report, base):
     text = _text(key, value, report, base)
     if text is None:
         return None
+    if is_auto(text):
+        # `auto` is a spec wherever a spec goes, here included: every float
+        # the document writes then carries the precision it was written with
+        # rather than one shape imposed on all of them
+        return AUTO
     problem = spec_problem(text)
     if problem:
         report(f'{key} {text!r} is not a number format: {problem}. It is a '
-               "Python format spec such as '7.4f', '.3e' or '.4g'")
+               "Python format spec such as '7.4f', '.3e' or '.4g', or "
+               "'auto' to have one chosen from the numbers")
         return None
     return text
 

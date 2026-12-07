@@ -2,6 +2,8 @@
 
 import types
 
+from .number_format import as_text
+
 class IntegerValue:
     def __init__(self, value: int):
         self.value = value
@@ -31,8 +33,10 @@ class FloatValue:
         return f"'{self.value}' - use format '{self.floatformat}'"
 
     def __str__(self) -> str:
-        fformat = (f"{{:{self.floatformat}}}").format
-        return fformat(self.value)
+        # through the one place that reads a spec, so a float literal
+        # understands `auto` like every other number and an unusable spec
+        # writes the number plainly instead of ending the run here
+        return as_text(self.value, self.floatformat)
 
 class NumberValue:
     """A counter: a pre-expanded sequence of numbered strings, walked by

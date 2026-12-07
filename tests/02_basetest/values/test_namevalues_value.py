@@ -246,3 +246,35 @@ def test_a_parameter_is_written_the_way_the_document_asks(
     assert written["nv:nodes"] == '1.247e+04'
     assert written["nv:title"] == 'A Model'
     assert written["nv:plain"] == 0.0040386641
+
+
+def test_a_parameter_can_have_its_format_chosen_for_it(
+    monkeypatch: pytest.MonkeyPatch, workspace: Path
+) -> None:
+    """``format: auto`` keeps what the file wrote, to six places.
+
+    Which is the answer to the complaint that started this: a measurement
+    written ``4.0386641E-03`` reached the document as eleven digits, and a
+    spec per parameter is only worth writing where the default is wrong. A
+    whole number stays whole, and text is text whatever the format says.
+    """
+    (workspace / "job.nv").write_text("\n".join(MIXED_NUMBERS), encoding="utf-8")
+    monkeypatch.chdir(workspace)
+    document = _write_document(
+        workspace / "namevalue.yaml",
+        [],
+        [
+            "nv:mass: {parfile: job.nv, parameter: Mass, format: auto}",
+            "nv:nodes: {parfile: job.nv, parameter: Number of Nodes, format: AUTO}",
+            "nv:title: {parfile: job.nv, parameter: Title, format: auto}",
+        ],
+    )
+
+    rdf = ReportDataFile(str(document))
+    assert rdf.errors == []
+    written = {t.target: t.value.load() for t in rdf.tasks
+               if t.target.startswith('nv:')}
+
+    assert written["nv:mass"] == '0.004039'
+    assert written["nv:nodes"] == '12474'
+    assert written["nv:title"] == 'A Model'

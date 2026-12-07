@@ -93,7 +93,7 @@ A mapping in the root document, and only there. Unknown keys are an error.
 | `datetimeformat` | strftime pattern | default `'%Y-%m-%d %H:%M:%S'`, used by `{date: now}`, by timestamps and by timestamps in parameter files |
 | `nvseparator` | one character | between name and value in parameter files, default `:` |
 | `csvseparator` | one character | between CSV columns, default `;` |
-| `floatformat` | Python format spec | how a float is written, default `7.4f`; a `format` beside a value overrides it |
+| `floatformat` | Python format spec, or `auto` | how a float is written, default `7.4f`; `auto` keeps the precision each number was written with; a `format` beside a value overrides it |
 | `documenttitle` | text | default `Autoreport` |
 
 See <https://docs.python.org/3/library/datetime.html> for the strftime
@@ -313,6 +313,19 @@ it is written, so a spec Python cannot use is an error on that line instead
 of a `ValueError` from the middle of the render. Quote it: an unquoted `7.4`
 is a number to YAML, where `7.4f` is already text.
 
+**`format: auto` has the spec chosen from the numbers themselves.** The
+decimals are the most any one number needs to come out as it was written,
+capped at six places: `0.3` stays `0.3` where `7.4f` makes it `` 0.3000``,
+and a mass written `4.0386641E-03` comes out `0.004039` rather than as eleven
+digits. A table decides **per column**, the columns of a result table being
+different quantities; a run of whole numbers stays whole; and where the cap
+would cut a number to fewer than two significant digits — `1.2e-06` would
+be `0.000001`, which no longer says *which* millionth — the whole run goes
+to e-notation instead. One spec per column costs trailing zeros on the
+shorter cells: a column holding `4.0386641E-03` beside `1.5` writes the
+second `1.500000`, which is what makes the column line up. Where that is not
+wanted, the explicit spec is.
+
 **What the namespace of the address says, the source key does not repeat.** A
 `file:` under `image:` is an image, under `text:` a text file, under `table:` a
 CSV, under `video:` a movie. The address says *what* the bytes are, the mapping
@@ -443,7 +456,10 @@ first row of the CSV instead.
 `floatformat`: `{file: results.csv, format: '.3f'}`. One spec for a whole
 report cannot suit a column of masses and a column of counts at once, and the
 default `7.4f` writes `0.3` as `` 0.3000``. A cell that reads as a whole
-number stays one, and a cell that is no number keeps its text.
+number stays one, and a cell that is no number keeps its text. `format:
+auto` goes further and gives **each column** its own spec, read off the
+numbers standing in that column (*Mappings* above), which is usually what a
+result table wants: a mass, a count and a share do not share a format.
 
 A table grows to its data: rows and columns are added when the CSV holds more
 than the template's table, and each one is a copy of the row or column of the
@@ -581,8 +597,10 @@ given a type, in this order:
   and a wall-clock time, and one spec for all three writes that mass as
   `` 0.0040``. Write a `format` beside the parameter to say how this one is
   written: `{parfile: job.nv, parameter: Mass, format: '.3e'}` gives
-  `4.039e-03`, and a parameter that reads as text is left alone whatever the
-  format says;
+  `4.039e-03`; `format: auto` is the shorter answer where the file's own
+  precision is already right, giving `0.004039` — the number as written,
+  cut to six places. A parameter that reads as text is left alone whatever
+  the format says;
 - everything else is text.
 
 A key that starts with `Number of` reads as an integer and one that starts
