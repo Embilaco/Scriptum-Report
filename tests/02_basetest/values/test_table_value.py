@@ -94,3 +94,47 @@ def test_an_empty_csv_cell_reads_as_a_blank(monkeypatch: MonkeyPatch, tmp_path: 
         ['a', ' ', 'c'],
         ['short', ' ', ' '],
         ['x', 'y', 'z']]
+
+
+def test_a_table_is_written_the_way_the_document_asks(monkeypatch: MonkeyPatch,
+                                                      tmp_path: Path):
+    """``format`` beside the file decides how that one table's numbers are
+    written, in place of the ``floatformat`` setting.
+
+    One spec for every table in a report is what this closes: a column of
+    masses and a column of counts do not want the same one. A cell that is no
+    number is untouched, and one that reads as an int stays an int -- only the
+    float branch formats.
+    """
+    workdir = tmp_path / "workspace"
+    workdir.mkdir()
+
+    ensure_link(DATA_SOURCE, workdir / "data")
+
+    base = workdir / "testTableFormat.yaml"
+    base.write_text("\n".join([
+        "_scriptum_:",
+        "  version: 4",
+        "  documenttype: docx",
+        "  datadir: ./data",
+        "  floatformat: '.1f'",
+        "_content_:",
+        "  - section:new:",
+        "      - table:own: {file: table1.csv, format: '.3f'}",
+        "      - table:setting: {file: table1.csv}",
+    ]), encoding='utf-8')
+
+    monkeypatch.chdir(workdir)
+
+    rdf = ReportDataFile(str(base))
+
+    assert rdf.errors == []
+
+    own = next(t for t in rdf.tasks if t.target == 'table:own')
+    setting = next(t for t in rdf.tasks if t.target == 'table:setting')
+    own.value.load()
+    setting.value.load()
+
+    # row 0 is the caption line of table1.csv, row 1 its header
+    assert own.value.content.data[2] == [1, '0.300', 'mm']
+    assert setting.value.content.data[2] == [1, '0.3', 'mm']

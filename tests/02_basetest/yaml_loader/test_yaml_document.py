@@ -348,6 +348,28 @@ def test_a_date_format_setting_strftime_rejects_is_refused():
     assert 'is not a strftime pattern' in diagnostics.report()
 
 
+def test_a_float_format_setting_is_a_python_format_spec():
+    header, diagnostics = read(MINIMAL + "  floatformat: '.4g'\n")
+
+    assert not diagnostics, diagnostics.report()
+    assert header.settings.floatformat == '.4g'
+
+
+@pytest.mark.parametrize('written, says', [
+    ("'q'", 'is not a number format'),
+    ("''", 'is empty'),
+    ('7.4', 'must be text'),
+])
+def test_a_float_format_setting_that_cannot_format_is_refused(written, says):
+    """It reaches every float the document writes. Read as plain text, the
+    spec surfaced as a ValueError from the middle of a render -- or, in a
+    table cell, was swallowed by a bare except and left the cell its raw
+    text: two routes, two behaviours, neither of them a message."""
+    _, diagnostics = read(MINIMAL + '  floatformat: ' + written + '\n')
+
+    assert says in diagnostics.report()
+
+
 @pytest.mark.parametrize('written', ['{a: 1}', '[1, 2]'])
 def test_a_setting_must_be_a_single_value(written):
     _, diagnostics = read(MINIMAL + f'  documenttitle: {written}\n')

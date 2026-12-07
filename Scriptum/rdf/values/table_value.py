@@ -6,6 +6,8 @@
 
 import csv, types
 
+from .number_format import as_text
+
 class TableValue:
     """always use this class to open the table and provide its content
 
@@ -21,6 +23,8 @@ class TableValue:
 
         self.subtype = 'table'
         self.separator = settings.csvseparator
+        # the default; a `format` written beside the file replaces it
+        # in the loader, this table's numbers being this table's own
         self.floatformat = settings.floatformat
         self.filename = filename
         self.exists = exists
@@ -133,7 +137,6 @@ class CSVTable:
                 if len(r) < self.cols:
                     r += [''] * (self.cols - len(r))
 
-            fformat = (f"{{:{obj.floatformat}}}").format
             newdata = []
             for r in data:
                 row = []
@@ -147,8 +150,11 @@ class CSVTable:
                             v = int(v)
                         except:
                             try:
-                                v = fformat(float(v))
-                            except:
+                                # as_text never raises, which leaves the
+                                # except below the one thing it is for: a
+                                # cell that is no number, keeping its text
+                                v = as_text(float(v), obj.floatformat)
+                            except (TypeError, ValueError):
                                 pass
                     row += [v]
                 newdata += [row]

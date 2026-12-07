@@ -93,11 +93,14 @@ A mapping in the root document, and only there. Unknown keys are an error.
 | `datetimeformat` | strftime pattern | default `'%Y-%m-%d %H:%M:%S'`, used by `{date: now}`, by timestamps and by timestamps in parameter files |
 | `nvseparator` | one character | between name and value in parameter files, default `:` |
 | `csvseparator` | one character | between CSV columns, default `;` |
-| `floatformat` | Python format spec | how a float is written, default `7.4f` |
+| `floatformat` | Python format spec | how a float is written, default `7.4f`; a `format` beside a value overrides it |
 | `documenttitle` | text | default `Autoreport` |
 
 See <https://docs.python.org/3/library/datetime.html> for the strftime
-patterns; an empty pattern, or one `strftime` rejects, is refused. There is
+patterns; an empty pattern, or one `strftime` rejects, is refused.
+`floatformat` is checked the same way against Python's own `format`: an empty
+spec, or one it cannot use, is refused where it is written rather than ending
+the run on the first number of the render. There is
 deliberately no `timeformat`: times come from `datetimeformat` or from a
 `format` on the value.
 
@@ -294,12 +297,21 @@ Exactly **one source key**, its companions, and any number of modifiers:
 
 | Source key | Meaning | Companions |
 |---|---|---|
-| `file` | a file under `datadir` | — |
-| `parfile` | one parameter from a `name:value` file | `parameter` (required) |
+| `file` | a file under `datadir` | `format` (a number format; a table only) |
+| `parfile` | one parameter from a `name:value` file | `parameter` (required), `format` |
 | `text` | an explicit string | — |
 | `date` | a date or time | `format` (a strftime pattern) |
 | `numbering` | a counter | `format` (required), `start` |
 | `from` | a value read out of the table itself, e.g. `row1` | — |
+
+**`format` means one thing wherever it stands**: how *this* value is written,
+in place of the setting that would otherwise decide it. A strftime pattern
+beside a `date`, a `%`-pattern beside a `numbering`, and a Python number
+format — `'5.2f'`, `'.3e'`, `'.4g'`, `'.1%'` — beside a `parfile` or the
+`file` of a table, where it stands in for `floatformat`. It is checked where
+it is written, so a spec Python cannot use is an error on that line instead
+of a `ValueError` from the middle of the render. Quote it: an unquoted `7.4`
+is a number to YAML, where `7.4f` is already text.
 
 **What the namespace of the address says, the source key does not repeat.** A
 `file:` under `image:` is an image, under `text:` a text file, under `table:` a
@@ -426,6 +438,12 @@ The table is filled from the CSV (`csvseparator` sets the column separator).
 A `description` is written wherever the template's table has a
 `<table:default:description/>` child tag; `{from: row1}` takes it from the
 first row of the CSV instead.
+
+`format` says how this table's numbers are written, in place of
+`floatformat`: `{file: results.csv, format: '.3f'}`. One spec for a whole
+report cannot suit a column of masses and a column of counts at once, and the
+default `7.4f` writes `0.3` as `` 0.3000``. A cell that reads as a whole
+number stays one, and a cell that is no number keeps its text.
 
 A table grows to its data: rows and columns are added when the CSV holds more
 than the template's table, and each one is a copy of the row or column of the
@@ -558,8 +576,13 @@ given a type, in this order:
   number of that length as well: `Count:123456789` comes out as a date in
   1973. Give such a value a unit or a separator if it is not a time;
 - anything else that reads as a number is one, and is written as Python
-  writes it: `Mass:4.0386641E-03` becomes `0.0040386641` (`floatformat` is
-  not applied to a parameter);
+  writes it: `Mass:4.0386641E-03` becomes `0.0040386641`. `floatformat` is
+  deliberately not applied to a parameter — one file carries a mass, a count
+  and a wall-clock time, and one spec for all three writes that mass as
+  `` 0.0040``. Write a `format` beside the parameter to say how this one is
+  written: `{parfile: job.nv, parameter: Mass, format: '.3e'}` gives
+  `4.039e-03`, and a parameter that reads as text is left alone whatever the
+  format says;
 - everything else is text.
 
 A key that starts with `Number of` reads as an integer and one that starts

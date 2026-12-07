@@ -6,6 +6,8 @@
 
 from datetime import datetime
 
+from .number_format import as_text
+
 class NameValue:
     """from task.value to content used in elements etc.
 
@@ -18,14 +20,20 @@ class NameValue:
 
     we are interested in the "value" to be extracted and used at position
     """
-    def __init__(self, filename, exists, settings, parname):
+    def __init__(self, filename, exists, settings, parname, format=None):
         self.subtype = 'parameterfile'
         self.filename = filename
         self.exists = exists
         self.parameter = str(parname)
         self.separator = settings.nvseparator
         self.datetimeformat = settings.datetimeformat
-        self.floatformat = settings.floatformat
+        # How THIS parameter is written, from the `format` beside it, or None
+        # to leave the file's own number alone. The `floatformat` setting is
+        # deliberately not read here: one file carries a mass, a count and a
+        # wall-clock time, and one spec for all three is how 4.0386641E-03
+        # becomes ' 0.0040'. The slot this replaces held that setting and was
+        # never read by anything.
+        self.numberformat = format
         self._parsed = False
            
     @property
@@ -45,10 +53,16 @@ class NameValue:
             self._raw_content = NameValueReader(self)
             self._parsed = True
         #print(self.parameter, str(self._raw_content))
-        return self._raw_content.parsed.get(
+        found = self._raw_content.parsed.get(
             self.parameter.lower().replace(' ', ''),
             f'Not found: {self.parameter!r}'
         )
+        if self.numberformat and isinstance(found, (int, float)):
+            # the reader types what it reads, so a format can be applied to
+            # what came out a number; a parameter that reads as text -- a
+            # name, a timestamp already rendered, 'n/a' -- stays as it is
+            return as_text(found, self.numberformat)
+        return found
 
     def missing(self) -> str:
         """What the run says about a parameter file that is not there.

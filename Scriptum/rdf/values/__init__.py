@@ -8,6 +8,7 @@ from .date_value import DateValue
 from .file_value import FileValue
 from .length_value import LengthValue
 from .number_value import NumberValue, FloatValue, IntegerValue
+from .number_format import spec_problem, as_text
 from .image_value import ImageValue, AnimationValue
 from .namevalues_value import NameValue
 from .text_value import TextValue, StringValue
@@ -30,4 +31,6 @@ __all__ = [
     'AnimationValue',
     'NameValue',
     'ColorValue',
+    'spec_problem',
+    'as_text',
     ]

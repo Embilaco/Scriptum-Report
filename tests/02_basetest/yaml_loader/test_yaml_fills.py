@@ -495,6 +495,75 @@ def test_a_companion_of_another_source_is_named():
     assert "belongs to 'parfile'" in report
 
 
+# `format` is the companion several sources claim, and it means one thing in
+# each: how THIS value is written, in place of the setting that would
+# otherwise decide. The date and numbering halves are above; these are the
+# number half -- a table's cells and a parameter.
+
+def test_a_format_beside_a_table_is_its_own_number_format():
+    fill = one("- table:results: {file: r.csv, format: '5.2f'}")
+
+    assert fill.value.object.floatformat == '5.2f'
+    # consumed as a companion, so it never arrives as a modifier -- one named
+    # `format` would be looked for as a tag, and the pptx fill would print
+    # 'Target not identified: format' on every table that carried one
+    assert not fill.actions
+
+
+def test_a_table_with_no_format_of_its_own_keeps_the_setting():
+    fill = one("- table:results: {file: r.csv}")
+
+    assert fill.value.object.floatformat == '7.4f'
+
+
+def test_a_format_beside_a_parameter_is_its_own():
+    fill = one("- mass: {parfile: job.nv, parameter: Mass, format: '.3e'}")
+
+    assert fill.value.object.numberformat == '.3e'
+    assert not fill.actions
+
+
+def test_a_parameter_with_no_format_has_none():
+    """And `floatformat` is deliberately not read as one: a parameter file
+    carries a mass, a count and a wall-clock time, and one spec for all
+    three writes 4.0386641E-03 as ' 0.0040'."""
+    fill = one("- mass: {parfile: job.nv, parameter: Mass}")
+
+    assert fill.value.object.numberformat is None
+
+
+def test_a_format_on_a_file_that_holds_no_numbers_is_refused():
+    report = failing("- image:generic: {file: a.png, format: '5.2f'}")
+
+    assert 'only file here that holds numbers' in report
+
+
+def test_a_number_format_is_checked_where_it_is_written():
+    """Not in the middle of a render, which is where it used to surface: as
+    `ValueError: Unknown format code 'q'` on the first float written, naming
+    neither the document, nor the line, nor the key."""
+    report = failing("- table:results: {file: r.csv, format: q}")
+
+    assert 'is not a number format' in report
+    assert "Unknown format code 'q'" in report
+
+
+def test_an_unquoted_number_written_as_a_format_says_to_quote_it():
+    report = failing("- table:results: {file: r.csv, format: 7.4}")
+
+    assert 'it must be text' in report
+    assert 'Quote it' in report
+
+
+def test_a_format_on_a_source_that_claims_none_names_them_all_at_once():
+    """Four sources claim `format`, and reporting it per owner said the same
+    thing four times over for one key the author wrote."""
+    report = failing("- head: {text: hello, format: '5.2f'}")
+
+    assert "'format' belongs to 'file', 'parfile', 'date' or 'numbering'" in report
+    assert report.count("'format' belongs") == 1
+
+
 # -------------------------------------------------------------- modifiers
 
 def test_modifiers_are_the_remaining_keys():

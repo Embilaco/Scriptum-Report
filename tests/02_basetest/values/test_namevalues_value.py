@@ -198,3 +198,51 @@ def test_a_job_diagnostic_the_cast_reads_is_still_typed(
     assert isinstance(reader["Number of Elements"], int)
     assert reader["Wall Clock Time"] == 12.5
     assert task.value.load() == 4047
+
+
+#: One file carrying three kinds of number at once, which is the reason a
+#: format belongs to the fill rather than to the file.
+MIXED_NUMBERS = [
+    "Mass:4.0386641E-03",
+    "Number of Nodes:12474",
+    "Title:A Model",
+]
+
+
+def test_a_parameter_is_written_the_way_the_document_asks(
+    monkeypatch: pytest.MonkeyPatch, workspace: Path
+) -> None:
+    """``format`` beside a parameter decides how that one number is written.
+
+    The reader types what it reads, so ``Mass`` arrives a float and was
+    written as Python writes it -- ``0.0040386641``, eleven digits of a
+    measurement nobody asked that precision of. A parameter with no format of
+    its own still is: ``floatformat`` is deliberately not read here, one spec
+    being unable to suit a mass, a count and a wall-clock time at once -- and
+    ``7.4f``, its default, writes this mass as `` 0.0040``. Text is untouched
+    whatever the format says, a name having nothing to format.
+    """
+    (workspace / "job.nv").write_text("\n".join(MIXED_NUMBERS), encoding="utf-8")
+    monkeypatch.chdir(workspace)
+    document = _write_document(
+        workspace / "namevalue.yaml",
+        ["floatformat: '7.4f'"],
+        [
+            "nv:mass: {parfile: job.nv, parameter: Mass, format: '.3e'}",
+            "nv:rounded: {parfile: job.nv, parameter: Mass, format: '.4g'}",
+            "nv:plain: {parfile: job.nv, parameter: Mass}",
+            "nv:nodes: {parfile: job.nv, parameter: Number of Nodes, format: '.3e'}",
+            "nv:title: {parfile: job.nv, parameter: Title, format: '.3e'}",
+        ],
+    )
+
+    rdf = ReportDataFile(str(document))
+    assert rdf.errors == []
+    written = {t.target: t.value.load() for t in rdf.tasks
+               if t.target.startswith('nv:')}
+
+    assert written["nv:mass"] == '4.039e-03'
+    assert written["nv:rounded"] == '0.004039'
+    assert written["nv:nodes"] == '1.247e+04'
+    assert written["nv:title"] == 'A Model'
+    assert written["nv:plain"] == 0.0040386641

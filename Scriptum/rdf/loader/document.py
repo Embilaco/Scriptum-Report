@@ -67,6 +67,7 @@ from pathlib import Path
 
 from ..namespaces import SECTION_NAMESPACES
 from ..settings import SETTINGS
+from ..values.number_format import spec_problem
 from .nodes import describe, is_mapping, is_sequence, items
 
 #: The YAML format is version 4. The text format required 3, and giving the
@@ -167,6 +168,28 @@ def _strftime_pattern(key, value, report, base):
     return text
 
 
+def _number_format(key, value, report, base):
+    """Text that Python's ``format`` accepts for a number.
+
+    Refused here rather than in the middle of a render. The spec reaches every
+    float the document writes, so ``floatformat: 'q'`` used to end the run on
+    the first one -- ``Unknown format code 'q'`` -- with nothing naming the
+    setting or its line, and the same spec in a table cell was swallowed and
+    left the cell its raw text. An empty spec is refused for the reason an
+    empty strftime pattern is: it would render every number as Python writes
+    it, which no author means by writing the key.
+    """
+    text = _text(key, value, report, base)
+    if text is None:
+        return None
+    problem = spec_problem(text)
+    if problem:
+        report(f'{key} {text!r} is not a number format: {problem}. It is a '
+               "Python format spec such as '7.4f', '.3e' or '.4g'")
+        return None
+    return text
+
+
 def _single_character(key, value, report, base):
     if not isinstance(value, str):
         report(f'{key} must be a single character, not {_kind_of(value)}')
@@ -225,7 +248,7 @@ SCHEMA = {
     'datetimeformat': _strftime_pattern,
     'nvseparator': _single_character,
     'csvseparator': _single_character,
-    'floatformat': _text,
+    'floatformat': _number_format,
     'documenttitle': _text,
 }
 
