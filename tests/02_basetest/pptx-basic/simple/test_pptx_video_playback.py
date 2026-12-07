@@ -271,3 +271,66 @@ def test_a_flag_can_come_from_a_file(tmp_path, monkeypatch):
                          ON_THE_SLIDE % ', loop: {file: loop.txt}')
 
     assert media_node(slide).find(qn('p:cTn')).get('repeatCount') == 'indefinite'
+
+
+def test_a_number_can_come_from_a_file(tmp_path, monkeypatch):
+    """The numbers read their modifier the way the flags do.
+
+    ``float_from_actions`` asked the value object for a scalar of its own and
+    then tried ``float()`` of it -- neither of which a file-backed value
+    answers, having no ``value`` and no ``__float__`` -- so a volume written
+    this way was named in a WARNING and ignored.
+    """
+    (tmp_path / 'data').mkdir(exist_ok=True)
+    (tmp_path / 'data' / 'volume.txt').write_text('30\n', encoding='utf-8')
+
+    slide, movie = build(tmp_path, monkeypatch,
+                         ON_THE_SLIDE % ', volume: {file: volume.txt}')
+
+    assert media_node(slide).get('vol') == '30000'
+
+
+def test_a_number_can_come_from_a_parameter_file(tmp_path, monkeypatch):
+    """A report whose figures come out of a parameter file brings this one too.
+
+    The reader types what it reads, so ``Volume:40`` arrives as an int and
+    ``words()`` is what says it.
+    """
+    (tmp_path / 'data').mkdir(exist_ok=True)
+    (tmp_path / 'data' / 'run.nv').write_text('Volume:40\n', encoding='utf-8')
+
+    slide, movie = build(
+        tmp_path, monkeypatch,
+        ON_THE_SLIDE % ', volume: {parfile: run.nv, parameter: Volume}')
+
+    assert media_node(slide).get('vol') == '40000'
+
+
+def test_a_trim_can_come_from_a_file(tmp_path, monkeypatch):
+    """Seconds in the file, milliseconds in the XML, as a written trim is."""
+    (tmp_path / 'data').mkdir(exist_ok=True)
+    (tmp_path / 'data' / 'trim.txt').write_text('1.5\n', encoding='utf-8')
+
+    slide, movie = build(tmp_path, monkeypatch,
+                         ON_THE_SLIDE % ', trimstart: {file: trim.txt}')
+
+    trim = movie._element.find('.//' + P14_TRIM)
+    assert trim is not None, 'no p14:trim under the picture'
+    assert trim.get('st') == '1500'
+
+
+def test_a_number_from_a_file_that_is_not_there_is_named_and_ignored(
+        tmp_path, monkeypatch, capsys):
+    """A missing file says so, and saying so is not a number.
+
+    What stands afterwards is python-pptx's own ``vol="80000"``: it writes
+    that into every media node it makes (``pptx/oxml/slide.py``), so an
+    unasked volume is not absent here but 80 percent -- which is what the
+    Playback panel shows for a movie placed by anything.
+    """
+    slide, movie = build(tmp_path, monkeypatch,
+                         ON_THE_SLIDE % ', volume: {file: gone.txt}')
+    printed = capsys.readouterr().out
+
+    assert media_node(slide).get('vol') == '80000', "python-pptx's own default"
+    assert 'volume of the video fill wants a number' in printed, printed
