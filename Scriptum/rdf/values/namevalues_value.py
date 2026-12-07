@@ -27,12 +27,13 @@ class NameValue:
         self.parameter = str(parname)
         self.separator = settings.nvseparator
         self.datetimeformat = settings.datetimeformat
-        # How THIS parameter is written, from the `format` beside it, or None
-        # to leave the file's own number alone. The `floatformat` setting is
-        # deliberately not read here: one file carries a mass, a count and a
-        # wall-clock time, and one spec for all three is how 4.0386641E-03
-        # becomes ' 0.0040'. The slot this replaces held that setting and was
-        # never read by anything.
+        # How THIS parameter is written, from the `format` beside it, or
+        # None to say it as the file said it. The `floatformat` setting is
+        # deliberately not read here: it says how a float the document
+        # itself carries is written, while one parameter file carries a
+        # mass, a count and a wall-clock time, which no single spec suits
+        # -- its old default made 4.0386641E-03 into ' 0.0040'. The slot
+        # this replaces held that setting and was never read by anything.
         self.numberformat = format
         self._parsed = False
            
@@ -53,15 +54,20 @@ class NameValue:
             self._raw_content = NameValueReader(self)
             self._parsed = True
         #print(self.parameter, str(self._raw_content))
+        key = self.parameter.lower().replace(' ', '')
         found = self._raw_content.parsed.get(
-            self.parameter.lower().replace(' ', ''),
-            f'Not found: {self.parameter!r}'
-        )
-        if self.numberformat and isinstance(found, (int, float)):
-            # the reader types what it reads, so a format can be applied to
-            # what came out a number; a parameter that reads as text -- a
-            # name, a timestamp already rendered, 'n/a' -- stays as it is
-            return as_text(found, self.numberformat)
+            key, f'Not found: {self.parameter!r}')
+        if isinstance(found, (int, float)):
+            # the reader types what it reads, so a format can be applied
+            # to what came out a number
+            if self.numberformat:
+                return as_text(found, self.numberformat)
+            # and with none asked for, the file's own text is what the
+            # document says: the precision the file's author meant,
+            # neither reformatted nor rewritten by Python
+            return self._raw_content.written.get(key, found)
+        # a parameter that reads as text -- a name, a timestamp already
+        # rendered with datetimeformat, 'n/a' -- stays as it is
         return found
 
     def missing(self) -> str:
@@ -118,6 +124,18 @@ class NameValueReader:
             self.parseJobDiagnostics()
 
             self.parseRest()
+
+            # What the file wrote, under the key its parsed value answers
+            # to -- parseJobDiagnostics renames some, and full_to_parsed
+            # holds that mapping. A number is said from here unless the
+            # document asked for a format, because what the reader typed
+            # is not what the file said: 4.0386641E-03 came back out as
+            # 0.0040386641, eleven digits of a measurement nobody asked
+            # that precision of.
+            self.written = {
+                self.full_to_parsed.get(key, key): value
+                for key, value in ((name.replace(' ', '').lower(), value)
+                                   for name, value in self.raw_content)}
         else:
             # Nothing is in a file that is not there -- but a whole reader
             # all the same. Setting only the flag left an object whose first
@@ -129,6 +147,7 @@ class NameValueReader:
             self.unparsed = {}
             self.parsed = {}
             self.full_to_parsed = {}
+            self.written = {}
 
 
     def parseTimes(self):

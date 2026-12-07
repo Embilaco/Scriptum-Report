@@ -23,7 +23,7 @@ class FloatValue:
         if settings is None:
             settings = {}
         self.value = value
-        self.floatformat = getattr(settings, 'floatformat', '7.4f')
+        self.floatformat = getattr(settings, 'floatformat', '.6g')
 
     @property
     def content(self):

@@ -348,6 +348,22 @@ def test_a_date_format_setting_strftime_rejects_is_refused():
     assert 'is not a strftime pattern' in diagnostics.report()
 
 
+def test_a_document_that_says_nothing_writes_six_significant_digits():
+    """`.6g` since 2026-12-07, in place of `7.4f`.
+
+    That spec carried a width and four decimals, so every float the
+    document wrote came out with a leading space -- `1.5` as ` 1.5000` --
+    and anything smaller than its last decimal as ` 0.0000`. The setting
+    also reaches less than it did: a CSV cell and a parameter keep the
+    text their file wrote, so it says only how a float the document
+    itself carries is written.
+    """
+    header, diagnostics = read(MINIMAL)
+
+    assert not diagnostics, diagnostics.report()
+    assert header.settings.floatformat == '.6g'
+
+
 def test_a_float_format_setting_is_a_python_format_spec():
     header, diagnostics = read(MINIMAL + "  floatformat: '.4g'\n")
 

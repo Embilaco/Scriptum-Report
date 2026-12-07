@@ -93,7 +93,11 @@ def test_a_float_is_rendered_with_the_configured_format():
     fill = one('- report:version: 1.0')
 
     assert fill.value.type == 'float'
-    assert str(fill.value).strip() == '1.0000'
+    # `.6g` since 2026-12-07: six significant digits and no width, where
+    # `7.4f` wrote this ' 1.0000', leading space included. A trailing
+    # zero the author wrote goes with it, and `format: auto` is what
+    # keeps `1.0` as `1.0`.
+    assert str(fill.value) == '1'
 
 
 @pytest.mark.parametrize('written', ['no', 'NO', 'on', 'off', 'yes'])
@@ -510,10 +514,15 @@ def test_a_format_beside_a_table_is_its_own_number_format():
     assert not fill.actions
 
 
-def test_a_table_with_no_format_of_its_own_keeps_the_setting():
+def test_a_table_with_no_format_of_its_own_has_none():
+    """And does not take `floatformat`, which says how a float the
+    document itself carries is written while a table's cells stand as
+    its CSV wrote them. The setting landed in this slot until
+    2026-12-07, which is how every table of a report came out written
+    with one spec, `7.4f`, whatever its numbers were."""
     fill = one("- table:results: {file: r.csv}")
 
-    assert fill.value.object.floatformat == '7.4f'
+    assert fill.value.object.floatformat is None
 
 
 def test_a_format_beside_a_parameter_is_its_own():
@@ -526,7 +535,8 @@ def test_a_format_beside_a_parameter_is_its_own():
 def test_a_parameter_with_no_format_has_none():
     """And `floatformat` is deliberately not read as one: a parameter file
     carries a mass, a count and a wall-clock time, and one spec for all
-    three writes 4.0386641E-03 as ' 0.0040'."""
+    three writes 4.0386641E-03 as ' 0.0040'. With none asked for, the
+    file's own text is what the document says."""
     fill = one("- mass: {parfile: job.nv, parameter: Mass}")
 
     assert fill.value.object.numberformat is None

@@ -15,7 +15,15 @@ class SETTINGS:
     datadir        = '.' # for almost all and global data, files etc.
     nvseparator    = ':' # new in version 2
     csvseparator   = ';' # new in version 3
-    floatformat    = '7.4f' # new in version 3
+    # Six significant digits, no width: how a float the DOCUMENT itself
+    # carries is written -- a float literal of a fill. '7.4f' until
+    # 2026-12-07, which wrote 1.5 as ' 1.5000', leading space included,
+    # and 4.0386641E-03 as ' 0.0040', four significant digits gone. A
+    # number read out of a FILE is no longer written with this at all: a
+    # CSV cell and a parameter keep the text their file wrote unless a
+    # `format` beside the value says otherwise. Writing 7.4f here again
+    # gets the old look for the document's own floats.
+    floatformat    = '.6g' # new in version 3
     documenttitle  = 'Autoreport' # new in version 3
     documenttype   = None # new and important in version 3
     # allowed keys

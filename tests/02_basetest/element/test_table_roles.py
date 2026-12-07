@@ -185,5 +185,9 @@ def test_the_data_decides_where_the_words_end():
 
 
 def test_numbers_arrive_as_the_reader_wrote_them():
-    """The CSV reader has applied ``floatformat`` already."""
+    """The CSV reader has written every cell already.
+
+    A number arrives here as text -- with its column's spec applied, or
+    exactly as its file wrote it where the document asked for none.
+    """
     assert wordsFor([[7.885]], 0, 0) == '7.885'

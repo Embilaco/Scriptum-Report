@@ -23,9 +23,12 @@ class TableValue:
 
         self.subtype = 'table'
         self.separator = settings.csvseparator
-        # the default; a `format` written beside the file replaces it
-        # in the loader, this table's numbers being this table's own
-        self.floatformat = settings.floatformat
+        # No default: a cell says what its file wrote unless a `format`
+        # beside the file says how this table's numbers are written. The
+        # `floatformat` setting used to land here, which is how every
+        # table that said nothing wrote 0.3 as ' 0.3000' and a mass of
+        # 4.0386641E-03 as ' 0.0040'.
+        self.floatformat = None
         self.filename = filename
         self.exists = exists
         #self.data = []
@@ -163,13 +166,30 @@ class CSVTable:
 
             specs = _columnSpecs(typed, self.cols, obj.floatformat)
             self.data = [
-                [as_text(v, specs[i]) if isinstance(v, float) else v
+                [_cellText(v, src[i], specs[i])
                  for i, v in enumerate(row)]
-                for row in typed
+                for row, src in zip(typed, data)
             ]
             if desc:
                 self.caption = desc
             
+
+
+def _cellText(value, written, spec):
+    """What one cell says: the number formatted, or the file's own text.
+
+    A cell that is no float is what the reader made of it -- an int, text,
+    or the blank an empty cell reads as. A float is written with the
+    column's spec where the document asked for one, and otherwise exactly
+    as the file wrote it: 4.0386641E-03 stays those digits, where the
+    `floatformat` default made it ' 0.0040' and str(float) would make it
+    0.0040386641.
+    """
+    if not isinstance(value, float):
+        return value
+    if spec:
+        return as_text(value, spec)
+    return written
 
 
 def _columnSpecs(rows, cols, spec):

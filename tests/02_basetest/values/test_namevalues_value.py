@@ -197,7 +197,9 @@ def test_a_job_diagnostic_the_cast_reads_is_still_typed(
     assert reader["Number of Elements"] == 4047
     assert isinstance(reader["Number of Elements"], int)
     assert reader["Wall Clock Time"] == 12.5
-    assert task.value.load() == 4047
+    # the reader keeps the type it read; the document says what the file
+    # said, which for a count is the same digits
+    assert task.value.load() == '4047'
 
 
 #: One file carrying three kinds of number at once, which is the reason a
@@ -215,12 +217,13 @@ def test_a_parameter_is_written_the_way_the_document_asks(
     """``format`` beside a parameter decides how that one number is written.
 
     The reader types what it reads, so ``Mass`` arrives a float and was
-    written as Python writes it -- ``0.0040386641``, eleven digits of a
-    measurement nobody asked that precision of. A parameter with no format of
-    its own still is: ``floatformat`` is deliberately not read here, one spec
-    being unable to suit a mass, a count and a wall-clock time at once -- and
-    ``7.4f``, its default, writes this mass as `` 0.0040``. Text is untouched
-    whatever the format says, a name having nothing to format.
+    written as Python writes one -- ``0.0040386641``, eleven digits of a
+    measurement nobody asked that precision of. A parameter with no format
+    of its own says what its file said instead, and ``floatformat`` is
+    still deliberately not read here: this document sets it to ``7.4f``,
+    which would write that mass `` 0.0040``, and one spec cannot suit a
+    mass, a count and a wall-clock time at once. Text is untouched whatever
+    the format says, a name having nothing to format.
     """
     (workspace / "job.nv").write_text("\n".join(MIXED_NUMBERS), encoding="utf-8")
     monkeypatch.chdir(workspace)
@@ -245,7 +248,7 @@ def test_a_parameter_is_written_the_way_the_document_asks(
     assert written["nv:rounded"] == '0.004039'
     assert written["nv:nodes"] == '1.247e+04'
     assert written["nv:title"] == 'A Model'
-    assert written["nv:plain"] == 0.0040386641
+    assert written["nv:plain"] == '4.0386641E-03'
 
 
 def test_a_parameter_can_have_its_format_chosen_for_it(
@@ -278,3 +281,52 @@ def test_a_parameter_can_have_its_format_chosen_for_it(
     assert written["nv:mass"] == '0.004039'
     assert written["nv:nodes"] == '12474'
     assert written["nv:title"] == 'A Model'
+
+
+#: Four numbers whose written form is not how Python writes one.
+AS_WRITTEN = [
+    "Mass:4.0386641E-03",
+    "Share:0.8713000",
+    "Tiny:6.e-13",
+    "Nodes:12474",
+]
+
+
+def test_a_parameter_stands_as_the_file_wrote_it(
+    monkeypatch: pytest.MonkeyPatch, workspace: Path
+) -> None:
+    """With no ``format`` asked for, the file's own text is what the document
+    says: the precision the file's author meant.
+
+    The reader types what it reads, and until 2026-12-07 what it typed was
+    written the way Python writes a float -- ``4.0386641E-03`` came out
+    ``0.0040386641``, ``0.8713000`` lost the zeros its author wrote to say how
+    far the measurement is trusted, and ``6.e-13`` came out ``6e-13``. None of
+    that is the file's text, and nothing in the document asked for any of it.
+    ``floatformat`` is set here to a spec that would rewrite all four, and
+    does not reach a parameter.
+    """
+    (workspace / "job.nv").write_text("\n".join(AS_WRITTEN), encoding="utf-8")
+    monkeypatch.chdir(workspace)
+    document = _write_document(
+        workspace / "namevalue.yaml",
+        ["floatformat: '.3f'"],
+        [
+            "nv:mass: {parfile: job.nv, parameter: Mass}",
+            "nv:share: {parfile: job.nv, parameter: Share}",
+            "nv:tiny: {parfile: job.nv, parameter: Tiny}",
+            "nv:nodes: {parfile: job.nv, parameter: Nodes}",
+        ],
+    )
+
+    rdf = ReportDataFile(str(document))
+    assert rdf.errors == []
+    written = {t.target: t.value.load() for t in rdf.tasks
+               if t.target.startswith('nv:')}
+
+    assert written == {
+        "nv:mass": '4.0386641E-03',
+        "nv:share": '0.8713000',
+        "nv:tiny": '6.e-13',
+        "nv:nodes": '12474',
+    }

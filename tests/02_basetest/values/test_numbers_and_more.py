@@ -88,7 +88,7 @@ def test_number_formats(monkeypatch: MonkeyPatch, tmp_path: Path):
 
     assert contents == {
         'value:count': ('int', '42'),
-        'mypi:pi': ('float', ' 3.1410'),   # 7.4f
+        'mypi:pi': ('float', '3.141'),     # .6g, the default
     }
 
 

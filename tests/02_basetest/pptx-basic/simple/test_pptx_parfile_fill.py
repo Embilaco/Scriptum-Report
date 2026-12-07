@@ -47,7 +47,7 @@ HEAD = """_scriptum_:
 #: parameter, and what the slide has to say for it
 RENDERED = [
     ('NPoints', '12474'),                   # an int
-    ('Mass', '0.0040386641'),               # a float, as Python writes it
+    ('Mass', '4.0386641E-03'),              # a float, as the file wrote it
     ('Title', 'WhatEver-F1'),               # text, as before
     ('Modified', datetime.fromtimestamp(MODIFIED).strftime('%Y-%m-%d %H:%M:%S')),
 ]

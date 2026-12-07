@@ -88,11 +88,13 @@ SOURCE_KEYS = ('file', 'parfile', 'text', 'date', 'numbering', 'from', 'rows')
 #: source key -> keys that belong to it rather than being modifiers.
 #:
 #: ``format`` belongs to four of them and means the same thing every time:
-#: how *this one value* is written, in place of the setting that would
-#: otherwise decide it. A strftime pattern beside a ``date``, a ``%``-pattern
-#: beside a ``numbering``, a number format beside a ``parfile`` or beside the
-#: ``file`` of a table -- where the setting it overrides is ``floatformat``,
-#: whose one spec cannot suit a mass and a count at once.
+#: how *this one value* is written. A strftime pattern beside a ``date``, a
+#: ``%``-pattern beside a ``numbering``, a number format beside a ``parfile``
+#: or beside the ``file`` of a table -- and for those two it is the only
+#: thing that formats at all: a number read out of a file is written as the
+#: file wrote it unless this says otherwise. ``floatformat`` says how a
+#: float the document itself carries is written, one spec being unable to
+#: suit a mass and a count at once.
 COMPANIONS = {
     'file': ('format',),
     'parfile': ('parameter', 'format'),
@@ -381,9 +383,9 @@ def _build(key, entries, selector, source, settings, diagnostics, path, report):
             return None
         value = _file(written, selector, settings)
         if spec is not None:
-            # TableValue carries the spec CSVTable reads; this is the same
-            # slot `floatformat` was copied into, now holding what the
-            # document said instead of what the settings did.
+            # TableValue carries the spec CSVTable reads; the slot is None
+            # until this, a table's cells standing as its file wrote them
+            # unless the document says how they are written.
             value.object.floatformat = spec
         return value
 
@@ -563,7 +565,9 @@ def _length(name, node, source, settings, diagnostics, path):
         return None
 
     object = LengthValue(written.strip())
-    object.floatformat = settings.floatformat
+    # a length writes its own number and unit: `floatformat` was copied
+    # here and never read, and it now says only how a float the document
+    # itself carries is written
     return Value('length', object, tostring=True)
 
 

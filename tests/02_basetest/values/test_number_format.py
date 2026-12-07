@@ -46,7 +46,7 @@ def test_a_spec_is_never_stripped():
 
 @pytest.mark.parametrize('value, spec, written', [
     (4.0386641e-03, '.3e', '4.039e-03'),
-    (4.0386641e-03, '7.4f', ' 0.0040'),      # the default, on a small number
+    (4.0386641e-03, '7.4f', ' 0.0040'),      # the old default, on a small one
     (4.0386641e-03, '.4g', '0.004039'),
     (12474.0, '.4g', '1.247e+04'),
     (0.8713, '.1%', '87.1%'),
