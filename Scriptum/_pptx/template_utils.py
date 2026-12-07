@@ -88,7 +88,18 @@ def length_from_actions(actions: Mapping[str, object], key: str, default: Option
 
 
 def float_from_actions(actions: Mapping[str, object], key: str) -> Optional[float]:
-    """Extract a float based action (e.g. scale)."""
+    """Extract a float based action (e.g. scale, volume, a trim).
+
+    The value object's own scalar first -- that is what ``scale: 1.5`` and
+    ``volume: 30`` arrive as -- and then what the value *says*. A modifier
+    may be written as a text file or as a parameter
+    (``volume: {parfile: run.nv, parameter: Volume}``), and no file-backed
+    value carries a scalar or answers ``float()``: its number is in its
+    words, which is what every other consumer of a modifier asks for
+    (``Value.words()``). A file that is not there says so, and so does a
+    parameter nothing holds, which is not a number and comes back ``None``
+    like any other unreadable value -- the caller names it and goes on.
+    """
 
     action = actions.get(key)
     if action is None:
@@ -103,6 +114,14 @@ def float_from_actions(actions: Mapping[str, object], key: str) -> Optional[floa
     try:
         return float(obj)
     except (TypeError, ValueError):
+        pass
+
+    said = getattr(action, "words", None)
+    if not callable(said):
+        return None
+    try:
+        return float(said().strip())
+    except (TypeError, ValueError, AttributeError):
         return None
 
 

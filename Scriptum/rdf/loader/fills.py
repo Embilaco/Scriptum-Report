@@ -78,7 +78,7 @@ import re
 from ..values import (AnimationValue, ColorValue, DateValue, FileValue,
                       FloatValue, ImageValue, IntegerValue, LengthValue,
                       NameValue, NumberValue, StringValue, TableValue,
-                      TextValue, Value)
+                      TextValue, Value, AUTO, is_auto, spec_problem)
 from ..common import getCorrectFile
 from .nodes import describe, is_mapping, is_null, is_scalar, is_sequence, items
 
@@ -86,8 +86,18 @@ from .nodes import describe, is_mapping, is_null, is_scalar, is_sequence, items
 SOURCE_KEYS = ('file', 'parfile', 'text', 'date', 'numbering', 'from', 'rows')
 
 #: source key -> keys that belong to it rather than being modifiers.
+#:
+#: ``format`` belongs to four of them and means the same thing every time:
+#: how *this one value* is written. A strftime pattern beside a ``date``, a
+#: ``%``-pattern beside a ``numbering``, a number format beside a ``parfile``
+#: or beside the ``file`` of a table -- and for those two it is the only
+#: thing that formats at all: a number read out of a file is written as the
+#: file wrote it unless this says otherwise. ``floatformat`` says how a
+#: float the document itself carries is written, one spec being unable to
+#: suit a mass and a count at once.
 COMPANIONS = {
-    'parfile': ('parameter',),
+    'file': ('format',),
+    'parfile': ('parameter', 'format'),
     'date': ('format',),
     'numbering': ('format', 'start'),
 }
@@ -281,14 +291,19 @@ def _from_mapping(node, selector, source, settings, diagnostics, path,
     companions = COMPANIONS.get(key, ())
 
     # A companion of a source that is not the one used says so plainly,
-    # rather than being silently treated as a modifier and ignored.
-    for other, names in COMPANIONS.items():
-        if other == key:
+    # rather than being silently treated as a modifier and ignored. Once per
+    # key the author wrote, naming every source it could have belonged to:
+    # `format` belongs to four of them, and one report per owner said the
+    # same thing four times over.
+    for name in dict.fromkeys(n for names in COMPANIONS.values() for n in names):
+        if name not in entries or name in companions:
             continue
-        for name in names:
-            if name in entries and name not in companions:
-                report(f'{name!r} belongs to {other!r}, which this value does '
-                       f'not use', at=entries[name][1])
+        owners = [repr(other) for other, names in COMPANIONS.items()
+                  if name in names]
+        belongs = (owners[0] if len(owners) == 1
+                   else ', '.join(owners[:-1]) + f' or {owners[-1]}')
+        report(f'{name!r} belongs to {belongs}, which this value does not use',
+               at=entries[name][1])
 
     value = _build(key, entries, selector, source, settings, diagnostics, path,
                    report)
@@ -357,14 +372,33 @@ def _build(key, entries, selector, source, settings, diagnostics, path, report):
         return None
 
     if key == 'file':
-        return _file(written, selector, settings)
+        ok, spec = _number_spec(entries, scalar, report)
+        if not ok:
+            return None
+        if spec is not None and selector != 'table':
+            report("'format' says how a number is written, and a table is "
+                   'the only file here that holds numbers. A length modifier '
+                   'takes its own unit, and words are written as they stand.',
+                   at=entries['format'][1])
+            return None
+        value = _file(written, selector, settings)
+        if spec is not None:
+            # TableValue carries the spec CSVTable reads; the slot is None
+            # until this, a table's cells standing as its file wrote them
+            # unless the document says how they are written.
+            value.object.floatformat = spec
+        return value
 
     if key == 'parfile':
         parameter = scalar('parameter')
         if parameter is None:
             return None
+        ok, spec = _number_spec(entries, scalar, report)
+        if not ok:
+            return None
         filename, exists = getCorrectFile(written, False, settings.datadir)
-        object = NameValue(filename, exists, settings, str(parameter))
+        object = NameValue(filename, exists, settings, str(parameter),
+                           format=spec)
         return Value('parfile', object, tostring=False,
                      subtype=object.subtype)
 
@@ -389,6 +423,39 @@ def _file(written, selector, settings):
     else:
         object = _FILE_CLASSES.get(selector, FileValue)(filename, exists)
     return Value('file', object, tostring=False, subtype=object.subtype)
+
+
+def _number_spec(entries, scalar, report):
+    """``(ok, spec)`` -- the ``format`` companion read as a number format.
+
+    ``ok`` is false only when the author wrote a ``format`` that cannot be
+    used, which is reported here and ends the fill rather than being carried
+    into the document: a spec is checked once, where it was written, the way
+    a strftime pattern beside a ``date`` is. ``spec`` is ``None`` when none
+    was written, and the setting then decides as before.
+    """
+    if 'format' not in entries:
+        return True, None
+
+    spec = scalar('format', required=False)
+    if spec is None:                       # not a single value; already said
+        return False, None
+
+    if is_auto(spec):
+        return True, AUTO
+
+    problem = spec_problem(spec)
+    if problem:
+        # An unquoted 7.4f is text to YAML and an unquoted 7.4 is a number,
+        # which is the one mistake here worth a hint of its own.
+        hint = ('' if isinstance(spec, str)
+                else ' Quote it: YAML reads an unquoted 7.4 as a number.')
+        report(f"'format' {spec!r} is not a number format: {problem}. It is "
+               "a Python format spec such as '7.4f', '.3e' or '.4g', or "
+               "'auto' to have one chosen from the numbers." + hint,
+               at=entries['format'][2])
+        return False, None
+    return True, spec
 
 
 def _date(written, entries, scalar, settings, report, value_node):
@@ -498,7 +565,9 @@ def _length(name, node, source, settings, diagnostics, path):
         return None
 
     object = LengthValue(written.strip())
-    object.floatformat = settings.floatformat
+    # a length writes its own number and unit: `floatformat` was copied
+    # here and never read, and it now says only how a float the document
+    # itself carries is written
     return Value('length', object, tostring=True)
 
 

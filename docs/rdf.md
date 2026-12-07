@@ -93,13 +93,27 @@ A mapping in the root document, and only there. Unknown keys are an error.
 | `datetimeformat` | strftime pattern | default `'%Y-%m-%d %H:%M:%S'`, used by `{date: now}`, by timestamps and by timestamps in parameter files |
 | `nvseparator` | one character | between name and value in parameter files, default `:` |
 | `csvseparator` | one character | between CSV columns, default `;` |
-| `floatformat` | Python format spec | how a float is written, default `7.4f` |
+| `floatformat` | Python format spec, or `auto` | how a float the **document itself** carries is written, default `.6g` — six significant digits, no width; `auto` keeps the precision each number was written with. A number read out of a file is not written with it: a CSV cell and a parameter say what their file said unless a `format` beside the value says otherwise |
 | `documenttitle` | text | default `Autoreport` |
 
 See <https://docs.python.org/3/library/datetime.html> for the strftime
-patterns; an empty pattern, or one `strftime` rejects, is refused. There is
+patterns; an empty pattern, or one `strftime` rejects, is refused.
+`floatformat` is checked the same way against Python's own `format`: an empty
+spec, or one it cannot use, is refused where it is written rather than ending
+the run on the first number of the render. There is
 deliberately no `timeformat`: times come from `datetimeformat` or from a
 `format` on the value.
+
+**What `floatformat` reaches.** A float the document itself carries — a
+scalar such as `- ratio: 0.8713` — and nothing else. A number read out of a
+file is written as that file wrote it: `0.3` in a CSV cell is `0.3`, and
+`Mass:4.0386641E-03` in a parameter file is `4.0386641E-03`, neither
+reformatted nor rewritten the way Python writes a float. Say how such a
+number is written with a `format` beside the value (*Mappings* below),
+`format: auto` included. Until 2026-12-07 the default was `7.4f` and it
+reached every float of every table as well, which wrote `0.3` as `` 0.3000``
+and that mass as `` 0.0040``; `floatformat: '7.4f'` brings that spec back for
+the document's own floats.
 
 **Why the defaults are ISO 8601.** A document that says nothing about formats
 renders `2026-08-23` and `2026-08-23 14:05:09` — the same in every process,
@@ -272,7 +286,7 @@ A fill's value is either a **scalar** or a **mapping with one source key**.
 
 ```yaml
 - head: Serving              # the string
-- report:version: 1.0        # the float, written with floatformat
+- report:version: 1.0        # the float; `1` with the default `.6g`
 - value:count: 42            # the int
 - rf2: ''                    # the empty string
 ```
@@ -294,12 +308,37 @@ Exactly **one source key**, its companions, and any number of modifiers:
 
 | Source key | Meaning | Companions |
 |---|---|---|
-| `file` | a file under `datadir` | — |
-| `parfile` | one parameter from a `name:value` file | `parameter` (required) |
+| `file` | a file under `datadir` | `format` (a number format; a table only) |
+| `parfile` | one parameter from a `name:value` file | `parameter` (required), `format` |
 | `text` | an explicit string | — |
 | `date` | a date or time | `format` (a strftime pattern) |
 | `numbering` | a counter | `format` (required), `start` |
 | `from` | a value read out of the table itself, e.g. `row1` | — |
+
+**`format` means one thing wherever it stands**: how *this* value is written,
+in place of the setting that would otherwise decide it. A strftime pattern
+beside a `date`, a `%`-pattern beside a `numbering`, and a Python number
+format — `'5.2f'`, `'.3e'`, `'.4g'`, `'.1%'` — beside a `parfile` or the
+`file` of a table, which is the only thing that formats a number a file
+holds: without it the number stands as the file wrote it. It is checked where
+it is written, so a spec Python cannot use is an error on that line instead
+of a `ValueError` from the middle of the render. Quote it: an unquoted `7.4`
+is a number to YAML, where `7.4f` is already text.
+
+**`format: auto` has the spec chosen from the numbers themselves.** The
+decimals are the most any one number needs to come out as it was written,
+capped at six places: a mass written `4.0386641E-03` comes out `0.004039`,
+and `0.3` stays `0.3`. A table decides **per column**, the columns of a
+result table being different quantities, and that is what `auto` is for: a
+column written the one way lines up, where without it every cell stands
+exactly as the file wrote it. A run of whole numbers stays whole; and where
+the cap
+would cut a number to fewer than two significant digits — `1.2e-06` would
+be `0.000001`, which no longer says *which* millionth — the whole run goes
+to e-notation instead. One spec per column costs trailing zeros on the
+shorter cells: a column holding `4.0386641E-03` beside `1.5` writes the
+second `1.500000`, which is what makes the column line up. Where that is not
+wanted, the explicit spec is.
 
 **What the namespace of the address says, the source key does not repeat.** A
 `file:` under `image:` is an image, under `text:` a text file, under `table:` a
@@ -427,6 +466,65 @@ A `description` is written wherever the template's table has a
 `<table:default:description/>` child tag; `{from: row1}` takes it from the
 first row of the CSV instead.
 
+**A cell says what the CSV said.** `0.3` is `0.3`, `4.0386641E-03` keeps
+those digits, a cell that reads as a whole number stays one, and a cell that
+is no number keeps its text. `floatformat` does not reach a table at all:
+until 2026-12-07 it did, and its `7.4f` default wrote `0.3` as `` 0.3000`` in
+every table that said nothing.
+
+`format` says how this table's numbers are written:
+`{file: results.csv, format: '.3f'}`. `format: auto` gives **each column**
+its own spec, read off the numbers standing in that column (*Mappings*
+above), which is usually what a result table wants: a mass, a count and a
+share do not share a format, and one spec down a column is what makes it
+line up.
+
+A table grows to its data: rows and columns are added when the CSV holds more
+than the template's table, and each one is a copy of the row or column of the
+template that plays its part, so that a table longer than its sample looks
+like the sample and not like a bare new row. The words themselves land in the
+runs the template put there, which is what keeps a cell's alignment, font,
+size and colour the template's own.
+
+Which part a row or column plays is what the template says in **Table
+Design** (*Table Style Options*), the six boxes every table carries:
+
+| Ticked | Says |
+|---|---|
+| Header Row | the sample's first row is the header |
+| Total Row | its last row is the total, and has to land last |
+| Banded Rows | the rows between them alternate between two |
+| First Column | the sample's first column is its own |
+| Last Column | its last column is its own |
+| Banded Columns | the columns between them alternate between two |
+
+Nothing is read off the sample's size: four rows with no Total Row ticked are
+four body rows, not three and a total.
+
+A table never shrinks, so a template table larger than the CSV keeps every
+row and column it draws, and the cells the data does not reach are left
+empty, with the formatting the template gives them. **Total Row** says the
+opposite, because a total cannot sit in an empty row below the data: a sample
+with one comes out exactly as long as the data, and **Last Column** does the
+same for the width. Every other row and column the template drew keeps
+itself, cells and all, since a template is as often a fixed layout — a
+form, a table whose empty cells are part of its design — as a format
+sample.
+
+**A PowerPoint table template** is not filled where it stands: the table is
+built beside the template and is exactly the size of the data, so there are
+no surplus cells there to keep — none of the template's cells are in the
+result to begin with, every one of them being a copy. What comes over with
+them is the template's own table style and its Table Style Options, instead
+of PowerPoint's default *Medium Style 2 — Accent 1*, and its column
+proportions, scaled to the width the template asks for: a first column twice
+as wide as the others stays twice as wide. A table *on a slide* — a table
+shape with a tag in it — is filled where it stands, as Word's are.
+
+A copied cell cannot keep a merge: the row it joins has the grid's own
+cells, so `gridSpan` and the rest are dropped where a row or column is
+copied. A row or column the template keeps keeps its merges with it.
+
 ### Pictures
 
 ```yaml
@@ -445,7 +543,48 @@ marker.
 ```
 
 PowerPoint only. The poster image is mandatory — the video's size is taken
-from it, because the video file itself is never opened.
+from it, because the video file itself is never opened. A video whose poster
+is missing or not named is reported and left out: one `ERROR:` line names the
+video, the tag and the reason, that reason stands where the video would have
+been, as it does for a video file that is not there, and the run continues.
+
+**Playback.** Seven options say how the video behaves in a slide show, each
+of them an entry of PowerPoint's own Playback panel:
+
+| Option | PowerPoint | What it does |
+|---|---|---|
+| `loop` | Loop until Stopped | plays again until the slide is left |
+| `autoplay` | Start: Automatically | starts with the slide instead of on a click |
+| `mute` | Mute | plays silently |
+| `hide` | Hide While Not Playing | nothing stands there until it plays |
+| `fullscreen` | Play Full Screen | plays filling the screen |
+| `volume` | Volume | 0 to 100 |
+| `trimstart`, `trimend` | Trim Video | seconds cut off the front and off the end |
+
+The five flags are `yes` or `no` (`on`/`off`/`1`/`0` read the same way;
+`true`/`false` are refused as values throughout this format), the other three
+numbers. Each of the seven may also be written the way any modifier may —
+out of a text file or out of a parameter file, `loop: {file: switch.txt}` or
+`volume: {parfile: run.nv, parameter: Volume}` — so a deck can take how its
+videos play from the same run that produced its figures.
+
+The look belongs to the template, so the tag carries what every video
+of that blueprint does — `<video:generic autoplay loop volume=30/>`,
+see [tags.md](./tags.md) — and a modifier of the same name in the report
+document overrides it for one video:
+
+```yaml
+- video:generic: {file: harmonic.mp4, image:poster: {file: harmonic.jpg}, loop: no, trimstart: 1.5}
+```
+
+What neither names is the default: a click starts the video, it plays once,
+inside the slide, and at 80 percent — the volume python-pptx writes into every
+movie it places, which is what PowerPoint's Playback panel then shows. A flag
+that is neither yes nor no is named in a `WARNING:` line and ignored, and so
+is a number that cannot be read — a file that is not there, a parameter
+nothing holds; a volume outside 0 to 100 is named and taken as the nearest
+end. The video file itself is never opened, here as everywhere, so nothing
+knows how long it is: a trim that overshoots is PowerPoint's business.
 
 ### Parameter files
 
@@ -458,6 +597,35 @@ separator). Lookup keys are lowercased and stripped of spaces on both sides,
 so `Wall Clock Time` and `wallclocktime` are the same key. A missing
 parameter or file puts a message into the document instead of stopping the
 run.
+
+**How a value is read.** The file is read once and every value in it is
+given a type, in this order:
+
+- under a key that starts or ends with `title`, `name`, `createdfrom`,
+  `revision` or `description` it stays the text it is — `Revision:1.01` is
+  `1.01`, `Model Name:007` is `007`;
+- a value of exactly 9, 10 or 13 digits is a Unix timestamp (13 digits being
+  milliseconds) and is written with `datetimeformat`. That is how `Created`
+  and `Modified` arrive from a platform — and it takes a count or a serial
+  number of that length as well: `Count:123456789` comes out as a date in
+  1973. Give such a value a unit or a separator if it is not a time;
+- anything else that reads as a number is one, and is written as the file
+  wrote it: `Mass:4.0386641E-03` is `4.0386641E-03`. Until 2026-12-07 it was
+  written the way Python writes a float, `0.0040386641` — eleven digits of
+  a measurement nobody asked that precision of. `floatformat` is deliberately
+  not applied to a parameter: one file carries a mass, a count and a
+  wall-clock time, which no single spec suits. Write a `format` beside the
+  parameter to say how this one is written:
+  `{parfile: job.nv, parameter: Mass, format: '.3e'}` gives `4.039e-03`, and
+  `format: auto` gives `0.004039` — the number as written, cut to six
+  places — which is the answer where a report wants no exponent in its
+  prose. A parameter that reads as text is left alone whatever the format
+  says;
+- everything else is text.
+
+A key that starts with `Number of` reads as an integer and one that starts
+with `Wall Clock Time` as a float, where the value is one (`12` is then
+written `12.0`); `n/a` or `10 s` under such a key is text like any other.
 
 ### Date and time
 
@@ -508,8 +676,9 @@ the first value. Numbering is only partially wired into the back ends.
 
 Every key of a value mapping that is neither the source key nor one of its
 companions is a **modifier** — `description`, `width`, `height`, `scale`,
-`top`, `left`, `bottom`, `right`, `image:poster`, and free-form ones the
-template's child tags name. A modifier's value takes the same forms as a main
+`top`, `left`, `bottom`, `right`, `image:poster`, the video playback
+options (*Videos* above), and free-form ones the template's child tags
+name. A modifier's value takes the same forms as a main
 value (`description: {from: row1}`), but no modifiers of its own.
 
 **Lengths** — `width`, `height`, `top`, `left`, `bottom`, `right` — need a
@@ -519,7 +688,9 @@ something implied. A unit suffix on any other value is just text.
 **What a modifier carries.** A modifier whose name is a namespace of its own
 — `image:poster`, `table:x`, `color` — carries a value of that kind. Every
 other modifier carries **words**: `description: {file: caption.txt}` writes
-what the file says, and so does a placeholder in a text block.
+what the file says, `description: {parfile: model.nv, parameter: Solver}`
+the parameter, and so does a placeholder in a text block. A file that is not
+there is named where the words would have stood.
 
 ## Quoting
 

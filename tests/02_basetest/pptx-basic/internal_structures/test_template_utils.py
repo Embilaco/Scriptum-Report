@@ -19,6 +19,7 @@ from pptx.util import Cm
 from Scriptum._pptx.template_utils import (
     BoundingBox,
     compute_template_bounds,
+    float_from_actions,
     length_from_actions,
     resolve_template_box,
     scale_dimension,
@@ -109,3 +110,46 @@ def test_mode_available_fills_the_marker_instead():
                                     default_width='available',
                                     default_height='available')
     assert (resolved.width, resolved.height) == (Cm(10), Cm(5))
+
+
+# ------------------------------------------------- float_from_actions
+
+def said(words):
+    """A modifier whose number is in its words, as a file-backed one is.
+
+    ``Value.words()`` is what every consumer of a modifier asks: ``str()``
+    is ``''`` for a file-backed value by design, and the object behind one
+    carries neither a scalar ``value`` nor ``__float__``. The value types
+    themselves are pinned in ``02_basetest/values``; what is fixed here is
+    that this reader asks.
+    """
+    return SimpleNamespace(object=SimpleNamespace(), words=lambda: words)
+
+
+def test_a_number_is_the_value_objects_own_scalar():
+    action = SimpleNamespace(object=SimpleNamespace(value=1.5))
+
+    assert float_from_actions({'scale': action}, 'scale') == 1.5
+
+
+@pytest.mark.parametrize('words, want', [
+    ('30', 30.0),
+    (' 1.5\n', 1.5),             # as a text file hands over a line
+    ('40', 40.0),                      # a parameter file, typed int by the reader
+])
+def test_a_number_otherwise_comes_from_what_the_value_says(words, want):
+    assert float_from_actions({'volume': said(words)}, 'volume') == want
+
+
+@pytest.mark.parametrize('words', ["file 'volume.txt' not found",
+                                   "Not found: 'Volume'", '', 'loud'])
+def test_words_that_are_not_a_number_are_not_a_number(words):
+    """What a missing file or an absent parameter says, and plain prose.
+
+    ``None`` is what the callers name in a WARNING and go on from.
+    """
+    assert float_from_actions({'volume': said(words)}, 'volume') is None
+
+
+def test_an_action_nobody_wrote_is_no_number():
+    assert float_from_actions({}, 'volume') is None

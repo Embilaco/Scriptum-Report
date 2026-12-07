@@ -6,6 +6,8 @@
 
 import csv, types
 
+from .number_format import as_text, auto_spec, is_auto
+
 class TableValue:
     """always use this class to open the table and provide its content
 
@@ -21,7 +23,12 @@ class TableValue:
 
         self.subtype = 'table'
         self.separator = settings.csvseparator
-        self.floatformat = settings.floatformat
+        # No default: a cell says what its file wrote unless a `format`
+        # beside the file says how this table's numbers are written. The
+        # `floatformat` setting used to land here, which is how every
+        # table that said nothing wrote 0.3 as ' 0.3000' and a mass of
+        # 4.0386641E-03 as ' 0.0040'.
+        self.floatformat = None
         self.filename = filename
         self.exists = exists
         #self.data = []
@@ -117,8 +124,11 @@ class CSVTable:
                             del data[i]
                         except:
                             desc = f'cannot extract description from {v}'
-                elif v.type == 'str':
-                    desc = str(v)
+                else:
+                    # whatever else carries words: a literal, a text file,
+                    # a parameter, a date. Only a literal was read here, and
+                    # every other caption was written as nothing.
+                    desc = v.words()
                 actions['description'] = desc
             self.rows = len(data)
             self.cols = max([ len(r) for r in data ])
@@ -130,26 +140,69 @@ class CSVTable:
                 if len(r) < self.cols:
                     r += [''] * (self.cols - len(r))
 
-            fformat = (f"{{:{obj.floatformat}}}").format
-            newdata = []
+            # Typed first, written after. `auto` chooses a column's spec
+            # from that column, so no cell of it can be written before every
+            # cell has been read -- which is also why this is the one place a
+            # format is applied to more than one number at a time.
+            typed = []
             for r in data:
                 row = []
                 for v in r:
                     if v == '':
                         # an empty cell reads as a blank so the fill really
                         # overwrites the template's cell
-                        v = ' '
-                    else:
-                        try:
-                            v = int(v)
-                        except:
-                            try:
-                                v = fformat(float(v))
-                            except:
-                                pass
-                    row += [v]
-                newdata += [row]
-            self.data = newdata
+                        row += [' ']
+                        continue
+                    try:
+                        row += [int(v)]
+                        continue
+                    except (TypeError, ValueError):
+                        pass
+                    try:
+                        row += [float(v)]
+                    except (TypeError, ValueError):
+                        row += [v]          # no number at all; it stays text
+                typed += [row]
+
+            specs = _columnSpecs(typed, self.cols, obj.floatformat)
+            self.data = [
+                [_cellText(v, src[i], specs[i])
+                 for i, v in enumerate(row)]
+                for row, src in zip(typed, data)
+            ]
             if desc:
                 self.caption = desc
             
+
+
+def _cellText(value, written, spec):
+    """What one cell says: the number formatted, or the file's own text.
+
+    A cell that is no float is what the reader made of it -- an int, text,
+    or the blank an empty cell reads as. A float is written with the
+    column's spec where the document asked for one, and otherwise exactly
+    as the file wrote it: 4.0386641E-03 stays those digits, where the
+    `floatformat` default made it ' 0.0040' and str(float) would make it
+    0.0040386641.
+    """
+    if not isinstance(value, float):
+        return value
+    if spec:
+        return as_text(value, spec)
+    return written
+
+
+def _columnSpecs(rows, cols, spec):
+    """One format spec per column.
+
+    The document's own spec for every column, unless it says ``auto`` -- then
+    each column answers for itself, from the numbers standing in it. Per
+    column and not per table, because the columns of a result table are
+    different quantities: a mass, a count, a percentage. An int is left alone
+    here as everywhere, so only the floats of a column decide its spec.
+    """
+    if not is_auto(spec):
+        return [spec] * cols
+    return [auto_spec([row[i] for row in rows
+                       if i < len(row) and isinstance(row[i], float)])
+            for i in range(cols)]

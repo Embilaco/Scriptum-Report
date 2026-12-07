@@ -348,6 +348,54 @@ def test_a_date_format_setting_strftime_rejects_is_refused():
     assert 'is not a strftime pattern' in diagnostics.report()
 
 
+def test_a_document_that_says_nothing_writes_six_significant_digits():
+    """`.6g` since 2026-12-07, in place of `7.4f`.
+
+    That spec carried a width and four decimals, so every float the
+    document wrote came out with a leading space -- `1.5` as ` 1.5000` --
+    and anything smaller than its last decimal as ` 0.0000`. The setting
+    also reaches less than it did: a CSV cell and a parameter keep the
+    text their file wrote, so it says only how a float the document
+    itself carries is written.
+    """
+    header, diagnostics = read(MINIMAL)
+
+    assert not diagnostics, diagnostics.report()
+    assert header.settings.floatformat == '.6g'
+
+
+def test_a_float_format_setting_is_a_python_format_spec():
+    header, diagnostics = read(MINIMAL + "  floatformat: '.4g'\n")
+
+    assert not diagnostics, diagnostics.report()
+    assert header.settings.floatformat == '.4g'
+
+
+def test_a_float_format_setting_may_be_auto():
+    """Then every float the document writes keeps the precision it was
+    written with, rather than one shape imposed on all of them -- and the
+    word is normalised, so a value class tests for one spelling."""
+    header, diagnostics = read(MINIMAL + "  floatformat: AUTO\n")
+
+    assert not diagnostics, diagnostics.report()
+    assert header.settings.floatformat == 'auto'
+
+
+@pytest.mark.parametrize('written, says', [
+    ("'q'", 'is not a number format'),
+    ("''", 'is empty'),
+    ('7.4', 'must be text'),
+])
+def test_a_float_format_setting_that_cannot_format_is_refused(written, says):
+    """It reaches every float the document writes. Read as plain text, the
+    spec surfaced as a ValueError from the middle of a render -- or, in a
+    table cell, was swallowed by a bare except and left the cell its raw
+    text: two routes, two behaviours, neither of them a message."""
+    _, diagnostics = read(MINIMAL + '  floatformat: ' + written + '\n')
+
+    assert says in diagnostics.report()
+
+
 @pytest.mark.parametrize('written', ['{a: 1}', '[1, 2]'])
 def test_a_setting_must_be_a_single_value(written):
     _, diagnostics = read(MINIMAL + f'  documenttitle: {written}\n')

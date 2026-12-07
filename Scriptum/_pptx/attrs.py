@@ -73,86 +73,44 @@ class TableAttrs:
         self.last_col = table.last_col # last col different to content
         self.last_row = table.last_row # total row different to content
 
-        # if not self.first_row: # no header
-        #     _header_row = _odd_row = []
-        # else:
-        #     _header_row = []
-        #     _odd_row = []
-        # _total_row = [] if self.last_row else None
-        # _even_row = []
+        # The role table: four row roles (header, odd, even, total) times
+        # four column roles (first, odd, even, last), each holding the sample
+        # cell that plays it. setAttrs below reads it by those indices.
+        #
+        # A template rarely has four rows and four columns to offer, so a
+        # role falls back on the nearest sample before it: an even row looks
+        # like an odd one, the second column stands in for the third. The
+        # total row and the last column have no stand-in -- without a fourth
+        # row there IS no distinct total row to copy, and setAttrs then
+        # treats the last row as a body row, which is what the template says.
+        # Before, this was two branches, for rows and cols both < 3 and both
+        # >= 3, and a 2xN, Nx2 or 1xN template -- a header and one sample row,
+        # the most ordinary template there is -- fell through both and left
+        # the role table empty, for a KeyError in setAttrs.
+        rows = len(table.rows)
+        cols = len(table.columns)
 
-        self.tableDesign = { }
-            #'header_row': _header_row, # first, even, odd, last
-        #                         'total_row':  _total_row, # first, even, odd, last
-        #                         'even_row':   _even_row, # first, even, odd, last
-        #                         'odd_row':    _odd_row, # first, even, odd, last
-        #                     }
-        
-        # we could do that very complex but unreadable
-        # thus we have
-        # OPTION 1: just a small table
-        if len(table.rows) < 3 and len(table.columns) < 3:
-            attrs00 = CellAttrs(table.cell(0,0), skipColors)
-            try:
-                attrs01 = CellAttrs(table.cell(0,1), skipColors)
-            except:
-                attrs01 = attrs00
-            try:
-                attrs10 = CellAttrs(table.cell(1,0), skipColors)
-            except:
-                attrs10 = attrs00
-            try:
-                attrs11 = CellAttrs(table.cell(1,1), skipColors)
-            except:
-                attrs11 = attrs01
+        def sample(row_role, col_role):
+            """the sample cell for a role pair, or None if there is none"""
+            row = row_role if row_role < 3 else (3 if rows > 3 else None)
+            col = col_role if col_role < 3 else (3 if cols > 3 else None)
+            if row is None or col is None:
+                return None
+            return CellAttrs(table.cell(min(row, rows - 1),
+                                        min(col, cols - 1)), skipColors)
 
-            # in this case we do ignore all last rows and total colums or odd/even options
-            self.tableDesign['header_row'] =  [attrs00, attrs01, attrs01, attrs01]
-            self.tableDesign['odd_row'] =     [attrs10, attrs11, attrs11, attrs11]
-            self.tableDesign['even_row'] =    [attrs10, attrs11, attrs11, attrs11]
-            self.tableDesign['total_row'] =   [attrs10, attrs11, attrs11, attrs11]
-            if not quiet:
-                print('NOTE: the size of the table template is too small, not much formating extracted!')
+        self.tableDesign = {
+            # per row role: first column, odd columns, even columns, last
+            'header_row': [sample(0, j) for j in range(4)],
+            'odd_row':    [sample(1, j) for j in range(4)],
+            'even_row':   [sample(2, j) for j in range(4)],
+            'total_row':  [sample(3, j) for j in range(4)],
+        }
 
-        if len(table.rows) >= 3 and len(table.columns) >=3 :
-            
-            attrs00 = CellAttrs(table.cell(0,0), skipColors)
-            attrs01 = CellAttrs(table.cell(0,1), skipColors)
-            attrs02 = CellAttrs(table.cell(0,2), skipColors)
-            attrs10 = CellAttrs(table.cell(1,0), skipColors)
-            attrs11 = CellAttrs(table.cell(1,1), skipColors)
-            attrs12 = CellAttrs(table.cell(1,2), skipColors)
-            attrs20 = CellAttrs(table.cell(2,0), skipColors)
-            attrs21 = CellAttrs(table.cell(2,1), skipColors)
-            attrs22 = CellAttrs(table.cell(2,2), skipColors)
+        if rows < 3 and cols < 3 and not quiet:
+            print('NOTE: the size of the table template is too small, not much formating extracted!')
 
-            try:
-                attrs03 = CellAttrs(table.cell(0,3), skipColors)
-                attrs13 = CellAttrs(table.cell(1,3), skipColors)
-                attrs23 = CellAttrs(table.cell(2,3), skipColors)
-            except:
-                # we do ignore last cols
-                attrs03 = attrs13 = attrs23 = None 
-
-            try:
-                attrs30 = CellAttrs(table.cell(3,0), skipColors)
-                attrs31 = CellAttrs(table.cell(3,1), skipColors)
-                attrs32 = CellAttrs(table.cell(3,2), skipColors)
-            except:
-                # we do ignore total row
-                attrs30 = attrs31 = attrs32 = None 
-
-            if attrs30 and attrs03:
-                attrs33 = CellAttrs(table.cell(3,3), skipColors)
-            else:
-                attrs33 = None
-
-            self.tableDesign['header_row'] =  [attrs00, attrs01, attrs02, attrs03]
-            self.tableDesign['odd_row'] =     [attrs10, attrs11, attrs12, attrs13]
-            self.tableDesign['even_row'] =    [attrs20, attrs21, attrs22, attrs23]
-            self.tableDesign['total_row'] =   [attrs30, attrs31, attrs32, attrs33]
-
-        if (len(table.rows) > 4 or len(table.columns) > 4) and not quiet :
+        if (rows > 4 or cols > 4) and not quiet:
             print('NOTE: the size of the table template is bigger than required, not all formating used!')
 
     def setAttrs(self, newtable: Any) -> None:
@@ -163,6 +121,17 @@ class TableAttrs:
                 
             except:
                 pass
+
+        # the six Table Style Options as the template was drawn with them:
+        # a new table starts on python-pptx's own defaults (header row and
+        # banded rows on, the rest off), so a template with 'Header Row'
+        # unticked used to get a styled header all the same
+        newtable.first_row = self.first_row
+        newtable.last_row = self.last_row
+        newtable.first_col = self.first_col
+        newtable.last_col = self.last_col
+        newtable.horz_banding = self.horz_banding
+        newtable.vert_banding = self.vert_banding
 
         last_row = len(newtable.rows)-1
         last_col = len(newtable.columns)-1
@@ -258,7 +227,7 @@ class FontAttrs:
             self.font_bold = r0.font.bold
             self.font_underline = r0.font.underline
             self.font_name = r0.font.name
-            self.font_color = r0.font.color
+            self.font_color = colorOf(r0)
             #print('GETF',self.font_name, p0.font.bold, p0.text)
         else:
             self.alignment = None
@@ -302,6 +271,25 @@ class FontAttrs:
                 pass
         #print('APPLYFONT',p0.font.bold, p0.font.underline, p0.font.size, p0.font.name)
         
+
+def colorOf(run: Any) -> Any:
+    """the run's colour, read without writing one
+
+    `font.color` is a mutating read: python-pptx answers it with
+    `fill.solid()` first, which puts an empty `<a:solidFill/>` into the
+    run's `a:rPr` where there was no fill at all. An empty solidFill is
+    invalid -- it has to carry a colour -- and the shape being read here is
+    the *template*, so reading it broke what was read: PowerPoint drops a
+    table whose cells carry one, which is what role-cell cloning made
+    visible by copying those cells into the result.
+
+    So the fill is looked for first, and a run that has none keeps none.
+    """
+    properties = run._r.find(qn('a:rPr'))
+    if properties is None or properties.find(qn('a:solidFill')) is None:
+        return None
+    return run.font.color
+
 
 def getColorFromSolidFill(solidFill: Any) -> Tuple[str, Any]:
     """

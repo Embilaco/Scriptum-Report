@@ -3,7 +3,14 @@ This is a python application using python-pptx and python-docx to create documen
 
 ## Build and Test Instructions
 - Install for development: `python -m pip install -e ".[dev]"` — brings the runtime dependencies (python-docx, python-pptx, Pillow, PyYAML) plus pytest, pywin32 and python-dateutil.
-- Tests are in folder tests; run them from there with every venv the worktree carries: `cd tests`, then `../.venv3XX/Scripts/python.exe -m pytest -q`. Green means all of them.
+- Tests are in folder tests; run them from there: `cd tests`, then
+  `../.venv314/Scripts/python.exe -m pytest -q`, and the same suite in WSL
+  (`python3 -m pytest -q`, from the worktree's `tests` under `/mnt`). Those two
+  are the gate before a commit (decided 2026-12-06): the Windows venv of the
+  current Python, and one Linux run. `.venv310` stays in the worktree as an
+  option and is run on demand — before a release, or when something smells
+  version-dependent — not on every change; CI covers both interpreters on a
+  version tag, which is where a second Python belongs.
 - Instructions for tests in tests/AGENTS.md
 - Instructions for virtual envs and Python version changes in tests/Instructions.md
 - Folder Scriptum contains the package (see Scriptum/AGENTS.md), docs the format documentation, scripts the shipped helpers (docs/tools.md).

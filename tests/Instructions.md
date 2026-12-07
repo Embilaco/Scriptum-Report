@@ -43,8 +43,10 @@ pywin32 needs no post-install step — the test suite is the proof.
 2. **Packages** — compare `pip freeze` with the previous venv's list; everything
    except `pip` itself should match.
 3. **Suite** — `cd tests`, then `..\.venv3XX\Scripts\python.exe -m pytest -q`,
-   for every venv the worktree has. Green on 2026-08-24: 575 passed, on both
-   3.10.5 and 3.14.7.
+   for the venv just built — including one the worktree keeps only as an
+   option, since a venv that is never run is not known to work. Green on
+   2026-08-24: 575 passed, on both 3.10.5 and 3.14.7. This is not the everyday
+   gate: that is `.venv314` and WSL (decided 2026-12-06, AGENTS.md).
 
 ## Removing the old venv
 

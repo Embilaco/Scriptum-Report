@@ -135,8 +135,16 @@ def genericFill(
 
     elif value.type == 'parfile':
         value.load()
+        if not value.object.exists:
+            print(f'WARNING: {value.object.missing()} -- said where the '
+                  f'value stood')
+        # the reader types what it reads -- a count is an int, a mass a
+        # float -- and a shape takes text only: python-pptx splits what it
+        # is given on newlines, so a number ended the run. Word's fill and
+        # the marker route have always written str() of it.
+        text = str(value.content)
         for element in iterable:
-            found = element.replaceTagInAll(target,value.content)
+            found = element.replaceTagInAll(target,text)
             paintRun(found, actions)
             if found and onlyOne:
                 break

@@ -7,6 +7,7 @@ from ...rdf.values import ImageValue
 from ...tag import Tag
 from ..base import PptElement
 from ..units import units
+from .playback import applyPlayback, playbackFrom
 
 
 class PptImageElement(PptElement):
@@ -37,19 +38,31 @@ class PptImageElement(PptElement):
         actions = task.actions
         if value.type == "file" and value.object.exists:
             posterimage = actions.get("image:poster") or actions.get("image")
+            problem = posterProblem(posterimage)
+            if problem:
+                # python-pptx places a movie behind a poster frame, so there
+                # is nothing to place without one -- say so and carry on
+                print(f"ERROR: video {value.object.filename!r} at "
+                      f"{tag.puretag} {problem} -- not placed")
+                self.leaveAMissingNote(
+                    tag, f"video {value.object.filename!r} {problem}"
+                )
+                return
 
             tag.args["shape"] = True
 
             width, height, top, left = getSizeFrom(tag=tag, image=posterimage.object, shape=self, units=units)
             slide = self.thing._parent._parent
-            slide.shapes.add_movie(
+            movie = slide.shapes.add_movie(
                 movie_file=value.content,
+                mime_type=value.object.mime_type,
                 poster_frame_image=posterimage.object.filename,
                 top=top,
                 left=left,
                 width=width,
                 height=height,
             )
+            applyPlayback(slide, movie, playbackFrom(tag, actions))
             delete_shape(self.thing)
         else:
             self.leaveAMissingNote(tag, str(value.object))
@@ -60,6 +73,24 @@ class PptImageElement(PptElement):
         shape = self.thing
         shape.text = note
         tag.burn()
+
+
+def posterProblem(posterimage: Optional[Any]) -> Optional[str]:
+    """Why a video's poster image cannot be used, or None when it can.
+
+    python-pptx needs a poster frame for every movie, so a video without a
+    usable one cannot be placed at all -- the poster is mandatory
+    (docs/rdf.md, *Videos*).  The answer is the end of a sentence, so that
+    both video paths name the same reason at the tag and leave the same
+    note in the shape.
+    """
+    if posterimage is None:
+        return "has no poster image (image:poster)"
+    poster = getattr(posterimage, "object", None)
+    if not getattr(poster, "exists", False):
+        name = getattr(poster, "filename", poster)
+        return f"names a poster image {name!r} that does not exist"
+    return None
 
 
 def getSizeFrom(

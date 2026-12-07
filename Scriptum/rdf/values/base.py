@@ -68,6 +68,32 @@ class Value:
             self.content = str(self)
         return self.content
 
+    def words(self) -> str:
+        """What this value says where *words* are wanted.
+
+        A modifier that names no value class of its own carries words -- the
+        ``description`` of a picture or a table, a placeholder of a text
+        block (docs/rdf.md, *What a modifier carries*) -- and ``str()``
+        cannot be asked for them: it is ``''`` for every file-backed value,
+        on purpose, so that a filename never leaks into a document. A caption
+        read from a text file or from a parameter file therefore went blank
+        wherever a consumer wrote ``str(modifier)``.
+
+        A text file says its content and a parameter file its parameter --
+        typed as the reader left it, so written through ``str()``; either
+        one that is not there says so, as a fill does. A value that is
+        placed rather than written -- a picture, a table, a colour -- has no
+        words and says nothing.
+        """
+        if self.tostring:
+            return str(self)
+        if self.type == 'parfile' or (self.type == 'file'
+                                      and self.subtype == 'text'):
+            if not self.object.exists:
+                return f'file {self.object.filename!r} not found'
+            return str(self.load())
+        return ''
+
     def __repr__(self) -> str:
         return f'{self.type} {self.object!r}'
 

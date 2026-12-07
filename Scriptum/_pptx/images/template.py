@@ -1,6 +1,7 @@
 """Image template handling."""
 
 from copy import deepcopy
+from typing import Any
 
 from ..paragraphs import PptTextElement
 from ..units import units
@@ -13,6 +14,8 @@ from ..template_utils import (
 
 from ...tag.tag import getReTag, createTag
 from ...element.base import replaceTextInRuns
+from .element import posterProblem
+from .playback import applyPlayback, playbackFrom
 
 debug = False
 
@@ -61,6 +64,22 @@ class ImageTemplate:
                 print(
                     f"new relative position for element ({i}): {element.attrs.top} {element.attrs.left}"
                 )
+
+    def imageTag(self) -> Any:
+        """the tag the template's picture carries
+
+        It is the template's address, and where its own arguments stand --
+        <video:generic loop autoplay/> -- which the fill may override.
+        """
+        for element in self.elements:
+            if element.type == "image" and element.tags:
+                return element.tags[0]
+        return None
+
+    def tagAddress(self) -> str:
+        """the tag this template is addressed by, for a message"""
+        tag = self.imageTag()
+        return tag.puretag if tag is not None else "an image template"
 
     def copyAndFill(self, slide, baseshape, value, actions) -> None:
         """do the full copy and fill operation
@@ -139,7 +158,9 @@ class ImageTemplate:
                     newtag = createTag(copiedtags[0].child)
                     #print('AAA', actions, newtag, copiedtags[0].child)
                     if copiedtags[0].child in actions and not warning:
-                        replacestring = str(actions[copiedtags[0].child])
+                        # words(), not str(): a caption read from a file
+                        # or a parameter file is '' to str()
+                        replacestring = actions[copiedtags[0].child].words()
                     else:
                         replacestring = newtag.rawtag
                     replaceTextInRuns(
@@ -210,8 +231,17 @@ class AnimationTemplate(ImageTemplate):
             # need to define the fail action
             warning = f"non existing video file {value.object.filename!r}"
         else:
-            warning = False
             posterimage = actions.get("image:poster") or actions.get("image")
+            problem = posterProblem(posterimage)
+            if problem:
+                # no poster frame, no movie: report it at the tag and leave
+                # the note where the video would have stood, the way a
+                # missing video file does
+                print(f"ERROR: video {value.object.filename!r} at "
+                      f"{self.tagAddress()} {problem} -- not placed")
+                warning = f"video {value.object.filename!r} {problem}"
+            else:
+                warning = False
             #print('PO',actions, type(posterimage))
 
         for element in self.elements:
@@ -233,14 +263,17 @@ class AnimationTemplate(ImageTemplate):
                         posterimage.object, element_width, element_height
                         )
                     #print('N', img_width, img_height)
-                    slide.shapes.add_movie(
+                    movie = slide.shapes.add_movie(
                         movie_file=value.content,
+                        mime_type=value.object.mime_type,
                         poster_frame_image=posterimage.object.filename,
                         top=element_top,
                         left=element_left,
                         width=img_width,
                         height=img_height,
                         )
+                    applyPlayback(slide, movie,
+                                  playbackFrom(self.imageTag(), actions))
                 else:
                     # a pure warning on top?
                     shape = slide.shapes.add_textbox(
@@ -262,7 +295,9 @@ class AnimationTemplate(ImageTemplate):
                     newtag = createTag(copiedtags[0].child)
                     #print('AAA', actions, newtag, copiedtags[0].child)
                     if copiedtags[0].child in actions and not warning:
-                        replacestring = str(actions[copiedtags[0].child])
+                        # words(), not str(): a caption read from a file
+                        # or a parameter file is '' to str()
+                        replacestring = actions[copiedtags[0].child].words()
                     else:
                         replacestring = newtag.rawtag
                     replaceTextInRuns(

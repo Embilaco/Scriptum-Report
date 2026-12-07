@@ -13,6 +13,7 @@ from ..base import DocElement
 from ..paragraphs import DocParagraphElement
 from ..structure import StructuredElement
 from ..template import copy_paragraph_before, copy_table_before
+from .roles import sizeByRole, styleOptions
 
 class DocTableElement(DocElement, TableElement):
     """tables only 
@@ -52,6 +53,17 @@ class DocTableElement(DocElement, TableElement):
     def delete(self):
         """Remove the table from the document; a no-op once detached."""
         delete_table(self.thing)
+
+    #
+    # the template's own look, for a fill that keeps it
+    #
+    def styleOptions(self):
+        """what the author ticked in Table Design, from w:tblLook"""
+        return styleOptions(self.thing.table)
+
+    def sizeTable(self, size, rowRoles, colRoles) -> None:
+        """grow, shrink or keep the table, by role -- see tables/roles.py"""
+        sizeByRole(self.thing.table, size, rowRoles, colRoles)
 
     #
     # replace tags

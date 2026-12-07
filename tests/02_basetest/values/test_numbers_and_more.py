@@ -88,5 +88,46 @@ def test_number_formats(monkeypatch: MonkeyPatch, tmp_path: Path):
 
     assert contents == {
         'value:count': ('int', '42'),
-        'mypi:pi': ('float', ' 3.1410'),   # 7.4f
+        'mypi:pi': ('float', '3.141'),     # .6g, the default
+    }
+
+
+def test_a_float_literal_can_have_its_format_chosen_for_it(
+        monkeypatch: MonkeyPatch, tmp_path: Path):
+    """``floatformat: auto`` writes a float the way the document wrote it.
+
+    The setting takes the word too, so a report can have the precision of
+    its own numbers kept without a `format` on every value: `3.141` is
+    `3.141` where `7.4f` makes it ` 3.1410`, and a number too small for six
+    places goes to e-notation rather than coming out as zero.
+    """
+    base = tmp_path / "testAutoFloats.yaml"
+    base.write_text("\n".join([
+        "_scriptum_:",
+        "  version: 4",
+        "  documenttype: docx",
+        "  floatformat: auto",
+        "_content_:",
+        "  - section:intro:",
+        "      - value:count: 42",
+        "      - mypi:pi: 3.141",
+        "      - tiny:mass: 0.0000012",
+        ]), encoding='utf-8')
+
+    monkeypatch.chdir(tmp_path)
+
+    rdf = ReportDataFile(str(base))
+
+    assert rdf.errors == [], f'Assertion failed: {rdf.errors}'
+
+    contents = {}
+    for task in rdf.tasks:
+        task.value.load()
+        if task.target:
+            contents[task.target] = (task.value.type, task.value.content)
+
+    assert contents == {
+        'value:count': ('int', '42'),
+        'mypi:pi': ('float', '3.141'),
+        'tiny:mass': ('float', '1.200e-06'),
     }

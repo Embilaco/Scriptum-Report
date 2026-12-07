@@ -19,14 +19,21 @@ itself is two commands, everything around it is what makes the upload boring.
 
 ## 1. Prepare the release
 
-- `pyproject.toml`: bump `version`.
-- `Scriptum/version.py`: bump `__version__` too — the back ends stamp
-  `Scriptum {version}` into every document's author property, and the two
-  numbers must agree.
+- `Scriptum/version.py`: delete the `.dev0` segment — `2.3.0.dev0` becomes
+  `2.3.0`. That is the whole bump. `pyproject.toml` declares the version
+  dynamic and reads `__version__` from this one literal, so there is no
+  second number to keep in step, and the suite refuses one that creeps
+  back. Between releases the file always carries a dev segment: PEP 440
+  orders it before the release it names, so the dev tree can never claim a
+  published number, and it stamps `Scriptum 2.3.0.dev0` into the documents
+  it makes rather than someone else's version.
 - `CHANGELOG`: date the `unreleased` lines with the version
-  (`2.0.0 - 2026/08/24 - ...`).
+  (`2.0.0 - 2026/08/24 - ...`). Nothing may be left saying `unreleased`:
+  with a release number in `version.py`, the suite refuses it.
 - Full suite green with **every** venv the worktree carries:
   `cd tests`, then `../.venv3XX/Scripts/python.exe -m pytest -q` for each.
+  `02_basetest/architecture/test_version_declaration.py` is the check that
+  the number, the single literal and the CHANGELOG now agree.
 - Commit; merge `dev` into `main` with `--no-ff` (in the *main worktree* —
   a branch checked out in one worktree cannot be checked out in another);
   suite green on main as well.
@@ -43,6 +50,17 @@ moved tag or a patch version, never a bad upload — nothing reaches PyPI
 until `twine upload`, which comes last. To exercise the matrix without
 inventing a tag, run the workflow by hand (`workflow_dispatch`, the *Run
 workflow* button).
+
+CI also refuses the tag itself when it disagrees with the tree: the `version`
+job, which runs on `v*` tags only, fails unless the tag is `v` plus the
+number in `Scriptum/version.py`, and fails outright on a `.dev` version,
+since a tag is a release. That is the last gate before `twine upload`.
+
+**After the release**, back on `dev`: set `__version__` to the next version
+with a fresh dev segment — `2.3.1.dev0`, or `2.4.0.dev0` when features come
+next. The tree then never again calls itself by a number that is already
+published, and the suite holds that dev number ahead of everything the
+CHANGELOG has dated.
 
 ## 2. Build
 

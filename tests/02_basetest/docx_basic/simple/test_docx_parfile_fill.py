@@ -55,3 +55,44 @@ def test_a_parfile_value_renders_the_parameter_not_none(tmp_path, monkeypatch):
         said.extend(cell.text for row in table.rows for cell in row.cells)
     assert any('Product: WhatEver-F1' in text for text in said), said
     assert not any('None' in text for text in said), said
+
+
+MISSING = """_scriptum_:
+  version: 4
+  documenttype: docx
+  datadir: ./data
+_content_:
+  - section:title:
+      - report:product_name: {parfile: gone.nv, parameter: Title}
+"""
+
+
+def test_a_parameter_file_that_is_not_there_is_named(tmp_path, monkeypatch,
+                                                     capsys):
+    """Word wrote the note into the document and said nothing in the run.
+
+    The note is the contract -- the reason stands where the value would have
+    been, as it does for a missing text file or video -- and the run now
+    names the parameter and the file as well, which the document cannot: it
+    carries the file's name but not the parameter that wanted it.
+    """
+    import Scriptum
+
+    shutil.copy(THIS_DIR / 'template.docx', tmp_path)
+    (tmp_path / 'data').mkdir()
+    (tmp_path / 'case.yaml').write_text(MISSING, encoding='utf-8')
+    monkeypatch.chdir(tmp_path)
+
+    rdf = Scriptum.ReportDataFile('case.yaml')
+    document = Scriptum.ManagedDocx('template.docx', rdf)
+    document.typesetting(rdf)
+    document.save('out.docx')
+    printed = capsys.readouterr().out
+
+    finished = docx.Document('out.docx')
+    said = [p.text for p in finished.paragraphs]
+    for table in finished.tables:
+        said.extend(cell.text for row in table.rows for cell in row.cells)
+
+    assert any("gone.nv' not found" in text for text in said), said
+    assert "parameter 'Title' wants" in printed, printed

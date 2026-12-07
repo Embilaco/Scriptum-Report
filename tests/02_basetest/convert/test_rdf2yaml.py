@@ -114,7 +114,8 @@ def test_global_becomes_the_global_mapping(tmp_path):
     tasks = shape(out)
     assert tasks[-2:] == [('_global_.report:id', 'report:id', ''),
                           ('_global_.report:version', 'report:version', '')]
-    assert values(out)['report:version'] == ('float', ' 1.0000')
+    # `.6g` since 2026-12-07, where `7.4f` wrote this ' 1.0000'
+    assert values(out)['report:version'] == ('float', '1')
     assert values(out)['report:id'] == ('str', 'ID 4711')
 
 

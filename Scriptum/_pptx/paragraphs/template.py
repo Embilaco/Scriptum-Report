@@ -64,11 +64,16 @@ class TextTemplate:
 
         value.load()
 
-        if value.type == 'file' and not value.object.exists:
-            # need to define the fail action
-            warning = f"non existing text file {value.object.filename!r}"
-        else:
-            warning = False
+        # A file or a parameter that is not there says so where it stood,
+        # the value classes answering with that note, and the run says it
+        # too. What stood here was a `warning` string this function computed
+        # and never used -- the fail action it was waiting for.
+        if value.type == 'parfile' and not value.object.exists:
+            print(f'WARNING: {value.object.missing()} -- said where the '
+                  f'value stood')
+        elif value.type == 'file' and not value.object.exists:
+            print(f'WARNING: text file {value.object.filename!r} is not '
+                  f'there -- said where the value stood')
 
         for element in self.elements:
             attrs = element.attrs
@@ -106,7 +111,10 @@ class TextTemplate:
                 
 
             else:
-                content = str(actions.get(element.tags[0].child,'undefined'))
+                # words(), not str(): a child read from a file or a
+                # parameter file is '' to str()
+                modifier = actions.get(element.tags[0].child)
+                content = 'undefined' if modifier is None else modifier.words()
 
             #print('4', shape.text, content)
             written = replaceTextInRuns(

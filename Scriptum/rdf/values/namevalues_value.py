@@ -6,6 +6,8 @@
 
 from datetime import datetime
 
+from .number_format import as_text
+
 class NameValue:
     """from task.value to content used in elements etc.
 
@@ -18,26 +20,65 @@ class NameValue:
 
     we are interested in the "value" to be extracted and used at position
     """
-    def __init__(self, filename, exists, settings, parname):
+    def __init__(self, filename, exists, settings, parname, format=None):
         self.subtype = 'parameterfile'
         self.filename = filename
         self.exists = exists
         self.parameter = str(parname)
         self.separator = settings.nvseparator
         self.datetimeformat = settings.datetimeformat
-        self.floatformat = settings.floatformat
+        # How THIS parameter is written, from the `format` beside it, or
+        # None to say it as the file said it. The `floatformat` setting is
+        # deliberately not read here: it says how a float the document
+        # itself carries is written, while one parameter file carries a
+        # mass, a count and a wall-clock time, which no single spec suits
+        # -- its old default made 4.0386641E-03 into ' 0.0040'. The slot
+        # this replaces held that setting and was never read by anything.
+        self.numberformat = format
         self._parsed = False
            
     @property
     def content(self):
+        # A file that is not there says so, in the words `Value.words()` and
+        # the Word fill already use for it: the run goes on and the document
+        # carries the reason where the value stood, the way a missing text
+        # file or video does. Reading a reader built for a missing file
+        # raised instead -- AttributeError: no attribute 'parsed' -- which
+        # ended the whole run where a value's content is read straight (the
+        # pptx marker route) and, where `Value.load()` reads it, quietly
+        # wrote nothing: load() asks hasattr(object, 'content') first, and a
+        # raising property answers that with False.
+        if not self.exists:
+            return f'file {self.filename!r} not found'
         if not self._parsed:
             self._raw_content = NameValueReader(self)
             self._parsed = True
         #print(self.parameter, str(self._raw_content))
-        return self._raw_content.parsed.get(
-            self.parameter.lower().replace(' ', ''),
-            f'Not found: {self.parameter!r}'
-        )
+        key = self.parameter.lower().replace(' ', '')
+        found = self._raw_content.parsed.get(
+            key, f'Not found: {self.parameter!r}')
+        if isinstance(found, (int, float)):
+            # the reader types what it reads, so a format can be applied
+            # to what came out a number
+            if self.numberformat:
+                return as_text(found, self.numberformat)
+            # and with none asked for, the file's own text is what the
+            # document says: the precision the file's author meant,
+            # neither reformatted nor rewritten by Python
+            return self._raw_content.written.get(key, found)
+        # a parameter that reads as text -- a name, a timestamp already
+        # rendered with datetimeformat, 'n/a' -- stays as it is
+        return found
+
+    def missing(self) -> str:
+        """What the run says about a parameter file that is not there.
+
+        The note in the document names the file; this names the parameter
+        that wanted it, which is what points at the entry to correct. The
+        back ends print it: nothing in ``rdf`` writes to the console.
+        """
+        return (f'parameter {self.parameter!r} wants {self.filename!r}, '
+                f'which is not there')
 
     def __repr__(self) -> str:
         if self.parameter:
@@ -83,8 +124,30 @@ class NameValueReader:
             self.parseJobDiagnostics()
 
             self.parseRest()
+
+            # What the file wrote, under the key its parsed value answers
+            # to -- parseJobDiagnostics renames some, and full_to_parsed
+            # holds that mapping. A number is said from here unless the
+            # document asked for a format, because what the reader typed
+            # is not what the file said: 4.0386641E-03 came back out as
+            # 0.0040386641, eleven digits of a measurement nobody asked
+            # that precision of.
+            self.written = {
+                self.full_to_parsed.get(key, key): value
+                for key, value in ((name.replace(' ', '').lower(), value)
+                                   for name, value in self.raw_content)}
         else:
+            # Nothing is in a file that is not there -- but a whole reader
+            # all the same. Setting only the flag left an object whose first
+            # read raised AttributeError, and it is read once per parameter
+            # the document asks that file for.
             self.exists = False
+            self.raw_content = []
+            self.names = {}
+            self.unparsed = {}
+            self.parsed = {}
+            self.full_to_parsed = {}
+            self.written = {}
 
 
     def parseTimes(self):
@@ -117,13 +180,20 @@ class NameValueReader:
         for key, value in self.unparsed.items():
             nkey = key.replace('_jobdiagnosticsummary_1','')
             if key.startswith('numberof'):
-                self.parsed[nkey] = int(value)
-                self.full_to_parsed[key] = nkey
-                del_keys += [key]
+                cast = int
             elif key.startswith('wallclocktime'):
-                self.parsed[nkey] = float(value)
-                self.full_to_parsed[key] = nkey
-                del_keys += [key]
+                cast = float
+            else:
+                continue
+            # a value the cast cannot read -- 'n/a', '10 s' -- stays the text
+            # it is. Raising here ends the run for every parameter of the
+            # file, since the reader is built once for all of them.
+            try:
+                self.parsed[nkey] = cast(value)
+            except ValueError:
+                self.parsed[nkey] = value
+            self.full_to_parsed[key] = nkey
+            del_keys += [key]
 
         for key in del_keys:
             del self.unparsed[key]
