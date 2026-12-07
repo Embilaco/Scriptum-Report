@@ -34,6 +34,38 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # A tag is a release, and the tree it names has to say so. The number in
+  # Scriptum/version.py is the only literal there is -- pyproject.toml reads
+  # it -- so this is the whole check: the tag is `v` plus that number, and
+  # that number carries no `.dev` segment, a dev version not being a release.
+  # It runs only on a tag, which is where a release happens and the last
+  # moment before `twine upload`; everything else about the number is held by
+  # tests/02_basetest/architecture/test_version_declaration.py, locally and
+  # in every matrix run. Deliberately not a `needs:` of the matrix below: a
+  # workflow_dispatch run has no tag, so this job is skipped there, and a
+  # dependent of a skipped job never runs.
+  version:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag must name the version the tree carries
+        run: |
+          version=$(grep -m1 '^__version__' Scriptum/version.py | cut -d'"' -f2)
+          tag="${GITHUB_REF#refs/tags/}"
+          echo "version.py says '$version'; the tag says '$tag'"
+          if [ -z "$version" ]; then
+            echo "::error::no __version__ in Scriptum/version.py"; exit 1
+          fi
+          case "$version" in
+            *.dev*)
+              echo "::error::$version is a dev version, and a tag is a release"
+              exit 1;;
+          esac
+          if [ "v$version" != "$tag" ]; then
+            echo "::error::tag $tag does not name version $version"; exit 1
+          fi
+
   pytest:
     strategy:
       fail-fast: false
