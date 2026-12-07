@@ -142,7 +142,15 @@ class DocImageBlockElement(StructuredElement):
             try:
                 element.deleteIfEmpty()
             except Exception as e:
-                print(f'FAILED to delete element {e}')
+                # Every docx element answers this now
+                # (`DocElement.deleteIfEmpty`), so a failure here is a
+                # surprise and the message has to name what would not go:
+                # the bare exception said 'FAILED to delete element' and
+                # nothing about where. The run goes on either way -- an
+                # element left standing is a blank line, not a broken
+                # document.
+                print(f'WARNING: {t.rawtag!r} is cleaned, but its '
+                      f'{type(element).__name__} could not be dropped: {e}')
 
 
 def getSizeFrom(
