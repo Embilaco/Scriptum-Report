@@ -511,7 +511,12 @@ of them an entry of PowerPoint's own Playback panel:
 
 The five flags are `yes` or `no` (`on`/`off`/`1`/`0` read the same way;
 `true`/`false` are refused as values throughout this format), the other three
-numbers. The look belongs to the template, so the tag carries what every video
+numbers. Each of the seven may also be written the way any modifier may —
+out of a text file or out of a parameter file, `loop: {file: switch.txt}` or
+`volume: {parfile: run.nv, parameter: Volume}` — so a deck can take how its
+videos play from the same run that produced its figures.
+
+The look belongs to the template, so the tag carries what every video
 of that blueprint does — `<video:generic autoplay loop volume=30/>`,
 see [tags.md](./tags.md) — and a modifier of the same name in the report
 document overrides it for one video:
@@ -520,12 +525,14 @@ document overrides it for one video:
 - video:generic: {file: harmonic.mp4, image:poster: {file: harmonic.jpg}, loop: no, trimstart: 1.5}
 ```
 
-What neither names is PowerPoint's default: a click starts the video, it plays
-once, at the volume the file carries, inside the slide. A flag that is neither
-yes nor no is named in a `WARNING:` line and ignored; a volume outside 0 to 100
-is named and taken as the nearest end. The video file itself is never opened,
-here as everywhere, so nothing knows how long it is: a trim that overshoots is
-PowerPoint's business.
+What neither names is the default: a click starts the video, it plays once,
+inside the slide, and at 80 percent — the volume python-pptx writes into every
+movie it places, which is what PowerPoint's Playback panel then shows. A flag
+that is neither yes nor no is named in a `WARNING:` line and ignored, and so
+is a number that cannot be read — a file that is not there, a parameter
+nothing holds; a volume outside 0 to 100 is named and taken as the nearest
+end. The video file itself is never opened, here as everywhere, so nothing
+knows how long it is: a trim that overshoots is PowerPoint's business.
 
 ### Parameter files
 
