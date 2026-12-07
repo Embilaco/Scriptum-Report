@@ -70,7 +70,9 @@ class DocImageBlockElement(StructuredElement):
                     if not t or t.burned:
                         continue
                     if key == t.puretag:
-                        element.replaceTag(t, str(val))
+                        # words(), not str(): a caption read from a file
+                        # or a parameter file is '' to str()
+                        element.replaceTag(t, val.words())
                         t.burn()
         else:
             image_par.replaceTag(self.tag, str(value.object))

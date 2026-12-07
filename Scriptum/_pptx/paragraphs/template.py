@@ -106,7 +106,10 @@ class TextTemplate:
                 
 
             else:
-                content = str(actions.get(element.tags[0].child,'undefined'))
+                # words(), not str(): a child read from a file or a
+                # parameter file is '' to str()
+                modifier = actions.get(element.tags[0].child)
+                content = 'undefined' if modifier is None else modifier.words()
 
             #print('4', shape.text, content)
             written = replaceTextInRuns(

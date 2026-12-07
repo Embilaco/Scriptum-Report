@@ -117,13 +117,20 @@ class NameValueReader:
         for key, value in self.unparsed.items():
             nkey = key.replace('_jobdiagnosticsummary_1','')
             if key.startswith('numberof'):
-                self.parsed[nkey] = int(value)
-                self.full_to_parsed[key] = nkey
-                del_keys += [key]
+                cast = int
             elif key.startswith('wallclocktime'):
-                self.parsed[nkey] = float(value)
-                self.full_to_parsed[key] = nkey
-                del_keys += [key]
+                cast = float
+            else:
+                continue
+            # a value the cast cannot read -- 'n/a', '10 s' -- stays the text
+            # it is. Raising here ends the run for every parameter of the
+            # file, since the reader is built once for all of them.
+            try:
+                self.parsed[nkey] = cast(value)
+            except ValueError:
+                self.parsed[nkey] = value
+            self.full_to_parsed[key] = nkey
+            del_keys += [key]
 
         for key in del_keys:
             del self.unparsed[key]

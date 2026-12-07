@@ -539,6 +539,26 @@ so `Wall Clock Time` and `wallclocktime` are the same key. A missing
 parameter or file puts a message into the document instead of stopping the
 run.
 
+**How a value is read.** The file is read once and every value in it is
+given a type, in this order:
+
+- under a key that starts or ends with `title`, `name`, `createdfrom`,
+  `revision` or `description` it stays the text it is — `Revision:1.01` is
+  `1.01`, `Model Name:007` is `007`;
+- a value of exactly 9, 10 or 13 digits is a Unix timestamp (13 digits being
+  milliseconds) and is written with `datetimeformat`. That is how `Created`
+  and `Modified` arrive from a platform — and it takes a count or a serial
+  number of that length as well: `Count:123456789` comes out as a date in
+  1973. Give such a value a unit or a separator if it is not a time;
+- anything else that reads as a number is one, and is written as Python
+  writes it: `Mass:4.0386641E-03` becomes `0.0040386641` (`floatformat` is
+  not applied to a parameter);
+- everything else is text.
+
+A key that starts with `Number of` reads as an integer and one that starts
+with `Wall Clock Time` as a float, where the value is one (`12` is then
+written `12.0`); `n/a` or `10 s` under such a key is text like any other.
+
 ### Date and time
 
 ```yaml
@@ -600,7 +620,9 @@ something implied. A unit suffix on any other value is just text.
 **What a modifier carries.** A modifier whose name is a namespace of its own
 — `image:poster`, `table:x`, `color` — carries a value of that kind. Every
 other modifier carries **words**: `description: {file: caption.txt}` writes
-what the file says, and so does a placeholder in a text block.
+what the file says, `description: {parfile: model.nv, parameter: Solver}`
+the parameter, and so does a placeholder in a text block. A file that is not
+there is named where the words would have stood.
 
 ## Quoting
 

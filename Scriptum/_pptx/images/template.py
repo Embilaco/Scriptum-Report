@@ -158,7 +158,9 @@ class ImageTemplate:
                     newtag = createTag(copiedtags[0].child)
                     #print('AAA', actions, newtag, copiedtags[0].child)
                     if copiedtags[0].child in actions and not warning:
-                        replacestring = str(actions[copiedtags[0].child])
+                        # words(), not str(): a caption read from a file
+                        # or a parameter file is '' to str()
+                        replacestring = actions[copiedtags[0].child].words()
                     else:
                         replacestring = newtag.rawtag
                     replaceTextInRuns(
@@ -293,7 +295,9 @@ class AnimationTemplate(ImageTemplate):
                     newtag = createTag(copiedtags[0].child)
                     #print('AAA', actions, newtag, copiedtags[0].child)
                     if copiedtags[0].child in actions and not warning:
-                        replacestring = str(actions[copiedtags[0].child])
+                        # words(), not str(): a caption read from a file
+                        # or a parameter file is '' to str()
+                        replacestring = actions[copiedtags[0].child].words()
                     else:
                         replacestring = newtag.rawtag
                     replaceTextInRuns(

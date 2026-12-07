@@ -117,7 +117,10 @@ class TableTemplate:
                     oldre = getReTag(copiedtags[0])
                     newtag = createTag(copiedtags[0].child)
                     if copiedtags[0].child in actions and not warning:
-                        replacestring = value.object.content.caption
+                        # the table value has worked the caption out; one
+                        # that says nothing is None there, and a run
+                        # takes text only
+                        replacestring = value.object.content.caption or ''
                     else:
                         replacestring = newtag.rawtag
                     #print('NNN',newtag.printable)

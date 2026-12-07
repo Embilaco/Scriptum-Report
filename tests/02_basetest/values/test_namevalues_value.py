@@ -132,3 +132,69 @@ def test_strtotime_edge_cases(timestamp: str, expected: datetime | None) -> None
         assert result is None
     else:
         assert result == expected
+
+
+#: Two keys the reader casts -- ``numberof…`` to an int, ``wallclocktime…``
+#: to a float -- once with a value the cast reads and once with one it cannot.
+JOB_DIAGNOSTICS = [
+    "Number of Elements_JobDiagnosticSummary_1:4047",
+    "Wall Clock Time_JobDiagnosticSummary_1:12.5",
+    "Number of Items:n/a",
+    "Wall Clock Time Solver:10 s",
+    "PlainText:Hello World",
+]
+
+
+def test_a_job_diagnostic_the_cast_cannot_read_stays_text(
+    monkeypatch: pytest.MonkeyPatch, workspace: Path
+) -> None:
+    """``Number of …:n/a`` and ``Wall Clock Time …:10 s`` are text.
+
+    The two casts were bare, and the reader is built once per file: a single
+    such line raised ``ValueError`` for *every* parameter a document took
+    from that file, the plain text ones included -- where a missing file or
+    a missing parameter only ever put a message into the document.
+    """
+    (workspace / "job.nv").write_text("\n".join(JOB_DIAGNOSTICS), encoding="utf-8")
+    monkeypatch.chdir(workspace)
+    document = _write_document(
+        workspace / "namevalue.yaml",
+        [],
+        [
+            "nv:plain: {parfile: job.nv, parameter: PlainText}",
+            "nv:items: {parfile: job.nv, parameter: Number of Items}",
+        ],
+    )
+
+    rdf = ReportDataFile(str(document))
+    tasks = {task.target: task for task in rdf.tasks if task.target.startswith("nv:")}
+    reader = NameValueReader(tasks["nv:plain"].value.object)
+
+    assert reader["Number of Items"] == "n/a"
+    assert reader["Wall Clock Time Solver"] == "10 s"
+    # the fills of the document read through, the unrelated one included
+    assert tasks["nv:plain"].value.load() == "Hello World"
+    assert tasks["nv:items"].value.load() == "n/a"
+
+
+def test_a_job_diagnostic_the_cast_reads_is_still_typed(
+    monkeypatch: pytest.MonkeyPatch, workspace: Path
+) -> None:
+    """What the cast can read keeps its type, and is still found without the
+    ``_JobDiagnosticSummary_1`` suffix the platform appends to the name."""
+    (workspace / "job.nv").write_text("\n".join(JOB_DIAGNOSTICS), encoding="utf-8")
+    monkeypatch.chdir(workspace)
+    document = _write_document(
+        workspace / "namevalue.yaml",
+        [],
+        ["nv:elements: {parfile: job.nv, parameter: Number of Elements}"],
+    )
+
+    rdf = ReportDataFile(str(document))
+    task = next(t for t in rdf.tasks if t.target == "nv:elements")
+    reader = NameValueReader(task.value.object)
+
+    assert reader["Number of Elements"] == 4047
+    assert isinstance(reader["Number of Elements"], int)
+    assert reader["Wall Clock Time"] == 12.5
+    assert task.value.load() == 4047

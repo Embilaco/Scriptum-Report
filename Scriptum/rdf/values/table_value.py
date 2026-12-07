@@ -117,8 +117,11 @@ class CSVTable:
                             del data[i]
                         except:
                             desc = f'cannot extract description from {v}'
-                elif v.type == 'str':
-                    desc = str(v)
+                else:
+                    # whatever else carries words: a literal, a text file,
+                    # a parameter, a date. Only a literal was read here, and
+                    # every other caption was written as nothing.
+                    desc = v.words()
                 actions['description'] = desc
             self.rows = len(data)
             self.cols = max([ len(r) for r in data ])
