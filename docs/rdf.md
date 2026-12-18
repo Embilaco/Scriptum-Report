@@ -69,7 +69,8 @@ Three ideas carry everything:
 - An address is made of segments separated by `:`; each segment starts with a
   letter and contains only letters, digits, `_` and `-`. No address begins with
   `_`, which is what keeps the reserved keys (`_scriptum_`, `_global_`,
-  `_content_`, `_include_`) out of every author's way.
+  `_content_`, `_include_`, and `_if_` with its `_test_`, `_then_` and
+  `_else_`) out of every author's way.
 - The document is **executed top to bottom**. A container comes before its own
   children, and moving an entry can change the output even when the entry
   itself did not change (PowerPoint in particular carries a "current slide"
@@ -80,9 +81,10 @@ Three ideas carry everything:
   listed — file, line, column and the path through the document — rather than
   the first one only.
 - A **warning** refuses nothing. It says the document is right and something
-  in it came to nothing — at present an `_include_` that brought no entries,
-  see *Includes* — and is printed as a `WARNING:` line with the same
-  position and path while the document loads.
+  in it came to nothing — an `_include_` that brought no entries (see
+  *Includes*), a test that could not be decided (see *Conditional content*)
+  — and is printed as a `WARNING:` line with the same position and path
+  while the document loads.
 
 ## Settings — `_scriptum_`
 
@@ -310,13 +312,154 @@ Includes exist for **reuse**: a chapter such as *experimental results* that
 recurs across reports with the same structure and different content is written
 once and pulled in wherever it is needed.
 
+### Conditional content
+
+```yaml
+- section:results:
+    - _if_:
+        _test_: {parfile: SomeParameters.nv, parameter: ValueX, is: 1}
+        _then_:
+          - subsection:run2:
+              - table:results: {file: run2.csv}
+        _else_:
+          - text:note: 'ValueX is not 1.'
+```
+
+`_if_` is legal wherever an entry is — in `_content_`, in a section body,
+inside a marker, in a fragment — and takes a mapping of three keys:
+
+| Key | Value | |
+|---|---|---|
+| `_test_` | a value and what is asked of it | required |
+| `_then_` | a sequence of entries, read when the test holds | at least one |
+| `_else_` | a sequence of entries, read when it does not | of the two |
+
+The entries of the branch that holds are spliced **where the `_if_` sits**,
+exactly as an include's are: at that level, in that position, numbered with
+their neighbours. The other branch is as if it had not been written. An
+`_if_` with only `_else_` reads as *unless*; a branch may hold another
+`_if_`, and an `_include_`.
+
+**The test** is a value written the way a fill writes one — one source key
+and what belongs to it — with one or more operators beside it:
+
+| Source | Asks about | Operators |
+|---|---|---|
+| `parfile` with `parameter` | one parameter of a `name:value` file | all |
+| `file` | whether a file under `datadir` is there | `exists` only |
+| `date` | a date, as the moment it is | all but `exists`; see below |
+
+Nothing else can be tested. In particular not `text`: a text the document
+itself carries is known when the document is written, so a test of it
+decides nothing.
+
+| Operator | True when | Operand |
+|---|---|---|
+| `exists` | the file — and for a `parfile` the parameter — is there; with `no`, when it is not | `yes` or `no` (`on`/`off`/`1`/`0` read the same) |
+| `is` | the value equals the operand | a value |
+| `isnot` | it does not | a value |
+| `in` | it equals one of the operands | a list: `in: [done, finished]` |
+| `greaterthan` | it is greater | a number; for a `date`, a date |
+| `lessthan` | it is less | a number; for a `date`, a date |
+| `atleast` | it is greater or equal | a number; for a `date`, a date |
+| `atmost` | it is less or equal | a number; for a `date`, a date |
+
+Several operators in one test must **all** hold, which is how a range is
+written: `{parfile: run.nv, parameter: Ratio, atleast: 0, lessthan: 1}`.
+
+```yaml
+_test_: {file: run2.csv, exists: yes}                          # a file is there
+_test_: {parfile: job.nv, parameter: Status, in: [done, completed]}
+_test_: {parfile: job.nv, parameter: Errors, exists: no}       # no such parameter
+_test_: {parfile: job.nv, parameter: Mass, lessthan: 0.005}
+_test_: {date: today, in: [Saturday, Sunday]}                  # a weekend
+_test_: {date: today, atleast: 2027-01-01}                     # from that day on
+```
+
+How a test is decided:
+
+- **Numbers compare as numbers.** Where both sides read as a number they
+  are compared as numbers, so `is: 1`, `is: '1'` and `is: 1.0` all match a
+  parameter written `1`.
+- **Words compare without regard to case**, and without the blanks around
+  them: `is: completed` matches `COMPLETED`.
+- **A parameter is compared as the file wrote it**, not as a fill would
+  write it. A fill turns `Count:123456789` into a date (*Parameter files*
+  below); a test asks about the number, and its answer does not move with
+  `datetimeformat`.
+- **A value that is missing makes the test false, with a warning** — a
+  `parfile` that is not there, a parameter the file does not hold —
+  whatever the operator. Under `isnot` too: a value nobody could
+  read is not "not 1". The one operator that asks about exactly this is
+  `exists`, and a test carrying it is not warned about.
+- **A value that is no number cannot be ordered**: `greaterthan` and its
+  three relatives are then false, with a warning.
+- **A file is asked whether it is there, and nothing else.** What a file
+  says is not a test: ask for a parameter in a file, or whether the file
+  exists. Any operator but `exists` beside `file` is an error.
+- **A date is a moment, not a text**, and is asked in two ways:
+  - *by name* — `is`, `isnot` and `in` take the name of a weekday or of a
+    month, in English, in full or by its first three letters, in any case:
+    `is: Monday`, `in: [Saturday, Sunday]`, `is: December`. Anything else
+    there is an error.
+  - *against another date* — `greaterthan`, `lessthan`, `atleast` and
+    `atmost` take a date written the way `date` takes one (`2027-01-01`,
+    `2027-01-01 12:00:00`, `today`, `now`, a Unix timestamp), and the two
+    are compared as moments. A bare number there is a timestamp.
+
+  `today` is the day from its first second, on either side, so one day is
+  asked for as a range: `{date: today, atleast: 2026-12-18, atmost:
+  2026-12-18}`.
+- **`format` is refused in a test.** It says how a value is written, and a
+  test compares what the file wrote, or a date as the moment it is. To
+  compare a parameter loosely, write the range:
+  `{parfile: job.nv, parameter: Mass, atleast: 0.0035, lessthan: 0.0045}`.
+- `true` and `false` are refused as operands, as they are as values
+  everywhere; quote the word if it is meant.
+
+```
+WARNING: report.yaml:12:19  at _content_ > section:results > _if_ > _test_
+  'ValueX' is not in 'SomeParameters.nv', so the test is false
+```
+
+**A test is evaluated when the document is read**, like a date — not when
+the report is typeset. A file written between the two is not seen.
+
+**The branch that is not taken is still checked.** A document with mistakes
+is refused as a whole, and a branch is part of the document: an address off
+the ladder or a value without a source is reported in either branch, not on
+the day the condition flips. Two things are not done there, both on
+purpose: an `_include_` is checked for what it says but not followed —
+whether its file exists is as likely as not what the condition is about —
+and no warning is said about what came to nothing in a branch that is not
+in the document.
+
+A test that is written wrongly — no operator, an unknown one, two sources,
+a word where `greaterthan` wants a number — is an error like any other, and
+refuses the document.
+
+**`_if_` is not read in `_global_`.** `_global_` is a mapping, so the key
+could be written there once and never twice; its branches would have to be
+mappings of address to value where the branches here are sequences of
+entries; and a global fill has no position, where a condition is read where
+it stands. So a document-wide fill cannot be made conditional — the same
+tag can be filled conditionally where it stands in the content. Written in
+`_global_` anyway, `_if_` is refused with a message saying where it belongs.
+
+**For a chapter that is simply there or not, an `_include_` with a glob is
+shorter**: `- _include_: 'results/run-*.yaml'` includes what it finds and
+warns when it finds nothing (*Includes* above). `_if_` is for the cases a
+file's presence does not decide — a parameter, a status, a threshold — and
+for saying something *instead*.
+
 ## Global content — `_global_`
 
 A mapping in the root document. Each address in it is filled **everywhere** in
 the document where the tag occurs — headers, footers and body alike, every
 clone included — and it is applied **after** everything else. It is a mapping
 rather than a sequence because each address there is filled once, everywhere;
-there is nothing for a repeat to mean.
+there is nothing for a repeat to mean. For the same reason a global fill is
+unconditional: `_if_` is not read here (*Conditional content* above).
 
 ```yaml
 _global_:

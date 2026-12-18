@@ -24,7 +24,9 @@ what follows is only the map of this package.
     What an author writes, and the four slots it completes to.
 ``entries``
     ``_content_`` walked into a tree of containers, markers and fills, with
-    includes spliced in place.
+    includes spliced in place and the taken branch of an ``_if_`` likewise.
+``conditions``
+    The ``_test_`` of an ``_if_``: a value, and the operators asked of it.
 ``fills``
     A fill's value and its modifiers, built as ``Value`` objects.
 ``tasks``
@@ -40,11 +42,15 @@ from .addresses import Address
 from .diagnostics import Diagnostic, Diagnostics, DocumentError, Position
 from .document import (
     CONTENT_KEY,
+    ELSE_KEY,
     GLOBAL_KEY,
+    IF_KEY,
     INCLUDE_KEY,
     MIN_REQUIRED_VERSION,
     RESERVED_TOP_LEVEL,
     SETTINGS_KEY,
+    TEST_KEY,
+    THEN_KEY,
     DocumentHeader,
     read_fragment,
     read_root,
@@ -119,4 +125,5 @@ __all__ = [
     'read_content', 'read_global', 'walk',
     'MIN_REQUIRED_VERSION', 'RESERVED_TOP_LEVEL',
     'SETTINGS_KEY', 'GLOBAL_KEY', 'CONTENT_KEY', 'INCLUDE_KEY',
+    'IF_KEY', 'TEST_KEY', 'THEN_KEY', 'ELSE_KEY',
 ]

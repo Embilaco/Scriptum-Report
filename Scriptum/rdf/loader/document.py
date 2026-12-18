@@ -83,6 +83,16 @@ CONTENT_KEY = '_content_'
 #: places the content it pulls in.
 INCLUDE_KEY = '_include_'
 
+#: Conditional content. Legal wherever an entry is, like an include, and for
+#: the same reason not a top-level key: the branch it takes is read where the
+#: entry sits. Its value is a mapping of the three keys below and nothing
+#: else. The names follow the one convention the format has for a key that is
+#: not an address -- it starts and ends with ``_``, where no address can.
+IF_KEY = '_if_'
+TEST_KEY = '_test_'
+THEN_KEY = '_then_'
+ELSE_KEY = '_else_'
+
 #: Everything legal at the top level of a root document.
 RESERVED_TOP_LEVEL = (SETTINGS_KEY, GLOBAL_KEY, CONTENT_KEY)
 
@@ -418,6 +428,7 @@ def _expect_mapping(node, key, source, diagnostics):
 __all__ = [
     'DocumentHeader', 'MIN_REQUIRED_VERSION', 'SCHEMA',
     'SETTINGS_KEY', 'GLOBAL_KEY', 'CONTENT_KEY', 'INCLUDE_KEY',
+    'IF_KEY', 'TEST_KEY', 'THEN_KEY', 'ELSE_KEY',
     'RESERVED_TOP_LEVEL',
     'read_root', 'read_fragment', 'read_settings',
 ]

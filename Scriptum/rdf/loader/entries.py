@@ -53,15 +53,30 @@ Includes splice
 this walk's depth, path, counters and marker. A fragment therefore has no
 absolute form to jump with: it lands where it was asked for, which is what
 makes it reusable in more than one place.
+
+Conditions splice too
+---------------------
+``_if_`` evaluates its ``_test_`` when the document is read and contributes
+the entries of the branch that holds -- ``_then_`` or ``_else_`` -- in its own
+position, exactly as an include does: this walk's depth, path, counters and
+marker. So only what is taken is numbered, and the document reads as if the
+other branch had not been written.
+
+It is still **checked**. The branch not taken is walked dry -- with a copy of
+the counters, no include followed, no warning said -- and thrown away, so
+that a mistake in it is reported now and not on the day the condition flips.
+A document with mistakes is refused as a whole, and a branch is part of the
+document.
 """
 
 import glob
 import os
 
 from ..namespaces import SECTION_NAMESPACES
-from . import addresses, fills
+from . import addresses, conditions, fills
 from .addresses import Address
-from .document import CONTENT_KEY, GLOBAL_KEY, INCLUDE_KEY, read_fragment
+from .document import (CONTENT_KEY, ELSE_KEY, GLOBAL_KEY, IF_KEY, INCLUDE_KEY,
+                       TEST_KEY, THEN_KEY, read_fragment)
 from .nodes import (YamlSource, describe, is_mapping, is_null, is_scalar,
                     is_sequence, items, sequence)
 
@@ -139,10 +154,10 @@ class _Context:
     """
 
     __slots__ = ('source', 'ladder', 'settings', 'diagnostics', 'open_files',
-                 'include_depth')
+                 'include_depth', 'dry')
 
     def __init__(self, source, ladder, settings, diagnostics, open_files=(),
-                 include_depth=0):
+                 include_depth=0, dry=False):
         self.source = source
         self.ladder = ladder
         self.settings = settings
@@ -150,17 +165,34 @@ class _Context:
         #: Absolute paths of the files whose entries enclose this one.
         self.open_files = tuple(open_files)
         self.include_depth = include_depth
+        #: True inside the branch of an ``_if_`` that is not taken: entries
+        #: are checked and thrown away. Errors are still errors there;
+        #: warnings are not said, and no include is followed.
+        self.dry = dry
 
     def within(self, source, filename):
         """A context for a file included from this one."""
         return _Context(source, self.ladder, self.settings, self.diagnostics,
-                        self.open_files + (filename,), self.include_depth + 1)
+                        self.open_files + (filename,), self.include_depth + 1,
+                        self.dry)
+
+    def checking(self):
+        """This context, for a branch that is checked and not taken."""
+        if self.dry:
+            return self
+        return _Context(self.source, self.ladder, self.settings,
+                        self.diagnostics, self.open_files, self.include_depth,
+                        dry=True)
 
     def error(self, message, node, path):
         self.diagnostics.error(message, node=node,
                                filename=self.source.filename, path=path)
 
     def warning(self, message, node, path):
+        # A warning says something in the document came to nothing, and a
+        # branch that is not taken is not in the document.
+        if self.dry:
+            return
         self.diagnostics.warning(message, node=node,
                                  filename=self.source.filename, path=path)
 
@@ -193,7 +225,8 @@ def _read_sequence(node, context, depth, path, display, counters, marker):
         if result is None:
             continue
         # An include splices: it contributes its file's entries here, in its
-        # own position, rather than a node of its own.
+        # own position, rather than a node of its own. So does an `_if_`,
+        # with the entries of the branch it takes.
         if isinstance(result, list):
             entries.extend(result)
         else:
@@ -230,6 +263,19 @@ def _read_entry(node, context, depth, path, display, counters, marker):
     if key.lower() == INCLUDE_KEY:
         return _read_include(value_node, key_node, context, depth, path, here,
                              counters, marker)
+
+    if key.lower() == IF_KEY:
+        return _read_if(value_node, key_node, context, depth, path, here,
+                        counters, marker)
+
+    if key.lower() in (TEST_KEY, THEN_KEY, ELSE_KEY):
+        # Said here rather than left to the address rule, whose "cannot
+        # begin with _" is true and tells the author nothing about where
+        # the key they wrote does belong.
+        report(f'{key} belongs inside {IF_KEY}, beside its other two keys: '
+               f'{TEST_KEY}, {THEN_KEY}, {ELSE_KEY}. It is not an entry of '
+               'its own.', at=key_node)
+        return None
 
     address = addresses.parse(key, key_node, context.source,
                               context.diagnostics, display)
@@ -376,6 +422,12 @@ def _read_include(value_node, key_node, context, depth, path, display,
         return None
     pattern = pattern.strip()
 
+    if context.dry:
+        # In a branch that is not taken the include is checked for what it
+        # says and not for what it would find: whether the file is there is
+        # as likely as not the very thing the condition is about.
+        return []
+
     if context.include_depth >= MAX_INCLUDE_DEPTH:
         context.error(
             f'includes nest more than {MAX_INCLUDE_DEPTH} deep, which is a '
@@ -466,6 +518,90 @@ def _read_one_include(filename, pattern, context, node, depth, path, display,
                           marker)
 
 
+# ----------------------------------------------------------- conditions
+
+def _read_if(value_node, key_node, context, depth, path, display, counters,
+             marker):
+    """Splice the branch of an ``_if_`` that holds. Returns a list.
+
+    ::
+
+        - _if_:
+            _test_: {parfile: run.nv, parameter: Status, is: done}
+            _then_: [...]
+            _else_: [...]
+
+    The value is a mapping of exactly those keys: ``_test_`` is required, and
+    at least one branch -- an ``_if_`` with only ``_else_`` reads as *unless*.
+    A branch is a sequence of entries, or nothing.
+
+    The branch that holds is read like a fragment: where the entry sits, with
+    this walk's depth, path, counters and marker. The other is read dry and
+    dropped (module docstring, *Conditions splice too*). When the test itself
+    is written wrongly neither holds, so both are only checked: the document
+    is refused anyway, and its author gets every mistake in one pass.
+    """
+
+    def report(message, at=key_node):
+        context.error(message, at, display)
+
+    known = (TEST_KEY, THEN_KEY, ELSE_KEY)
+
+    if not is_mapping(value_node):
+        report(f'{IF_KEY} takes a mapping of {", ".join(known)}, not '
+               f'{describe(value_node)}', at=value_node)
+        return None
+
+    parts = {}
+    for key, part_key, part_node in items(value_node, context.source,
+                                          context.diagnostics, display):
+        name = key.lower()
+        if name not in known:
+            report(f'{key!r} is not a key of {IF_KEY}. Known: '
+                   f'{", ".join(known)}', at=part_key)
+            continue
+        if name in parts:
+            report(f'{key!r} is written twice: keys are read without regard '
+                   'to case', at=part_key)
+            continue
+        parts[name] = (part_key, part_node)
+
+    result = None
+    if TEST_KEY not in parts:
+        report(f'{IF_KEY} needs a {TEST_KEY}: the value to ask about and what '
+               'is asked of it, such as '
+               '{parfile: run.nv, parameter: Status, is: done}')
+    else:
+        result = conditions.evaluate(
+            parts[TEST_KEY][1], context.source, context.settings,
+            context.diagnostics, display + (TEST_KEY,),
+            lambda message, node: context.warning(message, node,
+                                                  display + (TEST_KEY,)))
+
+    if THEN_KEY not in parts and ELSE_KEY not in parts:
+        report(f'{IF_KEY} needs a branch: {THEN_KEY}, {ELSE_KEY} or both')
+
+    spliced = []
+    for name, taken in ((THEN_KEY, result is True), (ELSE_KEY, result is False)):
+        if name not in parts:
+            continue
+        part_key, part_node = parts[name]
+        if is_null(part_node):
+            continue
+        if not is_sequence(part_node):
+            report(f'{name} is a sequence of entries, each starting with '
+                   f'"-", not {describe(part_node)}', at=part_node)
+            continue
+        if taken:
+            spliced = _read_sequence(part_node, context, depth, path,
+                                     display + (name,), counters, marker)
+        else:
+            # a copy: what is checked here must not number what is kept
+            _read_sequence(part_node, context.checking(), depth, path,
+                           display + (name,), dict(counters), marker)
+    return spliced
+
+
 def _absolute(filename):
     """A path in the one spelling two names of the same file share.
 
@@ -550,6 +686,20 @@ def read_global(global_node, source, settings, diagnostics):
     result = []
     for key, key_node, value_node in items(global_node, source, diagnostics,
                                            (GLOBAL_KEY,)):
+        if key.lower() == IF_KEY:
+            # Decided 2026-12-18. `_global_` is a mapping, so the key could
+            # stand here once and never twice; its branches would have to be
+            # mappings where the ones in `_content_` are sequences; and a
+            # global fill has no position, where a condition is read where
+            # it stands. Refused in words of its own, the address rule
+            # having nothing useful to say about it.
+            diagnostics.error(
+                f'{IF_KEY} is not read in {GLOBAL_KEY}: a global fill is '
+                'applied everywhere and is not conditional. Write the '
+                f'condition in {CONTENT_KEY}, around the entries it decides.',
+                node=key_node, filename=source.filename, path=(GLOBAL_KEY,))
+            continue
+
         address = addresses.parse(key, key_node, source, diagnostics,
                                   (GLOBAL_KEY,))
         if address is None:

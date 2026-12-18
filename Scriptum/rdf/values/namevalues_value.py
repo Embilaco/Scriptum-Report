@@ -70,6 +70,34 @@ class NameValue:
         # rendered with datetimeformat, 'n/a' -- stays as it is
         return found
 
+    def lookup(self):
+        """``(state, text)`` -- the parameter as a condition reads it.
+
+        ``state`` is ``'found'``, ``'nofile'`` or ``'noparameter'``, and
+        ``text`` what **the file wrote** for it, or ``None``. A condition
+        (``_if_``, docs/rdf.md) cannot use :attr:`content` for either half:
+        a file or a parameter that is not there comes back from it as a
+        sentence, which a comparison would take for a value -- quietly
+        false under ``is``, quietly true under ``isnot`` -- and a run of 9,
+        10 or 13 digits comes back as a date written with
+        ``datetimeformat``, so whether a count is greater than a number
+        would depend on a format setting. The file's own text has neither
+        problem.
+        """
+        if not self.exists:
+            return 'nofile', None
+        if not self._parsed:
+            self._raw_content = NameValueReader(self)
+            self._parsed = True
+        reader = self._raw_content
+        key = self.parameter.lower().replace(' ', '')
+        # the reader renames some keys (parseJobDiagnostics); `written` is
+        # kept under the name the parsed value answers to
+        key = reader.full_to_parsed.get(key, key)
+        if key not in reader.written:
+            return 'noparameter', None
+        return 'found', reader.written[key]
+
     def missing(self) -> str:
         """What the run says about a parameter file that is not there.
 
