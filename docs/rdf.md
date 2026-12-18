@@ -79,6 +79,10 @@ Three ideas carry everything:
 - A document with mistakes is refused **as a whole**, with every problem
   listed — file, line, column and the path through the document — rather than
   the first one only.
+- A **warning** refuses nothing. It says the document is right and something
+  in it came to nothing — at present an `_include_` that brought no entries,
+  see *Includes* — and is printed as a `WARNING:` line with the same
+  position and path while the document loads.
 
 ## Settings — `_scriptum_`
 
@@ -256,8 +260,51 @@ place (each copy becomes its own numbered instance).
 - A path is relative to the **file doing the including**, not to the working
   directory.
 - Glob matches are sorted, so a run is reproducible.
-- A missing file, an empty glob, and a file that is still open further up the
-  include chain (a cycle) are errors; including depth is capped at 10.
+- A path written out that does not exist, an `_include_` with no value, and
+  a file that is still open further up the include chain (a cycle) are
+  errors; including depth is capped at 10.
+
+**An include that brings nothing is a warning, not an error.** Two cases
+splice nothing and leave the document loading:
+
+| Written | Found | Result |
+|---|---|---|
+| `- _include_: 'fragments/part-*.yaml'` | the glob matches no file | **warning**, nothing included |
+| `- _include_: sections/intro.yaml` | the file is there and is empty — no bytes, or nothing but comments and blank lines | **warning**, nothing included |
+| `- _include_: sections/intro.yaml` | no such file | error |
+| `- _include_:` | no value | error |
+
+The line between them: a glob asks for *whatever is there*, and a fragment
+that exists is the file that was named — nothing being in it is an answer. A
+missing value and a named file that is absent are mistakes in the document.
+So a glob is the way to write a chapter that may or may not be there:
+
+```yaml
+- section:results:
+    - _include_: 'results/run-*.yaml'      # none yet: a warning, and an empty section
+```
+
+The warning names the include that caused it, in the file that wrote it:
+
+```
+WARNING: report.yaml:49:15  at _content_ > section:results > _include_
+  'results/run-*.yaml' matched no files - nothing is included here
+```
+
+and one empty file among the matches of a glob is named with the pattern
+that found it, the others being included as usual. Nothing else changes:
+the entries around such an include are numbered as if it had not been
+written, and a container or marker left with nothing in it is the empty body
+the format allows anyway. A fragment that holds an empty sequence, `[]`,
+says so on purpose and is included without a word. *Empty* is meant
+narrowly: a fragment holding a bare `---`, `~` or `null` has something
+written in it that is not a sequence of entries, and is refused like any
+other fragment of the wrong shape.
+
+`ReportDataFile.warnings` holds the same lines as strings, the way `errors`
+holds the errors. When a document is refused for an error, its warnings are
+listed after the errors in the same message. (Until 2.3.1 both cases refused
+the document.)
 
 Includes exist for **reuse**: a chapter such as *experimental results* that
 recurs across reports with the same structure and different content is written
@@ -723,6 +770,7 @@ value visible and matches the Python the rest of the project is written in.
 ## Checking a document
 
 `scripts/check_rdf.py report.yaml` reads a document the way Scriptum will and
-prints what it refuses, with positions. `ReportDataFile.showFiles()` lists the
+prints what it refuses, with positions, and the warnings of one it accepts;
+`--strict` counts a warning as a failure. `ReportDataFile.showFiles()` lists the
 files a document names and which of them are missing, before any document
 work begins.

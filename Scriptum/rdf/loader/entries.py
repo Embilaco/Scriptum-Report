@@ -160,6 +160,10 @@ class _Context:
         self.diagnostics.error(message, node=node,
                                filename=self.source.filename, path=path)
 
+    def warning(self, message, node, path):
+        self.diagnostics.warning(message, node=node,
+                                 filename=self.source.filename, path=path)
+
 
 def read_content(content_node, source, settings, diagnostics):
     """Walk a ``_content_`` sequence into a list of entries.
@@ -351,6 +355,13 @@ def _read_include(value_node, key_node, context, depth, path, display,
     Sharing ``counters`` is what makes including one fragment twice work: the
     second copy continues the numbering, so its elements are distinct
     instances rather than duplicates of the first.
+
+    **Nothing to include is a warning; a wrong include is an error.** A glob
+    asks for whatever is there, and a fragment that exists is the right file
+    whatever it holds -- so a glob matching no file and a fragment that is
+    empty both splice nothing, say so once, and the document loads. An
+    include with no value, and a path written out in full that is not there,
+    are mistakes in the document and refuse it like any other.
     """
     if is_sequence(value_node) or is_mapping(value_node):
         context.error(
@@ -384,14 +395,19 @@ def _read_include(value_node, key_node, context, depth, path, display,
 
 
 def _resolve(pattern, context, node, display):
-    """Filenames for *pattern*, sorted. Reports and returns ``[]`` on failure.
+    """Filenames for *pattern*, sorted. ``[]`` when there is nothing to read.
+
+    A literal path that does not exist is reported as an error; a glob that
+    matches nothing is a warning.
 
     Relative to **the directory of the file doing the including**, so a set of
     fragments moves as a unit and a document does not depend on where the
     process happens to be running. ``&include`` resolved against the working
     directory, which made a report's meaning depend on how it was launched.
     """
-    base = os.path.dirname(_absolute(context.source.filename))
+    # abspath, not _absolute: this path becomes the fragment's filename and
+    # is what its diagnostics print, so it keeps the case it was written in.
+    base = os.path.dirname(os.path.abspath(context.source.filename))
     joined = pattern if os.path.isabs(pattern) else os.path.join(base, pattern)
 
     if any(character in pattern for character in '*?['):
@@ -401,7 +417,8 @@ def _resolve(pattern, context, node, display):
         # machines, with nothing reporting it.
         matches = sorted(glob.glob(joined))
         if not matches:
-            context.error(f'{pattern!r} matched no files', node, display)
+            context.warning(f'{pattern!r} matched no files - nothing is '
+                            'included here', node, display)
             return []
         return matches
 
@@ -420,11 +437,24 @@ def _read_one_include(filename, pattern, context, node, depth, path, display,
         # it is still open. Including one fragment twice as siblings is the
         # reuse the format exists for, and the text format's shared visited set
         # refused it -- the second include reported a cycle that was not one.
-        context.error(f'{pattern!r} includes itself: {absolute}', node, display)
+        context.error(f'{pattern!r} includes itself: '
+                      f'{os.path.abspath(filename)}', node, display)
         return []
 
-    source = YamlSource.from_path(filename, context.diagnostics)
+    source = YamlSource.from_path(filename, context.diagnostics,
+                                  allow_empty=True)
     if source is None:
+        return []
+
+    if source.is_empty:
+        # Positioned at the include, in the file doing the including: an
+        # empty fragment has no line to point at, and the entry that asked
+        # for it is where the author will look.
+        name = os.path.basename(filename)
+        matched = '' if name == os.path.basename(pattern) \
+            else f' (matched by {pattern!r})'
+        context.warning(f'{name!r}{matched} is empty - nothing is included '
+                        'from it', node, display)
         return []
 
     fragment = read_fragment(source, context.diagnostics)
@@ -437,6 +467,15 @@ def _read_one_include(filename, pattern, context, node, depth, path, display,
 
 
 def _absolute(filename):
+    """A path in the one spelling two names of the same file share.
+
+    For the cycle check and nothing else (decided 2026-12-18). ``normcase``
+    lowercases on Windows, which is what makes ``Part.yaml`` including
+    ``part.yaml`` the cycle it is -- and what made every diagnostic inside a
+    fragment print its path all in lower case while the root document printed
+    its own as given, when this spelling was also used to *open* the fragment. A
+    path that is shown to the author is built with ``abspath`` alone.
+    """
     return os.path.normcase(os.path.abspath(filename))
 
 

@@ -866,6 +866,24 @@ def check(document_path):
     return ''
 
 
+def check_warnings(document_path):
+    """What a result that loads still has to say: its warnings, as text.
+
+    A converted include whose glob matches no file loads -- nothing is
+    included there -- and is exactly the kind of place a converted document
+    wants looking at. Empty when it does not load; :func:`check` says why.
+    """
+    try:
+        from Scriptum.rdf.loader import DocumentError, load
+    except ImportError:
+        return ''
+    try:
+        document = load(document_path)
+    except DocumentError:
+        return ''
+    return '\n'.join(f'WARNING: {w}' for w in document.warnings)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description='Convert .rdf report data files to .yaml report documents -- '
@@ -906,7 +924,13 @@ def main(argv=None):
                         print(f'        {line}')
                     exit_code = max(exit_code, 1)
                 else:
-                    print(f'    {target.name} loads without diagnostics')
+                    warnings = check_warnings(target)
+                    if warnings:
+                        print(f'    {target.name} loads, with warnings:')
+                        for line in warnings.splitlines():
+                            print(f'        {line}')
+                    else:
+                        print(f'    {target.name} loads without diagnostics')
     return exit_code
 
 

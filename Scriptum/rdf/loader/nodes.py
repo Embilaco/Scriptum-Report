@@ -48,8 +48,14 @@ class YamlSource:
     # ------------------------------------------------------------ loading
 
     @classmethod
-    def from_text(cls, text, filename, diagnostics):
+    def from_text(cls, text, filename, diagnostics, allow_empty=False):
         """Compose *text*. Returns ``None`` and records a diagnostic on failure.
+
+        A document that holds nothing -- no bytes, or comments only -- is an
+        error, unless *allow_empty* says the caller has its own answer to it:
+        the source then comes back with :attr:`is_empty` set and nothing is
+        recorded. That is how an included fragment is read, an empty one
+        being a warning there and not a refusal.
 
         *text* may be ``str`` or ``bytes``. Bytes are preferred for real files:
         PyYAML decodes them per the YAML spec, which means UTF-8 by default and
@@ -74,6 +80,8 @@ class YamlSource:
             loader.dispose()
 
         if root is None:
+            if allow_empty:
+                return cls(None, loader, filename)
             diagnostics.error('the document is empty', filename=filename)
             return None
 
@@ -90,7 +98,7 @@ class YamlSource:
         return cls(root, loader, filename)
 
     @classmethod
-    def from_path(cls, path, diagnostics):
+    def from_path(cls, path, diagnostics, allow_empty=False):
         """Read and compose a file. Bytes in, so the BOM rules above apply."""
         try:
             with open(path, 'rb') as handle:
@@ -99,7 +107,18 @@ class YamlSource:
             diagnostics.error(f'cannot read {path}: {exc.strerror or exc}',
                               filename=str(path))
             return None
-        return cls.from_text(text, str(path), diagnostics)
+        return cls.from_text(text, str(path), diagnostics, allow_empty)
+
+    @property
+    def is_empty(self):
+        """Nothing was written: no bytes, or nothing but comments and blanks.
+
+        Narrow on purpose (decided 2026-12-18). ``---`` on its own and a bare
+        ``~`` are not empty: they compose to a document whose content is
+        ``null``, which is something written, and a fragment holding one is
+        refused as what it is -- not a sequence of entries.
+        """
+        return self.root is None
 
     # ------------------------------------------------------------- values
 

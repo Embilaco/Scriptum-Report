@@ -10,6 +10,11 @@ Three things here serve that and are worth reading for:
   visited set refused as a cycle;
 * glob matches are **sorted**, because order defines instance identity and
   filesystem order does not.
+
+And one line is drawn at the end of the file: an include that brings nothing
+-- a glob matching no file, a fragment that is empty -- is a **warning**, and
+the document loads; an include that is *wrong* -- no value, a path written
+out that is not there -- is an error and refuses it.
 """
 
 from __future__ import annotations
@@ -201,24 +206,16 @@ def test_a_glob_that_matches_the_including_document_reports_it(tmp_path):
     assert 'includes itself' in diagnostics.report()
 
 
-def test_a_glob_matching_nothing_is_an_error(tmp_path):
-    _, diagnostics = read(tmp_path, """
-        _content_:
-          - section:a:
-              - _include_: 'nothing-*.yaml'
-    """)
-
-    assert 'matched no files' in diagnostics.report()
-
-
 def test_a_missing_file_is_an_error(tmp_path):
-    _, diagnostics = read(tmp_path, """
+    """A path written out in full is a promise, and a glob is not."""
+    tree, diagnostics = read(tmp_path, """
         _content_:
           - section:a:
               - _include_: absent.yaml
     """)
 
     assert 'cannot find' in diagnostics.report()
+    assert not diagnostics.warnings
 
 
 # ------------------------------------------------------------ resolution
@@ -373,3 +370,211 @@ def test_an_included_entry_is_reached_by_walk(tmp_path):
 
     assert not diagnostics, diagnostics.report()
     assert [e.address.puretag for e in walk(tree)] == ['section:a', 'head']
+
+
+# ------------------------------------- nothing to include is a warning
+#
+# Two includes bring nothing and are still right: a glob asks for whatever is
+# there, and a fragment that exists is the file that was named. Both splice
+# nothing, say so, and leave the document loading. What stays an error is an
+# include that is wrong -- no value at all (pinned above, with the other
+# shapes an include does not take), and a named file that is absent.
+
+def test_a_glob_matching_nothing_is_a_warning(tmp_path):
+    tree, diagnostics = read(tmp_path, """
+        _content_:
+          - section:a:
+              - head: before
+              - _include_: 'nothing-*.yaml'
+              - head: after
+    """)
+
+    assert not diagnostics, diagnostics.report()
+    assert len(diagnostics.warnings) == 1
+    assert "'nothing-*.yaml' matched no files" in diagnostics.warning_report()
+    # the entries around it are where they were, and numbered as if the
+    # include had never been written
+    assert canonicals(tree[0].children) == [':head::1', ':head::2']
+
+
+@pytest.mark.parametrize('content', ['', '# nothing yet\n', '\n\n'],
+                         ids=['no bytes', 'comments only', 'blank lines'])
+def test_an_empty_fragment_is_a_warning(tmp_path, content):
+    (tmp_path / 'part.yaml').write_text(content, encoding='utf-8')
+    tree, diagnostics = read(tmp_path, """
+        _content_:
+          - section:a:
+              - head: before
+              - _include_: part.yaml
+              - head: after
+    """)
+
+    assert not diagnostics, diagnostics.report()
+    assert len(diagnostics.warnings) == 1
+    assert "'part.yaml' is empty" in diagnostics.warning_report()
+    assert canonicals(tree[0].children) == [':head::1', ':head::2']
+
+
+@pytest.mark.parametrize('content', ['---\n', '~\n', 'null\n'],
+                         ids=['a bare document marker', 'tilde', 'null'])
+def test_a_fragment_that_says_null_is_not_empty(tmp_path, content):
+    """The rule is narrow: empty is nothing written. A document whose
+    content is ``null`` is something written, and it is not a sequence of
+    entries -- so it is refused, as it always was."""
+    (tmp_path / 'part.yaml').write_text(content, encoding='utf-8')
+    _, diagnostics = read(tmp_path, """
+        _content_:
+          - section:a:
+              - _include_: part.yaml
+    """)
+
+    assert 'an included fragment is a sequence of entries' in diagnostics.report()
+    assert not diagnostics.warnings
+
+
+def test_an_empty_fragment_among_glob_matches_is_named(tmp_path):
+    """The others are still included, and the warning says which file it
+    was -- the pattern alone would not."""
+    write(tmp_path, 'part-1.yaml', '- head: one\n')
+    (tmp_path / 'part-2.yaml').write_text('# to be written\n', encoding='utf-8')
+    write(tmp_path, 'part-3.yaml', '- head: three\n')
+    tree, diagnostics = read(tmp_path, """
+        _content_:
+          - section:a:
+              - _include_: 'part-*.yaml'
+    """)
+
+    assert not diagnostics, diagnostics.report()
+    assert canonicals(tree[0].children) == [':head::1', ':head::2']
+    report = diagnostics.warning_report()
+    assert len(diagnostics.warnings) == 1
+    assert "'part-2.yaml'" in report and "'part-*.yaml'" in report
+
+
+def test_a_warning_names_the_include_that_caused_it(tmp_path):
+    """File, line, column and the path through the document, as an error
+    does -- positioned at the include, in the file doing the including."""
+    path = tmp_path / 'doc.yaml'
+    _, diagnostics = read(tmp_path, """
+        _content_:
+          - section:a:
+              - marker:content:
+                  - _include_: 'nothing-*.yaml'
+    """)
+
+    warning = diagnostics.warnings[0]
+    assert warning.severity == 'warning'
+    assert warning.position.filename == str(path)
+    assert warning.position.line == 8
+    assert warning.path == ('_content_', 'section:a', 'marker:content',
+                            '_include_')
+
+
+def test_a_warning_inside_a_fragment_names_the_fragment(tmp_path):
+    inner = write(tmp_path, 'outer.yaml', """
+        - head: from the fragment
+        - _include_: 'deeper-*.yaml'
+    """)
+    tree, diagnostics = read(tmp_path, """
+        _content_:
+          - section:a:
+              - _include_: outer.yaml
+    """)
+
+    assert not diagnostics, diagnostics.report()
+    assert canonicals(tree[0].children) == [':head::1']
+    # The path as written, in its own case: normcase is for the cycle check
+    # and does not reach what a diagnostic prints (it did until 2026-12-18,
+    # so a fragment's path came out lowercased on Windows).
+    assert diagnostics.warnings[0].position.filename == str(inner)
+    assert diagnostics.warnings[0].position.line == 2
+
+
+def test_a_diagnostic_inside_a_fragment_keeps_the_case_of_its_path(tmp_path):
+    """Errors as well as warnings, and a glob match as well as a named
+    file. Says something on Windows only -- elsewhere normcase changes
+    nothing -- which is why the directory is given capitals to lose."""
+    folder = tmp_path / 'Mixed Case'
+    folder.mkdir()
+    broken = write(folder, 'Broken.yaml', "- '2024': nope\n")
+    _, diagnostics = read(folder, """
+        _content_:
+          - section:a:
+              - _include_: Broken.yaml
+              - _include_: 'Bro*.yaml'
+    """)
+
+    assert [d.position.filename for d in diagnostics] == [str(broken)] * 2
+
+
+def test_an_include_that_brings_nothing_leaves_an_empty_body(tmp_path):
+    """A container or a marker whose only entry is such an include is the
+    empty body the format already allows."""
+    tree, diagnostics = read(tmp_path, """
+        _content_:
+          - section:a:
+              - marker:content:
+                  - _include_: 'nothing-*.yaml'
+          - section:b:
+              - _include_: 'nothing-*.yaml'
+    """)
+
+    assert not diagnostics, diagnostics.report()
+    assert len(diagnostics.warnings) == 2
+    assert tree[0].children[0].children == []
+    assert tree[1].children == []
+
+
+def test_a_fragment_holding_an_empty_sequence_says_nothing(tmp_path):
+    """``[]`` is a fragment with no entries, written on purpose."""
+    write(tmp_path, 'part.yaml', '[]\n')
+    tree, diagnostics = read(tmp_path, """
+        _content_:
+          - section:a:
+              - _include_: part.yaml
+    """)
+
+    assert not diagnostics, diagnostics.report()
+    assert not diagnostics.warnings
+    assert tree[0].children == []
+
+
+@pytest.mark.parametrize('written', ['', "''", "'   '"],
+                         ids=['nothing', 'the empty string', 'blanks'])
+def test_an_include_without_a_value_stays_an_error(tmp_path, written):
+    _, diagnostics = read(tmp_path, f"""
+        _content_:
+          - section:a:
+              - _include_: {written}
+    """)
+
+    assert 'needs a path or glob' in diagnostics.report()
+    assert not diagnostics.warnings
+
+
+def test_an_empty_root_document_stays_an_error(tmp_path):
+    """Only a fragment may be empty: a root document with nothing in it has
+    no settings, and is refused as it always was."""
+    path = tmp_path / 'doc.yaml'
+    path.write_text('# nothing\n', encoding='utf-8')
+
+    diagnostics = Diagnostics()
+    assert YamlSource.from_path(path, diagnostics) is None
+    assert 'the document is empty' in diagnostics.report()
+
+
+def test_warnings_are_not_counted_as_errors():
+    """Everything that asks whether a document went wrong asks about errors
+    only, so a warning cannot refuse one by being counted."""
+    diagnostics = Diagnostics()
+    diagnostics.warning('came to nothing', filename='doc.yaml')
+
+    assert not diagnostics
+    assert len(diagnostics) == 0
+    assert list(diagnostics) == []
+    assert diagnostics.report() == ''
+    diagnostics.raise_if_any()                      # does not raise
+
+    other = Diagnostics()
+    other.extend(diagnostics)
+    assert len(other.warnings) == 1

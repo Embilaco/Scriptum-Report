@@ -21,7 +21,19 @@ Pass `--debug` to any checker to display the verbose output if additional
 context is required. `check_rdf.py` reads a report document the way Scriptum
 will and prints every problem it refuses -- file, line, column and the path
 through the document -- or, for a valid document, the files it names and which
-of them are missing. The DOCX and PPTX scripts rely on `python-docx` and
+of them are missing. A document can be valid and still carry **warnings** --
+an `_include_` whose glob matched no file, a fragment that is empty (see
+*Includes* in [rdf.md](./rdf.md)); they are printed under the document with
+the same positions and the exit code stays 0. Pass `--strict` to count them
+as failures:
+
+```
+python scripts/check_rdf.py --strict path/to/report.yaml
+```
+
+The exit code is 0 when every document is valid, 1 when one was refused or,
+with `--strict`, has warnings, and 2 when a path does not exist. The DOCX and
+PPTX scripts rely on `python-docx` and
 `python-pptx`; install them as described in `AGENTS.md` when validating DOCX or
 PPTX files.
 

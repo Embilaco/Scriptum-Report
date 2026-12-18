@@ -35,12 +35,19 @@ class ReportDataFile:
     diagnostic, not the first -- and ``errors`` holds the same set as strings,
     so a caller can read the whole list either way.
 
+    ``warnings`` holds, as strings, what loaded and came to nothing: an
+    ``_include_`` whose glob matched no file, a fragment that is empty. Each
+    is printed once as a ``WARNING:`` line when the document loads; when it
+    is refused they stand at the end of the exception's message instead,
+    after the errors.
+
     Reading keeps no state outside the instance: two documents in one
     interpreter do not see each other.
     """
 
     def __init__(self, filename, debug=False):
         self.errors = []
+        self.warnings = []
         self.tasks = []
         self.settings = None
         self.source = os.path.abspath(filename)
@@ -62,10 +69,14 @@ class ReportDataFile:
             document = load(filename)
         except DocumentError as error:
             self.errors = [str(entry) for entry in error.diagnostics]
+            self.warnings = [str(entry) for entry in error.warnings]
             raise
 
         self.tasks = document.tasks
         self.settings = document.settings
+        self.warnings = [str(entry) for entry in document.warnings]
+        for warning in self.warnings:
+            print(f'WARNING: {warning}')
 
     def __repr__(self):
         """For debugging: where it came from, what it runs under, how much."""

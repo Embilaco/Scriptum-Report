@@ -14,10 +14,11 @@ format is described in `docs/rdf.md`.
      * a value is the content, and an operation (apply/copy/add) is what to do with it
      * tasks may have modifiers - the entry's extra keys
      * a document with mistakes raises with every diagnostic; `errors` holds them as strings
+     * what loads and comes to nothing -- an `_include_` whose glob matches no file, a fragment that is empty -- is a warning: printed as `WARNING:`, kept in `warnings`, and the document loads
      * `inspect()` - one dict per task; `showFiles()` - which of the files named exist
 
 ## PACKAGE rdf.loader PROVIDES
-   the YAML reader: dialect (YAML 1.2 core schema), diagnostics, nodes, document, addresses, entries, fills, tasks; `load(path)` is the front door
+   the YAML reader: dialect (YAML 1.2 core schema), diagnostics (errors and, apart from them, warnings), nodes, document, addresses, entries, fills, tasks; `load(path)` is the front door
 
 ## MODULE rdf.tasks.report_task PROVIDES
    class ReportTask - what to do, by address and value; the only thing a back end receives

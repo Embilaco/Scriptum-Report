@@ -57,14 +57,19 @@ from .tasks import GLOBAL_ROOT, emit
 
 
 class Document:
-    """A loaded report document: its tasks, and the settings they run under."""
+    """A loaded report document: its tasks, and the settings they run under.
 
-    __slots__ = ('tasks', 'settings', 'filename')
+    ``warnings`` are the :class:`Diagnostic` objects of what loaded and came
+    to nothing -- an include that found no file, a fragment that is empty.
+    """
 
-    def __init__(self, tasks, settings, filename):
+    __slots__ = ('tasks', 'settings', 'filename', 'warnings')
+
+    def __init__(self, tasks, settings, filename, warnings=()):
         self.tasks = tasks
         self.settings = settings
         self.filename = filename
+        self.warnings = list(warnings)
 
     def __repr__(self):
         return (f'Document({self.filename!r}, {len(self.tasks)} tasks, '
@@ -76,7 +81,9 @@ def load(path):
 
     Raises :class:`DocumentError` carrying **every** diagnostic, not the first
     -- a document with six mistakes reports six. That is unchanged from the
-    text format, and it is why nothing below raises as it goes.
+    text format, and it is why nothing below raises as it goes. Warnings
+    refuse nothing: they come back on the :class:`Document`, or on the
+    exception when the document is refused for something else.
 
     The four stages are separately usable and the tests drive them that way;
     this is the one call that runs them in order.
@@ -99,7 +106,8 @@ def load(path):
     diagnostics.raise_if_any()
 
     return Document(emit(entries, header.settings, globals_),
-                    header.settings, source.filename)
+                    header.settings, source.filename,
+                    diagnostics.ordered_warnings())
 
 
 __all__ = [

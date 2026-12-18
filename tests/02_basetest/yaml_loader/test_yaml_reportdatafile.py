@@ -163,3 +163,91 @@ def test_two_documents_in_one_interpreter_do_not_see_each_other(tmp_path):
     assert [t.serial for t in again.tasks] == [t.serial for t in alone.tasks]
     assert [t.myAddress for t in again.tasks] == [t.myAddress for t in alone.tasks]
     assert again.tasks[0].serial == 1
+
+
+# ------------------------------------------------------------- warnings
+#
+# What loaded and came to nothing. The loader keeps these apart from the
+# errors (test_yaml_includes.py); the facade is where they are said.
+
+WITH_AN_EMPTY_GLOB = """
+_scriptum_:
+  version: 4
+  documenttype: docx
+_content_:
+  - section:a:
+      - head: Title
+      - _include_: 'chapter-*.yaml'
+"""
+
+
+def test_a_warning_is_kept_and_printed_and_the_document_loads(tmp_path, capsys):
+    document = write(tmp_path, 'report.yaml', WITH_AN_EMPTY_GLOB)
+
+    rdf = ReportDataFile(document)
+
+    assert not rdf.errors
+    assert len(rdf.tasks) == 2
+    assert len(rdf.warnings) == 1
+    assert "'chapter-*.yaml' matched no files" in rdf.warnings[0]
+    printed = capsys.readouterr().out
+    assert printed.count('WARNING: ') == 1
+    assert f'WARNING: {document}:7:' in printed
+    assert '_content_ > section:a > _include_' in printed
+
+
+def test_a_document_without_warnings_prints_nothing(tmp_path, capsys):
+    document = write(tmp_path, 'report.yaml', DOCUMENT)
+
+    rdf = ReportDataFile(document)
+
+    assert rdf.warnings == []
+    assert capsys.readouterr().out == ''
+
+
+def test_load_hands_the_warnings_back_on_the_document(tmp_path):
+    document = write(tmp_path, 'report.yaml', WITH_AN_EMPTY_GLOB)
+
+    loaded = load(document)
+
+    assert [w.severity for w in loaded.warnings] == ['warning']
+    assert loaded.warnings[0].position.line == 7
+
+
+def test_a_refused_document_says_its_warnings_after_its_errors(tmp_path, capsys):
+    """An author fixing the errors sees the warnings in the same pass; they
+    are not printed on their own, the exception being what is shown."""
+    document = write(tmp_path, 'report.yaml',
+                     WITH_AN_EMPTY_GLOB + "      - _include_: absent.yaml\n")
+
+    with pytest.raises(DocumentError) as caught:
+        ReportDataFile(document)
+
+    error = caught.value
+    assert len(error.diagnostics) == 1 and len(error.warnings) == 1
+    message = str(error)
+    assert message.index('cannot find') < message.index('WARNING: ')
+    assert 'matched no files' in message[message.index('WARNING: '):]
+    assert capsys.readouterr().out == ''
+
+
+def test_a_refused_document_keeps_errors_and_warnings_apart(tmp_path):
+    document = write(tmp_path, 'report.yaml',
+                     WITH_AN_EMPTY_GLOB + "      - _include_: absent.yaml\n")
+
+    class Kept(ReportDataFile):
+        """__init__ raises, so the instance is only reachable from inside."""
+        seen = None
+
+        def __init__(self, filename):
+            try:
+                super().__init__(filename)
+            finally:
+                Kept.seen = self
+
+    with pytest.raises(DocumentError):
+        Kept(document)
+
+    assert len(Kept.seen.errors) == 1 and 'cannot find' in Kept.seen.errors[0]
+    assert len(Kept.seen.warnings) == 1
+    assert 'matched no files' in Kept.seen.warnings[0]
