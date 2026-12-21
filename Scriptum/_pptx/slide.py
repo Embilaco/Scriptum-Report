@@ -7,7 +7,6 @@
 
 from ..tag.tag import getTag
 from . import PPTXTypes
-from .base import replaceById
 from .images import PptImageElement
 from .paragraphs import PptTextElement
 from .tables import PptTableElement
@@ -167,15 +166,3 @@ class Slide:
             #     #somecopy(
             #     #    sorted_ph[0],ph.left+i*shiftx,ph.top+i*shifty,ph.width,ph.height)
         return newElements
-
-    def fitText(self, name=None, shape=None):
-        """PPT behaves a bit strange on MSO_AUTO_SIZE.TEXT_TO_FIT_SHAPE and
-        MSO_AUTO_SIZE.SHAPE_TO_FIT_TEXT. No matter what you use, it will first fit when
-        you touch and change the shape interactively"""
-
-        # unused and broken: Slide has no _placeholders (reported)
-        if name:
-            shape = self._placeholders[replaceById(name)]  # pyright: ignore[reportAttributeAccessIssue]
-        tf = shape.text_frame  # pyright: ignore[reportOptionalMemberAccess]
-        tf.fit_text()  # experimental
-        # tf.auto_size = MSO_AUTO_SIZE.TEXT_TO_FIT_SHAPE

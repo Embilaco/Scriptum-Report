@@ -30,6 +30,9 @@ class TextTemplate:
     def __init__(self, shapes):
 
         self.elements = shapes
+        #: (text box, tag) for every box copyAndFill placed -- read by the
+        #: text-fit check once the report is filled
+        self.placed = []
 
         bounds = compute_template_bounds(shapes)
         self.top = bounds.top
@@ -123,6 +126,7 @@ class TextTemplate:
             )
             # print('5', shape.text)
             attrs.setFontAttrs(text_frame)
+            self.placed.append((shape, element.tags[0].puretag))
             if not element.tags[0].child:
                 # a color modifier paints the main text; child elements
                 # (descriptions and friends) keep the template's own style

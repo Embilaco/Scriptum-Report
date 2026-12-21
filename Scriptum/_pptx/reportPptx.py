@@ -25,6 +25,7 @@ from .templates import makeTemplate
 from ..tag.tag import getTag, puretagOf
 from .shapes import getShapes
 from .slide import Slide
+from .textfit import FitCheck
 from ..version import version
 
 from ..rdf.tasks.report_task import GLOBAL_ROOT, ReportTask
@@ -437,6 +438,11 @@ class ManagedPptx:
                     if elems:
                         genericFill(elems, task)
 
+        # before the dust is cleared: an unfilled placeholder still holds its
+        # tag then, which is how the check tells it from a filled one
+        print("   check that the texts fit...")
+        FitCheck().checkAll(self.filledTexts())
+
         if not cleardust:
             print("   SKIP: clearing all the dust...")
         else:
@@ -461,6 +467,15 @@ class ManagedPptx:
             self.document.core_properties.title = documenttitle
 
         print("done")
+
+    def filledTexts(self):
+        """(shape, tag) of every text placeholder and placed text box"""
+        for puretag, elems in self.allelements.items():
+            for elem in elems:
+                if elem.type == "text":
+                    yield elem.thing, puretag
+        for template in self.templates.values():
+            yield from getattr(template, "placed", [])
 
     # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     def save(self, filename, finish=False, createpdf=False):

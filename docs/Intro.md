@@ -64,6 +64,8 @@ A `<marker:foo/>` tag is used to place more content usually on the free area of 
 
 The size of the content depends on the final requirements and it is simple to mess up a slide.
 
+PowerPoint does not shrink a text that is too long for its box when the file is opened (it does so only once the text is edited), so Scriptum checks every filled text placeholder and text box when the presentation is built and prints a `WARNING: text at 'tag' overflows its box: written at 10.5 pt, fits at 9 pt or less` for one that does not fit. It warns and changes nothing. A one-line field drawn lower than its line counts as fitting while the line fits its width; the largest size in a text is the one measured; a text whose size neither it nor its layout placeholder states is not checked. Measuring needs the font file, which is found on Windows and macOS; elsewhere (WSL, CI) the check is skipped with one `NOTE` per presentation.
+
 Color management is yet in development as many other features are.
 
 ## 3. The report documents
