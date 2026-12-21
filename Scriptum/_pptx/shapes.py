@@ -46,12 +46,10 @@ def getShapes(source, placeholder: bool = False) -> list:
 
     for shape in _source:
         shtype = _shtype(shape)
-        # print(shape,shtype)
         if shtype == "unsupported":
             continue  # ignore
 
         if shtype == "text":
-            # print(shape.text)
             tags = getTag(shape.text)
             shapes += [PptTextElement(shape, tags)]
         elif shtype == "table":

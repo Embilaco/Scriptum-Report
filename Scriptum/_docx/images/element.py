@@ -44,10 +44,8 @@ class DocImageBlockElement(StructuredElement):
 
         if value.object.exists:
             imagename = value.object.filename
-            # print('IMF',value.object.filename)
             width, height = getSizeFrom(self.tag, value.object, actions, units=units)
 
-            # print(imagename,width,height)
             found = image_par.replaceTag(self.tag, "")
             if found is None:
                 # The tag is no longer in the paragraph: a header or footer

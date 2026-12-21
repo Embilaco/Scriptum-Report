@@ -81,7 +81,6 @@ def setupTestEnvironment(tmp_path, data_source, report_source, include_patterns)
     for pattern in include_patterns:
         include_files.update(report_source.glob(pattern))
 
-    # print(include_files)
     for src in include_files:
         ensure_link(src, tmp_path / src.name)
 

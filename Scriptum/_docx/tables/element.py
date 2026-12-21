@@ -77,7 +77,6 @@ class DocTableElement(DocElement, TableElement):
             for cell in row.cells:
                 for paragraph in cell.paragraphs:
                     obj = DocParagraphElement(paragraph)
-                    # print('RT',paragraph.text,tag, obj)
                     run = obj.replaceTag(tag, replace)
                     if run is not None:
                         return run
@@ -166,12 +165,9 @@ class DocTableBlockElement(StructuredElement):
             value.object.fill(table)
 
             for key, val in actions.items():
-                # print('\nKV',key,val)
                 for t, element in self.structure:
-                    # print('te',t,element)
                     if not t or t.burned:
                         continue
-                    # print('pure',key, t.puretag)
                     if key == t.puretag:
                         element.replaceTag(t, str(val))
                         t.burn()

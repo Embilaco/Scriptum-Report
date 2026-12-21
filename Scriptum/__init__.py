@@ -34,7 +34,6 @@ from pathlib import Path
 #     if exc_type is KeyboardInterrupt:
 #         sys.__excepthook__(exc_type, exc_value, traceback)
 #         return
-#     print(f"Uncaught exception: {exc_type.__name__}: {exc_value}")
 #     ipdb.post_mortem(traceback)
 # if True or os.environ.get('DEBUG'): sys.excepthook = debug_hook
 # The number itself lives in version.py, a leaf the back ends may read --

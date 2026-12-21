@@ -170,7 +170,6 @@ def resolve_template_box(
 
     width_override = length_from_actions(actions, "width")
     height_override = length_from_actions(actions, "height")
-    # print('O', width_override, height_override)
 
     width = _pick_dimension(
         width_override, available_width, template_width, default_width

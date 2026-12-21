@@ -239,7 +239,6 @@ class Section(StructuredElement):
         #     elif type(e) == Table:
         #         delete_table(e)
         #     else:
-        #         print(f'how to delete this? {e}')
 
         # fp = None
         # for e in self.section.footer.iter_inner_content():
@@ -252,7 +251,6 @@ class Section(StructuredElement):
         #     elif type(e) == Table:
         #         delete_table(e)
         #     else:
-        #         print(f'how to delete this? {e}')
 
         # # fix header (and footer) as described above
         # for e in keepheader.section.header.iter_inner_content():
@@ -270,7 +268,6 @@ class Section(StructuredElement):
         # finally remove the paragraph at which the section is anchored
         try:
             p = self.section._sectPr.getprevious()
-            # print(type(p))
             # delete_paragraph(last)
             if p.getparent() is not None:
                 p.getparent().remove(p)

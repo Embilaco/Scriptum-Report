@@ -97,10 +97,8 @@ class StructuredElement:
         # where a *further* instance of a child block goes, by puretag --
         # see followInstance() below
         self.followOn = {}
-        # print('build', parent, self.type, self.type in docx_sections['order'])
         if parent and self.type in docx_sections["order"]:  # not None
             self.parent.subAnchors += [content[0][1]]
-            # print(len(self.parent.subAnchors))
         self.raw_content = content
 
         if path and anchor:  # keep last paragraph in sections!
@@ -116,7 +114,6 @@ class StructuredElement:
         if len(path) > 0 and puretagOf(path[0]) == "section:template":
             # all is a template from here on
             self.isTemplate = True
-        # print(tag.args,path,self.isTemplate)
 
     def followInstance(self, puretag, anchor):
         """Remember where a **further** instance of *puretag* goes.
@@ -186,9 +183,7 @@ class StructuredElement:
         substructure = []
         subtag = None
         for etag, elem in self.raw_content:
-            # print('explore a',etag,elem)
             # if etag:
-            #    print(etag.puretag, etag.tagtype, tag.puretag,elem)
             if not etag:
                 # simple element no tags or anything to change
                 if not substructure:
@@ -239,7 +234,6 @@ class StructuredElement:
                 #         structure
                 #     self.structure += [(etag,elem)]
                 # else:
-                #     print(etag.puretag,tag.puretag,etag.ns,tag.ns,elem)
                 #     self.error += [
                 #       'you cannot open or close that structure in a table: %s: %s, %s'
                 #       %(self.path, etag.rawtag, tag.rawtag)]
@@ -317,7 +311,6 @@ class StructuredElement:
                 f"There is an open, but never closed tag, probably a typo: {self.path} "
                 f"- {subtag.rawtag}"
             ]
-        # print('explore z', self.structure)
         # self.generateTemplates()
 
     def iterOnStructures(self):
@@ -346,13 +339,10 @@ class StructuredElement:
 
         # this is any sub level
         # in order to avoid search inside all, we first look for the parent
-        # print('search exact...:', pathlen, self.path, path)
         for t, e in self.structure:
-            # print('exact what?',self.path,t,e.path,path)
             # cycle over all elements in that structure
             if t in ["text", "struct", "table", "image"] and e.path == path:
                 # the thing I am looking for is a table or a image in that structure
-                # print('exact t or i',t,e.path,path)
                 if skipBlueprints and e.isTemplate:
                     continue
                 result += [(t, e)]
@@ -365,7 +355,6 @@ class StructuredElement:
                 break
             elif e.path[:pathlen] == path:
                 # at least the thing and the element e have the same root?
-                # print('exact subpath',e.path[:pathlen],'<->',path)
                 result += [(t, e)]
                 break
             # elif e.path == path:
@@ -390,10 +379,8 @@ class StructuredElement:
         this is required for findGlobal only"""
         newiter = []
         for t, e in self.structure:
-            # print('create iterator',t,e, e.path)
             if t in ["struct"]:  # , 'image', 'table']:
                 for sub in e:
-                    # print(sub)
                     newiter += [sub]
             else:
                 newiter += [(t, e)]
@@ -444,13 +431,11 @@ class StructuredElement:
 
     def createTemplate(self):
         self.deepcopy = []
-        # print('createTemplate',self.structure)
         done = []
         for tag, elem in self.structure:
             if elem in done:
                 continue
             done.append(elem)
-            # print(tag,elem)
             if type(tag) is str:  # -> struct?
                 self.deepcopy += elem.createTemplate()
             elif hasattr(elem.thing, "_tbl"):
@@ -472,8 +457,6 @@ class StructuredElement:
 
         newElements = []
 
-        # print('anchor:',anchor.thing.text)
-
         # `breakbefore` on the block's first element puts a page break in
         # front of this instance -- except in front of instance 1, which
         # starts wherever the blueprint stood and needs no break to get
@@ -487,7 +470,6 @@ class StructuredElement:
             if instance != "1" and (text := self.deepcopy[0].text):
                 tag = getTag(text)[0]
                 if "breakbefore" in tag.args:
-                    # print('add a page break...')
                     add_page_break_before(anchor.thing)
         except Exception as e:
             print(f"INFO: No page break due to {e}")
@@ -543,18 +525,13 @@ class StructuredElement:
         # that pass, so it is marked here -- else an opening paragraph that
         # held nothing but the tag outlives its tag as an empty line.
         parent.markForDeletion(newElements[0])
-        # print('mycopy', mycopy.path, 'into', parent.path, 'at', anchor.path)
         # add this one into the parents structure
         parent.structure.append(("struct", mycopy))
-        # print(parent.path)
-        # print(parent.structure)
         # and to the addressbook:
         # in this case we may have a series of new entries structures of structures with
         # images and tables
         assert section is not None  # every caller passes section=root
         section.buildAddressbook()
-        # print('MMMM',mycopy.path)
-        # print(section.addressbook.keys())
         # section.addressbook['.'.join(mycopy.path)] = mycopy
         return mycopy
 

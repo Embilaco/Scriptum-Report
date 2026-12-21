@@ -57,9 +57,6 @@ def test_date_time_strings(tmp_path: Path):
     initial = value_of("initial")
     tooshort = value_of("tooshort")
     toolong = value_of("toolong")
-    # print(setdate) # 09/25/25
-    # print(created) # 25. Sep 2025 -- 17:32:27
-    # print(settime) # Thu Sep 25 17:32:27 2025
 
     assert setdate.type == settime.type == created.type == "datetime"
     assert setdate.object.format == "%x"

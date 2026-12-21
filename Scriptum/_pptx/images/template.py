@@ -127,11 +127,9 @@ class ImageTemplate:
                     element_width = scale_dimension(box.width - attrs.left, scale)
                     element_height = scale_dimension(box.height - attrs.top, scale)
 
-                    # print('V',element_width, element_height, scale)
                     img_width, img_height = self._resolve_image_geometry(
                         value.object, element_width, element_height
                     )
-                    # print('N', img_width, img_height)
                     slide.shapes.add_picture(
                         value.object.filename,
                         top=element_top,
@@ -157,7 +155,6 @@ class ImageTemplate:
                 if copiedtags[0].child:
                     oldre = getReTag(copiedtags[0])
                     newtag = createTag(copiedtags[0].child)
-                    # print('AAA', actions, newtag, copiedtags[0].child)
                     if copiedtags[0].child in actions and not warning:
                         # words(), not str(): a caption read from a file
                         # or a parameter file is '' to str()
@@ -182,14 +179,12 @@ class ImageTemplate:
         image.content
         natural_width = units["pt"](image.width)
         natural_height = units["pt"](image.height)
-        # print('Nat', natural_width, natural_height, image.width, image.height)
 
         # is that possible?
         if natural_width == 0 or natural_height == 0:
             return max_width, max_height
 
         ratio = natural_width / natural_height
-        # print('Rat', ratio)
 
         # what is possible
         width = min(natural_width, max_width)
@@ -249,7 +244,6 @@ class AnimationTemplate(ImageTemplate):
                 warning = f"video {value.object.filename!r} {problem}"
             else:
                 warning = False
-            # print('PO',actions, type(posterimage))
 
         for element in self.elements:
             attrs = element.attrs
@@ -264,13 +258,11 @@ class AnimationTemplate(ImageTemplate):
                     element_width = scale_dimension(box.width - attrs.left, scale)
                     element_height = scale_dimension(box.height - attrs.top, scale)
 
-                    # print('V',element_width, element_height, scale)
                     # print('PO2', posterimage, posterimage.content,
                     #     posterimage.object.filename)
                     img_width, img_height = self._resolve_image_geometry(
                         posterimage.object, element_width, element_height
                     )
-                    # print('N', img_width, img_height)
                     movie = slide.shapes.add_movie(
                         movie_file=value.content,
                         mime_type=value.object.mime_type,
@@ -299,7 +291,6 @@ class AnimationTemplate(ImageTemplate):
                 if copiedtags[0].child:
                     oldre = getReTag(copiedtags[0])
                     newtag = createTag(copiedtags[0].child)
-                    # print('AAA', actions, newtag, copiedtags[0].child)
                     if copiedtags[0].child in actions and not warning:
                         # words(), not str(): a caption read from a file
                         # or a parameter file is '' to str()

@@ -67,7 +67,6 @@ class NameValue:
         if not self._parsed:
             self._raw_content = NameValueReader(self)
             self._parsed = True
-        # print(self.parameter, str(self._raw_content))
         key = self._key
         notfound = f"Not found: {self.parameter!r}"
         # an empty name names nothing, not a nameless line of the file
@@ -370,7 +369,6 @@ def _readRawNVfile(filename, separator=":", ticks="'"):
     k = ""
     for line in lines:
         line = line.rstrip("\n")
-        # print(openline, separator in line)
         if not openline and separator in line:
             # start of a value or...
             if line.startswith("#") or "[" in line or not line.strip():

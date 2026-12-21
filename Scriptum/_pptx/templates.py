@@ -56,7 +56,6 @@ def makeTemplate(shapes: list, ttype="__undefined__") -> dict:
         _tagnames = {
             tag.ns: tag.puretag for subshape in shapes for tag in subshape.tags
         }
-        # print('tag names', _tagnames)
         if "image" in _tagnames:
             # is an image template
             template[_tagnames["image"]] = ImageTemplate(shapes)

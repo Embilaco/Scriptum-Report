@@ -109,7 +109,6 @@ class CSVTable:
                 data = [[f"Cannot read csv file {obj.filename!r}"]]
 
             desc = ""
-            # print(actions, 'description' in actions, actions.keys())
             if "description" in actions:
                 v = actions["description"]
                 if v.type == "readfrom":

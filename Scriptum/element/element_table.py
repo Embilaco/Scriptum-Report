@@ -173,7 +173,6 @@ class TableElement(Element):
             data = tableValueObject.content.data
             cols = tableValueObject.content.cols
             rows = tableValueObject.content.rows
-            # print('work in existing table', cols, rows, data)
             # the roles of the template: which of its rows and columns the
             # finished table's rows and columns are made after
             options = self.styleOptions()

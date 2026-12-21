@@ -55,7 +55,6 @@ class DocParagraphElement(DocElement, ParagraphElement):
             p._p = p._element = None
 
     def deleteIfEmpty(self):
-        # print('deleteIfEmpty',self.thing.text)
         if not self.thing.text:
             for r in self.thing.iter_inner_content():
                 for d in r.iter_inner_content():
@@ -74,7 +73,6 @@ class DocParagraphElement(DocElement, ParagraphElement):
         is set
 
         in this case we ignore section since we don't deliver a structure"""
-        # print('newpath', newpath)
         newElement = DocParagraphElement(
             copy_paragraph_before(
                 anchor.thing, deepcopy(self.deepcopy[0])
@@ -88,8 +86,6 @@ class DocParagraphElement(DocElement, ParagraphElement):
 
             numberTag(newElement, newElement.tags[0], newname, selfclosing=True)
             tag = newElement.tags[0]
-
-        # print('\n tag rewritten\n',tag.puretag, tag.burned)
 
         # add this one into the parents structure
         parent.structure.append((tag, newElement))

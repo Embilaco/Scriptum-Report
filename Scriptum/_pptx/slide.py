@@ -35,7 +35,6 @@ class Slide:
         """
         # setup
         self.layout = layout
-        # print(type(layout))
 
         # add a new slide based on the layout
         self.slide = prs.slides.add_slide(layout)
@@ -151,7 +150,6 @@ class Slide:
             print(f"multiply_placeholder {len(templates)} {templates}")
             # sorted_ph = sorted(templates,
             #                    key=lambda elem: elem.top+elem.left)[:2]
-            # print(sorted_ph)
             # shiftx = sorted_ph[1].left-sorted_ph[0].left
             # shifty = sorted_ph[1].top-sorted_ph[0].top
             # # take the first

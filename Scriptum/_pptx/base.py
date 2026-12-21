@@ -114,7 +114,6 @@ def genericFill(
     target = task.target
     value = task.value
     actions = task.actions if task.modified else {}
-    # print(value, str(value), 'x%sx'%value, target)
 
     # find the correct element for images
     if value.type == "file" and value.subtype == "image":
@@ -167,7 +166,6 @@ def genericFill(
 
     else:
         val = str(value)
-        # print('TEXT?', val)
         for element in iterable:
             found = element.replaceTagInAll(target, val)
             paintRun(found, actions)

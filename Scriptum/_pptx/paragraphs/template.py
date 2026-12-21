@@ -91,13 +91,9 @@ class TextTemplate:
                 element_left, element_top, element_width, element_height
             )
 
-            # print('1', shape.text)
-
             copiedtags = deepcopy(element.tags)
             text_frame = shape.text_frame
             text_frame.paragraphs[0].text = element.thing.text_frame.text
-
-            # print('2', shape.text)
 
             oldre = getReTag(copiedtags[0])
 
@@ -111,7 +107,6 @@ class TextTemplate:
                     replaceTextInRuns(
                         text_frame.paragraphs[0].runs, shape.text, foxre, ""
                     )
-                # print('3', shape.text)
 
             else:
                 # words(), not str(): a child read from a file or a
@@ -119,11 +114,9 @@ class TextTemplate:
                 modifier = actions.get(element.tags[0].child)
                 content = "undefined" if modifier is None else modifier.words()
 
-            # print('4', shape.text, content)
             written = replaceTextInRuns(
                 text_frame.paragraphs[0].runs, shape.text, oldre, content
             )
-            # print('5', shape.text)
             attrs.setFontAttrs(text_frame)
             self.placed.append((shape, element.tags[0].puretag))
             if not element.tags[0].child:

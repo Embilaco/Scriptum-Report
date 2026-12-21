@@ -38,8 +38,6 @@ def test_counter_formats(tmp_path: Path):
 
     rdf = ReportDataFile(str(base))
 
-    # print(next(t for t in rdf.tasks if t.target == "number").value)
-    # print([t.value for t in rdf.tasks if t.value.type == 'numbering'])
     assert rdf.errors == [], f"Asserion failed: {rdf.errors}"
     numberings = [t.value for t in rdf.tasks if t.value.type == "numbering"]
     assert len(numberings) == 7
@@ -93,7 +91,6 @@ def test_number_formats(monkeypatch: MonkeyPatch, tmp_path: Path):
     contents = {}
     for task in rdf.tasks:
         task.value.load()
-        # print(task.serial, task.value.content)
         if task.target:
             contents[task.target] = (task.value.type, task.value.content)
 

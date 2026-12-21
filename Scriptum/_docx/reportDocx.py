@@ -84,8 +84,6 @@ class ManagedDocx:
         within this step we do fill and replace content
         """
 
-        # print('\nstart to apply:', what, task)
-
         if type(what) is str:
             # this may return many nad is used in global search only!
             found = self.sections.findGlobal(what)
@@ -117,12 +115,10 @@ class ManagedDocx:
                         found = [
                             self._cloneBlueprintForFill(found[0], parent, what, root)
                         ]
-                # print('F',found)
             else:
                 print(f"WARNING: cannot find parent structure {('.'.join(what[:-1]))}")
                 return
 
-        # print('found for apply ...', found)
         value = task.value
 
         # do something special for tables and images when they are standalone
@@ -257,7 +253,6 @@ class ManagedDocx:
         """always do that loop for paragraph type elements and text value types"""
         # obj = determineElement(elem)
         value.load()
-        # print('fillGeneric 1a:',elem,target,tag.puretag,value)
         # What the value says beyond str(value) -- shared with the
         # placeholders of a text block, so a file renders the same wherever it
         # is written. It goes *into* the replacement rather than over the run
@@ -265,7 +260,6 @@ class ManagedDocx:
         # the words either side of a tag that shared one with them.
         text = renderedText(tag, value)
         found = elem.replaceTagInAll(target, str(value) if text is None else text)
-        # print('fillGeneric 1b:',found, elem, value.tostring)
 
         # a color modifier paints the font of the text this fill wrote --
         # only where a run came back, so template text is never touched
@@ -478,7 +472,6 @@ class ManagedDocx:
                         #     tpl)
 
                         if tpl:
-                            # print('   add tpl and anchor 1', parent)
                             # `<marker:content takeindent/>`: the marker
                             # donates its indentation to whatever is added
                             # there. What was inserted is read back from the
@@ -511,12 +504,8 @@ class ManagedDocx:
                     elif t.what == "copy":
                         # 'copy' is used in any case we need to duplicate e.g. a section
                         # while the existing one is already in place
-                        # print('addressbook is:')
                         # for k,v in root.addressbook.items():
-                        #    print(' k,v',k,v)
-                        # print('looking for',t.myAddress)
                         parent = root.addressbook.get(".".join(t.myAddress[:-1]), None)
-                        # print('parent is', parent)
                         if not parent or not parent.anchor:
                             print(
                                 "WARNING: No place to copy found: "
@@ -560,12 +549,9 @@ class ManagedDocx:
                         anchor = parent.followOnAnchor(puretagOf(t.myAddress[-1]))
                         if anchor is None:
                             if parent.subAnchors:
-                                # print('subAnchors')
                                 # for a in parent.subAnchors:
-                                #    print('   ',a.thing.text)
                                 anchor = parent.subAnchors[0]
                             else:
-                                # print('anc',parent.anchor)
                                 anchor = parent.anchor
 
                         tpl.copy(
@@ -583,7 +569,6 @@ class ManagedDocx:
             for t in rdf.tasks:
                 if t.path[0] == GLOBAL_ROOT:
                     continue  # apply the global tasks at the end
-                # print('\n',t.isCopy, t.path,t.myAddress,t.target,t.value)
                 if t.target:
                     # apply it on path, means: apply it on exact this item
                     # print('  apply to', t.myAddress, t.target, 'v',t.value.object,
@@ -606,7 +591,6 @@ class ManagedDocx:
             # finally remove all tags which are not yet "burned"
             for sec in self.sections:
                 for t, e in sec:
-                    # print('clean1', sec, t)
                     if t in ["text", "image", "table", "struct"]:
                         e.clean()
                         continue
@@ -635,7 +619,6 @@ class ManagedDocx:
 
             for sec in self.sections:
                 for e in sec.markedForDeletion:
-                    # print('md',e)
                     e.deleteIfEmpty()
 
         # self.cleanTableOfContent()
@@ -687,7 +670,6 @@ class ManagedDocx:
         """find the table of contents, other tables untouched for now"""
         b = self.document._body._body
         if (m := b.find(qn("w:sdt"))) is not None:
-            # print(m)
             try:
                 n = (
                     m.find(qn("w:sdtPr"))
@@ -695,7 +677,6 @@ class ManagedDocx:
                     .find(qn("w:docPartGallery"))
                     .attrib[qn("w:val")]
                 )
-                # print('n',n)
             except (AttributeError, KeyError):
                 return None
             if n != "Table of Contents":
@@ -766,13 +747,11 @@ class ManagedDocx:
                     doc.Fields.Update()
                     try:
                         for i in range(1, doc.TablesOfContents.Count + 1):
-                            # print(i)
                             doc.TablesOfContents(i).Update()
                     except Exception:
                         pass
                     try:
                         for i in range(1, doc.TablesOfFigures.Count + 1):
-                            # print(i)
                             doc.TablesOfFigures(i).Update()
                     except Exception:
                         pass

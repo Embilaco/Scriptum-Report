@@ -249,7 +249,6 @@ class FontAttrs:
             self.font_underline = r0.font.underline
             self.font_name = r0.font.name
             self.font_color = colorOf(r0)
-            # print('GETF',self.font_name, p0.font.bold, p0.text)
         else:
             self.alignment = None
             self.font_size = None  # do not set if not known
@@ -290,7 +289,6 @@ class FontAttrs:
                 p0.font.color.theme_color = self.font_color.theme_color
             else:
                 pass
-        # print('APPLYFONT',p0.font.bold, p0.font.underline, p0.font.size, p0.font.name)
 
 
 def colorOf(run: Any) -> Any:
@@ -333,7 +331,6 @@ def _mapSchemeColor(xml_color: str) -> Any:
     tested for pptx only"""
     for col in MSO_THEME_COLOR:
         if col.xml_value == xml_color:
-            # print(col.value)
             # return col.value
             return col
     else:
@@ -360,7 +357,6 @@ def UNUSED_setFontColor(run: Any, color: tuple[str, Any]) -> None:
     tested for pptx only"""
 
     ctype, colorval = color
-    # print(ctype,type(colorval))
     if ctype == "rgb":
         run.font.color.rgb = colorval
     elif ctype == "theme":

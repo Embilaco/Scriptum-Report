@@ -131,14 +131,12 @@ class TableTemplate:
                         replacestring = value.object.content.caption or ""
                     else:
                         replacestring = newtag.rawtag
-                    # print('NNN',newtag.printable)
                     replaceTextInRuns(
                         text_frame.paragraphs[0].runs, shape.text, oldre, replacestring
                     )
                     copiedtags[0] = newtag
 
                 new_element = PptTextElement(shape, copiedtags)
-                # print('AAA',actions, type(actions['description'].object))
                 attrs.setFontAttrs(text_frame)
 
 

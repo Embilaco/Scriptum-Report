@@ -118,7 +118,6 @@ class ManagedPptx:
                     f"{lname!r}, laout is {layout.name!r}"
                 ]
 
-            # print(layout.name)
             if lname.startswith("documentation"):
                 # ignore documentation - those layouts will never be used
                 continue
@@ -174,9 +173,7 @@ class ManagedPptx:
                 # scan all shapes for errors
                 allshapes = getShapes(layout, placeholder=True)
                 for element in allshapes:
-                    # print(element, element.isplaceholder)
                     for tag in element.tags:
-                        # print(tag.ns, tag.name, tag.tagtype)
                         if tag.tagtype != "simple":
                             errors += [
                                 f"Expect simple tag in {tag.rawtag} for layout "
@@ -230,12 +227,10 @@ class ManagedPptx:
                     # extract only first tag
                     tag = tags[0]
                     if tag.ns == "p" and tag.name == "p" and "type" in tag.args:
-                        # print(tag.puretag, tag.args)
                         pars[tag.args["type"]] = extractFontAndDecorators(
                             shape.text_frame.paragraphs[0]
                         )
                     elif tag.ns == "size":
-                        # print(tag.puretag, tag.name)
                         sizes[tag.name] = int(
                             extractFontAndDecorators(shape.text_frame.paragraphs[0])[
                                 "sz"
@@ -258,7 +253,6 @@ class ManagedPptx:
         """
         self.templates = {}
         for layout in self.template_layouts.values():
-            # print(layout)
             candidates = {}
             for shape in layout.shapes:
                 shapes = getShapes(shape)
@@ -277,7 +271,6 @@ class ManagedPptx:
                 candidates[(tag.name, tag.ns)] = candidates.get(
                     (tag.name, tag.ns), []
                 ) + [shapes[0]]
-            # print(candidates)
             for key, candidate in candidates.items():
                 self.templates.update(makeTemplate(candidate, ttype=key[1]))
 
@@ -304,13 +297,10 @@ class ManagedPptx:
     def applyTask(self, task: ReportTask):
         """use a task from reportData-classes and apply the content to the document"""
 
-        # print(task._inspect())
         value = task.value
         section = task.path[0]
         path = task.path[1:]
         target = task.target
-
-        # print(section,path,'T',target)
 
         if section == GLOBAL_ROOT:
             # find globally all elements with that tag
@@ -325,7 +315,6 @@ class ManagedPptx:
             # however we need to collect all elements to do the global tasks later, just
             # before saving
             for element in slide.ph:
-                # print('E',element, element.tags)
                 for tag in element.tags:
                     self.allelements[tag.puretag] = self.allelements.get(
                         tag.puretag, []
@@ -339,7 +328,6 @@ class ManagedPptx:
             # tag_in_ph is keyed by puretag, as the layout spells it.
             mpath = [puretagOf(task.where)]
             elems = self.findElements(path=mpath)
-            # print('add', elems)
             if not elems:
                 print(
                     f"CHECK: ups, no way to add, there is no task {mpath[-1]} in path "
@@ -384,15 +372,12 @@ class ManagedPptx:
         else:
             # those are the simple tasks where we simply replace the content/tag
             elems = self.findElements(path=[target])
-            # print('###',target,elems)
             if elems:
                 genericFill(elems, task)
 
     # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     def findElements(self, inall=None, path=None, start=None, alternative=None):
         """implement different ways to find elements/shapes"""
-        # print('fE',inall,path,start,alternative)
-        # print(self.currentslide)
         elems = []
         if inall is not None:
             elems += self.allelements.get(inall, [])
@@ -405,9 +390,7 @@ class ManagedPptx:
                 )
                 print("         take last section of that path!")
             p = path[-1]  # should be one element in all cases
-            # print(slide.tag_in_ph)
             elems = slide.tag_in_ph.get(p, [])
-        # print('E found', elems)
         return elems
 
     # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -421,7 +404,6 @@ class ManagedPptx:
         else:
             print("   fill the canvas...")
             for task in rdf.tasks:
-                # print(task, task.value, task.value.type)
                 self.applyTask(task)
 
         if not globalfill:
@@ -429,7 +411,6 @@ class ManagedPptx:
         else:
             print("   fill the global canvas...")
             if self.collectglobal:
-                # print(self.collectglobal)
                 # do now the global tasks
                 for where, task in self.collectglobal:
                     elems = self.findElements(inall=where)
