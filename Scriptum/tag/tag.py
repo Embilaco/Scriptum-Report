@@ -40,8 +40,9 @@ class Tag:
         self.tagtype = ""  # open, close, simple, invalid...
         # the pure and clean tag, lowercase, e.g. section:foo, whatever:name, etc.
         self.puretag = ""
-        # a dict for every valid tag; an invalid one keeps the [] (reported)
-        self.args: dict[str, Any] = []  # pyright: ignore[reportAttributeAccessIssue,reportAssignmentType]
+        # an invalid tag keeps no arguments, as it keeps no puretag; a dict all
+        # the same, so asking it (instance, canonical, getLength) still works
+        self.args: dict[str, Any] = {}
         self.ns = None
         self.name = None
         self.child = None

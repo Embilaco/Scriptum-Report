@@ -55,7 +55,27 @@ def test_more_than_three_segments_is_rejected(tagtext):
     assert tag.tagtype == "invalid:ns_name"
     # an invalid tag must not keep an address, or it can still be looked up
     assert tag.puretag == ""
-    assert tag.args == []
+    assert tag.args == {}
+
+
+@pytest.mark.parametrize(
+    "rawtag", ["<a:b:c:d/>", "<head id=a:b/>", "<head id=2=3/>", "</head/>", "< >"]
+)
+def test_an_invalid_tag_can_still_be_asked_for_its_address(rawtag):
+    """An invalid tag is reported, not a crash.
+
+    It used to keep ``args = []``, so ``instance`` -- and with it
+    ``canonical``, which a diagnostic may print -- died on ``list.get`` with an
+    AttributeError its ``except`` does not catch. It has no arguments, like it
+    has no puretag: an empty dict, and instance 1.
+    """
+    tag = Tag(rawtag)
+
+    assert "invalid" in tag.tagtype
+    assert tag.args == {}
+    assert tag.instance == 1
+    assert tag.canonical == ":::1"
+    assert tag.getLength("width", {}) is None
 
 
 def test_rejected_over_long_tag_is_still_found_by_the_scanner():
