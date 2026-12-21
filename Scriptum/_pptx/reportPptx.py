@@ -487,7 +487,7 @@ class ManagedPptx:
                             "PowerPoint.Application"
                         )
                         doquit = False
-                    except Exception:
+                    except Exception:  # noqa: BLE001 - PowerPoint over COM (pywin32): com_error and friends; finish must not fail
                         powerp = win32com.client.Dispatch("PowerPoint.Application")
                         doquit = True
                     # PowerPoint refuses Visible = False on the application
@@ -507,5 +507,5 @@ class ManagedPptx:
                     ppt.Close()
                     if doquit:
                         powerp.Quit()
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 - PowerPoint over COM (pywin32): com_error and friends; finish must not fail
                     print(f"failed to update and save as PDF\nReason:\n{e}")

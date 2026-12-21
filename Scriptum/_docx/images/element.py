@@ -136,7 +136,7 @@ class DocImageBlockElement(StructuredElement):
             t.burn()
             try:
                 element.deleteIfEmpty()
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - an element left standing is a blank line; warned, the run goes on
                 # Every docx element answers this now
                 # (`DocElement.deleteIfEmpty`), so a failure here is a
                 # surprise and the message has to name what would not go:

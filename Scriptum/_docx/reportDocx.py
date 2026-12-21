@@ -727,24 +727,24 @@ class ManagedDocx:
                     try:
                         word = win32com.client.GetActiveObject("Word.Application")
                         doquit = False
-                    except Exception:
+                    except Exception:  # noqa: BLE001 - Word over COM (pywin32): com_error and friends; finish must not fail
                         word = win32com.client.Dispatch("Word.Application")
                         doquit = True
                     try:
                         word.Visible = False
-                    except Exception:
+                    except Exception:  # noqa: BLE001 - Word over COM (pywin32): com_error and friends; finish must not fail
                         pass
                     doc = word.Documents.Open(in_file)
                     doc.Fields.Update()
                     try:
                         for i in range(1, doc.TablesOfContents.Count + 1):
                             doc.TablesOfContents(i).Update()
-                    except Exception:
+                    except Exception:  # noqa: BLE001 - Word over COM (pywin32): com_error and friends; finish must not fail
                         pass
                     try:
                         for i in range(1, doc.TablesOfFigures.Count + 1):
                             doc.TablesOfFigures(i).Update()
-                    except Exception:
+                    except Exception:  # noqa: BLE001 - Word over COM (pywin32): com_error and friends; finish must not fail
                         pass
                     doc.Save()
                     if createpdf:
@@ -752,5 +752,5 @@ class ManagedDocx:
                     doc.Close(SaveChanges=True)
                     if doquit:
                         word.Quit()
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 - Word over COM (pywin32): com_error and friends; finish must not fail
                     print(f"failed to update tables and/or save as PDF\nReason:\n{e}")

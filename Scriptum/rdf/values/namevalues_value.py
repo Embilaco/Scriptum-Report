@@ -143,7 +143,7 @@ class NameValue:
         # return the requested parameter
         try:
             return str(self.content)
-        except Exception:
+        except Exception:  # noqa: BLE001 - __str__ must never raise; it says what is missing instead
             return f"no parameter requested from {self.filename!r}"
 
 

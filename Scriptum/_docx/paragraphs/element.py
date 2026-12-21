@@ -218,7 +218,7 @@ class DocTextBlockElement(StructuredElement):
             value.load()
             text = renderedText(self.tag, value)
             return (str(value) if text is None else text).strip()
-        except Exception:  # a value that cannot render
+        except Exception:  # noqa: BLE001 - a value that cannot render
             return ""  # says nothing worth reporting
 
     def fill(self, task) -> None:

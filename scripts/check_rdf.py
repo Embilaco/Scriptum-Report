@@ -53,7 +53,7 @@ def _validate(paths: Iterable[Path], debug: bool, strict: bool = False) -> int:
         try:
             with redirect_stdout(buffer):
                 document = Scriptum.ReportDataFile(str(path), debug=debug)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - CLI guard, the rest still checked
             # A DocumentError carries every diagnostic; a refused extension or
             # an unreadable file reads the same way.
             print(f"{path}: invalid Scriptum report document")

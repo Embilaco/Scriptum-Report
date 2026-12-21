@@ -67,7 +67,7 @@ def _validate_docx(paths: Iterable[Path], debug: bool) -> int:
                 buffer = io.StringIO()
                 with redirect_stdout(buffer):
                     doc = managed_docx(str(path), debug=False)
-        except Exception as exc:  # pragma: no cover - runtime guard
+        except Exception as exc:  # noqa: BLE001 - CLI guard, the rest still checked  # pragma: no cover
             print(f"{path}: failed to open template: {exc}")
             exit_code = max(exit_code, 2)
             continue
