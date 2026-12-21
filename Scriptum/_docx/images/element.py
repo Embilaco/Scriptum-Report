@@ -112,6 +112,7 @@ class DocImageBlockElement(StructuredElement):
             mycopy.explore()
 
             if mycopy.subtype == "structure":
+                assert section is not None  # every caller passes section=root
                 section.addressbook[".".join(mycopy.path)] = mycopy
         else:
             mycopy = DocImageBlockElement(
@@ -192,4 +193,5 @@ def getSizeFrom(
     elif height and not width:
         width = height * ratio
 
-    return width, height
+    # the branches above leave neither None
+    return width, height  # pyright: ignore[reportReturnType]

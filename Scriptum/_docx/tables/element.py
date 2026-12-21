@@ -146,6 +146,7 @@ class DocTableBlockElement(StructuredElement):
         )
         mycopy.explore()
         parent.structure.append(("table", mycopy))
+        assert section is not None  # every caller passes section=root
         section.addressbook[".".join(mycopy.path)] = mycopy
         return mycopy
 

@@ -20,7 +20,7 @@ alone -- both are read here, the attributes first. The roles themselves are
 """
 
 from copy import deepcopy
-from typing import Any, List, Optional
+from typing import Any, List, Optional, cast
 
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
@@ -119,10 +119,14 @@ def keepTotalWidth(
     one that loses columns would leave a gap. Where the template's own
     columns are kept, this is a scale of exactly one.
     """
-    if None in widths or None in wanted or not sum(wanted):
+    if None in widths or None in wanted:
         return wanted
-    factor = sum(widths) / sum(wanted)
-    return [int(width * factor) for width in wanted]
+    have = cast(List[int], widths)  # no None: checked just above
+    want = cast(List[int], wanted)
+    if not sum(want):
+        return wanted
+    factor = sum(have) / sum(want)
+    return [int(width * factor) for width in want]
 
 
 def setCellWidth(tc: Any, width: Optional[int]) -> None:

@@ -714,6 +714,7 @@ class ManagedDocx:
         yet not working, TOC broken afterwards
         """
 
+        assert self.toc is not None  # only called with a table of contents
         for i, c in enumerate(self.toc.iterchildren()):
             if i < 2:
                 continue

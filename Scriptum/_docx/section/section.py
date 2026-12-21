@@ -185,7 +185,8 @@ class Section(StructuredElement):
         self.addressbook = {}
         self.buildAddressbook()
 
-    def delete(self):
+    # no `verbose` as on StructuredElement.delete: nothing calls it on a section
+    def delete(self):  # pyright: ignore[reportIncompatibleMethodOverride]
         """remove the whole section
 
         we link this header to the previous

@@ -311,6 +311,7 @@ class DocTextBlockElement(StructuredElement):
         mycopy = DocTextBlockElement(etag, newpath, parent, newUnfoldedElements, None)
         mycopy.explore()
 
+        assert section is not None  # every caller passes section=root
         section.addressbook[".".join(mycopy.path)] = mycopy
 
         parent.structure.append(("text", mycopy))

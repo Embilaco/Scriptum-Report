@@ -553,6 +553,7 @@ class StructuredElement:
         # and to the addressbook:
         # in this case we may have a series of new entries structures of structures with
         # images and tables
+        assert section is not None  # every caller passes section=root
         section.buildAddressbook()
         # print('MMMM',mycopy.path)
         # print(section.addressbook.keys())
