@@ -46,8 +46,17 @@ windows = ["pywin32>=306"]
 # parser that understands fewer formats, so date handling differs between
 # environments unless this is installed.
 dates = ["python-dateutil>=2.8.2"]
+# Linting, formatting and type checking -- see tool.ruff and tool.pyright
+# below. Pinned exactly: a new release of either tool changes what is
+# reported, and that must be a decision, not something that happens to the
+# gate. The two types-* packages are stubs only (no runtime effect) so
+# pyright can see python-dateutil and pywin32.
+lint = ["ruff==0.17.8", "pyright==1.1.414", "types-python-dateutil",
+        "types-pywin32"]
 # Everything needed to develop and test this package on Windows.
-dev = ["pytest>=7.0", "pywin32>=306", "python-dateutil>=2.8.2"]
+dev = ["pytest>=7.0", "pywin32>=306", "python-dateutil>=2.8.2",
+       "ruff==0.17.8", "pyright==1.1.414", "types-python-dateutil",
+       "types-pywin32"]
 # Building and uploading a release -- see Distribution.md.
 release = ["build>=1.0", "twine>=5.0"]
 
@@ -64,3 +73,50 @@ script-files = [ "scripts/convert_video.sh", "scripts/convert_video.py", "script
 [tool.setuptools.packages.find]
 include = ["Scriptum*"]
 exclude = ["tests**", "tests*", "*tests*"]
+
+# ---------------------------------------------------------------------------
+# Code checks. Decided 2026-12-21, see Session_2026-12-21.md.
+# ---------------------------------------------------------------------------
+[tool.ruff]
+target-version = "py310"
+line-length = 88
+# Local scratch and experiments (several are also in .gitignore), the
+# virtual environments, and notebooks (their cells spread test code out for
+# reading, not for style).
+extend-exclude = [
+  ".venv*",
+  "dist",
+  "*.egg-info",
+  "*.ipynb",
+  "tests/01_internal_tests",
+  "tests/8*",
+  "tests/9*",
+  "tests/xx*",
+  "tests/test_debug.py",
+]
+
+[tool.ruff.format]
+quote-style = "single"
+# `auto` keeps whatever a file has. The repository stores LF; a Windows
+# checkout with core.autocrlf turns it into CRLF, and a fixed setting would
+# make `ruff format --check` fail there.
+line-ending = "auto"
+
+[tool.ruff.lint]
+# Stage 1 only: the ruff defaults plus the line length. The later stages
+# (imports, modern syntax, bugbear, ...) are added one family at a time.
+select = ["E4", "E7", "E9", "F", "E501"]
+
+[tool.ruff.lint.per-file-ignores]
+# The tests bring their per-directory helpers in with a star import and
+# put the directories on sys.path first -- see tests/conftest.py.
+"tests/**" = ["F403", "F405", "E402"]
+
+[tool.pyright]
+include = ["Scriptum", "scripts"]
+exclude = ["**/__pycache__", "**/.*", "**/*.egg-info"]
+pythonVersion = "3.10"
+typeCheckingMode = "standard"
+# No venv / venvPath here on purpose: the interpreter differs per machine
+# (Windows venv, WSL, CI). Pass it on the command line instead:
+#   pyright --pythonpath <path to the venv's python>

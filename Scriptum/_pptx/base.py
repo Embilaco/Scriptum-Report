@@ -12,7 +12,7 @@ from .attrs import ShapeAttrs
 from ..element import Element
 from ..tag.tag import OPENING, CLOSING, Tag
 from ..rdf.tasks import ReportTask
-from typing import Any, Sequence, Union, Optional
+from typing import Any, Sequence, Union, Optional, Literal
 
 class PptElement(Element):
     """all types of elements with some metadata for POWERPOINT documents
@@ -21,7 +21,7 @@ class PptElement(Element):
     lowlever xml element - python-pptx, lxml
     objecttype:
         shape,
-        ?table, 
+        ?table,
         groupshape
     """
     def __init__(self, shape: Any):
@@ -31,22 +31,22 @@ class PptElement(Element):
         self.thing = shape
         self.isplaceholder = shape.is_placeholder
         self.tags = None
-      
+
     def storeAttributes(self) -> None:
         """store attributes for future copy"""
         self.attrs = ShapeAttrs(self.thing)
 
 def replaceById(text: str) -> str:
     """generate a unique ID from text
-    
-    @TODO: is that still required? cross check with function getSimpleTag! 
+
+    @TODO: is that still required? cross check with function getSimpleTag!
     """
-    
+
     all = text.lower().replace(OPENING,'').replace(CLOSING,'').split()
     # this is from above
     #tagId = [all[0]]
     #for arg in all[1:]:
-    #    tagId += [arg]            
+    #    tagId += [arg]
     # thus
     tagId = ':'.join(all)
     return tagId
@@ -56,11 +56,11 @@ def replaceById(text: str) -> str:
 def extractFontAndDecorators(paragraph: Any) -> Dict[str, Any]:
     """extract everything required...
     tested for pptx only
-    
+
     @todo: retest if really required!
     """
     rPr = paragraph._p.r_lst[0].get_or_add_rPr()
-    
+
     fad = dict([ (name, val) for name, val in rPr.items() if name in ['sz','b','i','cap','u','strike']])
     fad['typeface'] = rPr.latin.typeface
     #fad['_par'] = paragraph
@@ -116,7 +116,7 @@ def genericFill(
         if match := findTargetAndTagInElements(target, iterable):
             # returned an element and a tag
             match[0].fillImage(match[1], task)
-    
+
     elif value.type == 'file' and value.subtype == 'video':
         # video handling is somewhat different in pptx and docx
         # so match is either a pptx or a docx element object
@@ -165,10 +165,10 @@ def genericFill(
             paintRun(found, actions)
             if found and onlyOne:
                 break
-    
+
     # finally look in the task modifier if there is any
     if task.modified:
-        actions = task.actions 
+        actions = task.actions
         for ktag, action in actions.items():
             what = action.type
             val = action.object
@@ -181,7 +181,7 @@ def genericFill(
 def findTargetAndTagInElements(
     target: str,
     elements: Sequence[Element],
-) -> Union[tuple[Element, Tag], bool]:
+) -> Union[tuple[Element, Tag], Literal[True]]:
     """find exactly one element and its tag that macthes the target
     This prevents us at this point to find possible multiple occurences of tag in the elements
     Which restricts for instance the tags to be unique in the given context!

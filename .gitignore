@@ -16,3 +16,7 @@ result_*.pdf
 dist/
 *.egg-info/
 Internal.md
+.ruff_cache/
+baseline_*
+Session_*.md
+next-session.md
