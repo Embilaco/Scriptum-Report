@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 #
 # part of:
-#   S C R I P T U M 
+#   S C R I P T U M
 #
 
 
 class StringValue:
     """from rdf/task to content used in elements etc."""
+
     def __init__(self, value):
         self.value = value
 
@@ -23,6 +24,7 @@ class StringValue:
 
 class TextValue:
     """from rdf/task to content used in elements etc."""
+
     def __init__(self, filename, exists):
         self.subtype = "text"
         self.filename = filename
@@ -50,7 +52,7 @@ class TextValue:
     def __repr__(self) -> str:
         return f"{self.filename!r} exists: {self.exists} ({self.subtype})"
 
-    #def getValue(self):
+    # def getValue(self):
     #    return self.content
 
     # def getText(self) -> str:

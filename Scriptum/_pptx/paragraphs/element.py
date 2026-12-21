@@ -30,7 +30,7 @@ class PptTextElement(PptElement):
             paragraphs = self.thing.text_frame.paragraphs
             if paragraphs and paragraphs[0].runs:
                 return paragraphs[0].runs[0]
-            return True   # an empty replace leaves no run to hand back
+            return True  # an empty replace leaves no run to hand back
 
         for paragraph in self.paragraphs:
             if run := paragraph.replaceTag(tag, replace):

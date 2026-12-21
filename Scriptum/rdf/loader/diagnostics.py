@@ -75,8 +75,11 @@ class Position:
     def __eq__(self, other):
         if not isinstance(other, Position):
             return NotImplemented
-        return (self.filename, self.line, self.column) == \
-               (other.filename, other.line, other.column)
+        return (self.filename, self.line, self.column) == (
+            other.filename,
+            other.line,
+            other.column,
+        )
 
     def __hash__(self):
         return hash((self.filename, self.line, self.column))
@@ -144,14 +147,14 @@ class Diagnostics:
 
     def error(self, message, node=None, filename=None, path=()):
         """Record a problem. ``node`` supplies the position when there is one."""
-        self.entries.append(
-            Diagnostic(_position(node, filename), path, message))
+        self.entries.append(Diagnostic(_position(node, filename), path, message))
         return self.entries[-1]
 
     def warning(self, message, node=None, filename=None, path=()):
         """Record something the author should know that refuses nothing."""
         self.warnings.append(
-            Diagnostic(_position(node, filename), path, message, "warning"))
+            Diagnostic(_position(node, filename), path, message, "warning")
+        )
         return self.warnings[-1]
 
     def extend(self, other):
@@ -206,13 +209,13 @@ class Diagnostics:
         return iter(self.entries)
 
     def __repr__(self):
-        return (f"Diagnostics({len(self.entries)} entries, "
-                f"{len(self.warnings)} warnings)")
+        return (
+            f"Diagnostics({len(self.entries)} entries, {len(self.warnings)} warnings)"
+        )
 
 
 def _position(node, filename):
-    return Position.of(node, filename) if node is not None \
-        else Position(filename, 0, 0)
+    return Position.of(node, filename) if node is not None else Position(filename, 0, 0)
 
 
 def _ordered(entries):
@@ -221,8 +224,7 @@ def _ordered(entries):
         order.setdefault(entry.position.filename, len(order))
     return sorted(
         entries,
-        key=lambda e: (order[e.position.filename],
-                       e.position.line, e.position.column),
+        key=lambda e: (order[e.position.filename], e.position.line, e.position.column),
     )
 
 

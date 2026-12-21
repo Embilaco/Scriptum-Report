@@ -59,10 +59,10 @@ MAIN_SEQUENCE = (
     '<p:seq %s concurrent="1" nextAc="seek">'
     '<p:cTn id="%d" dur="indefinite" nodeType="mainSeq"><p:childTnLst/></p:cTn>'
     '<p:prevCondLst><p:cond evt="onPrev" delay="0">'
-    '<p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst>'
+    "<p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst>"
     '<p:nextCondLst><p:cond evt="onNext" delay="0">'
-    '<p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst>'
-    '</p:seq>'
+    "<p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst>"
+    "</p:seq>"
 )
 
 #: "Start: Automatically" -- the mediacall effect, with the ids to fill in:
@@ -80,8 +80,8 @@ AUTOPLAY_EFFECT = (
     '<p:childTnLst><p:cmd type="call" cmd="playFrom(0.0)">'
     '<p:cBhvr><p:cTn id="%d" dur="indefinite" fill="hold"/>'
     '<p:tgtEl><p:spTgt spid="%d"/></p:tgtEl></p:cBhvr></p:cmd>'
-    '</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>'
-    '</p:childTnLst></p:cTn></p:par>'
+    "</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>"
+    "</p:childTnLst></p:cTn></p:par>"
 )
 
 
@@ -92,8 +92,9 @@ def _said(written: Any, where: str) -> Optional[bool]:
         return True
     if text in NO:
         return False
-    print(f"WARNING: playback option {where} wants yes or no, "
-          f"not {written!r} -- ignored")
+    print(
+        f"WARNING: playback option {where} wants yes or no, not {written!r} -- ignored"
+    )
     return None
 
 
@@ -101,8 +102,10 @@ def _number(written: Any, where: str) -> Optional[float]:
     try:
         return float(str(written).strip())
     except (TypeError, ValueError):
-        print(f"WARNING: playback option {where} wants a number, "
-              f"not {written!r} -- ignored")
+        print(
+            f"WARNING: playback option {where} wants a number, "
+            f"not {written!r} -- ignored"
+        )
         return None
 
 
@@ -122,14 +125,16 @@ def playbackFrom(tag: Any, actions: Mapping[str, Any]) -> dict:
         if tag is not None and name in tag.args:
             written = tag.args[name]
             # a bare argument is the flag itself: <video:generic loop/>
-            state = True if written is None else _said(
-                written, f"{name}={written} on <{tag.puretag}/>")
+            state = (
+                True
+                if written is None
+                else _said(written, f"{name}={written} on <{tag.puretag}/>")
+            )
         if name in actions:
             # a modifier says what it says through `words()`, like every
             # other consumer of one -- `str()` is '' for the file-backed
             # kinds by design, so a flag read from a file went unheard
-            said = _said(actions[name].words(),
-                         f"{name} of the video fill")
+            said = _said(actions[name].words(), f"{name} of the video fill")
             if said is not None:
                 state = said
         options[name] = bool(state)
@@ -137,13 +142,16 @@ def playbackFrom(tag: Any, actions: Mapping[str, Any]) -> dict:
     for name in NUMBERS:
         number = None
         if tag is not None and name in tag.args:
-            number = _number(tag.args[name],
-                             f"{name}={tag.args[name]} on <{tag.puretag}/>")
+            number = _number(
+                tag.args[name], f"{name}={tag.args[name]} on <{tag.puretag}/>"
+            )
         if name in actions:
             told = float_from_actions(actions, name)
             if told is None:
-                print(f"WARNING: playback option {name} of the video fill "
-                      f"wants a number -- ignored")
+                print(
+                    f"WARNING: playback option {name} of the video fill "
+                    f"wants a number -- ignored"
+                )
             else:
                 number = told
         options[name] = number
@@ -169,8 +177,11 @@ def _nextId(timing: Any) -> int:
     a cTn id is referenced by ``p:tn/@val``, and a slide that already carries
     animations keeps every reference it has.
     """
-    ids = [int(ctn.get("id")) for ctn in timing.iter(qn("p:cTn"))
-           if (ctn.get("id") or "").isdigit()]
+    ids = [
+        int(ctn.get("id"))
+        for ctn in timing.iter(qn("p:cTn"))
+        if (ctn.get("id") or "").isdigit()
+    ]
     return max(ids, default=0) + 1
 
 
@@ -190,9 +201,18 @@ def _mainSequence(timing: Any) -> Any:
 def _addAutoplay(timing: Any, spid: int) -> None:
     main = _mainSequence(timing)
     first = _nextId(timing)
-    effect = parse_xml(AUTOPLAY_EFFECT % (
-        nsdecls("p"), first, int(main.get("id")), first + 1, first + 2,
-        first + 3, spid))
+    effect = parse_xml(
+        AUTOPLAY_EFFECT
+        % (
+            nsdecls("p"),
+            first,
+            int(main.get("id")),
+            first + 1,
+            first + 2,
+            first + 3,
+            spid,
+        )
+    )
     main.find(qn("p:childTnLst")).append(effect)
 
 
@@ -204,8 +224,10 @@ def applyPlayback(slide: Any, movie: Any, options: Mapping[str, Any]) -> None:
     timing = slide._element.find(qn("p:timing"))
     node = _mediaNode(timing, movie.shape_id)
     if node is None:
-        print("WARNING: the video has no media node in the slide timing, "
-              "playback options are not applied")
+        print(
+            "WARNING: the video has no media node in the slide timing, "
+            "playback options are not applied"
+        )
         return
 
     if options["loop"]:
@@ -215,13 +237,15 @@ def applyPlayback(slide: Any, movie: Any, options: Mapping[str, Any]) -> None:
     if options["hide"]:
         node.set("showWhenStopped", "0")
     if options["fullscreen"]:
-        node.getparent().set("fullScrn", "1")       # the p:video around it
+        node.getparent().set("fullScrn", "1")  # the p:video around it
 
     volume = options["volume"]
     if volume is not None:
         if not 0 <= volume <= 100:
-            print(f"WARNING: playback volume {volume:g} is not between 0 "
-                  f"and 100 -- taken as {min(max(volume, 0), 100):g}")
+            print(
+                f"WARNING: playback volume {volume:g} is not between 0 "
+                f"and 100 -- taken as {min(max(volume, 0), 100):g}"
+            )
             volume = min(max(volume, 0), 100)
         node.set("vol", str(int(round(volume * 1000))))
 
@@ -229,8 +253,10 @@ def applyPlayback(slide: Any, movie: Any, options: Mapping[str, Any]) -> None:
     if start or end:
         media = movie._element.find(".//" + P14_MEDIA)
         if media is None:
-            print("WARNING: the video carries no p14:media extension, "
-                  "it cannot be trimmed")
+            print(
+                "WARNING: the video carries no p14:media extension, "
+                "it cannot be trimmed"
+            )
         else:
             trim = parse_xml(f'<p14:trim xmlns:p14="{P14}"/>')
             if start:

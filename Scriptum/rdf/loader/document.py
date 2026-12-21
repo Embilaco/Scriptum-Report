@@ -113,8 +113,10 @@ class DocumentHeader:
         self.source = source
 
     def __repr__(self):
-        return (f"DocumentHeader({self.source.filename!r}, "
-                f"documenttype={self.settings.documenttype!r})")
+        return (
+            f"DocumentHeader({self.source.filename!r}, "
+            f"documenttype={self.settings.documenttype!r})"
+        )
 
 
 # --------------------------------------------------------------- validators
@@ -125,6 +127,7 @@ class DocumentHeader:
 # ``base`` is the directory of the document being read. Only ``_directory``
 # uses it, but every validator takes it so the table stays a plain lookup with
 # no special case for the one key that resolves a path.
+
 
 def _kind_of(value):
     if isinstance(value, bool):
@@ -148,8 +151,10 @@ def _integer(key, value, report, base):
 
 def _text(key, value, report, base):
     if not isinstance(value, str):
-        report(f"{key} must be text, not {_kind_of(value)}. "
-               f"Quote it if that is what you meant.")
+        report(
+            f"{key} must be text, not {_kind_of(value)}. "
+            f"Quote it if that is what you meant."
+        )
         return None
     return value
 
@@ -167,8 +172,10 @@ def _strftime_pattern(key, value, report, base):
     if text is None:
         return None
     if not text.strip():
-        report(f"{key} is empty; it is a strftime pattern such as "
-               "'%d. %b %Y' (every date would render as nothing)")
+        report(
+            f"{key} is empty; it is a strftime pattern such as "
+            "'%d. %b %Y' (every date would render as nothing)"
+        )
         return None
     try:
         datetime(2001, 2, 3, 4, 5, 6).strftime(text)
@@ -200,9 +207,11 @@ def _number_format(key, value, report, base):
         return AUTO
     problem = spec_problem(text)
     if problem:
-        report(f"{key} {text!r} is not a number format: {problem}. It is a "
-               "Python format spec such as '7.4f', '.3e' or '.4g', or "
-               "'auto' to have one chosen from the numbers")
+        report(
+            f"{key} {text!r} is not a number format: {problem}. It is a "
+            "Python format spec such as '7.4f', '.3e' or '.4g', or "
+            "'auto' to have one chosen from the numbers"
+        )
         return None
     return text
 
@@ -222,8 +231,7 @@ def _version(key, value, report, base):
     if number is None:
         return None
     if number < MIN_REQUIRED_VERSION:
-        report(f"{key} is {number}; this format needs at least "
-               f"{MIN_REQUIRED_VERSION}")
+        report(f"{key} is {number}; this format needs at least {MIN_REQUIRED_VERSION}")
         return None
     return number
 
@@ -272,6 +280,7 @@ SCHEMA = {
 
 # ------------------------------------------------------------------ reading
 
+
 def read_settings(node, source, diagnostics, path=(SETTINGS_KEY,)):
     """Validate a ``_scriptum_`` mapping into a :class:`SETTINGS`.
 
@@ -284,7 +293,10 @@ def read_settings(node, source, diagnostics, path=(SETTINGS_KEY,)):
     if not is_mapping(node):
         diagnostics.error(
             f"{SETTINGS_KEY} must be a mapping of settings, not {describe(node)}",
-            node=node, filename=source.filename, path=path)
+            node=node,
+            filename=source.filename,
+            path=path,
+        )
         return settings
 
     # A path in the settings block is relative to the document, exactly as an
@@ -300,17 +312,22 @@ def read_settings(node, source, diagnostics, path=(SETTINGS_KEY,)):
         name = key.lower()
 
         def report(message, _node=value_node, _path=path):
-            diagnostics.error(message, node=_node,
-                              filename=source.filename, path=_path)
+            diagnostics.error(message, node=_node, filename=source.filename, path=_path)
 
         if name not in SCHEMA:
             diagnostics.error(
-                f'unknown setting {key!r}. Known: {", ".join(sorted(SCHEMA))}',
-                node=key_node, filename=source.filename, path=path)
+                f"unknown setting {key!r}. Known: {', '.join(sorted(SCHEMA))}",
+                node=key_node,
+                filename=source.filename,
+                path=path,
+            )
             continue
 
-        if not hasattr(value_node, "value") or is_mapping(value_node) \
-                or is_sequence(value_node):
+        if (
+            not hasattr(value_node, "value")
+            or is_mapping(value_node)
+            or is_sequence(value_node)
+        ):
             report(f"{name} must be a single value, not {describe(value_node)}")
             continue
 
@@ -321,8 +338,12 @@ def read_settings(node, source, diagnostics, path=(SETTINGS_KEY,)):
 
     for name in REQUIRED_SETTINGS:
         if name not in provided:
-            diagnostics.error(f"{name} is required and was not set",
-                              node=node, filename=source.filename, path=path)
+            diagnostics.error(
+                f"{name} is required and was not set",
+                node=node,
+                filename=source.filename,
+                path=path,
+            )
 
     return settings
 
@@ -334,13 +355,17 @@ def read_root(source, diagnostics):
     if not is_mapping(root):
         hint = ""
         if is_sequence(root):
-            hint = (" A bare sequence is an included fragment, not a root "
-                    "document; a root document needs its own "
-                    f"{SETTINGS_KEY} block.")
+            hint = (
+                " A bare sequence is an included fragment, not a root "
+                "document; a root document needs its own "
+                f"{SETTINGS_KEY} block."
+            )
         diagnostics.error(
-            f'a root document is a mapping of '
-            f'{", ".join(RESERVED_TOP_LEVEL)}, not {describe(root)}.{hint}',
-            node=root, filename=source.filename)
+            f"a root document is a mapping of "
+            f"{', '.join(RESERVED_TOP_LEVEL)}, not {describe(root)}.{hint}",
+            node=root,
+            filename=source.filename,
+        )
         return None
 
     sections = {}
@@ -348,29 +373,36 @@ def read_root(source, diagnostics):
         name = key.lower()
         if name not in RESERVED_TOP_LEVEL:
             diagnostics.error(
-                f'{key!r} is not allowed at the top level of a root document. '
-                f'Content belongs under {CONTENT_KEY}. '
-                f'Allowed here: {", ".join(RESERVED_TOP_LEVEL)}',
-                node=key_node, filename=source.filename)
+                f"{key!r} is not allowed at the top level of a root document. "
+                f"Content belongs under {CONTENT_KEY}. "
+                f"Allowed here: {', '.join(RESERVED_TOP_LEVEL)}",
+                node=key_node,
+                filename=source.filename,
+            )
             continue
         sections[name] = value_node
 
     settings_node = sections.get(SETTINGS_KEY)
     if settings_node is None:
-        diagnostics.error(f"{SETTINGS_KEY} is required in a root document",
-                          node=root, filename=source.filename)
+        diagnostics.error(
+            f"{SETTINGS_KEY} is required in a root document",
+            node=root,
+            filename=source.filename,
+        )
         settings = SETTINGS()
     else:
         settings = read_settings(settings_node, source, diagnostics)
 
-    global_node = _expect_mapping(sections.get(GLOBAL_KEY), GLOBAL_KEY,
-                                  source, diagnostics)
+    global_node = _expect_mapping(
+        sections.get(GLOBAL_KEY), GLOBAL_KEY, source, diagnostics
+    )
     # The uniqueness the mapping shape claims is enforced when the block is
     # walked, in entries.read_global: nodes.items reports a repeated key rather
     # than letting it collapse to the last, which is the whole reason a mapping
     # is safe here at all. Checking it twice would report it twice.
-    content_node = _expect_sequence(sections.get(CONTENT_KEY), CONTENT_KEY,
-                                    source, diagnostics)
+    content_node = _expect_sequence(
+        sections.get(CONTENT_KEY), CONTENT_KEY, source, diagnostics
+    )
 
     return DocumentHeader(settings, global_node, content_node, source)
 
@@ -386,13 +418,16 @@ def read_fragment(source, diagnostics):
 
     hint = ""
     if is_mapping(root):
-        hint = (f" A mapping is a root document; {SETTINGS_KEY} and "
-                f"{GLOBAL_KEY} belong to the root only, and an included "
-                "fragment carries neither.")
+        hint = (
+            f" A mapping is a root document; {SETTINGS_KEY} and "
+            f"{GLOBAL_KEY} belong to the root only, and an included "
+            "fragment carries neither."
+        )
     diagnostics.error(
-        f"an included fragment is a sequence of entries, not {describe(root)}."
-        f"{hint}",
-        node=root, filename=source.filename)
+        f"an included fragment is a sequence of entries, not {describe(root)}.{hint}",
+        node=root,
+        filename=source.filename,
+    )
     return None
 
 
@@ -402,9 +437,12 @@ def _expect_sequence(node, key, source, diagnostics):
     if is_sequence(node):
         return node
     diagnostics.error(
-        f'{key} must be a sequence of entries, not {describe(node)}. '
+        f"{key} must be a sequence of entries, not {describe(node)}. "
         'Every entry starts with "-", because order and repetition matter here.',
-        node=node, filename=source.filename, path=(key,))
+        node=node,
+        filename=source.filename,
+        path=(key,),
+    )
     return None
 
 
@@ -415,20 +453,34 @@ def _expect_mapping(node, key, source, diagnostics):
         return node
     hint = ""
     if is_sequence(node):
-        hint = (' Entries here take no "-": a global fill reaches every tag of '
-                'its name, so each address appears once and their order does '
-                'not matter.')
+        hint = (
+            ' Entries here take no "-": a global fill reaches every tag of '
+            "its name, so each address appears once and their order does "
+            "not matter."
+        )
     diagnostics.error(
-        f"{key} must be a mapping of address to value, not {describe(node)}."
-        f"{hint}",
-        node=node, filename=source.filename, path=(key,))
+        f"{key} must be a mapping of address to value, not {describe(node)}.{hint}",
+        node=node,
+        filename=source.filename,
+        path=(key,),
+    )
     return None
 
 
 __all__ = [
-    "DocumentHeader", "MIN_REQUIRED_VERSION", "SCHEMA",
-    "SETTINGS_KEY", "GLOBAL_KEY", "CONTENT_KEY", "INCLUDE_KEY",
-    "IF_KEY", "TEST_KEY", "THEN_KEY", "ELSE_KEY",
+    "DocumentHeader",
+    "MIN_REQUIRED_VERSION",
+    "SCHEMA",
+    "SETTINGS_KEY",
+    "GLOBAL_KEY",
+    "CONTENT_KEY",
+    "INCLUDE_KEY",
+    "IF_KEY",
+    "TEST_KEY",
+    "THEN_KEY",
+    "ELSE_KEY",
     "RESERVED_TOP_LEVEL",
-    "read_root", "read_fragment", "read_settings",
+    "read_root",
+    "read_fragment",
+    "read_settings",
 ]

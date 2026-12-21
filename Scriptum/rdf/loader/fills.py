@@ -75,10 +75,25 @@ through to ``invalid``.
 
 import re
 
-from ..values import (AnimationValue, ColorValue, DateValue, FileValue,
-                      FloatValue, ImageValue, IntegerValue, LengthValue,
-                      NameValue, NumberValue, StringValue, TableValue,
-                      TextValue, Value, AUTO, is_auto, spec_problem)
+from ..values import (
+    AnimationValue,
+    ColorValue,
+    DateValue,
+    FileValue,
+    FloatValue,
+    ImageValue,
+    IntegerValue,
+    LengthValue,
+    NameValue,
+    NumberValue,
+    StringValue,
+    TableValue,
+    TextValue,
+    Value,
+    AUTO,
+    is_auto,
+    spec_problem,
+)
 from ..common import getCorrectFile
 from .nodes import describe, is_mapping, is_null, is_scalar, is_sequence, items
 
@@ -146,12 +161,16 @@ def read(node, selector, source, settings, diagnostics, path, modifiers=True):
         diagnostics.error(
             "a value cannot be a sequence: a sequence is a body, and a fill "
             "has none. Inline tabular data would take the mapping form.",
-            node=node, filename=source.filename, path=path)
+            node=node,
+            filename=source.filename,
+            path=path,
+        )
         return None, {}
 
     if is_mapping(node):
-        return _from_mapping(node, selector, source, settings, diagnostics,
-                             path, modifiers)
+        return _from_mapping(
+            node, selector, source, settings, diagnostics, path, modifiers
+        )
 
     value = _from_scalar(node, selector, source, settings, diagnostics, path)
     return value, {}
@@ -159,11 +178,11 @@ def read(node, selector, source, settings, diagnostics, path, modifiers=True):
 
 # ---------------------------------------------------------------- scalars
 
+
 def _from_scalar(node, selector, source, settings, diagnostics, path):
 
     def report(message):
-        diagnostics.error(message, node=node, filename=source.filename,
-                          path=path)
+        diagnostics.error(message, node=node, filename=source.filename, path=path)
 
     if selector == "color":
         return _colour(node, report)
@@ -171,13 +190,17 @@ def _from_scalar(node, selector, source, settings, diagnostics, path):
     raw = source.value(node)
 
     if raw is None:
-        report('this needs a value. Note that a value starting with "#" is a '
-               'YAML comment unless it is quoted.')
+        report(
+            'this needs a value. Note that a value starting with "#" is a '
+            "YAML comment unless it is quoted."
+        )
         return None
 
     if isinstance(raw, bool):
-        report("true and false are not values this format uses. Quote it if "
-               "you meant the word.")
+        report(
+            "true and false are not values this format uses. Quote it if "
+            "you meant the word."
+        )
         return None
 
     if isinstance(raw, str):
@@ -214,19 +237,25 @@ def _colour(node, report):
     written = node.value.strip() if isinstance(node.value, str) else ""
 
     if not written:
-        report('a colour needs a value. Note that "#ff0000" unquoted is a '
-               'YAML comment -- write ff0000, which needs no quoting.')
+        report(
+            'a colour needs a value. Note that "#ff0000" unquoted is a '
+            "YAML comment -- write ff0000, which needs no quoting."
+        )
         return None
 
     colour = ColorValue(written)
     if not colour.valid:
         hint = ""
         if written.lower().startswith("rgb(") and not written.endswith(")"):
-            hint = (" Inside a flow mapping {...} the commas in rgb(...) split "
-                    "it into separate entries, so it must be quoted there.")
-        report(f'{written!r} is not a colour. Write a name (red, steelblue), '
-               'six hex digits with or without "#" (ff0000), or rgb(255,0,0).'
-               f'{hint}')
+            hint = (
+                " Inside a flow mapping {...} the commas in rgb(...) split "
+                "it into separate entries, so it must be quoted there."
+            )
+        report(
+            f"{written!r} is not a colour. Write a name (red, steelblue), "
+            'six hex digits with or without "#" (ff0000), or rgb(255,0,0).'
+            f"{hint}"
+        )
         return None
 
     return Value("color", colour, tostring=False)
@@ -234,8 +263,8 @@ def _colour(node, report):
 
 # ---------------------------------------------------------------- mappings
 
-def _from_mapping(node, selector, source, settings, diagnostics, path,
-                  modifiers):
+
+def _from_mapping(node, selector, source, settings, diagnostics, path, modifiers):
 
     def report(message, at=node):
         diagnostics.error(message, node=at, filename=source.filename, path=path)
@@ -246,8 +275,9 @@ def _from_mapping(node, selector, source, settings, diagnostics, path,
             report("this needs a value")
         return None, {}
 
-    entries = {key.lower(): (key, key_node, value_node)
-               for key, key_node, value_node in pairs}
+    entries = {
+        key.lower(): (key, key_node, value_node) for key, key_node, value_node in pairs
+    }
 
     found = [key for key in entries if key in SOURCE_KEYS]
     if not found:
@@ -256,10 +286,12 @@ def _from_mapping(node, selector, source, settings, diagnostics, path,
             # ':' (YAML reads it as a nested key) or was written {word}. The
             # key is the text the author meant, so it is quoted back whole.
             written = pairs[0][0]
-            report("this reads as a mapping with one key and no value. An "
-                   "unquoted value ending in ':' does that, and so does "
-                   f"{{word}}. If {written!r} is the text you meant, quote it: "
-                   f"'{written}:'")
+            report(
+                "this reads as a mapping with one key and no value. An "
+                "unquoted value ending in ':' does that, and so does "
+                f"{{word}}. If {written!r} is the text you meant, quote it: "
+                f"'{written}:'"
+            )
             return None, {}
         if selector == "text" and modifiers:
             # A text block carries its own text -- the paragraphs are in the
@@ -268,23 +300,31 @@ def _from_mapping(node, selector, source, settings, diagnostics, path,
             # and those are modifiers. The exception is namespace-shaped on
             # purpose: for an image or a table the missing source really is
             # the mistake this message exists to catch, and it keeps saying so.
-            actions = _read_modifiers(entries, set(), source, settings,
-                                      diagnostics, path, report)
+            actions = _read_modifiers(
+                entries, set(), source, settings, diagnostics, path, report
+            )
             if not actions:
                 return None, {}
             return Value("str", StringValue(""), tostring=True), actions
 
-        report('a value needs one source key: '
-               f'{", ".join(SOURCE_KEYS)}. Found {", ".join(sorted(entries))}.'
-               + (" A text block takes its placeholders here instead, and no "
-                  "source: the block already carries its text."
-                  if selector == "text" else ""))
+        report(
+            "a value needs one source key: "
+            f"{', '.join(SOURCE_KEYS)}. Found {', '.join(sorted(entries))}."
+            + (
+                " A text block takes its placeholders here instead, and no "
+                "source: the block already carries its text."
+                if selector == "text"
+                else ""
+            )
+        )
         return None, {}
     if len(found) > 1:
         written = ", ".join(sorted(found))
-        report(f"a value has one source key, not {len(found)}: {written}. "
-               "Which of them the bytes come from is not decidable.",
-               at=entries[sorted(found)[1]][1])
+        report(
+            f"a value has one source key, not {len(found)}: {written}. "
+            "Which of them the bytes come from is not decidable.",
+            at=entries[sorted(found)[1]][1],
+        )
         return None, {}
 
     key = found[0]
@@ -298,15 +338,18 @@ def _from_mapping(node, selector, source, settings, diagnostics, path,
     for name in dict.fromkeys(n for names in COMPANIONS.values() for n in names):
         if name not in entries or name in companions:
             continue
-        owners = [repr(other) for other, names in COMPANIONS.items()
-                  if name in names]
-        belongs = (owners[0] if len(owners) == 1
-                   else ", ".join(owners[:-1]) + f" or {owners[-1]}")
-        report(f"{name!r} belongs to {belongs}, which this value does not use",
-               at=entries[name][1])
+        owners = [repr(other) for other, names in COMPANIONS.items() if name in names]
+        belongs = (
+            owners[0]
+            if len(owners) == 1
+            else ", ".join(owners[:-1]) + f" or {owners[-1]}"
+        )
+        report(
+            f"{name!r} belongs to {belongs}, which this value does not use",
+            at=entries[name][1],
+        )
 
-    value = _build(key, entries, selector, source, settings, diagnostics, path,
-                   report)
+    value = _build(key, entries, selector, source, settings, diagnostics, path, report)
     if value is None:
         return None, {}
 
@@ -319,13 +362,17 @@ def _from_mapping(node, selector, source, settings, diagnostics, path,
         for name in entries:
             if name in consumed:
                 continue
-            report(f"{name!r} is a modifier of a modifier. A modifier takes a "
-                   "source and no modifiers of its own -- one attached here "
-                   "would hang where nothing reads it.", at=entries[name][1])
+            report(
+                f"{name!r} is a modifier of a modifier. A modifier takes a "
+                "source and no modifiers of its own -- one attached here "
+                "would hang where nothing reads it.",
+                at=entries[name][1],
+            )
         return value, {}
 
-    actions = _read_modifiers(entries, consumed, source, settings, diagnostics,
-                              path, report)
+    actions = _read_modifiers(
+        entries, consumed, source, settings, diagnostics, path, report
+    )
     if actions:
         value.applyActions(actions)
     return value, actions
@@ -342,8 +389,7 @@ def _build(key, entries, selector, source, settings, diagnostics, path, report):
             return None
         node = entries[name][2]
         if not is_scalar(node) or is_null(node):
-            report(f"{name!r} must be a single value, not {describe(node)}",
-                   at=node)
+            report(f"{name!r} must be a single value, not {describe(node)}", at=node)
             return None
         return source.value(node)
 
@@ -351,13 +397,17 @@ def _build(key, entries, selector, source, settings, diagnostics, path, report):
         # Checked before the shape, so inline table data -- which is naturally
         # written as a sequence -- gets told it is reserved rather than told
         # its sequence is the wrong shape.
-        report('inline table data is reserved but not implemented; load the '
-               'table from a file with "file:" for now', at=value_node)
+        report(
+            "inline table data is reserved but not implemented; load the "
+            'table from a file with "file:" for now',
+            at=value_node,
+        )
         return None
 
     if not is_scalar(value_node) or is_null(value_node):
-        report(f"{key!r} takes a single value, not {describe(value_node)}",
-               at=value_node)
+        report(
+            f"{key!r} takes a single value, not {describe(value_node)}", at=value_node
+        )
         return None
 
     written = source.value(value_node)
@@ -366,8 +416,9 @@ def _build(key, entries, selector, source, settings, diagnostics, path, report):
     # A timestamp or the counter kind 1 is a number to an author and to the
     # value class alike; everything else takes text.
     takes_numbers = key in ("date", "numbering") and not isinstance(written, bool)
-    if not (isinstance(written, str) and written) \
-            and not (takes_numbers and isinstance(written, (int, float))):
+    if not (isinstance(written, str) and written) and not (
+        takes_numbers and isinstance(written, (int, float))
+    ):
         report(f"{key!r} needs text", at=value_node)
         return None
 
@@ -376,10 +427,12 @@ def _build(key, entries, selector, source, settings, diagnostics, path, report):
         if not ok:
             return None
         if spec is not None and selector != "table":
-            report("'format' says how a number is written, and a table is "
-                   "the only file here that holds numbers. A length modifier "
-                   "takes its own unit, and words are written as they stand.",
-                   at=entries["format"][1])
+            report(
+                "'format' says how a number is written, and a table is "
+                "the only file here that holds numbers. A length modifier "
+                "takes its own unit, and words are written as they stand.",
+                at=entries["format"][1],
+            )
             return None
         value = _file(written, selector, settings)
         if spec is not None:
@@ -397,10 +450,8 @@ def _build(key, entries, selector, source, settings, diagnostics, path, report):
         if not ok:
             return None
         filename, exists = getCorrectFile(written, False, settings.datadir)
-        object = NameValue(filename, exists, settings, str(parameter),
-                           format=spec)
-        return Value("parfile", object, tostring=False,
-                     subtype=object.subtype)
+        object = NameValue(filename, exists, settings, str(parameter), format=spec)
+        return Value("parfile", object, tostring=False, subtype=object.subtype)
 
     if key == "text":
         return Value("str", StringValue(written), tostring=True)
@@ -438,7 +489,7 @@ def _number_spec(entries, scalar, report):
         return True, None
 
     spec = scalar("format", required=False)
-    if spec is None:                       # not a single value; already said
+    if spec is None:  # not a single value; already said
         return False, None
 
     if is_auto(spec):
@@ -448,12 +499,17 @@ def _number_spec(entries, scalar, report):
     if problem:
         # An unquoted 7.4f is text to YAML and an unquoted 7.4 is a number,
         # which is the one mistake here worth a hint of its own.
-        hint = ("" if isinstance(spec, str)
-                else " Quote it: YAML reads an unquoted 7.4 as a number.")
-        report(f"'format' {spec!r} is not a number format: {problem}. It is "
-               "a Python format spec such as '7.4f', '.3e' or '.4g', or "
-               "'auto' to have one chosen from the numbers." + hint,
-               at=entries["format"][2])
+        hint = (
+            ""
+            if isinstance(spec, str)
+            else " Quote it: YAML reads an unquoted 7.4 as a number."
+        )
+        report(
+            f"'format' {spec!r} is not a number format: {problem}. It is "
+            "a Python format spec such as '7.4f', '.3e' or '.4g', or "
+            "'auto' to have one chosen from the numbers." + hint,
+            at=entries["format"][2],
+        )
         return False, None
     return True, spec
 
@@ -482,15 +538,21 @@ def _date(written, entries, scalar, settings, report, value_node):
         if pattern is None:
             return None
         if not isinstance(pattern, str) or not pattern.strip():
-            report("'format' needs text: a strftime pattern such as "
-                   "'%d. %b %Y -- %H:%M:%S'", at=entries["format"][2])
+            report(
+                "'format' needs text: a strftime pattern such as "
+                "'%d. %b %Y -- %H:%M:%S'",
+                at=entries["format"][2],
+            )
             return None
 
     if isinstance(written, str) and "%" in written:
-        report(f"{written!r} looks like a strftime pattern written in the "
-               "'date' slot. 'date' takes what to evaluate -- now, today, a "
-               "timestamp or a date -- and the pattern goes beside it: "
-               f"{{date: today, format: {written!r}}}", at=value_node)
+        report(
+            f"{written!r} looks like a strftime pattern written in the "
+            "'date' slot. 'date' takes what to evaluate -- now, today, a "
+            "timestamp or a date -- and the pattern goes beside it: "
+            f"{{date: today, format: {written!r}}}",
+            at=value_node,
+        )
         return None
 
     date = DateValue(written, settings, format=pattern)
@@ -516,32 +578,35 @@ def _numbering(written, entries, scalar):
         if start is None:
             return None
 
-    return Value("numbering", NumberValue(written, str(pattern), start),
-                 tostring=True)
+    return Value("numbering", NumberValue(written, str(pattern), start), tostring=True)
 
 
 # --------------------------------------------------------------- modifiers
 
-def _read_modifiers(entries, consumed, source, settings, diagnostics, path,
-                    report):
+
+def _read_modifiers(entries, consumed, source, settings, diagnostics, path, report):
     actions = {}
     for name, (written, key_node, value_node) in entries.items():
         if name in consumed:
             continue
 
         if name in LENGTH_MODIFIERS:
-            value = _length(name, value_node, source, settings, diagnostics,
-                            path)
+            value = _length(name, value_node, source, settings, diagnostics, path)
         else:
             # A modifier's own selector is its namespace, so 'image:poster'
             # carries an image -- but only where that namespace names a class;
             # anything else is words. Nested modifiers are refused: a modifier
             # of a modifier would be attached where nothing reads it.
             namespace = name.split(":")[0]
-            value, _ = read(value_node,
-                            namespace if namespace in _SELECTORS else "text",
-                            source, settings,
-                            diagnostics, path + (written,), modifiers=False)
+            value, _ = read(
+                value_node,
+                namespace if namespace in _SELECTORS else "text",
+                source,
+                settings,
+                diagnostics,
+                path + (written,),
+                modifiers=False,
+            )
 
         if value is not None:
             actions[name] = value
@@ -551,8 +616,7 @@ def _read_modifiers(entries, consumed, source, settings, diagnostics, path,
 def _length(name, node, source, settings, diagnostics, path):
 
     def report(message):
-        diagnostics.error(message, node=node, filename=source.filename,
-                          path=path)
+        diagnostics.error(message, node=node, filename=source.filename, path=path)
 
     if not is_scalar(node) or is_null(node):
         report(f"{name} is a length, not {describe(node)}")
@@ -560,8 +624,9 @@ def _length(name, node, source, settings, diagnostics, path):
 
     written = source.value(node)
     if not isinstance(written, str) or not LENGTH.match(written.strip()):
-        report(f'{name} needs a length with a unit: {", ".join(UNITS)}. '
-               f'Got {written!r}.')
+        report(
+            f"{name} needs a length with a unit: {', '.join(UNITS)}. Got {written!r}."
+        )
         return None
 
     object = LengthValue(written.strip())
@@ -571,5 +636,11 @@ def _length(name, node, source, settings, diagnostics, path):
     return Value("length", object, tostring=True)
 
 
-__all__ = ["read", "selector_for", "SOURCE_KEYS", "COMPANIONS",
-           "LENGTH_MODIFIERS", "UNITS"]
+__all__ = [
+    "read",
+    "selector_for",
+    "SOURCE_KEYS",
+    "COMPANIONS",
+    "LENGTH_MODIFIERS",
+    "UNITS",
+]

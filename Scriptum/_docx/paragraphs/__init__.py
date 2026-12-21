@@ -7,6 +7,9 @@ from .element import (
     delete_paragraph_if_empty,
 )
 
-__all__ = ["DocParagraphElement", "DocTextBlockElement", "delete_paragraph", "delete_paragraph_if_empty",
-           ]
-
+__all__ = [
+    "DocParagraphElement",
+    "DocTextBlockElement",
+    "delete_paragraph",
+    "delete_paragraph_if_empty",
+]

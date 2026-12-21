@@ -1,5 +1,5 @@
 # part of:
-#   S C R I P T U M 
+#   S C R I P T U M
 
 from .element_paragraph import ParagraphElement
 from .element_table import TableElement
@@ -15,4 +15,4 @@ __all__ = [
     "TableElement",
     "TableContent",
     "TableSource",
-    ]
+]

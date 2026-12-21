@@ -14,6 +14,7 @@ from ..tag.tag import OPENING, CLOSING, Tag
 from ..rdf.tasks import ReportTask
 from typing import Any, Sequence, Union, Optional, Literal
 
+
 class PptElement(Element):
     """all types of elements with some metadata for POWERPOINT documents
     unique ID - shape_id+layout/slidename
@@ -24,9 +25,10 @@ class PptElement(Element):
         ?table,
         groupshape
     """
+
     def __init__(self, shape: Any):
-        super(PptElement,self).__init__()
-        #Element.__init__(self)
+        super(PptElement, self).__init__()
+        # Element.__init__(self)
         self.id = shape.shape_id
         self.thing = shape
         self.isplaceholder = shape.is_placeholder
@@ -36,21 +38,21 @@ class PptElement(Element):
         """store attributes for future copy"""
         self.attrs = ShapeAttrs(self.thing)
 
+
 def replaceById(text: str) -> str:
     """generate a unique ID from text
 
     @TODO: is that still required? cross check with function getSimpleTag!
     """
 
-    all = text.lower().replace(OPENING,"").replace(CLOSING,"").split()
+    all = text.lower().replace(OPENING, "").replace(CLOSING, "").split()
     # this is from above
-    #tagId = [all[0]]
-    #for arg in all[1:]:
+    # tagId = [all[0]]
+    # for arg in all[1:]:
     #    tagId += [arg]
     # thus
     tagId = ":".join(all)
     return tagId
-
 
 
 def extractFontAndDecorators(paragraph: Any) -> Dict[str, Any]:
@@ -61,14 +63,21 @@ def extractFontAndDecorators(paragraph: Any) -> Dict[str, Any]:
     """
     rPr = paragraph._p.r_lst[0].get_or_add_rPr()
 
-    fad = dict([ (name, val) for name, val in rPr.items() if name in ["sz","b","i","cap","u","strike"]])
+    fad = dict(
+        [
+            (name, val)
+            for name, val in rPr.items()
+            if name in ["sz", "b", "i", "cap", "u", "strike"]
+        ]
+    )
     fad["typeface"] = rPr.latin.typeface
-    #fad['_par'] = paragraph
-    fad["sz"] = int(fad["sz"])/100
-    fad["b"] = bool(int(fad.get("b",0)))
-    fad["i"] = bool(int(fad.get("i",0)))
+    # fad['_par'] = paragraph
+    fad["sz"] = int(fad["sz"]) / 100
+    fad["b"] = bool(int(fad.get("b", 0)))
+    fad["i"] = bool(int(fad.get("i", 0)))
     fad["alignment"] = paragraph.alignment
     return fad
+
 
 def paintRun(run: Any, actions) -> None:
     """A ``color`` modifier paints the font of the text its fill wrote.
@@ -107,7 +116,7 @@ def genericFill(
     target = task.target
     value = task.value
     actions = task.actions if task.modified else {}
-    #print(value, str(value), 'x%sx'%value, target)
+    # print(value, str(value), 'x%sx'%value, target)
 
     # find the correct element for images
     if value.type == "file" and value.subtype == "image":
@@ -128,7 +137,7 @@ def genericFill(
         value.load()
         text = value.content
         for element in iterable:
-            found = element.replaceTagInAll(target,text)
+            found = element.replaceTagInAll(target, text)
             paintRun(found, actions)
             if found and onlyOne:
                 break
@@ -136,15 +145,14 @@ def genericFill(
     elif value.type == "parfile":
         value.load()
         if not value.object.exists:
-            print(f"WARNING: {value.object.missing()} -- said where the "
-                  f"value stood")
+            print(f"WARNING: {value.object.missing()} -- said where the value stood")
         # the reader types what it reads -- a count is an int, a mass a
         # float -- and a shape takes text only: python-pptx splits what it
         # is given on newlines, so a number ended the run. Word's fill and
         # the marker route have always written str() of it.
         text = str(value.content)
         for element in iterable:
-            found = element.replaceTagInAll(target,text)
+            found = element.replaceTagInAll(target, text)
             paintRun(found, actions)
             if found and onlyOne:
                 break
@@ -152,16 +160,16 @@ def genericFill(
     elif value.type == "float":
         val = str(value.object)
         for element in iterable:
-            found = element.replaceTagInAll(target,val)
+            found = element.replaceTagInAll(target, val)
             paintRun(found, actions)
             if found and onlyOne:
                 break
 
     else:
         val = str(value)
-        #print('TEXT?', val)
+        # print('TEXT?', val)
         for element in iterable:
-            found = element.replaceTagInAll(target,val)
+            found = element.replaceTagInAll(target, val)
             paintRun(found, actions)
             if found and onlyOne:
                 break
@@ -172,11 +180,12 @@ def genericFill(
         for ktag, action in actions.items():
             what = action.type
             val = action.object
-            if what in ["str","datetime","int","float"]:
+            if what in ["str", "datetime", "int", "float"]:
                 val = str(val)
                 if match := findTargetAndTagInElements(ktag, iterable):
                     # returned an element and a tag
-                    match[0].replaceAndBurnTag(match[1],val)
+                    match[0].replaceAndBurnTag(match[1], val)
+
 
 def findTargetAndTagInElements(
     target: str,
@@ -199,4 +208,3 @@ def findTargetAndTagInElements(
         print(f"WARNING: Target not identified: {target}")
         return False
     return (match, tag)
-

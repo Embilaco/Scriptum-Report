@@ -2,12 +2,12 @@
 # coding: utf-8
 #
 # part of:
-#   S C R I P T U M 
+#   S C R I P T U M
 #
 
 ###################
 # MODULE .tag.tag - everything to manage Tags <foo>, </foo>, <foo/>
-# PROVIDES 
+# PROVIDES
 #   class Tag - handle <...> tags inside the document template
 #   function getTag
 #
@@ -15,31 +15,32 @@
 import re
 
 # how tags look like
-OPENING="</?"
-CLOSING="/?>"
+OPENING = "</?"
+CLOSING = "/?>"
 
 # what is allowed
 # we don't care about the case, but always start with a letter
 # in contrast to XML standards parameters are NOT enclosed in '' or "" since word tends to use other characters for these enclosings
-GENERIC_PATTERN="[a-z]+[a-z0-9_\\- :;,=]*"
-RECOMPILEFLAGS=re.IGNORECASE|re.UNICODE
+GENERIC_PATTERN = "[a-z]+[a-z0-9_\\- :;,=]*"
+RECOMPILEFLAGS = re.IGNORECASE | re.UNICODE
 # and what not
-NOT_ALLOWED_IN_ARGS = ":" # not allowed in further args
+NOT_ALLOWED_IN_ARGS = ":"  # not allowed in further args
 NOT_ALLOWED_IN_TAG = "\\"
 #
 
+
 class Tag:
-    def __init__(self,rawtag):
-        self.rawtag = rawtag # as given in document, mostly for printing, or replication
-        self.burned = False # when True it will not be used furthermore
-        self.tagtype = "" # open, close, simple, invalid...
-        self.puretag = "" # the pure and clean tag, lowercase, e.g. section:foo, whatever:name, etc.
+    def __init__(self, rawtag):
+        self.rawtag = (
+            rawtag  # as given in document, mostly for printing, or replication
+        )
+        self.burned = False  # when True it will not be used furthermore
+        self.tagtype = ""  # open, close, simple, invalid...
+        self.puretag = ""  # the pure and clean tag, lowercase, e.g. section:foo, whatever:name, etc.
         self.args = []
         self.ns = None
         self.name = None
         self.child = None
-        #self.iwasadded = False
-        #self.inElement = -1 # yet not really used
         # further split content
         innertext = rawtag[1:-1]
         if innertext.startswith("/") and innertext.endswith("/"):
@@ -55,10 +56,10 @@ class Tag:
                 self.tagtype = "invalid:empty"
             else:
                 self.tagtype = "open"
-        
+
         # this is what we finally search while replacing the full tag
         self.tagtext = innertext
-        
+
         if "invalid" not in self.tagtype:
             tagcontent = innertext.split()
             # this is the "address" to find a tag in the document
@@ -80,9 +81,9 @@ class Tag:
                 # being reported. The address grammar has three segments at
                 # most, so anything longer is an error and has to say so.
                 self.tagtype = "invalid:ns_name"
-            
+
             args = {}
-            if [ c for c in NOT_ALLOWED_IN_ARGS if c in "".join(tagcontent[1:]) ]:
+            if [c for c in NOT_ALLOWED_IN_ARGS if c in "".join(tagcontent[1:])]:
                 self.tagtype = "invalid:not_allowed"
             else:
                 for t in tagcontent[1:]:
@@ -155,9 +156,11 @@ class Tag:
         the argument: their tags are not the one being numbered.
         """
         head, _, rest = self.tagtext.partition(" ")
-        keep = [part for part in rest.split()
-                if not part.lower().startswith("id=")
-                and part.lower() != "template"]
+        keep = [
+            part
+            for part in rest.split()
+            if not part.lower().startswith("id=") and part.lower() != "template"
+        ]
         return " ".join([head] + keep + [f"id={number}"])
 
     def setInstance(self, number):
@@ -173,11 +176,11 @@ class Tag:
         return self.tagtext
 
     def getLength(self, name, units):
-        """try to extract an arg with name name 
+        """try to extract an arg with name name
         usually name='width' or 'height' but can be 'top', 'left' and so on
-        
+
         but always need to return a length value or None
-        
+
         yet only used in images, but ..."""
         if name in self.args:
             l = self.args[name].lower()
@@ -208,7 +211,7 @@ class Tag:
             else:
                 d = 1
             try:
-                value = float(l)/d
+                value = float(l) / d
                 return value
             except:
                 return None
@@ -219,7 +222,7 @@ class Tag:
         """burn this tag"""
         self.burned = True
 
-    def rewriteTag(self,puretag):
+    def rewriteTag(self, puretag):
         """rewrite that tag for copies..."""
 
         puretag = puretag.lower()
@@ -230,22 +233,20 @@ class Tag:
         # self.burned
         # self.tagtype
         # self.args = []
-        
+
         # keep but check
-        # self.ns 
+        # self.ns
 
         # change
-        # self.name 
-        # self.puretag 
+        # self.name
+        # self.puretag
         # this is what we finally search while replacing the full tag
         # self.tagtext
 
         error = []
 
         if "invalid" in self.tagtype:
-            error += [
-                f"cannot rewrite tag, old tag was invalid: {self.ns}:{self.name}"
-            ]
+            error += [f"cannot rewrite tag, old tag was invalid: {self.ns}:{self.name}"]
 
         ns_name = puretag.split(":")
         if len(ns_name) == 1:
@@ -259,9 +260,7 @@ class Tag:
             ]
 
         if ns != self.ns:
-            error += [
-                f"cannot rewrite tag with new namespace: {self.ns} --> {puretag}"
-            ]
+            error += [f"cannot rewrite tag with new namespace: {self.ns} --> {puretag}"]
 
         if not error:
             self.name = name
@@ -272,45 +271,47 @@ class Tag:
     def printable(self, newline="\n     "):
         """return the printable tag, not using the common __str__ or __repr__"""
         _printable = [
-                     f"Tag: {self.rawtag}",
-                     f"tagtype: {self.tagtype}",
-                     f"namespace: {self.ns}",
-                     f"name: {self.name}",
-                     f"args: {self.args}",
-                     f"burned: {self.burned}",
-                     f"puretag: {self.puretag}",
-                     #': %s'%self.,
-                     ]
+            f"Tag: {self.rawtag}",
+            f"tagtype: {self.tagtype}",
+            f"namespace: {self.ns}",
+            f"name: {self.name}",
+            f"args: {self.args}",
+            f"burned: {self.burned}",
+            f"puretag: {self.puretag}",
+            #': %s'%self.,
+        ]
 
         return newline.join(_printable)
+
 
 def getTag(text):
     """simple tags are always in xml syntax as closed elements defined, that means:
     a tag <foo/> is valid while a tag <foo> is only valid with a closing </foo>
-    
+
     for further reading start at: https://www.w3schools.com/XML/xml_syntax.asp
-    
+
     Thus pattern is only the inner part of the tag 'x foo=123' formulated as regular expression
     """
-    
+
     # denied = [ c for c in _NOT_ALLOWED+opening+closing if c in innertext ]
     # if denied:
-        # #print(text,innertext,'denied')   
-        # return None, denied, 1
+    # #print(text,innertext,'denied')
+    # return None, denied, 1
     # # complete the pattern
     pattern = OPENING + GENERIC_PATTERN + CLOSING
-    
-    tag = re.compile(pattern,flags=RECOMPILEFLAGS)
+
+    tag = re.compile(pattern, flags=RECOMPILEFLAGS)
     found = tag.findall(text)
-    #print(found)
     tags = []
     for f in found:
-        tags += [Tag(f)]    
+        tags += [Tag(f)]
     return tags
 
+
 def getReTag(tag: Tag):
-    pattern = OPENING+tag.tagtext+CLOSING
-    return re.compile(pattern,flags=RECOMPILEFLAGS)
+    pattern = OPENING + tag.tagtext + CLOSING
+    return re.compile(pattern, flags=RECOMPILEFLAGS)
+
 
 def puretagOf(address: str) -> str:
     """The tag as a template spells it, from a four-slot canonical address.
@@ -332,5 +333,5 @@ def puretagOf(address: str) -> str:
     return f"{namespace}:{name}:{child}" if child else f"{namespace}:{name}"
 
 
-def createTag(tagtext:str):
-    return Tag("<"+tagtext+"/>")
+def createTag(tagtext: str):
+    return Tag("<" + tagtext + "/>")

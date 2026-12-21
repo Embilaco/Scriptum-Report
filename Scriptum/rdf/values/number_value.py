@@ -4,10 +4,11 @@ import types
 
 from .number_format import as_text
 
+
 class IntegerValue:
     def __init__(self, value: int):
         self.value = value
-        
+
     @property
     def content(self):
         return str(self)
@@ -17,6 +18,7 @@ class IntegerValue:
 
     def __str__(self) -> str:
         return str(self.value)
+
 
 class FloatValue:
     def __init__(self, value: float, settings=None):
@@ -37,6 +39,7 @@ class FloatValue:
         # understands `auto` like every other number and an unusable spec
         # writes the number plainly instead of ending the run here
         return as_text(self.value, self.floatformat)
+
 
 class NumberValue:
     """A counter: a pre-expanded sequence of numbered strings, walked by
@@ -63,7 +66,9 @@ class NumberValue:
 
         k = str(kind).strip()
         f = str(format)
-        value = f"numbering {k!r} {f!r}" + (f" from {start!r}" if start is not None else "")
+        value = f"numbering {k!r} {f!r}" + (
+            f" from {start!r}" if start is not None else ""
+        )
 
         err = False
         if k == "F":
@@ -107,7 +112,7 @@ class NumberValue:
                         err = True
                         break
 
-            values = values[s - 1:]
+            values = values[s - 1 :]
 
         if not err:
             self.str = "[ " + str(values[:3])[1:-1] + ", ... ]"
@@ -136,6 +141,7 @@ class NumberValue:
     @property
     def content(self):
         return next(self)
+
 
 ZeroValue = types.ModuleType("ZeroFloat")
 ZeroValue.object = FloatValue(0.0)

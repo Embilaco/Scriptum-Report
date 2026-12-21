@@ -2,6 +2,7 @@
 
 import os
 
+
 class FileValue:
     """Generic file-type objects."""
 

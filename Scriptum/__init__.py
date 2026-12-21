@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # coding: utf-8
 #
-#   ___   ___  ____  ____  ____  ____  __  __  __  __ 
+#   ___   ___  ____  ____  ____  ____  __  __  __  __
 #  / __) / __)(  _ \(_  _)(  _ \(_  _)(  )(  )(  \/  )
-#  \__ \( (__  )   / _)(_  )___/  )(   )(__)(  )    ( 
+#  \__ \( (__  )   / _)(_  )___/  )(   )(__)(  )    (
 #  (___/ \___)(_)\_)(____)(__)   (__) (______)(_/\/\_)
 #
 #
@@ -14,10 +14,10 @@
 # collect classes and functions to create reports
 # based on a template and the python-docx and python-pptx packages
 #
-# for details on 
+# for details on
 # python-docx see https://python-docx.readthedocs.io
 # python-pptx see https://python-pptx.readthedocs.io
-# openxml by Microsoft see http://officeopenxml.com/ 
+# openxml by Microsoft see http://officeopenxml.com/
 #
 # by  temmel007@gmail.com
 # 2020-2026
@@ -45,7 +45,10 @@ from pathlib import Path
 # they stamp it into document properties and must not import this package.
 from .version import version, __version__
 
-licenses = [ "SPDX-Identifier: PolyForm-Noncommercial-1.0.0", "SPDX-Identifier: LicenseRef-SCRIPTUM-Commercial" ]
+licenses = [
+    "SPDX-Identifier: PolyForm-Noncommercial-1.0.0",
+    "SPDX-Identifier: LicenseRef-SCRIPTUM-Commercial",
+]
 
 _PACKAGE_ROOT = Path(__file__).resolve().parent
 _PROJECT_ROOT = _PACKAGE_ROOT.parent
@@ -56,8 +59,14 @@ if str(_PROJECT_ROOT) not in sys.path:
 # all the enduser requires is this:
 from .rdf.reportDataFile import ReportDataFile
 
-__all__ = ["ReportDataFile", "ManagedDocx", "ManagedPptx",
-           "version", "__version__", "licenses"]
+__all__ = [
+    "ReportDataFile",
+    "ManagedDocx",
+    "ManagedPptx",
+    "version",
+    "__version__",
+    "licenses",
+]
 
 # The back ends load lazily (PEP 562): importing Scriptum touches neither
 # python-docx nor python-pptx, so the core -- reading report documents --
@@ -78,7 +87,8 @@ def __getattr__(name):
         except Exception as error:
             raise ModuleNotFoundError(
                 f"{name} needs {distribution}, which did not load "
-                f"(pip install {distribution}): {error}") from error
+                f"(pip install {distribution}): {error}"
+            ) from error
         globals()[name] = attribute
         return attribute
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
@@ -100,9 +110,11 @@ def _importable(module):
 
 
 if not _importable("docx") and not _importable("pptx"):
-    print("WARNING: neither python-docx nor python-pptx is installed -- "
-          "Scriptum can read report documents but cannot generate anything. "
-          "Install python-docx and/or python-pptx.")
+    print(
+        "WARNING: neither python-docx nor python-pptx is installed -- "
+        "Scriptum can read report documents but cannot generate anything. "
+        "Install python-docx and/or python-pptx."
+    )
 
 __path__ = [str(_PACKAGE_ROOT)]
 

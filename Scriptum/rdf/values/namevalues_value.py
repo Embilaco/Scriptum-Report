@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 #
 # part of:
-#   S C R I P T U M 
+#   S C R I P T U M
 #
 
 from datetime import datetime
 
 from .number_format import as_text
+
 
 class NameValue:
     """from task.value to content used in elements etc.
@@ -20,6 +21,7 @@ class NameValue:
 
     we are interested in the "value" to be extracted and used at position
     """
+
     def __init__(self, filename, exists, settings, parname, format=None):
         self.subtype = "parameterfile"
         self.filename = filename
@@ -36,7 +38,7 @@ class NameValue:
         # this replaces held that setting and was never read by anything.
         self.numberformat = format
         self._parsed = False
-           
+
     @property
     def content(self):
         # A file that is not there says so, in the words `Value.words()` and
@@ -53,10 +55,9 @@ class NameValue:
         if not self._parsed:
             self._raw_content = NameValueReader(self)
             self._parsed = True
-        #print(self.parameter, str(self._raw_content))
+        # print(self.parameter, str(self._raw_content))
         key = self.parameter.lower().replace(" ", "")
-        found = self._raw_content.parsed.get(
-            key, f"Not found: {self.parameter!r}")
+        found = self._raw_content.parsed.get(key, f"Not found: {self.parameter!r}")
         if isinstance(found, (int, float)):
             # the reader types what it reads, so a format can be applied
             # to what came out a number
@@ -105,8 +106,9 @@ class NameValue:
         that wanted it, which is what points at the entry to correct. The
         back ends print it: nothing in ``rdf`` writes to the console.
         """
-        return (f"parameter {self.parameter!r} wants {self.filename!r}, "
-                f"which is not there")
+        return (
+            f"parameter {self.parameter!r} wants {self.filename!r}, which is not there"
+        )
 
     def __repr__(self) -> str:
         if self.parameter:
@@ -128,27 +130,39 @@ class NameValue:
     #     else:
     #         return 'not parsed: %r'%self.filename
 
+
 class NameValueReader:
     """store and handle full file content
     usually not used directly but in tests
-    
+
     class to manage files with name:value content"""
+
     def __init__(self, nvobject):
         self.filename = nvobject.filename
         self.timeformat = nvobject.datetimeformat
-        
+
         if nvobject.exists:
             self.exists = True
             self.raw_content = _readRawNVfile(self.filename, nvobject.separator)
-            self.names = dict([ (name.replace(" ","").lower(), name) for name, value in self.raw_content ])
-            self.unparsed = dict([ (name.replace(" ","").lower(), value) for name, value in self.raw_content ])
+            self.names = dict(
+                [
+                    (name.replace(" ", "").lower(), name)
+                    for name, value in self.raw_content
+                ]
+            )
+            self.unparsed = dict(
+                [
+                    (name.replace(" ", "").lower(), value)
+                    for name, value in self.raw_content
+                ]
+            )
             self.parsed = {}
-            self.full_to_parsed = dict([ (k,k) for k in self.unparsed.keys() ])
-            
+            self.full_to_parsed = dict([(k, k) for k in self.unparsed.keys()])
+
             self.parseCommon()
-            
+
             self.parseTimes()
-                
+
             self.parseJobDiagnostics()
 
             self.parseRest()
@@ -162,8 +176,11 @@ class NameValueReader:
             # that precision of.
             self.written = {
                 self.full_to_parsed.get(key, key): value
-                for key, value in ((name.replace(" ", "").lower(), value)
-                                   for name, value in self.raw_content)}
+                for key, value in (
+                    (name.replace(" ", "").lower(), value)
+                    for name, value in self.raw_content
+                )
+            }
         else:
             # Nothing is in a file that is not there -- but a whole reader
             # all the same. Setting only the flag left an object whose first
@@ -177,7 +194,6 @@ class NameValueReader:
             self.full_to_parsed = {}
             self.written = {}
 
-
     def parseTimes(self):
         del_keys = []
         for key, value in self.unparsed.items():
@@ -187,10 +203,10 @@ class NameValueReader:
                 del_keys += [key]
         for key in del_keys:
             del self.unparsed[key]
-    
+
     def parseCommon(self):
         """parse common identifiers"""
-        ids = ["title","name","createdfrom","revision","description"]
+        ids = ["title", "name", "createdfrom", "revision", "description"]
         del_keys = []
         for key, value in self.unparsed.items():
             for element in ids:
@@ -199,14 +215,14 @@ class NameValueReader:
                     del_keys += [key]
         for key in del_keys:
             del self.unparsed[key]
-            
+
     def parseJobDiagnostics(self):
         """parse special identifiers
         maybe user removed 'jobdiagnosticssummary'?
         however: we remove it here"""
         del_keys = []
         for key, value in self.unparsed.items():
-            nkey = key.replace("_jobdiagnosticsummary_1","")
+            nkey = key.replace("_jobdiagnosticsummary_1", "")
             if key.startswith("numberof"):
                 cast = int
             elif key.startswith("wallclocktime"):
@@ -225,7 +241,7 @@ class NameValueReader:
 
         for key in del_keys:
             del self.unparsed[key]
-    
+
     def parseRest(self):
         """parse all remaining and do what you can"""
         del_keys = []
@@ -245,14 +261,14 @@ class NameValueReader:
             del_keys += [key]
 
         for key in del_keys:
-            del self.unparsed[key] 
+            del self.unparsed[key]
 
-    def __getitem__(self,key):
-        
+    def __getitem__(self, key):
+
         if not self.exists:
             return f"file does not exist {self.filename!r}"
         else:
-            lkey = key.replace(" ","").lower()
+            lkey = key.replace(" ", "").lower()
             try:
                 nkey = self.full_to_parsed[lkey]
                 return self.parsed[nkey]
@@ -265,44 +281,45 @@ class NameValueReader:
                     except:
                         # always return something meaningful, exceptions are hard to catch in a process
                         return f"KeyError in file {self.filename!r} - {key}"
-    
-    def bracket(self,condensed=True, all=True):
+
+    def bracket(self, condensed=True, all=True):
         """put everything in brackets, keep condensed/lowered keys
         this makes sense only in case that parameter names and ppt-template match 1:1
         which isn't the case"""
-        
+
         result = {}
         for key, value in self.parsed.items():
             if not condensed:
                 key = self.names[key]
             result[f"<{key}>"] = value
-        if all: # add the rest as well
+        if all:  # add the rest as well
             for key, value in self.unparsed.items():
                 if not condensed:
                     key = self.names[key]
                 result[f"<{key}>"] = value
         return result
-    
-    def translate(self,how={}):
+
+    def translate(self, how={}):
         """translate parsed parameters with the dictionary 'how'"""
         result = {}
         # do that for all and for the condensed names only
         for key, nkey in how.items():
-            value = self.parsed.get(key,self.unparsed.get(key,None))
+            value = self.parsed.get(key, self.unparsed.get(key, None))
             if value:
                 result[nkey] = value
-        return result      
+        return result
 
     def __str__(self):
         r = []
-        for n,v in self.parsed.items():
+        for n, v in self.parsed.items():
             r += [f" {n} = {v} {type(v)}"]
-        return "\n".join(r)      
+        return "\n".join(r)
 
-def _readRawNVfile(filename, separator=":",ticks="'"):
+
+def _readRawNVfile(filename, separator=":", ticks="'"):
     """read and 'normalize' content, the file parser adapter is a...
     no empty lines or comments but in multiline strings!
-    #par:1 
+    #par:1
 
     other:2
     #foo:'bar'
@@ -327,41 +344,42 @@ def _readRawNVfile(filename, separator=":",ticks="'"):
     multi[1,1]=2.0
     multi[1,2]=2.2
     """
-    lines = open(filename,"r",encoding="utf-8").readlines()
+    lines = open(filename, "r", encoding="utf-8").readlines()
     newlines = []
     openline = False
-    assembledvalue = "" 
+    assembledvalue = ""
     for line in lines:
         line = line.rstrip("\n")
-        #print(openline, separator in line)        
+        # print(openline, separator in line)
         if not openline and separator in line:
             # start of a value or...
             if line.startswith("#") or "[" in line or not line.strip():
                 # ignore for now comment lines and array values
                 continue
-            k,v = line.split(separator,1)
+            k, v = line.split(separator, 1)
             if v.count(ticks) == 0 or (v.startswith(ticks) and v.endswith(ticks)):
                 # normal string behavior or in any other case (hopefully)
-                newlines.append((k,v))
-            else: # v.count(ticks) == 1:
+                newlines.append((k, v))
+            else:  # v.count(ticks) == 1:
                 openline = True
                 assembledvalue = v
         elif openline:
             if line.endswith(ticks):
-                assembledvalue += "\n"+line
-                newlines.append((k,assembledvalue[1:-1]))
+                assembledvalue += "\n" + line
+                newlines.append((k, assembledvalue[1:-1]))
                 assembledvalue = ""
                 openline = False
             else:
-                assembledvalue += "\n"+line
-    
+                assembledvalue += "\n" + line
+
     if not newlines:
         print(f"{filename} is empty or does not contain separator '{separator}'")
     return newlines
 
+
 def strToTime(timestamp):
     """Try to convert ``timestamp`` to a :class:`datetime.datetime`.
-    
+
     tries to extract a datetime from 1566995546000 or 1566995546 values"""
 
     multipliers = {9: 1, 10: 1, 13: 1 / 1000}

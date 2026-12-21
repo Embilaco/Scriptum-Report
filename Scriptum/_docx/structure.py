@@ -2,14 +2,14 @@
 # coding: utf-8
 #
 # part of:
-#   S C R I P T U M 
+#   S C R I P T U M
 #
 # by  temmel007@gmail.com
 # 2020
 #
 ###################
 # MODULE _docx.structure
-# PROVIDES 
+# PROVIDES
 #   a view on the document as is and filters for sections, paragraphs, tables, images
 #   extracts templates
 #   provides functions to find elements
@@ -33,17 +33,18 @@ if TYPE_CHECKING:
     from .tables.element import DocTableBlockElement
     from .paragraphs.element import DocTextBlockElement
 
-class StructuredElement:
 
+class StructuredElement:
     HEADER = "STRUCTURE"
 
-    def __init__(self, 
-                 tag: Tag,    # the very first tag found that opens the structure
-                 path: List,  # kind of address
-                 parent: Any, # until we unterstand a Union here: Union[StructuredElement,], 
-                 content: List[Tuple[Tag,Any]], # actually Any is an element for python-docx
-                 anchor=None #Union[DocParagraphElement,None]
-                 ):
+    def __init__(
+        self,
+        tag: Tag,  # the very first tag found that opens the structure
+        path: List,  # kind of address
+        parent: Any,  # until we unterstand a Union here: Union[StructuredElement,],
+        content: List[Tuple[Tag, Any]],  # actually Any is an element for python-docx
+        anchor=None,  # Union[DocParagraphElement,None]
+    ):
         """
         BASE CLASS - not used directly
 
@@ -53,7 +54,7 @@ class StructuredElement:
         - an image as structure or paragraph
         - a simple paragraph or a recoursive paragrapgh
 
-        a structure has 
+        a structure has
         - an opening paragraph
         - content
         - a closing paragraph
@@ -67,7 +68,7 @@ class StructuredElement:
         # may contain errors or warnings
         self.error = []
         self.warning = []
-        
+
         self.name = tag.name
         self.structure = []
         self.type = tag.ns
@@ -97,26 +98,26 @@ class StructuredElement:
         # where a *further* instance of a child block goes, by puretag --
         # see followInstance() below
         self.followOn = {}
-        #print('build', parent, self.type, self.type in docx_sections['order'])
-        if parent and self.type in docx_sections["order"]: # not None
+        # print('build', parent, self.type, self.type in docx_sections['order'])
+        if parent and self.type in docx_sections["order"]:  # not None
             self.parent.subAnchors += [content[0][1]]
-            #print(len(self.parent.subAnchors))
+            # print(len(self.parent.subAnchors))
         self.raw_content = content
 
-        if path and anchor: # keep last paragraph in sections!
-            anchor.anchor = True # mark that paragraph
+        if path and anchor:  # keep last paragraph in sections!
+            anchor.anchor = True  # mark that paragraph
             self.markForDeletion(anchor)
 
         # inside the structure we may have usable templates
         # is it marked as a template?
         self.isTemplate = "template" in tag.args
-        
+
         # Compared as a template name: the path carries instance numbers
         # now, so path[0] reads 'section:template::1'.
         if len(path) > 0 and puretagOf(path[0]) == "section:template":
             # all is a template from here on
             self.isTemplate = True
-        #print(tag.args,path,self.isTemplate)
+        # print(tag.args,path,self.isTemplate)
 
     def followInstance(self, puretag, anchor):
         """Remember where a **further** instance of *puretag* goes.
@@ -179,42 +180,45 @@ class StructuredElement:
         """
         if firstElement not in self.subAnchors:
             return
-        self.subAnchors = self.subAnchors[self.subAnchors.index(firstElement) + 1:]
+        self.subAnchors = self.subAnchors[self.subAnchors.index(firstElement) + 1 :]
 
     def explore(self):
 
         substructure = []
         subtag = None
         for etag, elem in self.raw_content:
-            #print('explore a',etag,elem)
-            #if etag:
+            # print('explore a',etag,elem)
+            # if etag:
             #    print(etag.puretag, etag.tagtype, tag.puretag,elem)
             if not etag:
                 # simple element no tags or anything to change
                 if not substructure:
                     # that element belongs to this structure
-                    self.structure += [(etag,elem)]
+                    self.structure += [(etag, elem)]
                 else:
                     # that element belongs to the next level substructure
-                    substructure += [(etag,elem)]
+                    substructure += [(etag, elem)]
             elif etag.tagtype == "simple":
                 if not substructure:
                     # that element belongs to this structure
                     # differ only for images, tables are always structures, see below
                     if etag.ns == "image":
                         from .images.element import DocImageBlockElement
-                        _newStructure = DocImageBlockElement(etag, self.path, self, [(etag,elem)], None)
-                        #_newStructure.explore()
-                        _newStructure.structure = [(etag,elem)]
-                        self.structure += [("image",_newStructure)]
+
+                        _newStructure = DocImageBlockElement(
+                            etag, self.path, self, [(etag, elem)], None
+                        )
+                        # _newStructure.explore()
+                        _newStructure.structure = [(etag, elem)]
+                        self.structure += [("image", _newStructure)]
                     elif self.type == "section" and self.name == "template":
                         elem.path = self.path + [etag.canonical]
                         elem.isTemplate = True
-                        self.structure += [(etag,elem)]
+                        self.structure += [(etag, elem)]
                     else:
                         # we just add this element anyhow
                         elem.path = self.path
-                        self.structure += [(etag,elem)]
+                        self.structure += [(etag, elem)]
                         # in case this is marked as anchor we can reset the structure self.anchor
                         # this can help while adding substructures before that point just to have
                         # content correctly placed at the end of that structure
@@ -222,10 +226,10 @@ class StructuredElement:
                             self.anchor = elem
                 else:
                     # that element belongs to the next level substructure
-                    substructure += [(etag,elem)]
+                    substructure += [(etag, elem)]
             elif etag.puretag == self.tag.puretag:
                 # keep this element as main entry and exit elements from and to that structure
-                self.structure += [(etag,elem)]
+                self.structure += [(etag, elem)]
                 if etag.ns in ["table"]:
                     self.markForDeletion(elem)
                 # if etag.ns not in ['table']:
@@ -237,8 +241,8 @@ class StructuredElement:
             elif etag.tagtype == "open":
                 # a new open tag
                 # why does this belong to the structure itself?
-                #self.structure += [(etag,elem)]
-                #self.markForDeletion(DocParagraphElement(elem))
+                # self.structure += [(etag,elem)]
+                # self.markForDeletion(DocParagraphElement(elem))
                 self.markForDeletion(elem)
                 if not substructure:
                     # store the last opened tag to avoid mixtures
@@ -248,60 +252,74 @@ class StructuredElement:
                 #     #self.markForDeletion(DocParagraphElement(elem))
                 #     self.markForDeletion(elem)
                 # collect a new substructure
-                substructure += [(etag,elem)]
+                substructure += [(etag, elem)]
             elif etag.tagtype == "close":
                 if not subtag:
-                    self.error += ["There is a closed tag, not opened or a wrong simple tag: %s: %s"%(self.path, etag.rawtag)]
+                    self.error += [
+                        "There is a closed tag, not opened or a wrong simple tag: %s: %s"
+                        % (self.path, etag.rawtag)
+                    ]
                     continue
                 if etag.puretag == subtag.puretag:
-
-                    substructure += [(etag,elem)]
+                    substructure += [(etag, elem)]
 
                     if etag.ns == "table":
                         self.markForDeletion(elem)
                         from .tables.element import DocTableBlockElement
-                        _newStructure = DocTableBlockElement(subtag, self.path, self, substructure, anchor=None)
+
+                        _newStructure = DocTableBlockElement(
+                            subtag, self.path, self, substructure, anchor=None
+                        )
                         _newStructure.explore()
-                        self.structure += [("table",_newStructure)]
+                        self.structure += [("table", _newStructure)]
                     elif etag.ns == "image":
                         self.markForDeletion(elem)
                         from .images.element import DocImageBlockElement
-                        _newStructure = DocImageBlockElement(subtag, self.path, self, substructure, anchor=None)
+
+                        _newStructure = DocImageBlockElement(
+                            subtag, self.path, self, substructure, anchor=None
+                        )
                         _newStructure.explore()
-                        self.structure += [("image",_newStructure)]
+                        self.structure += [("image", _newStructure)]
                     elif self.type == "section" and self.name == "template":
                         from .paragraphs.element import DocTextBlockElement
-                        _newStructure = DocTextBlockElement(subtag, self.path, self, substructure, anchor=None)
-                        _newStructure.explore()
-                        self.structure += [("text",_newStructure)]
-                    else:
-                        _newStructure = StructuredElement(subtag, self.path, self, substructure, anchor=elem)
-                        _newStructure.explore()
-                        self.structure += [("struct",_newStructure)]
 
-                    
-                    #self.structure += [(etag,elem)]
+                        _newStructure = DocTextBlockElement(
+                            subtag, self.path, self, substructure, anchor=None
+                        )
+                        _newStructure.explore()
+                        self.structure += [("text", _newStructure)]
+                    else:
+                        _newStructure = StructuredElement(
+                            subtag, self.path, self, substructure, anchor=elem
+                        )
+                        _newStructure.explore()
+                        self.structure += [("struct", _newStructure)]
+
+                    # self.structure += [(etag,elem)]
                     substructure = []
                     subtag = None
                 elif subtag:
-                    substructure += [(etag,elem)]
+                    substructure += [(etag, elem)]
                 else:
-                    self.structure += [(etag,elem)]
+                    self.structure += [(etag, elem)]
                     if etag.ns == "marker":
-                        #self.markForDeletion(DocParagraphElement(elem))
+                        # self.markForDeletion(DocParagraphElement(elem))
                         self.markForDeletion(elem)
         if subtag:
             # there is some unclosed tag...
-            self.error += [f"There is an open, but never closed tag, probably a typo: {self.path} - {subtag.rawtag}"]
-        #print('explore z', self.structure)
-        #self.generateTemplates()
+            self.error += [
+                f"There is an open, but never closed tag, probably a typo: {self.path} - {subtag.rawtag}"
+            ]
+        # print('explore z', self.structure)
+        # self.generateTemplates()
 
     def iterOnStructures(self):
         newiter = []
-        for t,e in self.structure:
+        for t, e in self.structure:
             if t in ["struct", "image", "table"]:
-                newiter += [e]+e.iterOnStructures()
-        #yield from newiter
+                newiter += [e] + e.iterOnStructures()
+        # yield from newiter
         return newiter
 
     def findExact(self, path, warn=True, skipBlueprints=False):
@@ -322,26 +340,26 @@ class StructuredElement:
 
         # this is any sub level
         # in order to avoid search inside all, we first look for the parent
-        #print('search exact...:', l, self.path, path)
-        for t,e in self.structure:
-            #print('exact what?',self.path,t,e.path,path)
+        # print('search exact...:', l, self.path, path)
+        for t, e in self.structure:
+            # print('exact what?',self.path,t,e.path,path)
             # cycle over all elements in that structure
-            if t in ["text","struct", "table", "image"] and e.path == path:
+            if t in ["text", "struct", "table", "image"] and e.path == path:
                 # the thing I am looking for is a table or a image in that structure
-                #print('exact t or i',t,e.path,path)
+                # print('exact t or i',t,e.path,path)
                 if skipBlueprints and e.isTemplate:
                     continue
-                result += [(t,e)]
+                result += [(t, e)]
                 break
-            elif type(t) == Tag and (e.path+[t.canonical])[:l] == path:
+            elif type(t) == Tag and (e.path + [t.canonical])[:l] == path:
                 # the thing I am looking for is ????
-                #print('exact tag',(e.path+[t.puretag])[:l],'<->',path,e.path,t.puretag)
-                result += [(t,e)]
+                # print('exact tag',(e.path+[t.puretag])[:l],'<->',path,e.path,t.puretag)
+                result += [(t, e)]
                 break
             elif e.path[:l] == path:
-                # at least the thing and the element e have the same root? 
-                #print('exact subpath',e.path[:l],'<->',path)
-                result += [(t,e)]
+                # at least the thing and the element e have the same root?
+                # print('exact subpath',e.path[:l],'<->',path)
+                result += [(t, e)]
                 break
             # elif e.path == path:
             #     # maybe we find and mean that very structure itself?
@@ -360,32 +378,34 @@ class StructuredElement:
             print(f"WARNING: No exact match: {path}")
 
         return result
-    
+
     def __iter__(self):
         """iterate content to all levels, but keep table and image structures as is
         this is required for findGlobal only"""
         newiter = []
-        for t,e in self.structure:
-            #print('create iterator',t,e, e.path)
-            if t in ["struct"]:#, 'image', 'table']:
+        for t, e in self.structure:
+            # print('create iterator',t,e, e.path)
+            if t in ["struct"]:  # , 'image', 'table']:
                 for sub in e:
-                    #print(sub)
+                    # print(sub)
                     newiter += [sub]
             else:
-                newiter += [(t,e)]
+                newiter += [(t, e)]
         yield from newiter
 
     def findGlobal(self, path) -> list:
         found = []
-        for t,e in self: # requires __iter__ above
-            if not t or e.anchor: continue # never change anchors or simple paragraphs
+        for t, e in self:  # requires __iter__ above
+            if not t or e.anchor:
+                continue  # never change anchors or simple paragraphs
             if t == "text":
-                continue # for now we ignore textblock inner tags
+                continue  # for now we ignore textblock inner tags
             elif t == "table":
                 for st, se in e.structure:
-                    if not st or st.burned: continue
+                    if not st or st.burned:
+                        continue
                     if st.puretag == path:
-                        found += [(st,se)]
+                        found += [(st, se)]
             elif t == "image":
                 # By the tag as the document spells it, like every other
                 # branch here. The element's path is the canonical address
@@ -393,40 +413,41 @@ class StructuredElement:
                 # global target is a puretag; comparing the two matched nothing,
                 # so a global image fill silently placed no picture.
                 if e.tag.puretag == path:
-                    found += [(t,e)]
+                    found += [(t, e)]
             elif t.puretag == path:
-                found += [(t,e)]
+                found += [(t, e)]
         return found
 
     def getTemplates(self):
         templates = []
-        for t,e in self.structure:
+        for t, e in self.structure:
             if t in ["struct", "image", "table"]:
                 if e.isTemplate:
                     e.createTemplate()
-                    templates += [(t,e)]
+                    templates += [(t, e)]
                 # always look into the rest as well
                 templates += e.getTemplates()
             elif e.isTemplate:
                 e.createTemplate()
-                templates += [(t,e)]
+                templates += [(t, e)]
         return templates
-        
-    def markForDeletion(self,elem):
+
+    def markForDeletion(self, elem):
         # store that on the highest level
         self.parent.markForDeletion(elem)
 
     def createTemplate(self):
         self.deepcopy = []
-        #print('createTemplate',self.structure)
+        # print('createTemplate',self.structure)
         done = []
         for tag, elem in self.structure:
-            if elem in done: continue
+            if elem in done:
+                continue
             done.append(elem)
-            #print(tag,elem)
-            if type(tag) == str: # -> struct?
+            # print(tag,elem)
+            if type(tag) == str:  # -> struct?
                 self.deepcopy += elem.createTemplate()
-            elif hasattr(elem.thing,"_tbl"):
+            elif hasattr(elem.thing, "_tbl"):
                 self.deepcopy += [deepcopy(elem.thing._tbl)]
             else:
                 self.deepcopy += [deepcopy(elem.thing._p)]
@@ -437,14 +458,14 @@ class StructuredElement:
 
         copy all elements just before the anchor,
         in case of self.type == 'struct', rename the first and last element if newname is set"""
-        
+
         from .paragraphs import DocParagraphElement
         from .tables import DocTableElement
         from .template import numberTag
 
         newElements = []
 
-        #print('anchor:',anchor.thing.text)
+        # print('anchor:',anchor.thing.text)
 
         # `breakbefore` on the block's first element puts a page break in
         # front of this instance -- except in front of instance 1, which
@@ -459,7 +480,7 @@ class StructuredElement:
             if instance != "1" and (text := self.deepcopy[0].text):
                 tag = getTag(text)[0]
                 if "breakbefore" in tag.args:
-                    #print('add a page break...')
+                    # print('add a page break...')
                     add_page_break_before(anchor.thing)
         except Exception as e:
             print(f"INFO: No page break due to {e}")
@@ -468,19 +489,21 @@ class StructuredElement:
             if type(dc) == CT_Tbl:
                 newElements += [
                     DocTableElement(
-                        copy_table_before(anchor.thing,  
-                                            deepcopy(dc)) # copy once again to keep template clean
-                                        )
-                                ]
+                        copy_table_before(
+                            anchor.thing, deepcopy(dc)
+                        )  # copy once again to keep template clean
+                    )
+                ]
 
             else:
                 newElements += [
                     DocParagraphElement(
-                        copy_paragraph_before(anchor.thing,  
-                                            deepcopy(dc)) # copy once again to keep template clean
-                                        )
-                                ]
-        
+                        copy_paragraph_before(
+                            anchor.thing, deepcopy(dc)
+                        )  # copy once again to keep template clean
+                    )
+                ]
+
         if newname:
             numberTag(newElements[0], newElements[0].tags[0], newname)
 
@@ -496,7 +519,9 @@ class StructuredElement:
         # the last one is again the new anchor...
         # but skip subAnchor creations
         _subs = [s for s in parent.subAnchors]
-        mycopy = StructuredElement(newElements[0].tags[0], newpath, parent, newUnfoldedElements, e)
+        mycopy = StructuredElement(
+            newElements[0].tags[0], newpath, parent, newUnfoldedElements, e
+        )
         parent.subAnchors = _subs
         # a clone starts with no instances of its own placed yet: the copies
         # of the blueprints it carries are new blocks in a new parent
@@ -507,17 +532,17 @@ class StructuredElement:
         # that pass, so it is marked here -- else an opening paragraph that
         # held nothing but the tag outlives its tag as an empty line.
         parent.markForDeletion(newElements[0])
-        #print('mycopy', mycopy.path, 'into', parent.path, 'at', anchor.path)
+        # print('mycopy', mycopy.path, 'into', parent.path, 'at', anchor.path)
         # add this one into the parents structure
-        parent.structure.append(("struct",mycopy))
-        #print(parent.path)
-        #print(parent.structure)
+        parent.structure.append(("struct", mycopy))
+        # print(parent.path)
+        # print(parent.structure)
         # and to the addressbook:
         # in this case we may have a series of new entries structures of structures with images and tables
         section.buildAddressbook()
-        #print('MMMM',mycopy.path)
-        #print(section.addressbook.keys())
-        #section.addressbook['.'.join(mycopy.path)] = mycopy
+        # print('MMMM',mycopy.path)
+        # print(section.addressbook.keys())
+        # section.addressbook['.'.join(mycopy.path)] = mycopy
         return mycopy
 
     def clean(self):
@@ -537,7 +562,7 @@ class StructuredElement:
         that safe.
         """
         if verbose:
-            print(f'Deleting structure {(".".join(self.path))}')
+            print(f"Deleting structure {('.'.join(self.path))}")
         for t, e in self.structure:
             if t in ["struct", "image", "table", "text"]:
                 e.delete(verbose=verbose)
@@ -548,33 +573,31 @@ class StructuredElement:
 
     def inspect(self, level=None, indent=0):
         """visualize the content of that element"""
-        _indent = " "*indent
+        _indent = " " * indent
         print(f"{_indent}{self.HEADER} (start): {self.type}:{self.name}")
         print(f"{_indent}  path: {self.path}")
         print(f"{_indent}  parent: {self.parent}")
         print(f"{_indent}  me: {self}")
-        
+
         if self.error:
-            print(f"{_indent}  has errors:\n    "+"\n    ".join(self.error))
+            print(f"{_indent}  has errors:\n    " + "\n    ".join(self.error))
         print(f"{_indent}  will iterate as:")
-        for t,e in self.structure:
+        for t, e in self.structure:
             if t in ["struct", "image", "table"]:
                 if level == None:
-                    e.inspect(indent=indent+3)
+                    e.inspect(indent=indent + 3)
                 elif level == 0:
                     print(f"{_indent}  skip next structure: {e.HEADER} {e.name}")
                 else:
-                    e.inspect(level=level-1, indent=indent+3)
+                    e.inspect(level=level - 1, indent=indent + 3)
             else:
                 if type(t) == Tag:
                     print(f"{_indent}  tagged element: {t.rawtag} {e}")
                 else:
-                    if hasattr(e,"text"):
+                    if hasattr(e, "text"):
                         print(f"{_indent}  simple element: {t} {e} {e.text}")
                     else:
                         print(f"{_indent}  simple element: {t} {e}")
         if self.anchor:
             print(f"{_indent}  anchor: {self.anchor} {self.anchor.thing}")
         print(f"{_indent}{self.HEADER} (end): {self.name}")
-
-

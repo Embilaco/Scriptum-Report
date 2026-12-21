@@ -15,16 +15,18 @@ from ..structure import StructuredElement
 from ..template import copy_paragraph_before, copy_table_before
 from .roles import sizeByRole, styleOptions
 
+
 class DocTableElement(DocElement, TableElement):
-    """tables only 
+    """tables only
     - tables with tags inside: variant container - default
     - tables as a whole: variant pure
     """
+
     def __init__(self, elem):
-        # init 
+        # init
         super().__init__(elem)
         self.type = "table"
-        self.content ="_table_"
+        self.content = "_table_"
         self.thing = elem
         self.path = []
         self.anchor = False
@@ -37,13 +39,11 @@ class DocTableElement(DocElement, TableElement):
                     found = []
                     for tag in obj.tags:
                         if tag.tagtype != "simple":
-                            tag.tagtype = (
-                                f"invalid:notallowed_{tag.tagtype}_tag_{tag.puretag}"
-                            )  # allow only simple tags
+                            tag.tagtype = f"invalid:notallowed_{tag.tagtype}_tag_{tag.puretag}"  # allow only simple tags
                             found += [tag]
                         elif tag.ns == "comment":
                             # ignore - better remove
-                            obj.replaceTag(tag,"")
+                            obj.replaceTag(tag, "")
                             tag.burn()
                         else:
                             found += [tag]
@@ -74,11 +74,12 @@ class DocTableElement(DocElement, TableElement):
             for cell in row.cells:
                 for paragraph in cell.paragraphs:
                     obj = DocParagraphElement(paragraph)
-                    #print('RT',paragraph.text,tag, obj)
-                    run = obj.replaceTag(tag,replace)
+                    # print('RT',paragraph.text,tag, obj)
+                    run = obj.replaceTag(tag, replace)
                     if run is not None:
                         return run
         return None
+
 
 def delete_table(table):
     """tested for docx only"""
@@ -114,9 +115,7 @@ class DocTableBlockElement(StructuredElement):
         for dc in self.deepcopy:
             if isinstance(dc, CT_Tbl):
                 newElements += [
-                    DocTableElement(
-                        copy_table_before(anchor.thing, deepcopy(dc))
-                    )
+                    DocTableElement(copy_table_before(anchor.thing, deepcopy(dc)))
                 ]
 
             else:
@@ -128,6 +127,7 @@ class DocTableBlockElement(StructuredElement):
 
         if newname:
             from ..template import numberTag
+
             numberTag(newElements[0], newElements[0].tags[0], newname)
 
         newUnfoldedElements = []
@@ -161,12 +161,12 @@ class DocTableBlockElement(StructuredElement):
             value.object.fill(table)
 
             for key, val in actions.items():
-                #print('\nKV',key,val)
+                # print('\nKV',key,val)
                 for t, element in self.structure:
-                    #print('te',t,element)
+                    # print('te',t,element)
                     if not t or t.burned:
                         continue
-                    #print('pure',key, t.puretag)
+                    # print('pure',key, t.puretag)
                     if key == t.puretag:
                         element.replaceTag(t, str(val))
                         t.burn()
@@ -183,4 +183,3 @@ class DocTableBlockElement(StructuredElement):
             element.replaceTag(t, "")
             t.burn()
             element.deleteIfEmpty()
-

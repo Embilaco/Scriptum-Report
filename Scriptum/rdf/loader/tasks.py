@@ -56,6 +56,7 @@ from ..tasks import GLOBAL_ROOT, ReportTask
 from ..values import Value
 from .entries import Container, Fill, Marker
 
+
 def emit(entries, settings, globals_=()):
     """Build the task list from a walked document.
 

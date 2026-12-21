@@ -5,8 +5,11 @@ from datetime import datetime
 
 try:
     from dateutil import parser as date_parser
+
     HAS_DATEUTIL = True
-except ModuleNotFoundError:  # pragma: no cover - fallback for environments without python-dateutil
+except (
+    ModuleNotFoundError
+):  # pragma: no cover - fallback for environments without python-dateutil
     HAS_DATEUTIL = False
 
     class _SimpleDateParser:
@@ -113,8 +116,10 @@ class DateValue:
             if dt is None:
                 problem = f"{spec!r} is not a date"
                 if not HAS_DATEUTIL:
-                    problem += (" (python-dateutil is not installed; without it only "
-                                "ISO 8601 and a few common forms are recognised)")
+                    problem += (
+                        " (python-dateutil is not installed; without it only "
+                        "ISO 8601 and a few common forms are recognised)"
+                    )
                 dt = EPOCH
 
         self.format = format if format else default

@@ -57,11 +57,12 @@ class ReportDataFile:
         if not str(filename).lower().endswith(YAML_SUFFIXES):
             diagnostics = Diagnostics()
             diagnostics.error(
-                f'not a report document: {os.path.basename(str(filename))!r}. '
-                'A report document is written in YAML and named '
-                f'{" or ".join(YAML_SUFFIXES)}; the .rdf text format is no '
-                'longer read.',
-                filename=str(filename))
+                f"not a report document: {os.path.basename(str(filename))!r}. "
+                "A report document is written in YAML and named "
+                f"{' or '.join(YAML_SUFFIXES)}; the .rdf text format is no "
+                "longer read.",
+                filename=str(filename),
+            )
             self.errors = [str(entry) for entry in diagnostics]
             diagnostics.raise_if_any()
 
@@ -80,8 +81,10 @@ class ReportDataFile:
 
     def __repr__(self):
         """For debugging: where it came from, what it runs under, how much."""
-        return (f"ReportDataFile({self.source!r}, {len(self.tasks)} tasks, "
-                f"settings={self.settings!r})")
+        return (
+            f"ReportDataFile({self.source!r}, {len(self.tasks)} tasks, "
+            f"settings={self.settings!r})"
+        )
 
     def inspect(self):
         """One dict per task -- the debug view the notebooks print."""

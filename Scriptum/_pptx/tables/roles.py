@@ -46,10 +46,14 @@ def styleOptions(table: Any) -> StyleOptions:
     PowerPoint's *Table Style Options* panel, and what the template was
     drawn with.
     """
-    return StyleOptions(header=table.first_row, total=table.last_row,
-                        bandedRows=table.horz_banding,
-                        firstCol=table.first_col, lastCol=table.last_col,
-                        bandedCols=table.vert_banding)
+    return StyleOptions(
+        header=table.first_row,
+        total=table.last_row,
+        bandedRows=table.horz_banding,
+        firstCol=table.first_col,
+        lastCol=table.last_col,
+        bandedCols=table.vert_banding,
+    )
 
 
 def gridWidths(tbl: Any) -> List[Optional[int]]:
@@ -113,8 +117,7 @@ def columnWidths(tbl: Any, sample: Any, colRoles: List[int]) -> List[Optional[in
     if not theirs or None in theirs:
         return mine
     total = sum(w for w in mine if w) or sum(theirs)
-    wanted = [theirs[role] for role
-              in widthRoles(len(theirs), colRoles, len(colRoles))]
+    wanted = [theirs[role] for role in widthRoles(len(theirs), colRoles, len(colRoles))]
     if not sum(wanted):
         return mine
     factor = total / sum(wanted)
@@ -134,7 +137,7 @@ def prepareRun(tc: Any) -> None:
         if paragraph.find(qn("a:r")) is not None:
             return
         end = paragraph.find(qn("a:endParaRPr"))
-        run = parse_xml(f'<a:r {nsdecls("a")}><a:t></a:t></a:r>')
+        run = parse_xml(f"<a:r {nsdecls('a')}><a:t></a:t></a:r>")
         if end is not None:
             properties = deepcopy(end)
             properties.tag = qn("a:rPr")
@@ -169,8 +172,9 @@ def cloneCell(tc: Any) -> Any:
     return copied
 
 
-def sizeByRole(table: Any, size, rowRoles: List[int], colRoles: List[int],
-               sample: Any = None) -> None:
+def sizeByRole(
+    table: Any, size, rowRoles: List[int], colRoles: List[int], sample: Any = None
+) -> None:
     """make the table *size* (rows, columns), every new place by role
 
     With a *sample* -- the template's own ``a:tbl``, which this table was
@@ -221,7 +225,7 @@ def sizeByRole(table: Any, size, rowRoles: List[int], colRoles: List[int],
         for j in range(cols):
             column = colRoles[j]
             if itsOwn and column == j and j < len(there):
-                cells.append(there[j])          # its own cell, kept whole
+                cells.append(there[j])  # its own cell, kept whole
             else:
                 cells.append(cloneCell(pattern[min(column, len(pattern) - 1)]))
         putCells(row, cells)

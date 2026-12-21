@@ -2,6 +2,7 @@
 
 import types
 
+
 class LengthValue:
     """Extract lengths."""
 
@@ -28,6 +29,7 @@ class LengthValue:
 
     def __str__(self) -> str:
         return str(self.value)
+
 
 ZeroLengthValue = types.ModuleType("ZeroLength")
 ZeroLengthValue.object = LengthValue("0cm")

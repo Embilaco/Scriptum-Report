@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
 #
 # part of:
-#   S C R I P T U M 
+#   S C R I P T U M
 #
 
 from .images import ImageTemplate, AnimationTemplate
 from .tables import TableTemplate
 from .paragraphs import TextTemplate
 
+
 def makeTemplate(shapes: list, ttype="__undefined__") -> dict:
     """create a template to be used further based on that shapes (non empty)
     return a dict such that we can enhance this further
-    
+
     supported cases:
-    
-    ttype == group - this is a groupshape, -> (hasattr(shape,'shapes)) which can be 
+
+    ttype == group - this is a groupshape, -> (hasattr(shape,'shapes)) which can be
         - a set of text boxes
         - text boxes mixed with auto_shapes (graphic objects, used as "dummy frames" for images)
         - text boxes mixed with images - need to implement to copy that (fixed) image
@@ -45,9 +46,11 @@ def makeTemplate(shapes: list, ttype="__undefined__") -> dict:
     if ttype == "group":
         # groupshape
         # follow the rules above
-        
-        _tagnames = { tag.ns: tag.puretag for subshape in shapes for tag in subshape.tags }
-        #print('tag names', _tagnames)
+
+        _tagnames = {
+            tag.ns: tag.puretag for subshape in shapes for tag in subshape.tags
+        }
+        # print('tag names', _tagnames)
         if "image" in _tagnames:
             # is an image template
             template[_tagnames["image"]] = ImageTemplate(shapes)
@@ -56,46 +59,47 @@ def makeTemplate(shapes: list, ttype="__undefined__") -> dict:
             template[_tagnames["video"]] = AnimationTemplate(shapes)
         elif "p" in _tagnames:
             # seems only paragraphs?
-            template[_tagnames["p"]] = TextTemplate(shapes)  
+            template[_tagnames["p"]] = TextTemplate(shapes)
         elif "text" in _tagnames:
             # seems only texts?
-            template[_tagnames["text"]] = TextTemplate(shapes) 
+            template[_tagnames["text"]] = TextTemplate(shapes)
         else:
             print(f"this looks like an unsupported template: {_tagnames!r}")
-                
+
     elif ttype == "table":
         # get the table in that ...
         for shape in shapes:
             if shape.thing.has_table:
-                #table = shape.thing.table
+                # table = shape.thing.table
                 break
         # but we transfer all shapes
-        template[shape.tags[0].puretag] = TableTemplate(shapes) # need to deepcopy table
-    
+        template[shape.tags[0].puretag] = TableTemplate(
+            shapes
+        )  # need to deepcopy table
+
     elif ttype in ("image", "video"):
         # get the image or video in that ...
         for shape in shapes:
             if shape.type in ("image", "video"):
                 break
         # but we transfer all shapes
-        template[shape.tags[0].puretag] = ImageTemplate(shapes) # need to deepcopy image
-    
-    elif ttype in ("p", "text"):
+        template[shape.tags[0].puretag] = ImageTemplate(
+            shapes
+        )  # need to deepcopy image
 
+    elif ttype in ("p", "text"):
         for shape in shapes:
-            if shape.tags[0].child == None: 
-                #is the master tag
+            if shape.tags[0].child == None:
+                # is the master tag
                 break
         # but we transfer all shapes
         template[shape.tags[0].puretag] = TextTemplate(shapes)  # need to deepcopy text
 
-    
     elif ttype in ("size",):
         # yet not implemented but we stay quiet
         pass
 
-    else: 
+    else:
         print(f"WARNING: Template type is unknown is yet not implemented: {ttype!r}")
-                
-    return template
 
+    return template

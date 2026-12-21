@@ -63,7 +63,9 @@ def compute_template_bounds(shapes: Iterable[Any]) -> BoundingBox:
     return BoundingBox(top=top, left=left, width=right - left, height=bottom - top)
 
 
-def length_from_actions(actions: Mapping[str, object], key: str, default: Optional[int] = None) -> Optional[int]:
+def length_from_actions(
+    actions: Mapping[str, object], key: str, default: Optional[int] = None
+) -> Optional[int]:
     """Extract a length action and return it converted to EMUs."""
 
     action = actions.get(key)
@@ -141,7 +143,7 @@ def resolve_template_box(
     *,
     default_width: str = "template",
     default_height: str = "template",
-    ) -> BoundingBox:
+) -> BoundingBox:
     """Resolve the final bounding box for a template inside *shape*."""
 
     container = BoundingBox.from_shape(shape)
@@ -166,15 +168,21 @@ def resolve_template_box(
 
     width_override = length_from_actions(actions, "width")
     height_override = length_from_actions(actions, "height")
-    #print('O', width_override, height_override)
+    # print('O', width_override, height_override)
 
-    width = _pick_dimension(width_override, available_width, template_width, default_width)
-    height = _pick_dimension(height_override, available_height, template_height, default_height)
+    width = _pick_dimension(
+        width_override, available_width, template_width, default_width
+    )
+    height = _pick_dimension(
+        height_override, available_height, template_height, default_height
+    )
 
     return BoundingBox(int(top), int(left), int(width), int(height)).clamp(container)
 
 
-def _pick_dimension(override: Optional[int], available: int, template: int, mode: str) -> int:
+def _pick_dimension(
+    override: Optional[int], available: int, template: int, mode: str
+) -> int:
     if override is not None:
         base = override
     elif mode == "available":
@@ -185,4 +193,3 @@ def _pick_dimension(override: Optional[int], available: int, template: int, mode
     base = min(base, available)
 
     return max(0, int(base))
-

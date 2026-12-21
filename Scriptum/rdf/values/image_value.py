@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 #
 # part of:
-#   S C R I P T U M 
+#   S C R I P T U M
 #
 
 # covers some image AND video processing tools
@@ -9,10 +9,12 @@
 
 import os
 
+
 class ImageValue:
     """from task to content used in elements etc."""
+
     def __init__(self, filename: str, exists: bool):
-        self.subtype = "image" 
+        self.subtype = "image"
         self.filename = filename
         self.exists = exists
         self.width = -1
@@ -32,7 +34,7 @@ class ImageValue:
             else:
                 content = self._parsed
             self.width, self.height = content.size
-            
+
             return content
         else:
             return str(self)
@@ -45,6 +47,7 @@ class ImageValue:
 
     def __repr__(self) -> str:
         return f"{self.filename!r} exists: {self.exists} ({self.subtype})"
+
 
 #: What python-pptx has to be told a movie is: it writes 'video/unknown'
 #: into [Content_Types].xml when nobody says. A table of our own rather than
@@ -61,10 +64,11 @@ VIDEO_MIME = {
     ".webm": "video/webm",
 }
 
+
 class AnimationValue(ImageValue):
     def __init__(self, filename: str, exists: bool):
         super().__init__(filename, exists)
-        self.subtype = "video" 
+        self.subtype = "video"
 
     @property
     def content(self):
@@ -72,8 +76,8 @@ class AnimationValue(ImageValue):
             # video wont be opened to avoid dependency on cv2-module or others
             # we do use the poster image later instead!
             content = self.filename
-            self.width, self.height = (-1,-1)
-            
+            self.width, self.height = (-1, -1)
+
             return content
         else:
             return str(self)
@@ -87,12 +91,12 @@ class AnimationValue(ImageValue):
         know it. An extension nobody listed stays 'video/unknown', which is
         what python-pptx would have written anyway.
         """
-        return VIDEO_MIME.get(os.path.splitext(self.filename)[1].lower(),
-                              "video/unknown")
+        return VIDEO_MIME.get(
+            os.path.splitext(self.filename)[1].lower(), "video/unknown"
+        )
 
     def __str__(self) -> str:
         if self.exists:
             return f"video from file: {self.filename!r}"
         else:
             return f"no file with video: {self.filename!r}"
- 

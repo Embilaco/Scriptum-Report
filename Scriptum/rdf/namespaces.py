@@ -98,8 +98,9 @@ SECTION_NAMESPACES = {
 }
 
 
-def register_documenttype(documenttype, order, names, mandatory=True,
-                          always_copy=False):
+def register_documenttype(
+    documenttype, order, names, mandatory=True, always_copy=False
+):
     """Make a new ``documenttype`` known to the loader.
 
     Intended for a back end that adds a format -- it registers its address

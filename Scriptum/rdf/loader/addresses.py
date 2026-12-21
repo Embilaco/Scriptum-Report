@@ -106,7 +106,7 @@ class Address:
     @property
     def canonical(self):
         """All four slots. ``subsection:instruction::1``."""
-        return f'{self.template}:{"" if self.id is None else self.id}'
+        return f"{self.template}:{'' if self.id is None else self.id}"
 
     @property
     def puretag(self):
@@ -165,31 +165,39 @@ def parse(text, node, source, diagnostics, path=()):
     lowered = text.strip().lower()
 
     if lowered.startswith("_"):
-        report(f'{text!r} starts with "_", which is reserved for keys such as '
-               '_scriptum_ and _include_. An address cannot begin with one.')
+        report(
+            f'{text!r} starts with "_", which is reserved for keys such as '
+            "_scriptum_ and _include_. An address cannot begin with one."
+        )
         return None
 
     segments = lowered.split(":")
 
     if len(segments) > MAX_SEGMENTS:
-        report(f"{text!r} has {len(segments)} segments; an address has at most "
-               f"{MAX_SEGMENTS} (namespace:name:child). The instance number is "
-               "assigned by the loader and is never written.")
+        report(
+            f"{text!r} has {len(segments)} segments; an address has at most "
+            f"{MAX_SEGMENTS} (namespace:name:child). The instance number is "
+            "assigned by the loader and is never written."
+        )
         return None
 
     for segment in segments:
         if not segment:
-            report(f"{text!r} has an empty segment. Empty slots are internal; "
-                   "an authored address writes only the segments it has.")
+            report(
+                f"{text!r} has an empty segment. Empty slots are internal; "
+                "an authored address writes only the segments it has."
+            )
             return None
         if not SEGMENT.match(segment):
-            report(f'{segment!r} in {text!r} is not a valid segment. Every '
-                   'segment begins with a letter, then letters, digits, "_" '
-                   'and "-": "y2024" and "figure:y2024" work, "2024" and '
-                   '"figure:2024" do not. A tag has to start with a letter for '
-                   'the scanner to find it, and the rule is the same in every '
-                   'position so that one spelling cannot be legal in one place '
-                   'and not another.')
+            report(
+                f"{segment!r} in {text!r} is not a valid segment. Every "
+                'segment begins with a letter, then letters, digits, "_" '
+                'and "-": "y2024" and "figure:y2024" work, "2024" and '
+                '"figure:2024" do not. A tag has to start with a letter for '
+                "the scanner to find it, and the rule is the same in every "
+                "position so that one spelling cannot be legal in one place "
+                "and not another."
+            )
             return None
 
     if len(segments) == 1:

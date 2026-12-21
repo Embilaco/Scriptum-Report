@@ -20,7 +20,7 @@ class TableTemplate:
     """Template to duplicate a table placeholder."""
 
     def __init__(self, shapes):
-        
+
         self.elements = shapes
 
         bounds = compute_template_bounds(shapes)
@@ -36,13 +36,12 @@ class TableTemplate:
             element.attrs.top -= self.top
             element.attrs.left -= self.left
 
-
     def copyAndFill(self, slide, baseshape, value, actions) -> None:
         """do the full copy and fill operation
         this will return nothing as it fills all content
 
         slide - the slide to place content on
-        baseshape - the shape that defines the size 
+        baseshape - the shape that defines the size
         actions - defined actions from rdf that may modify positions or contain more
         value - the main value object, here a table-value
         """
@@ -84,13 +83,22 @@ class TableTemplate:
                 sample = element.thing.table
                 height, span = tableSize(
                     (len(sample.rows), len(sample.columns)),
-                    (rows, columns), styleOptions(sample), keepSurplus=False)
-                shape = slide.shapes.add_table(
-                    height, span, element_left, element_top, element_width, element_height
+                    (rows, columns),
+                    styleOptions(sample),
+                    keepSurplus=False,
                 )
-                
-                new_element = PptTableElement(shape, deepcopy(element.tags),
-                                              sample=sample)
+                shape = slide.shapes.add_table(
+                    height,
+                    span,
+                    element_left,
+                    element_top,
+                    element_width,
+                    element_height,
+                )
+
+                new_element = PptTableElement(
+                    shape, deepcopy(element.tags), sample=sample
+                )
                 if not warning:
                     value.object.fill(new_element)
                 else:
@@ -123,17 +131,15 @@ class TableTemplate:
                         replacestring = value.object.content.caption or ""
                     else:
                         replacestring = newtag.rawtag
-                    #print('NNN',newtag.printable)
+                    # print('NNN',newtag.printable)
                     replaceTextInRuns(
                         text_frame.paragraphs[0].runs, shape.text, oldre, replacestring
                     )
                     copiedtags[0] = newtag
 
                 new_element = PptTextElement(shape, copiedtags)
-                #print('AAA',actions, type(actions['description'].object))
+                # print('AAA',actions, type(actions['description'].object))
                 attrs.setFontAttrs(text_frame)
 
+
 # a:tbl/a:tblPr/a:tableStyleId
-
-
-    

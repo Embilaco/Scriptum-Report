@@ -2,12 +2,12 @@
 # coding: utf-8
 #
 # part of:
-#   S C R I P T U M 
+#   S C R I P T U M
 #
 
 ###################
 # MODULE _docx.reportDocx
-# PROVIDES 
+# PROVIDES
 #   class ManagedDocx - manage a full word docx-file and combines all other modules in the package
 #                       main entry for word-documents
 
@@ -26,15 +26,16 @@ import os
 
 from ..version import version
 
+
 class ManagedDocx:
     def __init__(self, document: str, debug=False):
         self.document_name = document
         # open and store the Document as given by docx:
         self.document = Document(document)
-        self._debug=debug
-        
+        self._debug = debug
+
         ## evaluate structure of document and store it
-        #self.elements = []
+        # self.elements = []
 
         # in that simple command all work is done to read and organize the document!
         self.sections = Sections(self.document.sections)
@@ -61,12 +62,14 @@ class ManagedDocx:
         self.refusedInstances = set()
 
         if warnings:
-            print("There are warnings in the template, outcome might be not as expected:")
-            print("  "+"\n  ".join(warnings))
+            print(
+                "There are warnings in the template, outcome might be not as expected:"
+            )
+            print("  " + "\n  ".join(warnings))
 
         if errors:
             print("There are errors in the template, further action is needed:")
-            print("  "+"\n  ".join(errors))
+            print("  " + "\n  ".join(errors))
             print("Please fix prior to proceeding with that template")
             print("PROCESSING STOPPED")
         else:
@@ -74,14 +77,14 @@ class ManagedDocx:
             self.templates = self.sections.templates
 
             self.toc = self.findTableOfContents()
-         
-    def apply(self, what, task:ReportTask) -> None:
+
+    def apply(self, what, task: ReportTask) -> None:
         """change the tag given as list == path or as string == tag
-        
+
         within this step we do fill and replace content
         """
 
-        #print('\nstart to apply:', what, task)
+        # print('\nstart to apply:', what, task)
 
         if type(what) == str:
             # this may return many nad is used in global search only!
@@ -92,7 +95,7 @@ class ManagedDocx:
             if not root:
                 print(f"WARNING: cannot find section {what[0]!r}")
                 return
-            parent = root.addressbook.get(".".join(what[:-1]),None)
+            parent = root.addressbook.get(".".join(what[:-1]), None)
             if not parent and ".".join(what[:-1]) in self.refusedInstances:
                 # the instance was refused with its own message; its fills
                 # have nowhere to land, which is not news
@@ -111,34 +114,35 @@ class ManagedDocx:
                     # or there is truly nothing, which warns as before.
                     found = parent.findExact(what)
                     if found and self._isBlueprintBlock(found[0]):
-                        found = [self._cloneBlueprintForFill(found[0], parent,
-                                                             what, root)]
-                #print('F',found)
+                        found = [
+                            self._cloneBlueprintForFill(found[0], parent, what, root)
+                        ]
+                # print('F',found)
             else:
-                print(f'WARNING: cannot find parent structure {(".".join(what[:-1]))}')
+                print(f"WARNING: cannot find parent structure {('.'.join(what[:-1]))}")
                 return
 
-        #print('found for apply ...', found)
+        # print('found for apply ...', found)
         value = task.value
 
         # do something special for tables and images when they are standalone
-        if value.subtype in [ "table", "image" ]:
+        if value.subtype in ["table", "image"]:
             # DocImageBlockElement or DocTableBlockElement
-            for t,e in found:
+            for t, e in found:
                 e.fill(task)
 
         else:
             # do something general for paragraphs (even in tables) when there are tags
             # in case of non-existing files above, write a message if possible
             # otherwise find inline tables, images, images in inline tables etc. as well
-            for t,e in found:
+            for t, e in found:
                 if hasattr(e, "subtype") and e.subtype == "text":
                     # DocTextBlockElement
                     e.fill(task)
                 elif type(t) == str:
                     print(f"ERROR: FIX - no fill on {t} {e}")
                     continue
-                elif not t or t.burned: 
+                elif not t or t.burned:
                     continue
                 else:
                     # The tag as the document spells it, not the canonical
@@ -146,8 +150,9 @@ class ManagedDocx:
                     # tag, and the text to match on is what is written
                     # there. The instance rides as an `id` argument now,
                     # so a clone's tag still reads `text:description`.
-                    self.fillGeneric(t.puretag,t,e,value,
-                                     task.actions if task.modified else None)
+                    self.fillGeneric(
+                        t.puretag, t, e, value, task.actions if task.modified else None
+                    )
 
     def _nothingToApply(self, address):
         """Why an address found nothing, in one line.
@@ -178,11 +183,13 @@ class ManagedDocx:
             if stands and stands != named and stands not in elsewhere:
                 elsewhere.append(stands)
 
-        line = f'WARNING: Nothing to apply at {".".join(address)}'
+        line = f"WARNING: Nothing to apply at {'.'.join(address)}"
         if not elsewhere:
             return f"{line} - the template holds no {wanted!r} to apply there"
-        return (f'{line} - {parent!r} holds no {wanted!r}; it stands under '
-                f'{" and ".join(elsewhere)}, and an address is positional')
+        return (
+            f"{line} - {parent!r} holds no {wanted!r}; it stands under "
+            f"{' and '.join(elsewhere)}, and an address is positional"
+        )
 
     @staticmethod
     def _namesakeInPlace(parent, address):
@@ -199,9 +206,12 @@ class ManagedDocx:
         would have found the blueprint and we would never be asked.
         """
         wanted = puretagOf(address[-1])
-        return any(t in ("struct", "table", "image", "text")
-                   and e.path and puretagOf(e.path[-1]) == wanted
-                   for t, e in parent.structure)
+        return any(
+            t in ("struct", "table", "image", "text")
+            and e.path
+            and puretagOf(e.path[-1]) == wanted
+            for t, e in parent.structure
+        )
 
     @staticmethod
     def _isBlueprintBlock(entry):
@@ -211,8 +221,9 @@ class ManagedDocx:
         (inside ``section:template``) has no structure to clone.
         """
         t, e = entry
-        return (t in ("text", "struct", "table", "image")
-                and getattr(e, "isTemplate", False))
+        return t in ("text", "struct", "table", "image") and getattr(
+            e, "isTemplate", False
+        )
 
     def _cloneBlueprintForFill(self, entry, parent, address, root):
         """First use of an in-content blueprint: clone it, fill the clone.
@@ -229,19 +240,24 @@ class ManagedDocx:
         if not hasattr(element, "deepcopy"):
             element.createTemplate()
         firstElement = element.structure[0][1]
-        parent.structure = [(pt, pe) for pt, pe in parent.structure
-                            if pe is not element]
+        parent.structure = [
+            (pt, pe) for pt, pe in parent.structure if pe is not element
+        ]
         self.spentBlueprints.append(element)
-        clone = element.copy(firstElement, parent=parent,
-                             newpath=address[:-1], newname=address[-1],
-                             section=root)
+        clone = element.copy(
+            firstElement,
+            parent=parent,
+            newpath=address[:-1],
+            newname=address[-1],
+            section=root,
+        )
         return (t, clone)
 
     def fillGeneric(self, target: str, tag: Tag, elem, value, actions=None):
         """always do that loop for paragraph type elements and text value types"""
-        #obj = determineElement(elem)
+        # obj = determineElement(elem)
         value.load()
-        #print('fillGeneric 1a:',elem,target,tag.puretag,value)
+        # print('fillGeneric 1a:',elem,target,tag.puretag,value)
         # What the value says beyond str(value) -- shared with the
         # placeholders of a text block, so a file renders the same wherever it
         # is written. It goes *into* the replacement rather than over the run
@@ -249,7 +265,7 @@ class ManagedDocx:
         # the words either side of a tag that shared one with them.
         text = renderedText(tag, value)
         found = elem.replaceTagInAll(target, str(value) if text is None else text)
-        #print('fillGeneric 1b:',found, elem, value.tostring)
+        # print('fillGeneric 1b:',found, elem, value.tostring)
 
         # a color modifier paints the font of the text this fill wrote --
         # only where a run came back, so template text is never touched
@@ -293,26 +309,30 @@ class ManagedDocx:
         ``applyTask``), so a PowerPoint run with the fill switched off
         produces an empty deck rather than a structure to look at.
         """
-        self.typesetting(rdf,
-                         addcopy=True,          # the only stage that runs
-                         directfill=False,      # leave the fill tags readable
-                         globalfill=False,      # and the header/footer ones
-                         cleanup=False,         # keep the tags as written
-                         removetemplate=False,  # show the blueprints too
-                         cleardust=False,       # keep the opening paragraphs
-                         setproperties=False)   # this is not a report
+        self.typesetting(
+            rdf,
+            addcopy=True,  # the only stage that runs
+            directfill=False,  # leave the fill tags readable
+            globalfill=False,  # and the header/footer ones
+            cleanup=False,  # keep the tags as written
+            removetemplate=False,  # show the blueprints too
+            cleardust=False,  # keep the opening paragraphs
+            setproperties=False,
+        )  # this is not a report
 
-    def typesetting(self, rdf, 
-                    addcopy=True, 
-                    directfill=True,
-                    globalfill=True,
-                    cleanup=True,
-                    removetemplate=True,
-                    cleardust=True,
-                    setproperties=True
-                    ):
+    def typesetting(
+        self,
+        rdf,
+        addcopy=True,
+        directfill=True,
+        globalfill=True,
+        cleanup=True,
+        removetemplate=True,
+        cleardust=True,
+        setproperties=True,
+    ):
         """the final marriage between document and rdf and content
-        
+
         usually all options are True, setting them to False will skip the step during typesetting
         however, this may cause some unintendent results, so use it with care and for debugging only
 
@@ -337,11 +357,14 @@ class ManagedDocx:
         else:
             print("   add and copy new paragraphs and more ...")
 
-            #lasttask = None
+            # lasttask = None
             for t in rdf.tasks:
-                if t.path[0] == GLOBAL_ROOT: continue # apply the global tasks at the end
-                if t.modified: # the modification tells me if I have to add or copy templates
-                    #print('\nto %s  *******************\n'%t.what, 
+                if t.path[0] == GLOBAL_ROOT:
+                    continue  # apply the global tasks at the end
+                if (
+                    t.modified
+                ):  # the modification tells me if I have to add or copy templates
+                    # print('\nto %s  *******************\n'%t.what,
                     #      f'{t.path} - {t.myAddress} - {t.where}')
 
                     root = self.sections.byName(t.myAddress[0])
@@ -361,10 +384,12 @@ class ManagedDocx:
                         # will just fill the already existing content later
                         # but we will remove any subAnchor from parent if it exists
                         # this happens always befor we do 'copy' a new section below!
-                        parent = root.addressbook.get(".".join(t.myAddress[:-1]),None)
+                        parent = root.addressbook.get(".".join(t.myAddress[:-1]), None)
                         if not parent:
-                            print(f'WARNING: cannot find parent structure '
-                                  f'{(".".join(t.myAddress[:-1]))}')
+                            print(
+                                f"WARNING: cannot find parent structure "
+                                f"{('.'.join(t.myAddress[:-1]))}"
+                            )
                             continue
 
                         # warn=False: findExact's own miss says the same thing
@@ -397,19 +422,27 @@ class ManagedDocx:
                             # so it gets its deepcopy here.
                             if not hasattr(element, "deepcopy"):
                                 element.createTemplate()
-                            parent.structure = [(pt, pe) for pt, pe in parent.structure
-                                                if pe is not element]
+                            parent.structure = [
+                                (pt, pe)
+                                for pt, pe in parent.structure
+                                if pe is not element
+                            ]
                             self.spentBlueprints.append(element)
-                            element.copy(firstElement, parent=parent,
-                                         newpath=t.myAddress[:-1],
-                                         newname=t.myAddress[-1], section=root)
+                            element.copy(
+                                firstElement,
+                                parent=parent,
+                                newpath=t.myAddress[:-1],
+                                newname=t.myAddress[-1],
+                                section=root,
+                            )
                             # This clone sits directly before the blueprint's
                             # opening paragraph, so that paragraph is the gap
                             # just behind it -- where instance 2 belongs, and
                             # not wherever the next unused sibling stands.
                             # See StructuredElement.followInstance.
-                            parent.followInstance(puretagOf(t.myAddress[-1]),
-                                                  firstElement)
+                            parent.followInstance(
+                                puretagOf(t.myAddress[-1]), firstElement
+                            )
 
                         # Claims this child *and everything ahead of it*, so a
                         # later clone cannot be inserted upstream of the block
@@ -420,25 +453,25 @@ class ManagedDocx:
 
                     if t.what == "add":
                         # 'add' is used when we add by '+' new content from templates after an @anchor
-                        parent = root.addressbook.get(".".join(t.myAddress[:-1]),None)
+                        parent = root.addressbook.get(".".join(t.myAddress[:-1]), None)
                         if not parent:
                             print(
-                                f'WARNING: cannot find parent structure {(".".join(t.myAddress[:-1]))}'
+                                f"WARNING: cannot find parent structure {('.'.join(t.myAddress[:-1]))}"
                             )
                             continue
-                        where = parent.findExact(t.myAddress[:-1]+[t.where])
+                        where = parent.findExact(t.myAddress[:-1] + [t.where])
                         if not where:
                             print(
                                 f"WARNING: No place to add found: {t.myAddress} {t.where} {where}"
                             )
                             continue
-                        
+
                         anchor = where[0][1]
                         tpl = self.sections.findTemplate(t.target)
-                        #print('   add tpl and anchor 0', t.myAddress, where, anchor, tpl)
+                        # print('   add tpl and anchor 0', t.myAddress, where, anchor, tpl)
 
                         if tpl:
-                            #print('   add tpl and anchor 1', parent)
+                            # print('   add tpl and anchor 1', parent)
                             # `<marker:content takeindent/>`: the marker
                             # donates its indentation to whatever is added
                             # there. What was inserted is read back from the
@@ -447,30 +480,41 @@ class ManagedDocx:
                             # shape, and this has to reach every paragraph and
                             # table of the clone alike.
                             marker = where[0][0]
-                            takeindent = (isinstance(marker, Tag)
-                                          and "takeindent" in (marker.args or {}))
-                            standing = anchor.thing._p.getprevious() if takeindent else None
+                            takeindent = isinstance(marker, Tag) and "takeindent" in (
+                                marker.args or {}
+                            )
+                            standing = (
+                                anchor.thing._p.getprevious() if takeindent else None
+                            )
 
-                            newElement = tpl.copy(anchor, parent=parent, newpath=t.myAddress[:-1], newname=t.myAddress[-1], section=root)
+                            newElement = tpl.copy(
+                                anchor,
+                                parent=parent,
+                                newpath=t.myAddress[:-1],
+                                newname=t.myAddress[-1],
+                                section=root,
+                            )
 
                             if takeindent:
-                                takeIndentFrom(anchor.thing,
-                                               nodesAddedBefore(anchor.thing._p,
-                                                                standing))
-
+                                takeIndentFrom(
+                                    anchor.thing,
+                                    nodesAddedBefore(anchor.thing._p, standing),
+                                )
 
                     elif t.what == "copy":
                         # 'copy' is used in any case we need to duplicate e.g. a section while the existing one is already in place
-                        #print('addressbook is:')
-                        #for k,v in root.addressbook.items():
+                        # print('addressbook is:')
+                        # for k,v in root.addressbook.items():
                         #    print(' k,v',k,v)
-                        #print('looking for',t.myAddress)
+                        # print('looking for',t.myAddress)
                         parent = root.addressbook.get(".".join(t.myAddress[:-1]), None)
-                        #print('parent is', parent)
+                        # print('parent is', parent)
                         if not parent or not parent.anchor:
-                            print(f'WARNING: No place to copy found: {(".".join(t.myAddress[:-1]))}')
+                            print(
+                                f"WARNING: No place to copy found: {('.'.join(t.myAddress[:-1]))}"
+                            )
                             continue
-                        
+
                         tpl = self.sections.findTemplate(t.path, warn=False)
 
                         if not tpl:
@@ -485,14 +529,18 @@ class ManagedDocx:
                             # asked to be missing.
                             name = puretagOf(t.myAddress[-1])
                             if self._namesakeInPlace(parent, t.myAddress):
-                                print(f"WARNING: cannot repeat {name!r}: the "
-                                      f"block is in the template but its tag "
-                                      f"does not carry the 'template' "
-                                      f"argument, so there is nothing to "
-                                      f"clone - write <{name} template> to "
-                                      f"repeat it")
+                                print(
+                                    f"WARNING: cannot repeat {name!r}: the "
+                                    f"block is in the template but its tag "
+                                    f"does not carry the 'template' "
+                                    f"argument, so there is nothing to "
+                                    f"clone - write <{name} template> to "
+                                    f"repeat it"
+                                )
                             else:
-                                print(f"WARNING: No such template in document: {t.path}")
+                                print(
+                                    f"WARNING: No such template in document: {t.path}"
+                                )
                             self.refusedInstances.add(".".join(t.myAddress))
                             continue
 
@@ -503,51 +551,58 @@ class ManagedDocx:
                         anchor = parent.followOnAnchor(puretagOf(t.myAddress[-1]))
                         if anchor is None:
                             if parent.subAnchors:
-                                #print('subAnchors')
-                                #for a in parent.subAnchors:
+                                # print('subAnchors')
+                                # for a in parent.subAnchors:
                                 #    print('   ',a.thing.text)
                                 anchor = parent.subAnchors[0]
                             else:
-                                #print('anc',parent.anchor)
+                                # print('anc',parent.anchor)
                                 anchor = parent.anchor
 
-                        tpl.copy(anchor, parent=parent, newpath=t.myAddress[:-1],
-                                 newname=t.myAddress[-1], section=root)
+                        tpl.copy(
+                            anchor,
+                            parent=parent,
+                            newpath=t.myAddress[:-1],
+                            newname=t.myAddress[-1],
+                            section=root,
+                        )
 
-        if not directfill:                
+        if not directfill:
             print("   SKIP: fill the content...")
         else:
             print("   fill the content...")
             for t in rdf.tasks:
-                if t.path[0] == GLOBAL_ROOT: continue # apply the global tasks at the end
-                #print('\n',t.isCopy, t.path,t.myAddress,t.target,t.value)
+                if t.path[0] == GLOBAL_ROOT:
+                    continue  # apply the global tasks at the end
+                # print('\n',t.isCopy, t.path,t.myAddress,t.target,t.value)
                 if t.target:
                     # apply it on path, means: apply it on exact this item
-                    #print('  apply to', t.myAddress, t.target, 'v',t.value.object, 'v')
-                    self.apply(t.myAddress,t)
+                    # print('  apply to', t.myAddress, t.target, 'v',t.value.object, 'v')
+                    self.apply(t.myAddress, t)
 
-        if not globalfill:                
+        if not globalfill:
             print("   SKIP: fill the global content...")
         else:
             print("   fill the global content...")
             # apply the global tasks
             for t in rdf.tasks:
                 if t.path[0] == GLOBAL_ROOT and t.target:
-                    self.apply(t.target,t)
+                    self.apply(t.target, t)
 
-        if not cleanup:                
+        if not cleanup:
             print("   SKIP: clean up...")
         else:
             print("   clean up...")
             # finally remove all tags which are not yet "burned"
             for sec in self.sections:
-                for t,e in sec:
-                    #print('clean1', sec, t)
-                    if t in ["text","image","table","struct"]:
+                for t, e in sec:
+                    # print('clean1', sec, t)
+                    if t in ["text", "image", "table", "struct"]:
                         e.clean()
                         continue
-                    if not t or t.burned: continue
-                    e.replaceTagInAll(t.puretag,"")
+                    if not t or t.burned:
+                        continue
+                    e.replaceTagInAll(t.puretag, "")
                     t.burn()
 
             # for t,e in self.sections.copies:
@@ -563,19 +618,19 @@ class ManagedDocx:
             self.sections.delete("template")
             self.pruneBlueprints(self.spentBlueprints)
 
-        if not cleardust:                
+        if not cleardust:
             print("   SKIP: clearing all the dust...")
         else:
             print("   clearing all the dust...")
 
             for sec in self.sections:
                 for e in sec.markedForDeletion:
-                    #print('md',e)
+                    # print('md',e)
                     e.deleteIfEmpty()
 
-        #self.cleanTableOfContent()
+        # self.cleanTableOfContent()
 
-        if not setproperties:                
+        if not setproperties:
             print("   SKIP: set properties...")
         else:
             print("   set properties...")
@@ -620,15 +675,21 @@ class ManagedDocx:
 
     def findTableOfContents(self):
         """find the table of contents, other tables untouched for now"""
-        b=self.document._body._body
+        b = self.document._body._body
         if (m := b.find(qn("w:sdt"))) != None:
-            #print(m)
-            try: 
-                n=m.find(qn("w:sdtPr")).find(qn("w:docPartObj")).find(qn("w:docPartGallery")).attrib[qn("w:val")]
-                #print('n',n)
+            # print(m)
+            try:
+                n = (
+                    m.find(qn("w:sdtPr"))
+                    .find(qn("w:docPartObj"))
+                    .find(qn("w:docPartGallery"))
+                    .attrib[qn("w:val")]
+                )
+                # print('n',n)
             except:
                 return None
-            if n != "Table of Contents": return None # check for localization?
+            if n != "Table of Contents":
+                return None  # check for localization?
             try:
                 toc = m.find(qn("w:sdtContent"))
                 return toc
@@ -638,24 +699,25 @@ class ManagedDocx:
 
     def cleanTableOfContent(self):
         """reduce table of content since it will be updated only manually either way
-        
+
         yet not working, TOC broken afterwards
         """
-        
-        for i,c in enumerate(self.toc.iterchildren()):
-            if i < 2: continue
+
+        for i, c in enumerate(self.toc.iterchildren()):
+            if i < 2:
+                continue
             c.clear()
 
     def save(self, filename, finish=False, createpdf=False):
         """do a final cleanup and save the result"""
-        
+
         # save from with python-docx
         if filename == self.document_name:
             print("Sorry, overwriting by same name is yet not allowed!")
             return
-        
+
         self.document.save(filename)
-        
+
         if finish:
             if os.name != "nt":
                 print(f"Running on {os.name} will prevent any finishing work...")
@@ -666,12 +728,16 @@ class ManagedDocx:
                 try:
                     import win32com.client
                 except ImportError:
-                    print("finishing needs pywin32 -- the Scriptum-Report[windows] "
-                          "extra; the document is saved, but unfinished")
+                    print(
+                        "finishing needs pywin32 -- the Scriptum-Report[windows] "
+                        "extra; the document is saved, but unfinished"
+                    )
                     return
 
                 in_file = os.path.abspath(filename)
-                out_file = os.path.abspath(os.path.splitext(os.path.basename(filename))[0]+".pdf")
+                out_file = os.path.abspath(
+                    os.path.splitext(os.path.basename(filename))[0] + ".pdf"
+                )
                 wdFormatPDF = 17
 
                 try:
@@ -688,14 +754,14 @@ class ManagedDocx:
                     doc = word.Documents.Open(in_file)
                     doc.Fields.Update()
                     try:
-                        for i in range(1,doc.TablesOfContents.Count+1):
-                            #print(i)
+                        for i in range(1, doc.TablesOfContents.Count + 1):
+                            # print(i)
                             doc.TablesOfContents(i).Update()
                     except:
                         pass
                     try:
-                        for i in range(1,doc.TablesOfFigures.Count+1):
-                            #print(i)
+                        for i in range(1, doc.TablesOfFigures.Count + 1):
+                            # print(i)
                             doc.TablesOfFigures(i).Update()
                     except:
                         pass
@@ -707,4 +773,3 @@ class ManagedDocx:
                         word.Quit()
                 except Exception as e:
                     print(f"failed to update tables and/or save as PDF\nReason:\n{e}")
-

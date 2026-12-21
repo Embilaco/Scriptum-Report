@@ -68,8 +68,11 @@ class YamlSource:
             root = loader.get_single_node()
         except yaml.MarkedYAMLError as exc:
             mark = exc.problem_mark or exc.context_mark
-            diagnostics.error(_marked_message(exc, _line_of(text, mark)),
-                              node=_MarkNode(mark), filename=filename)
+            diagnostics.error(
+                _marked_message(exc, _line_of(text, mark)),
+                node=_MarkNode(mark),
+                filename=filename,
+            )
             return None
         except yaml.YAMLError as exc:
             diagnostics.error(f"cannot parse YAML: {exc}", filename=filename)
@@ -104,8 +107,9 @@ class YamlSource:
             with open(path, "rb") as handle:
                 text = handle.read()
         except OSError as exc:
-            diagnostics.error(f"cannot read {path}: {exc.strerror or exc}",
-                              filename=str(path))
+            diagnostics.error(
+                f"cannot read {path}: {exc.strerror or exc}", filename=str(path)
+            )
             return None
         return cls.from_text(text, str(path), diagnostics, allow_empty)
 
@@ -170,24 +174,30 @@ def _line_of(text, mark):
 #: author most likely did. The value part of the line is quoted back when it
 #: can be found, so the fix is in the message.
 _QUOTING_HINTS = (
-    ("mapping values are not allowed here",
-     "An unquoted value that contains ': ' or ends with ':' reads as a nested "
-     "key"),
-    ("sequence entries are not allowed here",
-     "An unquoted value that starts with '- ' reads as a list item"),
-    ("mapping keys are not allowed here",
-     "An unquoted value that starts with '? ' reads as a complex key"),
-    ("found undefined alias",
-     "An unquoted value that starts with '*' reads as a YAML alias"),
-    ("found character '\\t'",
-     "YAML indents with spaces; a tab cannot start a token"),
-    ("cannot start any token",
-     "An unquoted value cannot start with '%', '@' or '`'"),
-    ("while scanning a block scalar",
-     "'|' and '>' start a block scalar, whose text goes on the following "
-     "lines, indented; a value that starts with '|' or '>' must be quoted"),
-    ("while scanning a quoted scalar",
-     "A quoted value was opened and never closed"),
+    (
+        "mapping values are not allowed here",
+        "An unquoted value that contains ': ' or ends with ':' reads as a nested key",
+    ),
+    (
+        "sequence entries are not allowed here",
+        "An unquoted value that starts with '- ' reads as a list item",
+    ),
+    (
+        "mapping keys are not allowed here",
+        "An unquoted value that starts with '? ' reads as a complex key",
+    ),
+    (
+        "found undefined alias",
+        "An unquoted value that starts with '*' reads as a YAML alias",
+    ),
+    ("found character '\\t'", "YAML indents with spaces; a tab cannot start a token"),
+    ("cannot start any token", "An unquoted value cannot start with '%', '@' or '`'"),
+    (
+        "while scanning a block scalar",
+        "'|' and '>' start a block scalar, whose text goes on the following "
+        "lines, indented; a value that starts with '|' or '>' must be quoted",
+    ),
+    ("while scanning a quoted scalar", "A quoted value was opened and never closed"),
 )
 
 
@@ -220,13 +230,15 @@ def _quote_inside_quotes(line):
     index = 0
     while index < len(body):
         if body[index] == "'":
-            if body[index + 1:index + 2] == "'":       # an escaped quote
+            if body[index + 1 : index + 2] == "'":  # an escaped quote
                 index += 2
                 continue
-            rest = body[index + 1:].strip()
+            rest = body[index + 1 :].strip()
             if rest and not rest.startswith("#"):
-                return ("A single quote inside a single-quoted value is "
-                        "written twice: 'it''s'")
+                return (
+                    "A single quote inside a single-quoted value is "
+                    "written twice: 'it''s'"
+                )
             return ""
         index += 1
     return ""
@@ -265,10 +277,16 @@ def _unreadable_markup(root, loader):
             shown = _shown(node)
             written = node.tag if node.tag.startswith("!") else ""
             quoted = " ".join(part for part in (written, shown) if part)
-            problems.append((node, (
-                f"{node.tag!r} is a YAML tag, which this format does not "
-                f"read. A value that starts with '!' must be quoted"
-                + (f": '{quoted}'" if quoted else ""))))
+            problems.append(
+                (
+                    node,
+                    (
+                        f"{node.tag!r} is a YAML tag, which this format does not "
+                        f"read. A value that starts with '!' must be quoted"
+                        + (f": '{quoted}'" if quoted else "")
+                    ),
+                )
+            )
         if is_sequence(node):
             for child in node.value:
                 walk(child)
@@ -283,14 +301,18 @@ def _unreadable_markup(root, loader):
         if anchor in loader.aliased:
             continue
         shown = _shown(node)
-        problems.append((node, (
-            f"'&{anchor}' reads as a YAML anchor, and nothing refers to it, so "
-            "the word is dropped from the value. If it is part of the text, "
-            "quote the value"
-            + (f": '&{anchor} {shown}'" if shown else ""))))
+        problems.append(
+            (
+                node,
+                (
+                    f"'&{anchor}' reads as a YAML anchor, and nothing refers to it, so "
+                    "the word is dropped from the value. If it is part of the text, "
+                    "quote the value" + (f": '&{anchor} {shown}'" if shown else "")
+                ),
+            )
+        )
 
-    problems.sort(key=lambda pair: (pair[0].start_mark.line,
-                                    pair[0].start_mark.column))
+    problems.sort(key=lambda pair: (pair[0].start_mark.line, pair[0].start_mark.column))
     return problems
 
 
@@ -300,6 +322,7 @@ def _shown(node):
 
 
 # ------------------------------------------------------------- node kinds
+
 
 def is_mapping(node):
     return isinstance(node, yaml.MappingNode)
@@ -337,6 +360,7 @@ def describe(node):
 
 # ---------------------------------------------------------------- walking
 
+
 def pairs(node):
     """Key/value node pairs of a mapping, in document order, repeats kept."""
     return list(node.value)
@@ -359,15 +383,21 @@ def items(node, source, diagnostics, path=()):
             # types it as a number, so it never reaches the rule that would
             # have explained itself. Say what to do about it here.
             written = key_node.value if is_scalar(key_node) else None
-            hint = f" Quote it if you meant the text {written!r}." if written \
-                else ""
-            diagnostics.error(f"a key must be plain text.{hint}",
-                              node=key_node, filename=source.filename, path=path)
+            hint = f" Quote it if you meant the text {written!r}." if written else ""
+            diagnostics.error(
+                f"a key must be plain text.{hint}",
+                node=key_node,
+                filename=source.filename,
+                path=path,
+            )
             continue
         if key in seen:
             diagnostics.error(
                 f"duplicate key {key!r}, first written at line {seen[key]}",
-                node=key_node, filename=source.filename, path=path)
+                node=key_node,
+                filename=source.filename,
+                path=path,
+            )
             continue
         seen[key] = key_node.start_mark.line + 1
         result.append((key, key_node, value_node))
@@ -381,6 +411,12 @@ def sequence(node):
 
 __all__ = [
     "YamlSource",
-    "is_mapping", "is_sequence", "is_scalar", "is_null", "describe",
-    "pairs", "items", "sequence",
+    "is_mapping",
+    "is_sequence",
+    "is_scalar",
+    "is_null",
+    "describe",
+    "pairs",
+    "items",
+    "sequence",
 ]

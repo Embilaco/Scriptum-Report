@@ -56,8 +56,16 @@ from .document import (
     read_root,
     read_settings,
 )
-from .entries import (Container, Entry, Fill, Marker, MAX_INCLUDE_DEPTH,
-                      read_content, read_global, walk)
+from .entries import (
+    Container,
+    Entry,
+    Fill,
+    Marker,
+    MAX_INCLUDE_DEPTH,
+    read_content,
+    read_global,
+    walk,
+)
 from .nodes import YamlSource
 from .tasks import GLOBAL_ROOT, emit
 
@@ -78,8 +86,10 @@ class Document:
         self.warnings = list(warnings)
 
     def __repr__(self):
-        return (f"Document({self.filename!r}, {len(self.tasks)} tasks, "
-                f"documenttype={self.settings.documenttype!r})")
+        return (
+            f"Document({self.filename!r}, {len(self.tasks)} tasks, "
+            f"documenttype={self.settings.documenttype!r})"
+        )
 
 
 def load(path):
@@ -104,26 +114,50 @@ def load(path):
     if header is None:
         diagnostics.raise_if_any()
 
-    globals_ = read_global(header.global_node, source, header.settings,
-                           diagnostics)
-    entries = read_content(header.content_node, source, header.settings,
-                           diagnostics)
+    globals_ = read_global(header.global_node, source, header.settings, diagnostics)
+    entries = read_content(header.content_node, source, header.settings, diagnostics)
 
     diagnostics.raise_if_any()
 
-    return Document(emit(entries, header.settings, globals_),
-                    header.settings, source.filename,
-                    diagnostics.ordered_warnings())
+    return Document(
+        emit(entries, header.settings, globals_),
+        header.settings,
+        source.filename,
+        diagnostics.ordered_warnings(),
+    )
 
 
 __all__ = [
-    "Diagnostic", "Diagnostics", "DocumentError", "Position",
-    "YamlSource", "DocumentHeader", "Document", "load",
-    "read_root", "read_fragment", "read_settings",
-    "Address", "Entry", "Container", "Marker", "Fill",
-    "MAX_INCLUDE_DEPTH", "emit", "GLOBAL_ROOT",
-    "read_content", "read_global", "walk",
-    "MIN_REQUIRED_VERSION", "RESERVED_TOP_LEVEL",
-    "SETTINGS_KEY", "GLOBAL_KEY", "CONTENT_KEY", "INCLUDE_KEY",
-    "IF_KEY", "TEST_KEY", "THEN_KEY", "ELSE_KEY",
+    "Diagnostic",
+    "Diagnostics",
+    "DocumentError",
+    "Position",
+    "YamlSource",
+    "DocumentHeader",
+    "Document",
+    "load",
+    "read_root",
+    "read_fragment",
+    "read_settings",
+    "Address",
+    "Entry",
+    "Container",
+    "Marker",
+    "Fill",
+    "MAX_INCLUDE_DEPTH",
+    "emit",
+    "GLOBAL_ROOT",
+    "read_content",
+    "read_global",
+    "walk",
+    "MIN_REQUIRED_VERSION",
+    "RESERVED_TOP_LEVEL",
+    "SETTINGS_KEY",
+    "GLOBAL_KEY",
+    "CONTENT_KEY",
+    "INCLUDE_KEY",
+    "IF_KEY",
+    "TEST_KEY",
+    "THEN_KEY",
+    "ELSE_KEY",
 ]

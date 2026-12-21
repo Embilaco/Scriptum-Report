@@ -10,6 +10,6 @@ units = {
     "inch": Inches,
 }
 
-def InCm(value: Union[int, float]) -> float:
-    return float(value)/Cm(1)
 
+def InCm(value: Union[int, float]) -> float:
+    return float(value) / Cm(1)

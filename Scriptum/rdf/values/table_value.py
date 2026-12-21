@@ -1,24 +1,26 @@
 #!/usr/bin/env python3
 #
 # part of:
-#   S C R I P T U M 
+#   S C R I P T U M
 #
 
 import csv, types
 
 from .number_format import as_text, auto_spec, is_auto
 
+
 class TableValue:
     """always use this class to open the table and provide its content
 
     manages all kind of tables
-    
+
     - csv: csv type
     - ... further types to be defined
 
     .position.table:generic=file:somefile.csv
 
     """
+
     def __init__(self, filename, exists, settings):
 
         self.subtype = "table"
@@ -31,13 +33,10 @@ class TableValue:
         self.floatformat = None
         self.filename = filename
         self.exists = exists
-        #self.data = []
-        #self.cols=0
-        #self.rows=0
         # add later:
         self.actions = {}
         self._parsed = False
-    
+
     def applyActions(self, actions):
         self.actions = actions
 
@@ -53,16 +52,15 @@ class TableValue:
             self._raw_content = Table(self, self.actions, dataSource="CSV")
             self._parsed = True
         return self._raw_content
-        
+
     def fill(self, element):
         # fill exactly one table in time
         element.fillTable(self)
 
-class Table: 
-    """wrapper for all the table types below but used as a type elsewhere
-    
-    
-    """
+
+class Table:
+    """wrapper for all the table types below but used as a type elsewhere"""
+
     def __init__(self, object: TableValue, actions: dict = {}, dataSource: str = "CSV"):
         if dataSource == "CSV":
             _raw_content = CSVTable(object, actions)
@@ -80,6 +78,7 @@ class Table:
         self.cols = _raw_content.cols
         self.data = _raw_content.data
 
+
 class CSVTable:
     """try to read a CSV-file
     if in actions a "readfrom" is found it is read from this file
@@ -96,8 +95,9 @@ class CSVTable:
     template's table carries there instead of letting it show through
     (decided 2026-08-25)
     """
+
     def __init__(self, obj: TableValue, actions: dict):
-        self.cols =0
+        self.cols = 0
         self.rows = 0
         self.data = []
         self.caption = None
@@ -106,19 +106,19 @@ class CSVTable:
             try:
                 with open(obj.filename, "r", encoding="utf-8") as f:
                     for row in csv.reader(f, delimiter=obj.separator):
-                        data += [[v.strip() for v in row]] # clean it
+                        data += [[v.strip() for v in row]]  # clean it
             except Exception as e:
                 data = [[f"Cannot read csv file {obj.filename!r}"]]
-            
+
             desc = ""
-            #print(actions, 'description' in actions, actions.keys())
+            # print(actions, 'description' in actions, actions.keys())
             if "description" in actions:
                 v = actions["description"]
                 if v.type == "readfrom":
                     # rowx
                     v = v.object
                     if v.startswith("row"):
-                        i = int(v.replace("row",""))-1 # zero based correction
+                        i = int(v.replace("row", "")) - 1  # zero based correction
                         try:
                             desc = data[i][0]
                             del data[i]
@@ -131,7 +131,7 @@ class CSVTable:
                     desc = v.words()
                 actions["description"] = desc
             self.rows = len(data)
-            self.cols = max([ len(r) for r in data ])
+            self.cols = max([len(r) for r in data])
 
             # refill if there is any row shorter than max (it used to append
             # a single '' however short the row was, which left cells beyond
@@ -161,18 +161,16 @@ class CSVTable:
                     try:
                         row += [float(v)]
                     except (TypeError, ValueError):
-                        row += [v]          # no number at all; it stays text
+                        row += [v]  # no number at all; it stays text
                 typed += [row]
 
             specs = _columnSpecs(typed, self.cols, obj.floatformat)
             self.data = [
-                [_cellText(v, src[i], specs[i])
-                 for i, v in enumerate(row)]
+                [_cellText(v, src[i], specs[i]) for i, v in enumerate(row)]
                 for row, src in zip(typed, data)
             ]
             if desc:
                 self.caption = desc
-            
 
 
 def _cellText(value, written, spec):
@@ -203,6 +201,9 @@ def _columnSpecs(rows, cols, spec):
     """
     if not is_auto(spec):
         return [spec] * cols
-    return [auto_spec([row[i] for row in rows
-                       if i < len(row) and isinstance(row[i], float)])
-            for i in range(cols)]
+    return [
+        auto_spec(
+            [row[i] for row in rows if i < len(row) and isinstance(row[i], float)]
+        )
+        for i in range(cols)
+    ]

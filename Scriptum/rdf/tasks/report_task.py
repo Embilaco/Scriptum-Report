@@ -64,8 +64,7 @@ class ReportTask:
 
         cls._debug = bool(enabled)
 
-    def __init__(self, myAddress, path, target, value,
-                 what="", where="", actions=None):
+    def __init__(self, myAddress, path, target, value, what="", where="", actions=None):
         self.serial = 0
         self.myAddress = list(myAddress)
         self.path = list(path)

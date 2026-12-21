@@ -25,9 +25,13 @@ class PptImageElement(PptElement):
         if value.type == "file" and value.object.exists:
             tag.args["shape"] = True
 
-            width, height, top, left = getSizeFrom(tag=tag, image=value.object, shape=self, units=units)
+            width, height, top, left = getSizeFrom(
+                tag=tag, image=value.object, shape=self, units=units
+            )
             slide = self.thing._parent._parent
-            slide.shapes.add_picture(value.object.filename, top=top, left=left, width=width, height=height)
+            slide.shapes.add_picture(
+                value.object.filename, top=top, left=left, width=width, height=height
+            )
             delete_shape(self.thing)
         else:
             self.leaveAMissingNote(tag, str(value.object))
@@ -42,8 +46,10 @@ class PptImageElement(PptElement):
             if problem:
                 # python-pptx places a movie behind a poster frame, so there
                 # is nothing to place without one -- say so and carry on
-                print(f"ERROR: video {value.object.filename!r} at "
-                      f"{tag.puretag} {problem} -- not placed")
+                print(
+                    f"ERROR: video {value.object.filename!r} at "
+                    f"{tag.puretag} {problem} -- not placed"
+                )
                 self.leaveAMissingNote(
                     tag, f"video {value.object.filename!r} {problem}"
                 )
@@ -51,7 +57,9 @@ class PptImageElement(PptElement):
 
             tag.args["shape"] = True
 
-            width, height, top, left = getSizeFrom(tag=tag, image=posterimage.object, shape=self, units=units)
+            width, height, top, left = getSizeFrom(
+                tag=tag, image=posterimage.object, shape=self, units=units
+            )
             slide = self.thing._parent._parent
             movie = slide.shapes.add_movie(
                 movie_file=value.content,
@@ -66,8 +74,6 @@ class PptImageElement(PptElement):
             delete_shape(self.thing)
         else:
             self.leaveAMissingNote(tag, str(value.object))
-
-
 
     def leaveAMissingNote(self, tag: Tag, note: str) -> None:
         shape = self.thing
@@ -110,11 +116,15 @@ def getSizeFrom(
     useshape = "shape" in tag.args
 
     if scale and (width or height):
-        print(f"Image: {image!r} - ignore scale={scale:5.2f} since width or height is set")
+        print(
+            f"Image: {image!r} - ignore scale={scale:5.2f} since width or height is set"
+        )
         scale = None
 
     if useshape and (width or height):
-        print(f"Image: {image!r} - ignore shape size since since width or height is set")
+        print(
+            f"Image: {image!r} - ignore shape size since since width or height is set"
+        )
         shape = None
         useshape = False
     elif not useshape:

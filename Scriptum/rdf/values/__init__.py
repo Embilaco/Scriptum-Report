@@ -36,4 +36,4 @@ __all__ = [
     "as_text",
     "auto_spec",
     "is_auto",
-    ]
+]

@@ -69,20 +69,24 @@ import re
 import yaml
 
 #: Tags whose 1.1 behaviour is replaced wholesale.
-_REPLACED = frozenset({
-    "tag:yaml.org,2002:bool",
-    "tag:yaml.org,2002:int",
-    "tag:yaml.org,2002:float",
-})
+_REPLACED = frozenset(
+    {
+        "tag:yaml.org,2002:bool",
+        "tag:yaml.org,2002:int",
+        "tag:yaml.org,2002:float",
+    }
+)
 
 #: 1.1 tags the core schema does not have at all. A scalar that would have
 #: resolved to one of these is a plain string here.
-_DROPPED = frozenset({
-    "tag:yaml.org,2002:timestamp",
-    "tag:yaml.org,2002:merge",
-    "tag:yaml.org,2002:value",
-    "tag:yaml.org,2002:yaml",
-})
+_DROPPED = frozenset(
+    {
+        "tag:yaml.org,2002:timestamp",
+        "tag:yaml.org,2002:merge",
+        "tag:yaml.org,2002:value",
+        "tag:yaml.org,2002:yaml",
+    }
+)
 
 #: YAML 1.2 core schema. Note what is absent: ``yes``/``no``/``on``/``off``,
 #: sexagesimals, ``_`` digit separators, and leading-zero octal.
@@ -133,17 +137,21 @@ class Core12Loader(yaml.SafeLoader):
 # Assigning the filtered map is what gives the subclass its own copy. Do this
 # BEFORE any add_implicit_resolver call -- see the module docstring.
 Core12Loader.yaml_implicit_resolvers = {
-    first: [(tag, pattern) for tag, pattern in resolvers
-            if tag not in _REPLACED and tag not in _DROPPED]
+    first: [
+        (tag, pattern)
+        for tag, pattern in resolvers
+        if tag not in _REPLACED and tag not in _DROPPED
+    ]
     for first, resolvers in yaml.SafeLoader.yaml_implicit_resolvers.items()
 }
 
+Core12Loader.add_implicit_resolver("tag:yaml.org,2002:bool", BOOL_1_2, list("tTfF"))
 Core12Loader.add_implicit_resolver(
-    "tag:yaml.org,2002:bool", BOOL_1_2, list("tTfF"))
+    "tag:yaml.org,2002:int", INT_1_2, list("-+0123456789")
+)
 Core12Loader.add_implicit_resolver(
-    "tag:yaml.org,2002:int", INT_1_2, list("-+0123456789"))
-Core12Loader.add_implicit_resolver(
-    "tag:yaml.org,2002:float", FLOAT_1_2, list("-+0123456789."))
+    "tag:yaml.org,2002:float", FLOAT_1_2, list("-+0123456789.")
+)
 
 
 def _construct_bool(loader, node):

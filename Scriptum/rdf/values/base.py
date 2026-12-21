@@ -51,7 +51,7 @@ class Value:
         self.content = None
 
     def applyActions(self, actions):
-        if hasattr(self.object,"applyActions"):
+        if hasattr(self.object, "applyActions"):
             self.object.applyActions(actions)
 
     def load(self):
@@ -62,7 +62,7 @@ class Value:
         while there was none: a parfile fill in a Word paragraph rendered the
         word 'None', and a text-file fill on a slide would have raised.)
         """
-        if hasattr(self.object,"content"):
+        if hasattr(self.object, "content"):
             self.content = self.object.content
         else:
             self.content = str(self)
@@ -87,8 +87,7 @@ class Value:
         """
         if self.tostring:
             return str(self)
-        if self.type == "parfile" or (self.type == "file"
-                                      and self.subtype == "text"):
+        if self.type == "parfile" or (self.type == "file" and self.subtype == "text"):
             if not self.object.exists:
                 return f"file {self.object.filename!r} not found"
             return str(self.load())

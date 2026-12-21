@@ -53,9 +53,15 @@ class StyleOptions:
     alike, a header row and banded rows.
     """
 
-    def __init__(self, header: bool = True, total: bool = False,
-                 bandedRows: bool = True, firstCol: bool = False,
-                 lastCol: bool = False, bandedCols: bool = False) -> None:
+    def __init__(
+        self,
+        header: bool = True,
+        total: bool = False,
+        bandedRows: bool = True,
+        firstCol: bool = False,
+        lastCol: bool = False,
+        bandedCols: bool = False,
+    ) -> None:
         self.header = bool(header)
         self.total = bool(total)
         self.bandedRows = bool(bandedRows)
@@ -64,14 +70,24 @@ class StyleOptions:
         self.bandedCols = bool(bandedCols)
 
     def __repr__(self) -> str:
-        ticked = [name for name in ("header", "total", "bandedRows",
-                                    "firstCol", "lastCol", "bandedCols")
-                  if getattr(self, name)]
+        ticked = [
+            name
+            for name in (
+                "header",
+                "total",
+                "bandedRows",
+                "firstCol",
+                "lastCol",
+                "bandedCols",
+            )
+            if getattr(self, name)
+        ]
         return f"StyleOptions({', '.join(ticked) or 'nothing ticked'})"
 
 
-def roles(sample: int, count: int, first: bool, last: bool, banded: bool,
-          keepOwn: bool = True) -> List[int]:
+def roles(
+    sample: int, count: int, first: bool, last: bool, banded: bool, keepOwn: bool = True
+) -> List[int]:
     """which sample place plays each of *count* places, by index
 
     One axis of the role table, used for rows and for columns alike.
@@ -105,22 +121,27 @@ def roles(sample: int, count: int, first: bool, last: bool, banded: bool,
     return found
 
 
-def rowRoles(sample: int, count: int, options: StyleOptions,
-             keepOwn: bool = True) -> List[int]:
+def rowRoles(
+    sample: int, count: int, options: StyleOptions, keepOwn: bool = True
+) -> List[int]:
     """the sample row behind each of *count* rows"""
-    return roles(sample, count, options.header, options.total,
-                 options.bandedRows, keepOwn)
+    return roles(
+        sample, count, options.header, options.total, options.bandedRows, keepOwn
+    )
 
 
-def colRoles(sample: int, count: int, options: StyleOptions,
-             keepOwn: bool = True) -> List[int]:
+def colRoles(
+    sample: int, count: int, options: StyleOptions, keepOwn: bool = True
+) -> List[int]:
     """the sample column behind each of *count* columns"""
-    return roles(sample, count, options.firstCol, options.lastCol,
-                 options.bandedCols, keepOwn)
+    return roles(
+        sample, count, options.firstCol, options.lastCol, options.bandedCols, keepOwn
+    )
 
 
-def roleTable(sample: Tuple[int, int], size: Tuple[int, int],
-              options: StyleOptions) -> Tuple[List[int], List[int]]:
+def roleTable(
+    sample: Tuple[int, int], size: Tuple[int, int], options: StyleOptions
+) -> Tuple[List[int], List[int]]:
     """the two role lists of a table of *size*: (rows, columns)
 
     The one entry both back ends use, so that the rule about rebuilding is
@@ -136,13 +157,18 @@ def roleTable(sample: Tuple[int, int], size: Tuple[int, int],
     """
     ownRows = not (options.total and sample[0] >= 2)
     ownCols = not (options.lastCol and sample[1] >= 2)
-    return (rowRoles(sample[0], size[0], options, ownRows),
-            colRoles(sample[1], size[1], options, ownCols))
+    return (
+        rowRoles(sample[0], size[0], options, ownRows),
+        colRoles(sample[1], size[1], options, ownCols),
+    )
 
 
-def tableSize(sample: Tuple[int, int], data: Tuple[int, int],
-              options: StyleOptions,
-              keepSurplus: bool = True) -> Tuple[int, int]:
+def tableSize(
+    sample: Tuple[int, int],
+    data: Tuple[int, int],
+    options: StyleOptions,
+    keepSurplus: bool = True,
+) -> Tuple[int, int]:
     """how big the filled table is: (rows, columns)
 
     It grows to the data, always. Whether it also *shrinks* to it is what
@@ -162,8 +188,7 @@ def tableSize(sample: Tuple[int, int], data: Tuple[int, int],
     return max(rows, 1), max(cols, 1)
 
 
-def widthRoles(sample: int, colRoles: List[int],
-               cols: int) -> List[int]:
+def widthRoles(sample: int, colRoles: List[int], cols: int) -> List[int]:
     """which sample column each column takes its width from
 
     A width is not a look. A column the sample holds keeps the width it was

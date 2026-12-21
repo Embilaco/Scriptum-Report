@@ -89,9 +89,11 @@ def auto_spec(values):
 
     ``None`` for nothing to format: no numbers, or none that are finite.
     """
-    numbers = [v for v in values
-               if isinstance(v, (int, float)) and not isinstance(v, bool)
-               and isfinite(v)]
+    numbers = [
+        v
+        for v in values
+        if isinstance(v, (int, float)) and not isinstance(v, bool) and isfinite(v)
+    ]
     if not numbers:
         return None
 

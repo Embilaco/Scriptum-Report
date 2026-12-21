@@ -28,13 +28,25 @@ from docx.oxml.ns import qn
 from ...element.table_roles import StyleOptions, widthRoles
 
 #: ``w:tblLook/@w:val``, the bitmask Word 2007 wrote instead of attributes
-BITS = {"firstRow": 0x0020, "lastRow": 0x0040, "firstColumn": 0x0080,
-        "lastColumn": 0x0100, "noHBand": 0x0200, "noVBand": 0x0400}
+BITS = {
+    "firstRow": 0x0020,
+    "lastRow": 0x0040,
+    "firstColumn": 0x0080,
+    "lastColumn": 0x0100,
+    "noHBand": 0x0200,
+    "noVBand": 0x0400,
+}
 
 #: what a table carries when nothing says otherwise -- Word's own 04A0:
 #: a header row, a first column, banded rows, and no banded columns
-DEFAULTS = {"firstRow": True, "lastRow": False, "firstColumn": True,
-            "lastColumn": False, "noHBand": False, "noVBand": True}
+DEFAULTS = {
+    "firstRow": True,
+    "lastRow": False,
+    "firstColumn": True,
+    "lastColumn": False,
+    "noHBand": False,
+    "noVBand": True,
+}
 
 #: a cloned cell cannot keep a merge: the new row has the grid's own cells
 MERGES = ("w:gridSpan", "w:vMerge", "w:hMerge")
@@ -60,12 +72,14 @@ def styleOptions(table: Any) -> StyleOptions:
     """the six Table Style Options of a Word table"""
     properties = table._tbl.find(qn("w:tblPr"))
     look = None if properties is None else properties.find(qn("w:tblLook"))
-    return StyleOptions(header=said(look, "firstRow"),
-                        total=said(look, "lastRow"),
-                        bandedRows=not said(look, "noHBand"),
-                        firstCol=said(look, "firstColumn"),
-                        lastCol=said(look, "lastColumn"),
-                        bandedCols=not said(look, "noVBand"))
+    return StyleOptions(
+        header=said(look, "firstRow"),
+        total=said(look, "lastRow"),
+        bandedRows=not said(look, "noHBand"),
+        firstCol=said(look, "firstColumn"),
+        lastCol=said(look, "lastColumn"),
+        bandedCols=not said(look, "noVBand"),
+    )
 
 
 def gridWidths(tbl: Any) -> List[Optional[int]]:
@@ -96,8 +110,9 @@ def setGrid(tbl: Any, widths: List[Optional[int]]) -> None:
         grid.append(column)
 
 
-def keepTotalWidth(widths: List[Optional[int]],
-                   wanted: List[Optional[int]]) -> List[Optional[int]]:
+def keepTotalWidth(
+    widths: List[Optional[int]], wanted: List[Optional[int]]
+) -> List[Optional[int]]:
     """scale *wanted* so that the table is as wide as it was
 
     A table that gains a column would otherwise grow past its margin, and
@@ -118,7 +133,7 @@ def setCellWidth(tc: Any, width: Optional[int]) -> None:
     """
     if width is None:
         return
-    tcW = tc.find(f'{qn("w:tcPr")}/{qn("w:tcW")}')
+    tcW = tc.find(f"{qn('w:tcPr')}/{qn('w:tcW')}")
     if tcW is not None and tcW.get(qn("w:type")) == "dxa":
         tcW.set(qn("w:w"), str(width))
 
@@ -135,8 +150,7 @@ def cloneCell(tc: Any, width: Optional[int]) -> Any:
     return copied
 
 
-def sizeByRole(table: Any, size, rowRoles: List[int],
-               colRoles: List[int]) -> None:
+def sizeByRole(table: Any, size, rowRoles: List[int], colRoles: List[int]) -> None:
     """make the table *size*, every place it did not have a copy of its role
 
     A row the template drew keeps itself, cells and all -- it is its own
@@ -156,10 +170,13 @@ def sizeByRole(table: Any, size, rowRoles: List[int],
     sampleCell = [[deepcopy(tc) for tc in cells] for cells in own]
 
     widths = gridWidths(tbl)
-    wanted = keepTotalWidth(
-        widths,
-        [widths[role] for role
-         in widthRoles(len(widths), colRoles, cols)]) if widths else [None] * cols
+    wanted = (
+        keepTotalWidth(
+            widths, [widths[role] for role in widthRoles(len(widths), colRoles, cols)]
+        )
+        if widths
+        else [None] * cols
+    )
 
     standing = []
     for i in range(rows):
@@ -172,10 +189,9 @@ def sizeByRole(table: Any, size, rowRoles: List[int],
         for j in range(cols):
             column = colRoles[j]
             if itsOwn and column == j and j < len(there):
-                cells.append(there[j])          # its own cell, kept whole
+                cells.append(there[j])  # its own cell, kept whole
             else:
-                cells.append(cloneCell(sample[min(column, len(sample) - 1)],
-                                       wanted[j]))
+                cells.append(cloneCell(sample[min(column, len(sample) - 1)], wanted[j]))
         for tc in there:
             tr.remove(tc)
         for tc in cells:

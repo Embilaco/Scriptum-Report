@@ -2,7 +2,7 @@
 # coding: utf-8
 #
 # part of:
-#   S C R I P T U M 
+#   S C R I P T U M
 
 #
 from copy import deepcopy
@@ -16,6 +16,7 @@ from docx.shared import Emu, Twips
 from docx.table import Table
 
 from ..tag.tag import getReTag, getTag
+
 
 class Template:
     """a template is one of
@@ -31,11 +32,13 @@ class Template:
             self.type = "struct"
             self.path = element.path
             _elements = []
-            for p,t,e in element: # we need only the elements from now on, tags are derived again below
-                if e not in _elements: _elements.append(e)
+              # we need only the elements from now on, tags are derived again below
+            for ( p, t, e ) in element:
+                if e not in _elements:
+                    _elements.append(e)
             # and we need them only once
-            #self.elements = [ determineElement(e) for e in _elements ]   
-            self.elements = _elements  
+            # self.elements = [ determineElement(e) for e in _elements ]
+            self.elements = _elements
 
         else:
             self.type = "simple"
@@ -43,13 +46,14 @@ class Template:
             # Canonical, like every other path in the tree.
             self.path = ["section:template::1", ttype.canonical]
             self.elements = [element]
-            
+
     def inspect(self):
         """visualize the content of that element"""
         print(f"TEMPLATE (start): {self.type} path={self.path}")
         for elem in self.elements:
             print(f"  element: {elem}")
         print(f"TEMPLATE (end): {self.path}")
+
 
 def numberTag(element, tag, canonical, selfclosing=False):
     """Number a cloned element's tag instead of renaming it.
@@ -74,17 +78,19 @@ def numberTag(element, tag, canonical, selfclosing=False):
 
 def copy_table_before(anchor_paragraph, source_table):
     """Return copy of `source_table`, inserted directly before `anchor_paragraph`."""
-    #new_tbl = deepcopy(source_table._tbl)
+    # new_tbl = deepcopy(source_table._tbl)
     new_tbl = deepcopy(source_table)
     anchor_paragraph._p.addprevious(new_tbl)
     return Table(new_tbl, anchor_paragraph._parent)
 
+
 def copy_paragraph_before(anchor_paragraph, source_paragraph):
     """Return copy of `source_paragraph`, inserted directly before `anchor_paragraph`."""
-    #new_p = deepcopy(source_paragraph._p)
+    # new_p = deepcopy(source_paragraph._p)
     new_p = deepcopy(source_paragraph)
     anchor_paragraph._p.addprevious(new_p)
     return Paragraph(new_p, anchor_paragraph._parent)
+
 
 def add_page_break_before(anchor_paragraph):
     """Return newly |Paragraph| object containing only a page break."""
@@ -107,6 +113,7 @@ def add_page_break_before(anchor_paragraph):
 # depth rather than a measurement, so the same word would mean something
 # else there -- see the decision on the DOCX board.
 
+
 def _asEmu(length):
     """A ``Length`` or ``None`` as a plain EMU count."""
     return 0 if length is None else int(length)
@@ -122,8 +129,9 @@ def _documentDefaultLeftIndent(paragraph):
         styles = paragraph.part.styles.element
     except (AttributeError, KeyError, ValueError):
         return None
-    path = "/".join(qn(tag) for tag in
-                    ("w:docDefaults", "w:pPrDefault", "w:pPr", "w:ind"))
+    path = "/".join(
+        qn(tag) for tag in ("w:docDefaults", "w:pPrDefault", "w:pPr", "w:ind")
+    )
     ind = styles.find(path)
     if ind is None:
         return None
@@ -148,7 +156,7 @@ def effectiveLeftIndent(paragraph):
     style = paragraph.style
     seen = set()
     while style is not None and id(style) not in seen:
-        seen.add(id(style))                    # a self-based style cannot loop
+        seen.add(id(style))  # a self-based style cannot loop
         fmt = getattr(style, "paragraph_format", None)
         if fmt is not None and fmt.left_indent is not None:
             return fmt.left_indent
@@ -170,14 +178,25 @@ def _shiftTable(tbl, delta):
     if ind is None:
         current = 0
         ind = OxmlElement("w:tblInd")
-        tblPr.insert_element_before(ind, "w:tblBorders", "w:shd", "w:tblLayout",
-                                    "w:tblCellMar", "w:tblLook", "w:tblCaption",
-                                    "w:tblDescription", "w:tblPrChange")
+        tblPr.insert_element_before(
+            ind,
+            "w:tblBorders",
+            "w:shd",
+            "w:tblLayout",
+            "w:tblCellMar",
+            "w:tblLook",
+            "w:tblCaption",
+            "w:tblDescription",
+            "w:tblPrChange",
+        )
     else:
         # Anything but `dxa` is a width this cannot add to -- start from zero
         # rather than treat a percentage as twentieths of a point.
-        current = int(ind.get(qn("w:w")) or 0) \
-            if (ind.get(qn("w:type")) or "dxa") == "dxa" else 0
+        current = (
+            int(ind.get(qn("w:w")) or 0)
+            if (ind.get(qn("w:type")) or "dxa") == "dxa"
+            else 0
+        )
 
     ind.set(qn("w:type"), "dxa")
     ind.set(qn("w:w"), str(max(0, current + Emu(delta).twips)))
@@ -217,8 +236,9 @@ def takeIndentFrom(marker, nodes):
     template asking to *take the marker's indentation* means that.
     """
     parent = marker._parent
-    paragraphs = [(node, Paragraph(node, parent))
-                  for node in nodes if isinstance(node, CT_P)]
+    paragraphs = [
+        (node, Paragraph(node, parent)) for node in nodes if isinstance(node, CT_P)
+    ]
 
     base = None
     for _node, paragraph in paragraphs:
@@ -259,4 +279,3 @@ def nodesAddedBefore(anchor, previous):
         node = node.getprevious()
     added.reverse()
     return added
-

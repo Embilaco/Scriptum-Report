@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 #
 # part of:
-#   S C R I P T U M 
+#   S C R I P T U M
 #
 
 """Helper class to normalize color values for different backends."""
@@ -260,6 +260,6 @@ class ColorValue:
     def __repr__(self) -> str:
         if self.valid:
             return f"color: {self._normalized} (raw={self._raw!r})"
-        return f"color: {self._normalized} (raw={self._raw!r}, NOT RECOGNISED - fallback)"
-
-    
+        return (
+            f"color: {self._normalized} (raw={self._raw!r}, NOT RECOGNISED - fallback)"
+        )
