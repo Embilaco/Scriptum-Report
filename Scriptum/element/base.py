@@ -21,7 +21,8 @@ class Element(object):
         self.type = None
         self.id = None
         self.isTemplate = False
-        self.thing = None
+        # the python-docx / python-pptx object; this layer imports neither
+        self.thing: Any = None
 
     def __repr__(self) -> str:
         return f"element of type {self.type!r} : {self.id!r}"

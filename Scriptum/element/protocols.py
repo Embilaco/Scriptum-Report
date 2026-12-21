@@ -31,14 +31,17 @@ class TableContent(Protocol):
     @property
     def rows(self) -> int:
         """Number of data rows."""
+        ...
 
     @property
     def cols(self) -> int:
         """Number of columns; rows are padded to this width."""
+        ...
 
     @property
     def data(self) -> Sequence[Sequence[Any]]:
         """Row-major cell values. Cells are written with ``str()``."""
+        ...
 
 
 class TableSource(Protocol):
@@ -57,10 +60,12 @@ class TableSource(Protocol):
     @property
     def exists(self) -> bool:
         """Whether the underlying source could be located."""
+        ...
 
     @property
     def content(self) -> TableContent:
         """The parsed table. Only meaningful when :attr:`exists` is true."""
+        ...
 
 
 __all__ = ["TableContent", "TableSource"]

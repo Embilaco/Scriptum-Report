@@ -13,6 +13,7 @@
 #
 
 import re
+from typing import Any
 
 # how tags look like
 OPENING = "</?"
@@ -39,7 +40,8 @@ class Tag:
         self.tagtype = ""  # open, close, simple, invalid...
         # the pure and clean tag, lowercase, e.g. section:foo, whatever:name, etc.
         self.puretag = ""
-        self.args = []
+        # a dict for every valid tag; an invalid one keeps the [] (reported)
+        self.args: dict[str, Any] = []  # pyright: ignore[reportAttributeAccessIssue,reportAssignmentType]
         self.ns = None
         self.name = None
         self.child = None
