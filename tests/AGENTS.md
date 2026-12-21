@@ -6,7 +6,10 @@ discovery is entirely the default. `TestOverview.ipynb` explains how the
 suite is driven and shows live results; `Instructions.md` is the venv/kernel
 procedure for Python version changes. Before committing, run the suite with
 `.venv314` and in WSL (`python3 -m pytest -q`); `.venv310` is kept as an
-option and run on demand, not on every change (decided 2026-12-06).
+option and run on demand, not on every change (decided 2026-12-06). The
+full gate — ruff format, ruff check, pytest on both, pyright — and its
+commands are in the root AGENTS.md; `architecture/test_lint.py` runs ruff and
+pyright inside the suite where they are installed and skips them elsewhere.
 
 ## Layout
 
