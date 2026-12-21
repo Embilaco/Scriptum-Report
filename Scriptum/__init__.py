@@ -57,7 +57,7 @@ if str(_PROJECT_ROOT) not in sys.path:
     sys.path.append(str(_PROJECT_ROOT))
 
 # all the enduser requires is this:
-from .rdf.reportDataFile import ReportDataFile
+from .rdf.reportDataFile import ReportDataFile  # noqa: E402 - needs sys.path above
 
 __all__ = [
     "ReportDataFile",
@@ -104,7 +104,8 @@ def __dir__():
 # as unavailable -- broken metadata is as unusable as absence.
 def _importable(module):
     try:
-        return find_spec(module) is not None
+        # find_spec is deleted at the end of this module, after the last call
+        return find_spec(module) is not None  # noqa: F821
     except Exception:
         return False
 

@@ -168,7 +168,8 @@ class ImageTemplate:
                     )
                     copiedtags[0] = newtag
 
-                new_element = PptTextElement(shape, copiedtags)
+                # built but not kept: nothing registers the new text box yet
+                new_element = PptTextElement(shape, copiedtags)  # noqa: F841
                 attrs.setFontAttrs(text_frame)
 
     def _resolve_image_geometry(
@@ -307,5 +308,6 @@ class AnimationTemplate(ImageTemplate):
                     )
                     copiedtags[0] = newtag
 
-                new_element = PptTextElement(shape, copiedtags)
+                # built but not kept: nothing registers the new text box yet
+                new_element = PptTextElement(shape, copiedtags)  # noqa: F841
                 attrs.setFontAttrs(text_frame)
