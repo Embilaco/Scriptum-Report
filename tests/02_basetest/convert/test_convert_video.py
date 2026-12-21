@@ -63,6 +63,7 @@ def source(tmp_path, name):
 
 # --------------------------------------------------- what it does convert
 
+
 def test_a_video_is_converted_and_gets_its_poster_and_metadata(tmp_path, calls):
     clip = source(tmp_path, "clip.avi")
 
@@ -70,12 +71,18 @@ def test_a_video_is_converted_and_gets_its_poster_and_metadata(tmp_path, calls):
 
     assert calls["convert"] == [(clip, tmp_path / "clip.mp4", False)]
     # the poster comes from the converted file, not from the source
-    assert calls["poster"] == [(tmp_path / "clip.mp4", tmp_path / "clip_poster.jpg", False)]
+    assert calls["poster"] == [
+        (tmp_path / "clip.mp4", tmp_path / "clip_poster.jpg", False)
+    ]
 
     written = json.loads((tmp_path / "clip.metadata.json").read_text(encoding="utf-8"))
-    assert written == {"source": "clip.avi", "video": "clip.mp4",
-                       "poster_frame": "clip_poster.jpg",
-                       "width": 640, "height": 480}
+    assert written == {
+        "source": "clip.avi",
+        "video": "clip.mp4",
+        "poster_frame": "clip_poster.jpg",
+        "width": 640,
+        "height": 480,
+    }
 
 
 def test_an_existing_target_is_left_alone_without_force(tmp_path, calls):
@@ -89,6 +96,7 @@ def test_an_existing_target_is_left_alone_without_force(tmp_path, calls):
 
 
 # ------------------------------------------------ what it must not convert
+
 
 def test_an_mp4_is_not_converted_but_still_gets_a_poster(tmp_path, calls):
     """The reason an MP4 is accepted at all: it may have no poster yet."""

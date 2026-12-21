@@ -10,16 +10,22 @@ from _setup_values import *
 
 def _document(tmp_path: Path, fills: list[str]) -> Path:
     base = tmp_path / "testDateTime.yaml"
-    base.write_text("\n".join([
-        "_scriptum_:",
-        "  version: 4",
-        "  documenttype: docx",
-        "  dateformat: '%x'",
-        "  datetimeformat: '%c'",
-        "_content_:",
-        "  - section:mysection:",
-        "      - subsection:foo:",
-        ] + [f"          - {fill}" for fill in fills]), encoding="utf-8")
+    base.write_text(
+        "\n".join(
+            [
+                "_scriptum_:",
+                "  version: 4",
+                "  documenttype: docx",
+                "  dateformat: '%x'",
+                "  datetimeformat: '%c'",
+                "_content_:",
+                "  - section:mysection:",
+                "      - subsection:foo:",
+            ]
+            + [f"          - {fill}" for fill in fills]
+        ),
+        encoding="utf-8",
+    )
     return base
 
 
@@ -29,14 +35,17 @@ def test_date_time_strings(tmp_path: Path):
     The spec and the strftime pattern are separate keys; a timestamp may be
     written as a number or as text.
     """
-    base = _document(tmp_path, [
-        "setdate: {date: today}",
-        "settime: {date: now}",
-        "created: {date: now, format: '%d. %b %Y -- %H:%M:%S'}",
-        "initial: {date: 1231231230, format: '%d. %b %Y -- %H:%M:%S'}",
-        "toolong: {date: '12312312345689', format: '%d. %b %Y -- %H:%M:%S'}",
-        "tooshort: {date: 123123, format: '%d. %b %Y -- %H:%M:%S'}",
-    ])
+    base = _document(
+        tmp_path,
+        [
+            "setdate: {date: today}",
+            "settime: {date: now}",
+            "created: {date: now, format: '%d. %b %Y -- %H:%M:%S'}",
+            "initial: {date: 1231231230, format: '%d. %b %Y -- %H:%M:%S'}",
+            "toolong: {date: '12312312345689', format: '%d. %b %Y -- %H:%M:%S'}",
+            "tooshort: {date: 123123, format: '%d. %b %Y -- %H:%M:%S'}",
+        ],
+    )
 
     rdf = ReportDataFile(str(base))
 
@@ -49,18 +58,22 @@ def test_date_time_strings(tmp_path: Path):
     initial = value_of("initial")
     tooshort = value_of("tooshort")
     toolong = value_of("toolong")
-    #print(setdate) # 09/25/25
-    #print(created) # 25. Sep 2025 -- 17:32:27
-    #print(settime) # Thu Sep 25 17:32:27 2025
+    # print(setdate) # 09/25/25
+    # print(created) # 25. Sep 2025 -- 17:32:27
+    # print(settime) # Thu Sep 25 17:32:27 2025
 
     assert setdate.type == settime.type == created.type == "datetime"
     assert setdate.object.format == "%x"
     assert settime.object.format == "%c"
     assert created.object.format == "%d. %b %Y -- %H:%M:%S"
 
-    expected_toolong = datetime.fromtimestamp(12312312345689 / 1000.0).strftime("%d. %b %Y -- %H:%M:%S")
+    expected_toolong = datetime.fromtimestamp(12312312345689 / 1000.0).strftime(
+        "%d. %b %Y -- %H:%M:%S"
+    )
     expected_tooshort = datetime.fromtimestamp(123123).strftime("%d. %b %Y -- %H:%M:%S")
-    expected_initial = datetime.fromtimestamp(1231231230).strftime("%d. %b %Y -- %H:%M:%S")
+    expected_initial = datetime.fromtimestamp(1231231230).strftime(
+        "%d. %b %Y -- %H:%M:%S"
+    )
     assert str(toolong) == expected_toolong
     assert str(tooshort) == expected_tooshort
     assert str(initial) == expected_initial
@@ -76,10 +89,13 @@ def test_a_date_string_with_a_time_in_it(tmp_path: Path):
     string: YAML had consumed the quotes, so the time was split on its colons
     and '12/15/22 14:24:59' read as 14:00 with the format '24:59'.
     """
-    base = _document(tmp_path, [
-        "testtime: {date: '12/15/22 14:24:59'}",
-        "testtimefmt: {date: '12/15/22 14:24:59', format: '%m/%d/%y %H:%M:%S'}",
-    ])
+    base = _document(
+        tmp_path,
+        [
+            "testtime: {date: '12/15/22 14:24:59'}",
+            "testtimefmt: {date: '12/15/22 14:24:59', format: '%m/%d/%y %H:%M:%S'}",
+        ],
+    )
 
     rdf = ReportDataFile(str(base))
 
@@ -98,11 +114,16 @@ from Scriptum.rdf.settings import SETTINGS
 from Scriptum.rdf.values.date_value import EPOCH, DateValue
 
 
-@pytest.mark.parametrize("spec, expected_format", [
-    ("now", "%Y-%m-%d %H:%M:%S"), ("Now", "%Y-%m-%d %H:%M:%S"),
-    ("NOW ", "%Y-%m-%d %H:%M:%S"),
-    ("today", "%Y-%m-%d"), ("Today", "%Y-%m-%d"),
-])
+@pytest.mark.parametrize(
+    "spec, expected_format",
+    [
+        ("now", "%Y-%m-%d %H:%M:%S"),
+        ("Now", "%Y-%m-%d %H:%M:%S"),
+        ("NOW ", "%Y-%m-%d %H:%M:%S"),
+        ("today", "%Y-%m-%d"),
+        ("Today", "%Y-%m-%d"),
+    ],
+)
 def test_now_and_today_are_keywords_in_any_case(spec, expected_format):
     value = DateValue(spec, SETTINGS())
 
@@ -118,11 +139,15 @@ def test_a_timestamp_is_local_naive_time():
 
     assert value.dt == datetime.fromtimestamp(1231231230)
     assert value.dt.tzinfo is None
-    assert str(value) == datetime.fromtimestamp(1231231230).strftime("%Y-%m-%d %H:%M:%S")
+    assert str(value) == datetime.fromtimestamp(1231231230).strftime(
+        "%Y-%m-%d %H:%M:%S"
+    )
 
 
 def test_thirteen_digits_are_milliseconds():
-    assert DateValue("1566996265000", SETTINGS()).dt == datetime.fromtimestamp(1566996265)
+    assert DateValue("1566996265000", SETTINGS()).dt == datetime.fromtimestamp(
+        1566996265
+    )
     assert DateValue(1566996265000, SETTINGS()).dt == datetime.fromtimestamp(1566996265)
 
 
@@ -155,8 +180,10 @@ def _strftime_rejects_an_unknown_directive():
 
 # skipif evaluates the probe at collection time -- on platforms whose strftime
 # accepts unknown directives (glibc) the test is skipped, with the reason shown.
-@pytest.mark.skipif(not _strftime_rejects_an_unknown_directive(),
-                    reason="glibc prints an unknown directive literally")
+@pytest.mark.skipif(
+    not _strftime_rejects_an_unknown_directive(),
+    reason="glibc prints an unknown directive literally",
+)
 def test_a_pattern_strftime_rejects_is_flagged_and_rendered_with_dateformat():
     value = DateValue("now", SETTINGS(), format="%Q")
 
@@ -171,5 +198,10 @@ def test_the_defaults_are_iso_8601():
     library's '%x'/'%c' followed the process locale."""
     settings = SETTINGS()
 
-    assert (settings.dateformat, settings.datetimeformat) ==         ("%Y-%m-%d", "%Y-%m-%d %H:%M:%S")
-    assert str(DateValue(1231231230, settings)) ==         datetime.fromtimestamp(1231231230).strftime("%Y-%m-%d %H:%M:%S")
+    assert (settings.dateformat, settings.datetimeformat) == (
+        "%Y-%m-%d",
+        "%Y-%m-%d %H:%M:%S",
+    )
+    assert str(DateValue(1231231230, settings)) == datetime.fromtimestamp(
+        1231231230
+    ).strftime("%Y-%m-%d %H:%M:%S")

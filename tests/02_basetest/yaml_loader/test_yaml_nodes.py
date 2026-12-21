@@ -22,6 +22,7 @@ def source_of(text, name="doc.yaml"):
 
 # ------------------------------------------------------------- positions
 
+
 def test_marks_are_reported_one_based():
     """PyYAML counts lines and columns from 0; editors and humans from 1.
 
@@ -32,8 +33,8 @@ def test_marks_are_reported_one_based():
     assert not diagnostics
 
     _, second_key, _ = nodes.items(source.root, source, diagnostics)[1]
-    assert second_key.start_mark.line == 1          # what PyYAML says
-    assert source.position(second_key).line == 2    # what we say
+    assert second_key.start_mark.line == 1  # what PyYAML says
+    assert source.position(second_key).line == 2  # what we say
     assert source.position(second_key).column == 1
 
 
@@ -48,6 +49,7 @@ def test_a_position_with_no_line_prints_only_the_file():
 
 
 # --------------------------------------------------------- duplicate keys
+
 
 def test_a_duplicate_key_is_reported_and_names_the_first_line():
     source, diagnostics = source_of(b"a: 1\nb: 2\na: 3\n")
@@ -65,6 +67,7 @@ def test_a_duplicate_key_is_reported_and_names_the_first_line():
 def test_pyyaml_would_have_kept_the_last_one_silently():
     """The behaviour being guarded against, stated so the guard has a reason."""
     import yaml
+
     assert yaml.safe_load("a: 1\na: 3\n") == {"a": 3}
 
 
@@ -76,12 +79,16 @@ def test_pairs_are_raw_and_keep_duplicates():
 
 # ------------------------------------------------------------ node kinds
 
-@pytest.mark.parametrize("text, expected", [
-    (b"k: {a: 1}\n", "a mapping"),
-    (b"k: [1, 2]\n", "a sequence"),
-    (b"k: hello\n", "a scalar"),
-    (b"k:\n", "empty"),
-])
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        (b"k: {a: 1}\n", "a mapping"),
+        (b"k: [1, 2]\n", "a sequence"),
+        (b"k: hello\n", "a scalar"),
+        (b"k:\n", "empty"),
+    ],
+)
 def test_describe_names_the_kind(text, expected):
     source, diagnostics = source_of(text)
     _, _, value_node = nodes.items(source.root, source, diagnostics)[0]
@@ -92,8 +99,9 @@ def test_null_and_the_empty_string_are_different():
     """``- BackCover:`` is an empty container; ``- rf2: ''`` is a fill whose
     value is the empty string. The format leans on YAML telling them apart."""
     source, diagnostics = source_of(b"empty:\nblank: ''\n")
-    walked = dict((key, value) for key, _, value in
-                  nodes.items(source.root, source, diagnostics))
+    walked = dict(
+        (key, value) for key, _, value in nodes.items(source.root, source, diagnostics)
+    )
 
     assert nodes.is_null(walked["empty"])
     assert not nodes.is_null(walked["blank"])
@@ -101,6 +109,7 @@ def test_null_and_the_empty_string_are_different():
 
 
 # --------------------------------------------------------------- loading
+
 
 def test_scalars_are_still_constructible_after_the_parser_is_disposed():
     """Non-obvious dependency, so it is pinned rather than assumed.
@@ -149,27 +158,38 @@ def test_an_empty_document_is_reported():
 
 # ------------------------------ what an unquoted value can do, named
 
-@pytest.mark.parametrize("line, says, quoted", [
-    ("- title: From Typewriting to Variable Fonts:",
-     "contains ': ' or ends with ':'", "'From Typewriting to Variable Fonts:'"),
-    ("- title: Note: this matters",
-     "contains ': ' or ends with ':'", "'Note: this matters'"),
-    ("- title: - something", "starts with '- '", "'- something'"),
-    ("- title: ? what", "starts with '? '", "'? what'"),
-    ("- title: *me", "starts with '*'", "'*me'"),
-    ("- title: %d of them", "cannot start with '%', '@' or '`'", "'%d of them'"),
-    ("- title: @home", "cannot start with '%', '@' or '`'", "'@home'"),
-    ("- title: `cmd`", "cannot start with '%', '@' or '`'", "'`cmd`'"),
-    ("- title: | pipe", "start a block scalar", "'| pipe'"),
-    ("- title: > fold", "start a block scalar", "'> fold'"),
-])
+
+@pytest.mark.parametrize(
+    "line, says, quoted",
+    [
+        (
+            "- title: From Typewriting to Variable Fonts:",
+            "contains ': ' or ends with ':'",
+            "'From Typewriting to Variable Fonts:'",
+        ),
+        (
+            "- title: Note: this matters",
+            "contains ': ' or ends with ':'",
+            "'Note: this matters'",
+        ),
+        ("- title: - something", "starts with '- '", "'- something'"),
+        ("- title: ? what", "starts with '? '", "'? what'"),
+        ("- title: *me", "starts with '*'", "'*me'"),
+        ("- title: %d of them", "cannot start with '%', '@' or '`'", "'%d of them'"),
+        ("- title: @home", "cannot start with '%', '@' or '`'", "'@home'"),
+        ("- title: `cmd`", "cannot start with '%', '@' or '`'", "'`cmd`'"),
+        ("- title: | pipe", "start a block scalar", "'| pipe'"),
+        ("- title: > fold", "start a block scalar", "'> fold'"),
+    ],
+)
 def test_a_scanner_error_says_what_the_author_most_likely_did(line, says, quoted):
     """PyYAML names the token it choked on; the author wrote a value. The
     diagnostic keeps PyYAML's message and adds what an unquoted value with
     that character does -- and the value itself, quoted, so the fix is in
     the message."""
     source, diagnostics = source_of(
-        f"_content_:\n  - section:a:\n      {line}\n".encode("utf-8"))
+        f"_content_:\n  - section:a:\n      {line}\n".encode("utf-8")
+    )
 
     assert source is None
     report = diagnostics.report()
@@ -202,7 +222,8 @@ def test_an_unclosed_double_quote_is_named():
 
 def test_a_correct_quote_gets_no_hint():
     source, diagnostics = source_of(
-        b"_content_:\n  - a:\n      - t: 'it''s'   # it's fine\n")
+        b"_content_:\n  - a:\n      - t: 'it''s'   # it's fine\n"
+    )
 
     assert source is not None and not diagnostics
 
@@ -221,7 +242,8 @@ def test_a_tag_is_reported_instead_of_raising_out_of_construction():
 
 def test_a_python_tag_is_refused_the_same_way():
     source, diagnostics = source_of(
-        b'_content_:\n  - a:\n      - t: !!python/object/apply:os.system ["echo"]\n')
+        b'_content_:\n  - a:\n      - t: !!python/object/apply:os.system ["echo"]\n'
+    )
 
     assert source is None
     assert "is a YAML tag, which this format does not read" in diagnostics.report()
@@ -240,7 +262,8 @@ def test_an_anchor_nothing_refers_to_is_reported_not_swallowed():
 
 def test_an_anchor_that_is_aliased_is_ordinary_yaml():
     source, diagnostics = source_of(
-        b"_content_:\n  - a:\n      - t: &me a value\n      - u: *me\n")
+        b"_content_:\n  - a:\n      - t: &me a value\n      - u: *me\n"
+    )
 
     assert source is not None and not diagnostics
 
@@ -274,6 +297,7 @@ def test_from_path_reads_a_real_file(tmp_path):
 
 # ----------------------------------------------------------- diagnostics
 
+
 def test_diagnostics_are_reported_in_line_order_within_a_file():
     """The walk checks a document's top-level keys before the settings block
     nested inside it, so insertion order can put line 7 above line 3."""
@@ -295,8 +319,7 @@ def test_files_keep_the_order_they_were_first_reported_in():
     diagnostics.error("in second file", filename="b.yaml")
     diagnostics.error("in first file", filename="a.yaml")
 
-    assert [d.position.filename for d in diagnostics.ordered()] == \
-        ["b.yaml", "a.yaml"]
+    assert [d.position.filename for d in diagnostics.ordered()] == ["b.yaml", "a.yaml"]
 
 
 def test_raise_if_any_carries_every_diagnostic():

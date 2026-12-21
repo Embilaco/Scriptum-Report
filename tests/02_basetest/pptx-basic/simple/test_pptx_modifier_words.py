@@ -24,7 +24,7 @@ CASE_ROOT = THIS_DIR.parent
 if str(CASE_ROOT) not in sys.path:
     sys.path.append(str(CASE_ROOT))
 
-from _setup_pptx_basic import *          # noqa: F401,F403
+from _setup_pptx_basic import *  # noqa: F401,F403
 
 HEAD = """_scriptum_:
   version: 4
@@ -53,13 +53,16 @@ def build(tmp_path, monkeypatch, entry):
     (tmp_path / "data").mkdir()
     for name in ("screw.png", "world_avi.mp4", "world_avi_poster.jpg"):
         shutil.copy(DATA_SOURCE / name, tmp_path / "data")
-    (tmp_path / "data" / "caption.txt").write_text("words from a file",
-                                                   encoding="utf-8")
+    (tmp_path / "data" / "caption.txt").write_text(
+        "words from a file", encoding="utf-8"
+    )
     (tmp_path / "data" / "model.nv").write_text(
-        "Solver:Abaqus 2026\nNPoints:12474\n", encoding="utf-8")
+        "Solver:Abaqus 2026\nNPoints:12474\n", encoding="utf-8"
+    )
     (tmp_path / "data" / "small.csv").write_text("A;B\n1;2\n", encoding="utf-8")
-    (tmp_path / "case.yaml").write_text(HEAD + f"          - {entry}\n",
-                                        encoding="utf-8")
+    (tmp_path / "case.yaml").write_text(
+        HEAD + f"          - {entry}\n", encoding="utf-8"
+    )
     monkeypatch.chdir(tmp_path)
 
     rdf = Scriptum.ReportDataFile("case.yaml")
@@ -67,50 +70,63 @@ def build(tmp_path, monkeypatch, entry):
     deck.artist(rdf)
     deck.remove_slide(0)
     deck.save("out.pptx")
-    return [shape.text_frame.text.strip()
-            for slide in pptx.Presentation("out.pptx").slides
-            for shape in slide.shapes if shape.has_text_frame]
+    return [
+        shape.text_frame.text.strip()
+        for slide in pptx.Presentation("out.pptx").slides
+        for shape in slide.shapes
+        if shape.has_text_frame
+    ]
 
 
 @pytest.mark.parametrize("written, words", WORDS)
 def test_a_picture_caption_says_its_words(written, words, tmp_path, monkeypatch):
-    texts = build(tmp_path, monkeypatch,
-                  f"image:generic: {{file: screw.png, description: {written}}}")
+    texts = build(
+        tmp_path,
+        monkeypatch,
+        f"image:generic: {{file: screw.png, description: {written}}}",
+    )
 
     assert f"Fig: {words}" in texts, texts
 
 
 @pytest.mark.parametrize("written, words", WORDS)
 def test_a_video_caption_says_its_words(written, words, tmp_path, monkeypatch):
-    texts = build(tmp_path, monkeypatch,
-                  "video:generic: {file: world_avi.mp4, "
-                  "image:poster: {file: world_avi_poster.jpg}, "
-                  f"description: {written}}}")
+    texts = build(
+        tmp_path,
+        monkeypatch,
+        "video:generic: {file: world_avi.mp4, "
+        "image:poster: {file: world_avi_poster.jpg}, "
+        f"description: {written}}}",
+    )
 
     assert f"Video: {words}" in texts, texts
 
 
 @pytest.mark.parametrize("written, words", WORDS + [("{from: row1}", "A")])
 def test_a_table_caption_says_its_words(written, words, tmp_path, monkeypatch):
-    texts = build(tmp_path, monkeypatch,
-                  f"table:default: {{file: small.csv, description: {written}}}")
+    texts = build(
+        tmp_path,
+        monkeypatch,
+        f"table:default: {{file: small.csv, description: {written}}}",
+    )
 
     assert f"Table: {words}" in texts, texts
 
 
 def test_an_empty_table_caption_is_empty_and_no_more(tmp_path, monkeypatch):
     """``description: ''`` is a caption with nothing in it, not an error."""
-    texts = build(tmp_path, monkeypatch,
-                  "table:default: {file: small.csv, description: ''}")
+    texts = build(
+        tmp_path, monkeypatch, "table:default: {file: small.csv, description: ''}"
+    )
 
     assert "Table:" in texts, texts
 
 
 @pytest.mark.parametrize("written, words", WORDS)
-def test_a_text_template_child_says_its_words(written, words,
-                                              tmp_path, monkeypatch):
-    texts = build(tmp_path, monkeypatch,
-                  f"text:insert: {{text: main, info: {written}, more: m}}")
+def test_a_text_template_child_says_its_words(written, words, tmp_path, monkeypatch):
+    texts = build(
+        tmp_path, monkeypatch, f"text:insert: {{text: main, info: {written}, more: m}}"
+    )
 
     assert f"Some further info {words}" in texts, texts
 
@@ -118,9 +134,14 @@ def test_a_text_template_child_says_its_words(written, words,
 def test_a_missing_caption_file_is_named_on_the_slide(tmp_path, monkeypatch):
     """A caption that cannot be read says so where it would have stood, as a
     fill does -- an empty ``Fig:`` hides the mistake."""
-    texts = build(tmp_path, monkeypatch,
-                  "image:generic: {file: screw.png, "
-                  "description: {parfile: not-there.nv, parameter: Solver}}")
+    texts = build(
+        tmp_path,
+        monkeypatch,
+        "image:generic: {file: screw.png, "
+        "description: {parfile: not-there.nv, parameter: Solver}}",
+    )
 
-    assert any(text.startswith("Fig: ") and "not-there.nv" in text
-               and "not found" in text for text in texts), texts
+    assert any(
+        text.startswith("Fig: ") and "not-there.nv" in text and "not found" in text
+        for text in texts
+    ), texts

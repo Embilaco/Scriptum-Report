@@ -64,8 +64,7 @@ def numbers(written):
 def table(name):
     """The stripped lines of one table of ``pyproject.toml``."""
     found, inside = [], False
-    for line in (REPO_ROOT / "pyproject.toml").read_text(
-            encoding="utf-8").splitlines():
+    for line in (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8").splitlines():
         stripped = line.strip()
         if stripped.startswith("[") and stripped.endswith("]"):
             inside = stripped == f"[{name}]"
@@ -75,8 +74,9 @@ def table(name):
 
 
 def test_the_version_has_the_shape_this_project_releases():
-    assert VERSION.match(__version__), \
+    assert VERSION.match(__version__), (
         f"{__version__!r} is neither X.Y.Z nor X.Y.Z.devN"
+    )
 
 
 def test_the_public_alias_says_what_the_dunder_says():
@@ -90,10 +90,12 @@ def test_pyproject_reads_the_number_instead_of_repeating_it():
     project = table("project")
 
     assert 'dynamic = ["version"]' in project, project
-    assert not [line for line in project if re.match(r"^version\s*=", line)], \
+    assert not [line for line in project if re.match(r"^version\s*=", line)], (
         "a literal version in [project] is the drift this closes"
-    assert 'version = {attr = "Scriptum.version.__version__"}' \
-        in table("tool.setuptools.dynamic")
+    )
+    assert 'version = {attr = "Scriptum.version.__version__"}' in table(
+        "tool.setuptools.dynamic"
+    )
 
 
 def test_the_changelog_agrees_with_the_number():
@@ -103,8 +105,9 @@ def test_the_changelog_agrees_with_the_number():
     tree is the newest line of it, with nothing left unreleased.
     """
     lines = changelog()
-    released = [found.group(1) for found
-                in (RELEASED.match(line) for line in lines) if found]
+    released = [
+        found.group(1) for found in (RELEASED.match(line) for line in lines) if found
+    ]
     assert released, "the CHANGELOG records no released version at all"
     newest = max(released, key=numbers)
 
@@ -112,13 +115,16 @@ def test_the_changelog_agrees_with_the_number():
         base = __version__.split(".dev")[0]
         assert numbers(base) > numbers(newest), (
             f"{__version__} is not ahead of the released {newest}: a dev tree "
-            f"may not carry a number that is already published")
+            f"may not carry a number that is already published"
+        )
     else:
         opening = DATED.match(lines[0])
         assert opening and opening.group(1) == __version__, (
             f"the release {__version__} wants a dated CHANGELOG line of its "
-            f"own at the top, and the top line is {lines[0][:60]!r}")
+            f"own at the top, and the top line is {lines[0][:60]!r}"
+        )
         left = [line for line in lines if line.startswith("unreleased")]
         assert not left, (
             f"{len(left)} line(s) still say unreleased while the version "
-            f"says {__version__}")
+            f"says {__version__}"
+        )

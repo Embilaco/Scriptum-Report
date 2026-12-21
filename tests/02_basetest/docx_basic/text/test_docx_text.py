@@ -95,8 +95,11 @@ def test_the_outline_the_fills_and_the_headers(tmp_path):
     # sub3section in f143b8b, is the Heading 4. Every blueprint heading in
     # this template carries prose of its own beside the tag, so a clone's
     # heading reads the template's words and then the document's.
-    outline = [(p.style.name, p.text) for p in document.paragraphs
-               if p.style.name.startswith("Heading")]
+    outline = [
+        (p.style.name, p.text)
+        for p in document.paragraphs
+        if p.style.name.startswith("Heading")
+    ]
     assert outline == [
         ("Heading 1", "SECTION TITLE"),
         ("Heading 3", "When and who?"),
@@ -124,7 +127,11 @@ def test_the_outline_the_fills_and_the_headers(tmp_path):
     # worth having -- it proves a value renders where its tag stood instead
     # of replacing the whole run it shared with the words either side of it
     assert sum("A title is everything" in text for text in texts) == 2
-    announced = [text for text in texts if text.startswith("file ") and text.endswith("not found")]
+    announced = [
+        text
+        for text in texts
+        if text.startswith("file ") and text.endswith("not found")
+    ]
     assert len(announced) == 3
     # the two instances of secondsuba stand together where the blueprint
     # stood, and every ordinary paragraph the template holds after it stays
@@ -133,15 +140,19 @@ def test_the_outline_the_fills_and_the_headers(tmp_path):
     # the pruned secondsubb blueprint now meet with nothing in between. The
     # section's own marker fill comes last of all. The ladder case
     # beside this one pins that rule on its own.
-    order = [texts.index(text) for text in
-             ("Before the subsections",
-              "- SUB SECONDA - Header 1",
-              "- SUB SECONDA - Header 2",
-              "Between the subsections",
-              "- SUB SECONDB - Header 3",
-              "This is just behind that missing subsection secondsubb",
-              "After the subsections",
-              "Where will this end?")]
+    order = [
+        texts.index(text)
+        for text in (
+            "Before the subsections",
+            "- SUB SECONDA - Header 1",
+            "- SUB SECONDA - Header 2",
+            "Between the subsections",
+            "- SUB SECONDB - Header 3",
+            "This is just behind that missing subsection secondsubb",
+            "After the subsections",
+            "Where will this end?",
+        )
+    ]
     assert order == sorted(order), order
 
     # no pictures in this case; the globals reach header and footer of both sections
@@ -149,9 +160,15 @@ def test_the_outline_the_fills_and_the_headers(tmp_path):
     assert len(document.sections) == 2
     for section in document.sections:
         header = " ".join(p.text for p in section.header.paragraphs)
-        assert "Report ID 4711" in header and "Date published: 01. August 2020" in header
-        assert [drawings(p) for p in section.header.paragraphs if drawings(p)] == [[(0.8, 1.25)]]
-        assert [p.text for p in section.footer.paragraphs if p.text.strip()] == ["Foot sec title ID 4711"]
+        assert (
+            "Report ID 4711" in header and "Date published: 01. August 2020" in header
+        )
+        assert [drawings(p) for p in section.header.paragraphs if drawings(p)] == [
+            [(0.8, 1.25)]
+        ]
+        assert [p.text for p in section.footer.paragraphs if p.text.strip()] == [
+            "Foot sec title ID 4711"
+        ]
 
 
 def test_takeindent_places_what_each_marker_adds(tmp_path):
@@ -173,8 +190,11 @@ def test_takeindent_places_what_each_marker_adds(tmp_path):
         land at more than one marker, and which of them took the indent is
         the whole question.
         """
-        found = [p.paragraph_format.left_indent for p in document.paragraphs
-                 if p.text.strip().startswith(text)]
+        found = [
+            p.paragraph_format.left_indent
+            for p in document.paragraphs
+            if p.text.strip().startswith(text)
+        ]
         assert found, f"{text!r} is not in the document"
         return [None if left is None else round(left.cm, 2) for left in found]
 
@@ -239,10 +259,14 @@ def test_a_linked_header_gets_its_global_text_once(tmp_path):
     header = " ".join(p.text for p in first.header.paragraphs)
     assert header.count("Report ID 4711") == 1
     assert header.count("Date published: 01. August 2020") == 1
-    assert [p.text for p in first.footer.paragraphs if p.text.strip()] == \
-        ["Foot sec title ID 4711"]
-    leftover = [p.text for p in first.header.paragraphs + first.footer.paragraphs
-                if "<" in p.text]
+    assert [p.text for p in first.footer.paragraphs if p.text.strip()] == [
+        "Foot sec title ID 4711"
+    ]
+    leftover = [
+        p.text
+        for p in first.header.paragraphs + first.footer.paragraphs
+        if "<" in p.text
+    ]
     assert not leftover
 
 

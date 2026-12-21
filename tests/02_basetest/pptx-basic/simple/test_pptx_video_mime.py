@@ -23,7 +23,7 @@ CASE_ROOT = THIS_DIR.parent
 if str(CASE_ROOT) not in sys.path:
     sys.path.append(str(CASE_ROOT))
 
-from _setup_pptx_basic import *          # noqa: F401,F403
+from _setup_pptx_basic import *  # noqa: F401,F403
 
 HEAD = """_scriptum_:
   version: 4
@@ -48,8 +48,7 @@ AT_A_MARKER = """  - TitleContent:
 PATHS = [(ON_THE_SLIDE, "the slide placeholder"), (AT_A_MARKER, "a marker")]
 
 #: the two videos the fixtures carry, and what the manifest must call them
-VIDEOS = [("world_avi.mp4", "video/mp4"),
-          ("world_avi.avi", "video/x-msvideo")]
+VIDEOS = [("world_avi.mp4", "video/mp4"), ("world_avi.avi", "video/x-msvideo")]
 
 
 def content_types(tmp_path, monkeypatch, body):
@@ -75,8 +74,9 @@ def content_types(tmp_path, monkeypatch, body):
 
 @pytest.mark.parametrize("video, mime", VIDEOS)
 @pytest.mark.parametrize("where, how", PATHS)
-def test_the_movie_part_carries_its_own_type(video, mime, where, how,
-                                             tmp_path, monkeypatch):
+def test_the_movie_part_carries_its_own_type(
+    video, mime, where, how, tmp_path, monkeypatch
+):
     """Through either path, the extension decides what the manifest says."""
     manifest = content_types(tmp_path, monkeypatch, where.format(video=video))
 

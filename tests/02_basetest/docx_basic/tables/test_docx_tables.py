@@ -40,6 +40,7 @@ from common_case import checkreport_comparison
 
 REFERENCE = THIS_DIR / "expected" / "word_tables.json"
 
+
 def build(tmp_path):
     """The document, typeset the way every docx case is."""
     config = CaseConfig(
@@ -83,7 +84,9 @@ def test_the_tables_their_content_and_the_in_content_blueprint(tmp_path, capsys)
     A run of this fixture warns about nothing any more.
     """
     document = docx.Document(build(tmp_path))
-    warnings = [line for line in capsys.readouterr().out.splitlines() if "WARNING" in line]
+    warnings = [
+        line for line in capsys.readouterr().out.splitlines() if "WARNING" in line
+    ]
 
     assert warnings == []
 
@@ -92,7 +95,13 @@ def test_the_tables_their_content_and_the_in_content_blueprint(tmp_path, capsys)
     # technologies.csv, and the table:orange clone added at the marker
     tables = document.tables
     assert [(len(t.rows), len(t.columns)) for t in tables] == [
-        (1, 2), (5, 3), (4, 3), (8, 3), (6, 4), (6, 4)]
+        (1, 2),
+        (5, 3),
+        (4, 3),
+        (8, 3),
+        (6, 4),
+        (6, 4),
+    ]
 
     # date:creation is `date: today` in the default ISO date format. It was
     # `date: now` until the seconds made a CI run flaky -- this fixture is
@@ -102,15 +111,26 @@ def test_the_tables_their_content_and_the_in_content_blueprint(tmp_path, capsys)
 
     # the fixed revisions table took the _global_ author
     assert [c.text for c in tables[1].rows[0].cells] == ["Date", "Who", "What"]
-    assert [c.text for c in tables[1].rows[1].cells] == ["", "James Bond", "Initial revision"]
+    assert [c.text for c in tables[1].rows[1].cells] == [
+        "",
+        "James Bond",
+        "Initial revision",
+    ]
 
     # the CSV content, header rows and a data row each
     assert [c.text for c in tables[2].rows[0].cells] == ["Check", "Task", "Importance"]
-    assert [c.text for c in tables[2].rows[1].cells][:2] == ["Rocket", "ask someone to get one for you"]
+    assert [c.text for c in tables[2].rows[1].cells][:2] == [
+        "Rocket",
+        "ask someone to get one for you",
+    ]
     assert [c.text for c in tables[3].rows[0].cells] == ["Rank", "Country", "Income"]
     assert [c.text for c in tables[3].rows[1].cells] == ["1", "Luxembourg", "$140,941"]
     assert [c.text for c in tables[4].rows[1].cells] == [
-        "Technology", "Typical Period", "Key Strengths", "Key Limitations"]
+        "Technology",
+        "Typical Period",
+        "Key Strengths",
+        "Key Limitations",
+    ]
 
     # the clone carries the same CSV -- and, unlike the generic clone from
     # section:template, its blueprint has sample text in its cells. Since the
@@ -118,15 +138,27 @@ def test_the_tables_their_content_and_the_in_content_blueprint(tmp_path, capsys)
     # written -- a blank where the CSV is empty or the row short -- so the
     # sample text ('overwritten' lived here) cannot show through any more
     assert [c.text for c in tables[5].rows[1].cells] == [
-        "Technology", "Typical Period", "Key Strengths", "Key Limitations"]
+        "Technology",
+        "Typical Period",
+        "Key Strengths",
+        "Key Limitations",
+    ]
     assert [c.text for c in tables[5].rows[0].cells] == [
-        "Comparison of writing and typography technologies.", " ", " ", " "]
+        "Comparison of writing and typography technologies.",
+        " ",
+        " ",
+        " ",
+    ]
 
     # the captions: the descriptions given, the one taken from row1, and the
     # clone's -- it was added without a description
     captions = [p.text for p in document.paragraphs if p.text.startswith("Table ")]
-    assert captions == ["Table 1: rocket preparation", "Table 1: Income by country",
-                        "Table 4: tech isn't it", "Table 1: "]
+    assert captions == [
+        "Table 1: rocket preparation",
+        "Table 1: Income by country",
+        "Table 4: tech isn't it",
+        "Table 1: ",
+    ]
     assert not any("non existing file" in p.text for p in document.paragraphs)
 
 

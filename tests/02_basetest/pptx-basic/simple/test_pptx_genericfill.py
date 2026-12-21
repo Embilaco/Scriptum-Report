@@ -11,14 +11,14 @@ import sys
 
 import pytest
 
-pytest.importorskip("pptx")             # Scriptum._pptx needs the library
+pytest.importorskip("pptx")  # Scriptum._pptx needs the library
 
 THIS_DIR = Path(__file__).resolve().parent
 CASE_ROOT = THIS_DIR.parent
 if str(CASE_ROOT) not in sys.path:
     sys.path.append(str(CASE_ROOT))
 
-from _setup_pptx_basic import *          # noqa: F401,F403
+from _setup_pptx_basic import *  # noqa: F401,F403
 
 from Scriptum._pptx.base import genericFill
 
@@ -42,7 +42,8 @@ def test_a_text_file_fill_writes_the_files_content(tmp_path, monkeypatch):
     (tmp_path / "case.yaml").write_text(
         "_scriptum_:\n  version: 4\n  documenttype: pptx\n  datadir: ./data\n"
         "_content_:\n  - Material:\n      - text:body: {file: words.txt}\n",
-        encoding="utf-8")
+        encoding="utf-8",
+    )
     monkeypatch.chdir(tmp_path)
 
     rdf = Scriptum.ReportDataFile("case.yaml")

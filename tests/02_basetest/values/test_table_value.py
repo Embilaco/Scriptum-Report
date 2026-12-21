@@ -18,21 +18,26 @@ def test_tables(monkeypatch: MonkeyPatch, tmp_path: Path):
     ensure_link(DATA_SOURCE, workdir / "data")
 
     base = workdir / "testTable.yaml"
-    base.write_text("\n".join([
-        "_scriptum_:",
-        "  version: 4",
-        "  documenttype: docx",
-        "  datadir: ./data",
-        "_content_:",
-        "  - section:new:",
-        "      - table:generic: {file: table1.csv}",
-        "      - table:generic: {file: table1.csv, description: {from: row1}}",
-        "      - table:generic: {file: table2.csv, description: 'Hello world'}",
-        "      - marker:foo:",
-        "          - table:generic: {file: table3.csv, description: {from: row1}}",
-        "          # not existing",
-        "          - table:generic: {file: table4.csv, description: {from: row1}}",
-    ]), encoding="utf-8")
+    base.write_text(
+        "\n".join(
+            [
+                "_scriptum_:",
+                "  version: 4",
+                "  documenttype: docx",
+                "  datadir: ./data",
+                "_content_:",
+                "  - section:new:",
+                "      - table:generic: {file: table1.csv}",
+                "      - table:generic: {file: table1.csv, description: {from: row1}}",
+                "      - table:generic: {file: table2.csv, description: 'Hello world'}",
+                "      - marker:foo:",
+                "          - table:generic: {file: table3.csv, description: {from: row1}}",
+                "          # not existing",
+                "          - table:generic: {file: table4.csv, description: {from: row1}}",
+            ]
+        ),
+        encoding="utf-8",
+    )
 
     monkeypatch.chdir(workdir)
 
@@ -54,7 +59,9 @@ def test_tables(monkeypatch: MonkeyPatch, tmp_path: Path):
     assert csv.cols == 5
     assert csv.data[1][1] == "Thrust SSC"
 
-    described = next(t for t in tables if t.value.object.filename.endswith("table2.csv"))
+    described = next(
+        t for t in tables if t.value.object.filename.endswith("table2.csv")
+    )
     described.value.load()
     assert described.value.content.caption == "Hello world"
 
@@ -72,18 +79,24 @@ def test_an_empty_csv_cell_reads_as_a_blank(monkeypatch: MonkeyPatch, tmp_path: 
     workdir.mkdir()
     (workdir / "data").mkdir()
     (workdir / "data" / "holes.csv").write_text(
-        "a;;c\nshort\nx;y;z\n", encoding="utf-8")
+        "a;;c\nshort\nx;y;z\n", encoding="utf-8"
+    )
 
     base = workdir / "holes.yaml"
-    base.write_text("\n".join([
-        "_scriptum_:",
-        "  version: 4",
-        "  documenttype: docx",
-        "  datadir: ./data",
-        "_content_:",
-        "  - section:new:",
-        "      - table:generic: {file: holes.csv}",
-    ]), encoding="utf-8")
+    base.write_text(
+        "\n".join(
+            [
+                "_scriptum_:",
+                "  version: 4",
+                "  documenttype: docx",
+                "  datadir: ./data",
+                "_content_:",
+                "  - section:new:",
+                "      - table:generic: {file: holes.csv}",
+            ]
+        ),
+        encoding="utf-8",
+    )
 
     monkeypatch.chdir(workdir)
     rdf = ReportDataFile(str(base))
@@ -93,11 +106,13 @@ def test_an_empty_csv_cell_reads_as_a_blank(monkeypatch: MonkeyPatch, tmp_path: 
     assert task.value.content.data == [
         ["a", " ", "c"],
         ["short", " ", " "],
-        ["x", "y", "z"]]
+        ["x", "y", "z"],
+    ]
 
 
-def test_a_table_is_written_the_way_the_document_asks(monkeypatch: MonkeyPatch,
-                                                      tmp_path: Path):
+def test_a_table_is_written_the_way_the_document_asks(
+    monkeypatch: MonkeyPatch, tmp_path: Path
+):
     """``format`` beside the file decides how that one table's numbers are
     written, and a table that asks for nothing keeps the text its CSV wrote.
 
@@ -115,17 +130,22 @@ def test_a_table_is_written_the_way_the_document_asks(monkeypatch: MonkeyPatch,
     ensure_link(DATA_SOURCE, workdir / "data")
 
     base = workdir / "testTableFormat.yaml"
-    base.write_text("\n".join([
-        "_scriptum_:",
-        "  version: 4",
-        "  documenttype: docx",
-        "  datadir: ./data",
-        "  floatformat: '.3f'",
-        "_content_:",
-        "  - section:new:",
-        "      - table:own: {file: table1.csv, format: '.3f'}",
-        "      - table:silent: {file: table1.csv}",
-    ]), encoding="utf-8")
+    base.write_text(
+        "\n".join(
+            [
+                "_scriptum_:",
+                "  version: 4",
+                "  documenttype: docx",
+                "  datadir: ./data",
+                "  floatformat: '.3f'",
+                "_content_:",
+                "  - section:new:",
+                "      - table:own: {file: table1.csv, format: '.3f'}",
+                "      - table:silent: {file: table1.csv}",
+            ]
+        ),
+        encoding="utf-8",
+    )
 
     monkeypatch.chdir(workdir)
 
@@ -155,8 +175,9 @@ WIDE_CSV = [
 ]
 
 
-def test_auto_gives_every_column_the_format_it_asks_for(monkeypatch: MonkeyPatch,
-                                                        tmp_path: Path):
+def test_auto_gives_every_column_the_format_it_asks_for(
+    monkeypatch: MonkeyPatch, tmp_path: Path
+):
     """``format: auto`` reads the column and writes what the data says.
 
     The decimals are the most any cell of that column needs to come out as it
@@ -172,16 +193,21 @@ def test_auto_gives_every_column_the_format_it_asks_for(monkeypatch: MonkeyPatch
     (workdir / "wide.csv").write_text("\n".join(WIDE_CSV), encoding="utf-8")
 
     base = workdir / "testAuto.yaml"
-    base.write_text("\n".join([
-        "_scriptum_:",
-        "  version: 4",
-        "  documenttype: docx",
-        "  datadir: .",
-        "_content_:",
-        "  - section:new:",
-        "      - table:auto: {file: wide.csv, format: auto}",
-        "      - table:default: {file: wide.csv}",
-    ]), encoding="utf-8")
+    base.write_text(
+        "\n".join(
+            [
+                "_scriptum_:",
+                "  version: 4",
+                "  documenttype: docx",
+                "  datadir: .",
+                "_content_:",
+                "  - section:new:",
+                "      - table:auto: {file: wide.csv, format: auto}",
+                "      - table:default: {file: wide.csv}",
+            ]
+        ),
+        encoding="utf-8",
+    )
 
     monkeypatch.chdir(workdir)
 
@@ -205,9 +231,13 @@ def test_auto_gives_every_column_the_format_it_asks_for(monkeypatch: MonkeyPatch
     # `7.4f` wrote this row ' 0.0040', 12474, ' 0.8750', ' 0.0000' --
     # four significant digits of the mass gone, and the last column zeros.
     assert default.value.content.data[1] == [
-        "bracket", "4.0386641E-03", 12474, "0.875", "1.2e-07"]
-    assert default.value.content.data[3] == [
-        "n/a", "n/a", 0, "0.125", "5.6e-07"]
+        "bracket",
+        "4.0386641E-03",
+        12474,
+        "0.875",
+        "1.2e-07",
+    ]
+    assert default.value.content.data[3] == ["n/a", "n/a", 0, "0.125", "5.6e-07"]
 
 
 #: Cells whose written form is not how Python writes a float: ``str()`` of
@@ -221,8 +251,7 @@ VERBATIM_CSV = [
 ]
 
 
-def test_a_cell_stands_as_the_csv_wrote_it(monkeypatch: MonkeyPatch,
-                                           tmp_path: Path):
+def test_a_cell_stands_as_the_csv_wrote_it(monkeypatch: MonkeyPatch, tmp_path: Path):
     """A table that asks for nothing says what its file said.
 
     Which is more than "not reformatted": the trailing zeros of ``1.50`` say
@@ -233,19 +262,23 @@ def test_a_cell_stands_as_the_csv_wrote_it(monkeypatch: MonkeyPatch,
     """
     workdir = tmp_path / "workspace"
     workdir.mkdir()
-    (workdir / "verbatim.csv").write_text("\n".join(VERBATIM_CSV),
-                                          encoding="utf-8")
+    (workdir / "verbatim.csv").write_text("\n".join(VERBATIM_CSV), encoding="utf-8")
 
     base = workdir / "testVerbatim.yaml"
-    base.write_text("\n".join([
-        "_scriptum_:",
-        "  version: 4",
-        "  documenttype: docx",
-        "  datadir: .",
-        "_content_:",
-        "  - section:new:",
-        "      - table:asis: {file: verbatim.csv}",
-    ]), encoding="utf-8")
+    base.write_text(
+        "\n".join(
+            [
+                "_scriptum_:",
+                "  version: 4",
+                "  documenttype: docx",
+                "  datadir: .",
+                "_content_:",
+                "  - section:new:",
+                "      - table:asis: {file: verbatim.csv}",
+            ]
+        ),
+        encoding="utf-8",
+    )
 
     monkeypatch.chdir(workdir)
 

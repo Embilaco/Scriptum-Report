@@ -15,22 +15,30 @@ import textwrap
 
 import pytest
 
-from Scriptum.rdf.loader import (Container, Diagnostics, Fill, Marker,
-                                 YamlSource, read_content, read_root, walk)
+from Scriptum.rdf.loader import (
+    Container,
+    Diagnostics,
+    Fill,
+    Marker,
+    YamlSource,
+    read_content,
+    read_root,
+    walk,
+)
 
 
 def read(content, documenttype="docx"):
     """Wrap *content* as the ``_content_`` of a document and walk it."""
     body = textwrap.indent(textwrap.dedent(content).strip("\n"), "  ")
-    document = (f"_scriptum_:\n  version: 4\n  documenttype: {documenttype}\n"
-                f"_content_:\n{body}\n")
+    document = (
+        f"_scriptum_:\n  version: 4\n  documenttype: {documenttype}\n"
+        f"_content_:\n{body}\n"
+    )
 
     diagnostics = Diagnostics()
-    source = YamlSource.from_text(document.encode("utf-8"), "doc.yaml",
-                                  diagnostics)
+    source = YamlSource.from_text(document.encode("utf-8"), "doc.yaml", diagnostics)
     header = read_root(source, diagnostics)
-    tree = read_content(header.content_node, source, header.settings,
-                        diagnostics)
+    tree = read_content(header.content_node, source, header.settings, diagnostics)
     return tree, diagnostics
 
 
@@ -40,6 +48,7 @@ def canonicals(entries):
 
 # ------------------------------------------------- the value's kind decides
 
+
 def test_a_sequence_value_is_a_container_and_a_scalar_is_a_fill():
     tree, diagnostics = read("""
         - section:title:
@@ -47,9 +56,9 @@ def test_a_sequence_value_is_a_container_and_a_scalar_is_a_fill():
     """)
 
     assert not diagnostics, diagnostics.report()
-    section, = tree
+    (section,) = tree
     assert isinstance(section, Container)
-    fill, = section.children
+    (fill,) = section.children
     assert isinstance(fill, Fill)
 
 
@@ -60,7 +69,7 @@ def test_a_mapping_value_is_a_fill_with_an_explicit_source():
     """)
 
     assert not diagnostics, diagnostics.report()
-    fill, = tree[0].children
+    (fill,) = tree[0].children
     assert isinstance(fill, Fill)
 
 
@@ -70,7 +79,7 @@ def test_a_null_value_is_a_container_with_an_empty_body():
     tree, diagnostics = read("- BackCover:\n", documenttype="pptx")
 
     assert not diagnostics, diagnostics.report()
-    slide, = tree
+    (slide,) = tree
     assert isinstance(slide, Container)
     assert slide.children == []
 
@@ -86,6 +95,7 @@ def test_an_empty_string_value_is_a_fill_not_a_container():
 
 
 # ------------------------------------------------------------ entry shape
+
 
 def test_an_entry_must_be_a_mapping():
     _, diagnostics = read("- just a scalar\n")
@@ -113,6 +123,7 @@ def test_an_empty_entry_is_reported():
 
 
 # ---------------------------------------------------------------- the ladder
+
 
 def test_the_docx_ladder_is_mandatory_at_every_level():
     tree, diagnostics = read("""
@@ -181,30 +192,35 @@ def test_a_null_container_at_the_wrong_depth_is_told_about_the_empty_string():
 
 def test_pptx_addresses_a_slide_by_its_layout_name():
     """PowerPoint's ladder is not mandatory, so a bare name is a container."""
-    tree, diagnostics = read("""
+    tree, diagnostics = read(
+        """
         - TitleSlide:
             - title: Test report
         - slide:Material:
             - title: Test C report
-    """, documenttype="pptx")
+    """,
+        documenttype="pptx",
+    )
 
     assert not diagnostics, diagnostics.report()
     assert canonicals(tree) == [":titleslide::1", "slide:material::1"]
 
 
 def test_pptx_has_only_one_level():
-    _, diagnostics = read("""
+    _, diagnostics = read(
+        """
         - TitleSlide:
             - subsection:b:
                 - head: x
-    """, documenttype="pptx")
+    """,
+        documenttype="pptx",
+    )
 
     assert "nothing nests this deep" in diagnostics.report()
 
 
 def test_a_wrong_namespace_is_still_wrong_where_the_ladder_is_optional():
-    _, diagnostics = read("- image:generic:\n    - head: x\n",
-                          documenttype="pptx")
+    _, diagnostics = read("- image:generic:\n    - head: x\n", documenttype="pptx")
 
     assert "namespace must be 'slide'" in diagnostics.report()
 
@@ -251,6 +267,7 @@ def test_a_value_that_starts_with_a_dash_on_its_own_line_is_named():
 
 # ------------------------------------------------------------- numbering
 
+
 def test_a_repeated_address_is_a_second_instance():
     """The whole replacement for _cNNN renaming, and for re-opening a root."""
     tree, diagnostics = read("""
@@ -262,8 +279,10 @@ def test_a_repeated_address_is_a_second_instance():
     """)
 
     assert not diagnostics, diagnostics.report()
-    assert canonicals(tree[0].children) == ["subsection:instruction::1",
-                                            "subsection:instruction::2"]
+    assert canonicals(tree[0].children) == [
+        "subsection:instruction::1",
+        "subsection:instruction::2",
+    ]
 
 
 def test_sibling_counters_do_not_interfere():
@@ -340,6 +359,7 @@ def test_an_entry_carries_the_path_a_task_will_need():
 
 # --------------------------------------------------------------- markers
 
+
 def test_a_marker_holds_the_things_to_add_there():
     tree, diagnostics = read("""
         - section:a:
@@ -350,11 +370,13 @@ def test_a_marker_holds_the_things_to_add_there():
     """)
 
     assert not diagnostics, diagnostics.report()
-    marker, = tree[0].children[0].children
+    (marker,) = tree[0].children[0].children
     assert isinstance(marker, Marker)
     assert all(isinstance(child, Fill) for child in marker.children)
-    assert [child.marker for child in marker.children] == \
-        ["marker:content::1", "marker:content::1"]
+    assert [child.marker for child in marker.children] == [
+        "marker:content::1",
+        "marker:content::1",
+    ]
 
 
 def test_a_marker_is_always_instance_one():
@@ -454,6 +476,7 @@ def test_a_fill_outside_a_marker_is_not_an_add():
 
 # -------------------------------------------------------------- traversal
 
+
 def test_walk_yields_every_entry_in_document_order():
     """Order is significant: both back ends iterate the task list in order."""
     tree, diagnostics = read("""
@@ -469,21 +492,29 @@ def test_walk_yields_every_entry_in_document_order():
 
     assert not diagnostics, diagnostics.report()
     seen = [e.address.puretag for e in walk(tree)]
-    assert seen == ["section:a", "head", "subsection:b", "head",
-                    "marker:content", "image:generic", "section:c", "head"]
+    assert seen == [
+        "section:a",
+        "head",
+        "subsection:b",
+        "head",
+        "marker:content",
+        "image:generic",
+        "section:c",
+        "head",
+    ]
 
 
 def test_an_unknown_documenttype_walks_to_nothing_rather_than_guessing():
     """Already reported by the settings schema; picking a ladder anyway would
     bury that one diagnostic under a page of consequences."""
     diagnostics = Diagnostics()
-    document = ("_scriptum_:\n  version: 4\n  documenttype: pdf\n"
-                "_content_:\n  - section:a:\n      - head: x\n")
-    source = YamlSource.from_text(document.encode("utf-8"), "doc.yaml",
-                                  diagnostics)
+    document = (
+        "_scriptum_:\n  version: 4\n  documenttype: pdf\n"
+        "_content_:\n  - section:a:\n      - head: x\n"
+    )
+    source = YamlSource.from_text(document.encode("utf-8"), "doc.yaml", diagnostics)
     header = read_root(source, diagnostics)
     before = len(diagnostics)
 
-    assert read_content(header.content_node, source, header.settings,
-                        diagnostics) == []
+    assert read_content(header.content_node, source, header.settings, diagnostics) == []
     assert len(diagnostics) == before

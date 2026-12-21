@@ -62,13 +62,17 @@ def tracked(pattern):
     message says so. They run on every Windows run and on every CI leg, where
     the checkout is ordinary.
     """
-    listed = subprocess.run(["git", "ls-files", pattern], cwd=TESTS_ROOT,
-                            capture_output=True, text=True)
+    listed = subprocess.run(
+        ["git", "ls-files", pattern], cwd=TESTS_ROOT, capture_output=True, text=True
+    )
     if listed.returncode != 0:
         said = " ".join(listed.stderr.split())
-        pytest.skip(f'git ls-files failed, nothing to classify here: '
-                    f'{said or f"exit {listed.returncode}, nothing on stderr"}')
+        pytest.skip(
+            f"git ls-files failed, nothing to classify here: "
+            f"{said or f'exit {listed.returncode}, nothing on stderr'}"
+        )
     return {line.replace("\\", "/") for line in listed.stdout.splitlines() if line}
+
 
 #: Root documents: a ``_scriptum_`` mapping, loadable on their own.
 ROOT_DOCUMENTS = [
@@ -177,6 +181,7 @@ def test_no_rdf_fixture_is_left():
 
 # --------------------------------------------------- the interesting ones
 
+
 def test_repeated_sections_collapse_into_one_entry(tmp_path):
     """rdf_repeatSection.rdf opens section:a three times. Under nesting that
     is one section with three subsections, not three sections."""
@@ -189,12 +194,17 @@ def test_repeated_sections_collapse_into_one_entry(tmp_path):
 def test_a_repeated_subsection_is_numbered_not_renamed(tmp_path):
     document = load(prepare("02_basetest/rdf/rdf_repeatSection.yaml", tmp_path))
 
-    instructions = [t.myAddress[-1] for t in document.tasks
-                    if not t.target and t.myAddress[-1].startswith("subsection:")]
-    assert instructions == ["subsection:instruction::1",
-                            "subsection:instruction::2",
-                            "subsection:instruction::3",
-                            "subsection:instruction::1"]
+    instructions = [
+        t.myAddress[-1]
+        for t in document.tasks
+        if not t.target and t.myAddress[-1].startswith("subsection:")
+    ]
+    assert instructions == [
+        "subsection:instruction::1",
+        "subsection:instruction::2",
+        "subsection:instruction::3",
+        "subsection:instruction::1",
+    ]
     assert not any("_c0" in a for t in document.tasks for a in t.myAddress)
 
 
@@ -217,16 +227,31 @@ def test_the_multi_section_document_reads_as_the_text_parser_read_it(tmp_path):
     assert shape == [
         ("section:instruction_bc::1", "", "apply"),
         ("section:instruction_bc::1.subsection:instruction::1", "", "apply"),
-        ("section:instruction_bc::1.subsection:instruction::1.:head::1",
-         "head", ""),
-        ("section:instruction_bc::1.subsection:instruction::1"
-         ".subsubsection:detail::1", "", "apply"),
-        ("section:instruction_bc::1.subsection:instruction::1"
-         ".subsubsection:detail::1.:float::1", "float", ""),
-        ("section:instruction_bc::1.subsection:instruction::1"
-         ".subsubsection:detail::1.:integer::1", "integer", ""),
-        ("section:instruction_bc::1.subsection:instruction::1"
-         ".subsubsection:detail::1.text:description::1", "text:description", ""),
+        ("section:instruction_bc::1.subsection:instruction::1.:head::1", "head", ""),
+        (
+            "section:instruction_bc::1.subsection:instruction::1"
+            ".subsubsection:detail::1",
+            "",
+            "apply",
+        ),
+        (
+            "section:instruction_bc::1.subsection:instruction::1"
+            ".subsubsection:detail::1.:float::1",
+            "float",
+            "",
+        ),
+        (
+            "section:instruction_bc::1.subsection:instruction::1"
+            ".subsubsection:detail::1.:integer::1",
+            "integer",
+            "",
+        ),
+        (
+            "section:instruction_bc::1.subsection:instruction::1"
+            ".subsubsection:detail::1.text:description::1",
+            "text:description",
+            "",
+        ),
         ("_global_.setup", "setup", ""),
     ]
     assert [t.path for t in document.tasks][:2] == [
@@ -252,11 +277,23 @@ def test_the_big_docx_document_knows_which_files_are_missing(tmp_path):
                 missing.append(name)
 
     assert missing == [
-        "instruction2.png", "instructiongeneral.csv",
-        "instruction1.png", "instruction1b.png", "instruction2.csv",
-        "plate1.png", "plate1.txt", "bc1.png", "some.png", "some.txt",
-        "tools.csv", "tool.par", "todo.txt", "ingredients1.csv",
-        "ingredients2.csv", "foo.txt", "bar.csv",
+        "instruction2.png",
+        "instructiongeneral.csv",
+        "instruction1.png",
+        "instruction1b.png",
+        "instruction2.csv",
+        "plate1.png",
+        "plate1.txt",
+        "bc1.png",
+        "some.png",
+        "some.txt",
+        "tools.csv",
+        "tool.par",
+        "todo.txt",
+        "ingredients1.csv",
+        "ingredients2.csv",
+        "foo.txt",
+        "bar.csv",
     ]
 
 
@@ -267,6 +304,7 @@ def test_the_word_report_reaches_its_testplans_section(tmp_path):
     document = load(prepare("04_examples/wordreport/word_input.yaml", tmp_path))
 
     addresses = [".".join(t.myAddress) for t in document.tasks]
-    assert any(a.startswith("section:testplans::1.subsection:testplan::1")
-               for a in addresses)
+    assert any(
+        a.startswith("section:testplans::1.subsection:testplan::1") for a in addresses
+    )
     assert not any("section:results" in a for a in addresses)

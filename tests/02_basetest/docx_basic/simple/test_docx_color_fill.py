@@ -26,7 +26,7 @@ CASE_ROOT = THIS_DIR.parent
 if str(CASE_ROOT) not in sys.path:
     sys.path.append(str(CASE_ROOT))
 
-from _setup_docx_basic import *          # noqa: F401,F403
+from _setup_docx_basic import *  # noqa: F401,F403
 
 DOCUMENT = """_scriptum_:
   version: 4
@@ -75,9 +75,12 @@ def all_paragraphs(document):
 
 
 def colored(document):
-    return {run.text: run.font.color.rgb
-            for paragraph in all_paragraphs(document)
-            for run in paragraph.runs if run.text}
+    return {
+        run.text: run.font.color.rgb
+        for paragraph in all_paragraphs(document)
+        for run in paragraph.runs
+        if run.text
+    }
 
 
 def test_the_three_fill_routes_paint_their_runs(tmp_path, monkeypatch):
@@ -85,7 +88,7 @@ def test_the_three_fill_routes_paint_their_runs(tmp_path, monkeypatch):
 
     assert colors["A Crimson Screw"] == RGBColor(0xDC, 0x14, 0x3C)  # crimson
     assert colors["Corporate Screw"] == RGBColor(0xB0, 0x00, 0x20)  # global
-    assert colors[NOTE] == RGBColor(0x00, 0x55, 0x96)               # rgb(...)
+    assert colors[NOTE] == RGBColor(0x00, 0x55, 0x96)  # rgb(...)
 
 
 def test_template_text_beside_the_fill_keeps_its_colour(tmp_path, monkeypatch):
@@ -93,8 +96,7 @@ def test_template_text_beside_the_fill_keeps_its_colour(tmp_path, monkeypatch):
     must land on the fill's run and leave the ``Report `` run alone."""
     document = build(tmp_path, monkeypatch)
 
-    lines = [p for p in all_paragraphs(document)
-             if p.text == "Report Corporate Screw"]
+    lines = [p for p in all_paragraphs(document) if p.text == "Report Corporate Screw"]
     assert lines, "the report:ID paragraph is gone from the title section"
     runs = {run.text: run.font.color.rgb for run in lines[0].runs if run.text}
 

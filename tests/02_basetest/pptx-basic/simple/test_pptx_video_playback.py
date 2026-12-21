@@ -29,7 +29,7 @@ CASE_ROOT = THIS_DIR.parent
 if str(CASE_ROOT) not in sys.path:
     sys.path.append(str(CASE_ROOT))
 
-from _setup_pptx_basic import *          # noqa: F401,F403
+from _setup_pptx_basic import *  # noqa: F401,F403
 
 from Scriptum._pptx.images.playback import P14_MEDIA, P14_TRIM
 
@@ -43,15 +43,19 @@ _content_:
 POSTER = "image:poster: {file: world_avi_poster.jpg}"
 
 #: the video in the slide's own placeholder -- the fillAnimation path
-ON_THE_SLIDE = ("  - ResultsAnimation:\n"
-                "      - title: A video\n"
-                "      - video:general: {file: world_avi.mp4, " + POSTER + "%s}\n")
+ON_THE_SLIDE = (
+    "  - ResultsAnimation:\n"
+    "      - title: A video\n"
+    "      - video:general: {file: world_avi.mp4, " + POSTER + "%s}\n"
+)
 
 #: the video as a template added at a marker -- the copyAndFill path
-AT_A_MARKER = ("  - TitleContent:\n"
-               "      - title: A video\n"
-               "      - marker:content:\n"
-               "          - video:generic: {file: world_avi.mp4, " + POSTER + "%s}\n")
+AT_A_MARKER = (
+    "  - TitleContent:\n"
+    "      - title: A video\n"
+    "      - marker:content:\n"
+    "          - video:generic: {file: world_avi.mp4, " + POSTER + "%s}\n"
+)
 
 #: both paths, and the tag each one is addressed by
 PATHS = [(ON_THE_SLIDE, "video:general"), (AT_A_MARKER, "video:generic")]
@@ -102,8 +106,9 @@ def build(tmp_path, monkeypatch, body, tag=None, arguments=None):
 
     out = pptx.Presentation("out.pptx")
     for slide in out.slides:
-        movies = [shape for shape in slide.shapes
-                  if shape.shape_type == MSO_SHAPE_TYPE.MEDIA]
+        movies = [
+            shape for shape in slide.shapes if shape.shape_type == MSO_SHAPE_TYPE.MEDIA
+        ]
         if movies:
             return slide, movies[0]
     raise AssertionError("no movie in the deck")
@@ -118,8 +123,7 @@ def media_node(slide):
 
 def main_sequence(slide):
     timing = slide._element.find(qn("p:timing"))
-    return [ctn for ctn in timing.iter(qn("p:cTn"))
-            if ctn.get("nodeType") == "mainSeq"]
+    return [ctn for ctn in timing.iter(qn("p:cTn")) if ctn.get("nodeType") == "mainSeq"]
 
 
 def ctn_ids(slide):
@@ -144,8 +148,9 @@ def test_a_video_nobody_set_up_is_left_alone(where, tag, tmp_path, monkeypatch):
 @pytest.mark.parametrize("where, tag", PATHS)
 def test_the_media_node_options_are_written(where, tag, tmp_path, monkeypatch):
     """loop, mute, hide and volume all sit on the media node."""
-    slide, movie = build(tmp_path, monkeypatch,
-                         where % ", loop: yes, mute: yes, hide: yes, volume: 30")
+    slide, movie = build(
+        tmp_path, monkeypatch, where % ", loop: yes, mute: yes, hide: yes, volume: 30"
+    )
 
     node = media_node(slide)
     assert node.find(qn("p:cTn")).get("repeatCount") == "indefinite"
@@ -170,8 +175,7 @@ def test_trim_cuts_seconds_off_each_end(where, tag, tmp_path, monkeypatch):
     what PowerPoint answered for ``st=1000 end=1000`` on a 30526 ms video:
     StartPoint 1000, EndPoint 29526.
     """
-    slide, movie = build(tmp_path, monkeypatch,
-                         where % ", trimstart: 1.5, trimend: 2")
+    slide, movie = build(tmp_path, monkeypatch, where % ", trimstart: 1.5, trimend: 2")
 
     trim = movie._element.find(".//" + P14_TRIM)
     assert trim is not None, "no p14:trim under the picture"
@@ -203,8 +207,9 @@ def test_autoplay_adds_the_mediacall_effect(where, tag, tmp_path, monkeypatch):
 @pytest.mark.parametrize("where, tag", PATHS)
 def test_the_template_tag_carries_the_options(where, tag, tmp_path, monkeypatch):
     """The look belongs to the template: a bare flag and an argument on it."""
-    slide, movie = build(tmp_path, monkeypatch, where % "",
-                         tag=tag, arguments="loop volume=30")
+    slide, movie = build(
+        tmp_path, monkeypatch, where % "", tag=tag, arguments="loop volume=30"
+    )
 
     node = media_node(slide)
     assert node.find(qn("p:cTn")).get("repeatCount") == "indefinite"
@@ -214,9 +219,13 @@ def test_the_template_tag_carries_the_options(where, tag, tmp_path, monkeypatch)
 @pytest.mark.parametrize("where, tag", PATHS)
 def test_the_document_overrides_the_tag(where, tag, tmp_path, monkeypatch):
     """``no`` switches off what the template turned on, per video."""
-    slide, movie = build(tmp_path, monkeypatch,
-                         where % ", loop: no, volume: 80",
-                         tag=tag, arguments="loop volume=30")
+    slide, movie = build(
+        tmp_path,
+        monkeypatch,
+        where % ", loop: no, volume: 80",
+        tag=tag,
+        arguments="loop volume=30",
+    )
 
     node = media_node(slide)
     assert node.find(qn("p:cTn")).get("repeatCount") is None
@@ -232,14 +241,18 @@ def test_every_spelling_of_yes(said, tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("said", ["no", "off", "0"])
 def test_every_spelling_of_no(said, tmp_path, monkeypatch):
-    slide, movie = build(tmp_path, monkeypatch, ON_THE_SLIDE % f", loop: {said}",
-                         tag="video:general", arguments="loop")
+    slide, movie = build(
+        tmp_path,
+        monkeypatch,
+        ON_THE_SLIDE % f", loop: {said}",
+        tag="video:general",
+        arguments="loop",
+    )
 
     assert media_node(slide).find(qn("p:cTn")).get("repeatCount") is None
 
 
-def test_a_value_that_is_neither_is_named_and_ignored(tmp_path, monkeypatch,
-                                                      capsys):
+def test_a_value_that_is_neither_is_named_and_ignored(tmp_path, monkeypatch, capsys):
     """A document that says something else is told, and the run goes on."""
     slide, movie = build(tmp_path, monkeypatch, ON_THE_SLIDE % ", loop: maybe")
     printed = capsys.readouterr().out
@@ -248,8 +261,7 @@ def test_a_value_that_is_neither_is_named_and_ignored(tmp_path, monkeypatch,
     assert "wants yes or no, not 'maybe' -- ignored" in printed, printed
 
 
-def test_a_volume_out_of_range_is_named_and_clamped(tmp_path, monkeypatch,
-                                                    capsys):
+def test_a_volume_out_of_range_is_named_and_clamped(tmp_path, monkeypatch, capsys):
     slide, movie = build(tmp_path, monkeypatch, ON_THE_SLIDE % ", volume: 300")
     printed = capsys.readouterr().out
 
@@ -267,8 +279,9 @@ def test_a_flag_can_come_from_a_file(tmp_path, monkeypatch):
     (tmp_path / "data").mkdir(exist_ok=True)
     (tmp_path / "data" / "loop.txt").write_text("yes\n", encoding="utf-8")
 
-    slide, movie = build(tmp_path, monkeypatch,
-                         ON_THE_SLIDE % ", loop: {file: loop.txt}")
+    slide, movie = build(
+        tmp_path, monkeypatch, ON_THE_SLIDE % ", loop: {file: loop.txt}"
+    )
 
     assert media_node(slide).find(qn("p:cTn")).get("repeatCount") == "indefinite"
 
@@ -284,8 +297,9 @@ def test_a_number_can_come_from_a_file(tmp_path, monkeypatch):
     (tmp_path / "data").mkdir(exist_ok=True)
     (tmp_path / "data" / "volume.txt").write_text("30\n", encoding="utf-8")
 
-    slide, movie = build(tmp_path, monkeypatch,
-                         ON_THE_SLIDE % ", volume: {file: volume.txt}")
+    slide, movie = build(
+        tmp_path, monkeypatch, ON_THE_SLIDE % ", volume: {file: volume.txt}"
+    )
 
     assert media_node(slide).get("vol") == "30000"
 
@@ -300,8 +314,10 @@ def test_a_number_can_come_from_a_parameter_file(tmp_path, monkeypatch):
     (tmp_path / "data" / "run.nv").write_text("Volume:40\n", encoding="utf-8")
 
     slide, movie = build(
-        tmp_path, monkeypatch,
-        ON_THE_SLIDE % ", volume: {parfile: run.nv, parameter: Volume}")
+        tmp_path,
+        monkeypatch,
+        ON_THE_SLIDE % ", volume: {parfile: run.nv, parameter: Volume}",
+    )
 
     assert media_node(slide).get("vol") == "40000"
 
@@ -311,8 +327,9 @@ def test_a_trim_can_come_from_a_file(tmp_path, monkeypatch):
     (tmp_path / "data").mkdir(exist_ok=True)
     (tmp_path / "data" / "trim.txt").write_text("1.5\n", encoding="utf-8")
 
-    slide, movie = build(tmp_path, monkeypatch,
-                         ON_THE_SLIDE % ", trimstart: {file: trim.txt}")
+    slide, movie = build(
+        tmp_path, monkeypatch, ON_THE_SLIDE % ", trimstart: {file: trim.txt}"
+    )
 
     trim = movie._element.find(".//" + P14_TRIM)
     assert trim is not None, "no p14:trim under the picture"
@@ -320,7 +337,8 @@ def test_a_trim_can_come_from_a_file(tmp_path, monkeypatch):
 
 
 def test_a_number_from_a_file_that_is_not_there_is_named_and_ignored(
-        tmp_path, monkeypatch, capsys):
+    tmp_path, monkeypatch, capsys
+):
     """A missing file says so, and saying so is not a number.
 
     What stands afterwards is python-pptx's own ``vol="80000"``: it writes
@@ -328,8 +346,9 @@ def test_a_number_from_a_file_that_is_not_there_is_named_and_ignored(
     unasked volume is not absent here but 80 percent -- which is what the
     Playback panel shows for a movie placed by anything.
     """
-    slide, movie = build(tmp_path, monkeypatch,
-                         ON_THE_SLIDE % ", volume: {file: gone.txt}")
+    slide, movie = build(
+        tmp_path, monkeypatch, ON_THE_SLIDE % ", volume: {file: gone.txt}"
+    )
     printed = capsys.readouterr().out
 
     assert media_node(slide).get("vol") == "80000", "python-pptx's own default"

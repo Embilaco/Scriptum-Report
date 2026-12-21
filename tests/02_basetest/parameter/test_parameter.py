@@ -2,8 +2,8 @@ from datetime import datetime
 
 from _setup_parameter import *
 
-from Scriptum.rdf.settings import SETTINGS # pyright: ignore[reportMissingImports]
-from Scriptum.rdf.values.namevalues_value import ( # pyright: ignore[reportMissingImports]
+from Scriptum.rdf.settings import SETTINGS  # pyright: ignore[reportMissingImports]
+from Scriptum.rdf.values.namevalues_value import (  # pyright: ignore[reportMissingImports]
     NameValue,
     NameValueReader,
     strToTime,
@@ -21,7 +21,8 @@ def test_parameter_case1(tmp_path) -> None:
     """
 
     document = write(
-        tmp_path, "namevalue.yaml",
+        tmp_path,
+        "namevalue.yaml",
         """_scriptum_:
   version: 4
   documenttype: docx
@@ -32,7 +33,8 @@ _content_:
     )
 
     nv_path = write(
-        tmp_path, "basic.nv",
+        tmp_path,
+        "basic.nv",
         """Title:WhatEver-F1
 CreatedFrom:Variant B
 Revision: 0815
@@ -42,7 +44,7 @@ this is a long text:'abc
 def
 geh
 ijk'
-"""
+""",
     )
 
     os.chdir(tmp_path)
@@ -98,7 +100,8 @@ def test_a_parameter_from_a_file_that_is_not_there_says_so(tmp_path) -> None:
     for the same situation.
     """
     document = write(
-        tmp_path, "missing.yaml",
+        tmp_path,
+        "missing.yaml",
         """_scriptum_:
   version: 4
   documenttype: docx
@@ -114,6 +117,7 @@ _content_:
 
     assert "file 'gone.nv' not found" in str(task.value.object.content)
     assert "file 'gone.nv' not found" in str(task.value.load())
-    assert task.value.words() == task.value.object.content, \
+    assert task.value.words() == task.value.object.content, (
         "one situation, one sentence, whichever route writes it"
+    )
     assert "parameter 'Title'" in task.value.object.missing()

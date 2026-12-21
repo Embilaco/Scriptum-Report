@@ -27,11 +27,15 @@ def parse(text):
 
 # --------------------------------------------------------------- the slots
 
-@pytest.mark.parametrize("written, slots", [
-    ("head", ("", "head", "")),
-    ("subsection:instruction", ("subsection", "instruction", "")),
-    ("table:default:description", ("table", "default", "description")),
-])
+
+@pytest.mark.parametrize(
+    "written, slots",
+    [
+        ("head", ("", "head", "")),
+        ("subsection:instruction", ("subsection", "instruction", "")),
+        ("table:default:description", ("table", "default", "description")),
+    ],
+)
 def test_segments_fill_the_slots_left_to_right(written, slots):
     address, diagnostics = parse(written)
 
@@ -54,12 +58,15 @@ def test_a_bare_name_leaves_the_namespace_empty():
     assert address.canonical.startswith(":head:")
 
 
-@pytest.mark.parametrize("written, canonical", [
-    ("head", ":head::1"),
-    ("subsection:instruction", "subsection:instruction::1"),
-    ("table:default:description", "table:default:description:1"),
-    ("TitleSlide", ":titleslide::1"),
-])
+@pytest.mark.parametrize(
+    "written, canonical",
+    [
+        ("head", ":head::1"),
+        ("subsection:instruction", "subsection:instruction::1"),
+        ("table:default:description", "table:default:description:1"),
+        ("TitleSlide", ":titleslide::1"),
+    ],
+)
 def test_the_canonical_form_keeps_every_slot(written, canonical):
     address, _ = parse(written)
     assert address.numbered(1).canonical == canonical
@@ -74,11 +81,14 @@ def test_the_template_address_is_the_canonical_one_less_its_last_field():
     assert numbered.canonical.rsplit(":", 1)[0] == numbered.template
 
 
-@pytest.mark.parametrize("written, puretag", [
-    ("head", "head"),
-    ("subsection:instruction", "subsection:instruction"),
-    ("table:default:description", "table:default:description"),
-])
+@pytest.mark.parametrize(
+    "written, puretag",
+    [
+        ("head", "head"),
+        ("subsection:instruction", "subsection:instruction"),
+        ("table:default:description", "table:default:description"),
+    ],
+)
 def test_puretag_is_how_the_template_spells_the_tag(written, puretag):
     """What has to match a tag in the .docx or .pptx, so it keeps the short
     form: trailing empty slots dropped, a bare name written bare."""
@@ -128,6 +138,7 @@ def test_no_segment_may_begin_with_a_digit_wherever_it_sits(written):
 
 # ---------------------------------------------------------- what is refused
 
+
 def test_a_fourth_segment_is_refused_and_says_why():
     """The canonical form is internal; nobody writes an id."""
     address, diagnostics = parse("subsection:instruction::1")
@@ -145,10 +156,18 @@ def test_an_empty_segment_is_refused():
     assert "empty segment" in diagnostics.report()
 
 
-@pytest.mark.parametrize("written", [
-    "has space", "dotted.name", "plus+name", "equals=name", "at@name",
-    "semi;colon", "Grüße",
-])
+@pytest.mark.parametrize(
+    "written",
+    [
+        "has space",
+        "dotted.name",
+        "plus+name",
+        "equals=name",
+        "at@name",
+        "semi;colon",
+        "Grüße",
+    ],
+)
 def test_a_segment_takes_only_letters_digits_underscore_and_hyphen(written):
     address, diagnostics = parse(written)
 
@@ -184,6 +203,7 @@ def test_an_empty_address_is_refused(written):
 
 
 # ------------------------------------------------------------------ values
+
 
 def test_numbered_does_not_mutate_the_original():
     address, _ = parse("subsection:instruction")

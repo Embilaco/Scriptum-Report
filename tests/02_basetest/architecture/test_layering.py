@@ -103,14 +103,14 @@ def _targets_of(node, package_parts: list) -> set:
     if isinstance(node, ast.ImportFrom) and node.level:
         resolved = _resolve_relative(package_parts, node.level, node.module)
         if not resolved or resolved[0] != ROOT:
-            return found                      # left Scriptum entirely
+            return found  # left Scriptum entirely
         if len(resolved) > 1:
             found.add(resolved[1])
         else:
-            _from_names(node.names)           # `from .. import x`
+            _from_names(node.names)  # `from .. import x`
         return found
 
-    if isinstance(node, ast.ImportFrom):      # level 0 -> absolute
+    if isinstance(node, ast.ImportFrom):  # level 0 -> absolute
         parts = (node.module or "").split(".")
         if parts[0] != ROOT:
             return found
@@ -164,8 +164,8 @@ def test_package_stays_within_its_layer(package):
         f"Scriptum/{package} may import from {allowed}, but:\n  "
         + "\n  ".join(problems)
         + f"\n\nIf {package} genuinely needs this, move what it needs into "
-          f"{package} and let the other package read it from there -- "
-          "rdf/namespaces.py is the precedent."
+        f"{package} and let the other package read it from there -- "
+        "rdf/namespaces.py is the precedent."
     )
 
 
@@ -173,15 +173,26 @@ def test_package_stays_within_its_layer(package):
 # The guard needs its own guard. A detector that quietly matches nothing
 # would keep passing while the rule it protects rots away.
 
+
 @pytest.mark.parametrize(
     "source, package_parts, package, expected",
     [
         # the exact import that used to break graceful degradation
         ("from .._docx import docx_sections", ["Scriptum", "rdf"], "rdf", {"_docx"}),
         # same dot count, deeper file: stays inside the package
-        ("from ..common import getCorrectFile", ["Scriptum", "rdf", "values"], "rdf", set()),
+        (
+            "from ..common import getCorrectFile",
+            ["Scriptum", "rdf", "values"],
+            "rdf",
+            set(),
+        ),
         # absolute forms -- the blind spot of a purely dot-counting check
-        ("from Scriptum._pptx import pptx_sections", ["Scriptum", "rdf"], "rdf", {"_pptx"}),
+        (
+            "from Scriptum._pptx import pptx_sections",
+            ["Scriptum", "rdf"],
+            "rdf",
+            {"_pptx"},
+        ),
         ("import Scriptum._docx", ["Scriptum", "rdf"], "rdf", {"_docx"}),
         # `from .. import name`, where node.module is None
         ("from .. import _docx", ["Scriptum", "rdf"], "rdf", {"_docx"}),
@@ -191,13 +202,22 @@ def test_package_stays_within_its_layer(package):
         ("from .base import Element", ["Scriptum", "element"], "element", set()),
         ("from ..tag.tag import Tag", ["Scriptum", "element"], "element", {"tag"}),
         # back ends are peers: one reaching its sibling must be visible
-        ("from .._pptx.base import genericFill", ["Scriptum", "_docx"], "_docx", {"_pptx"}),
+        (
+            "from .._pptx.base import genericFill",
+            ["Scriptum", "_docx"],
+            "_docx",
+            {"_pptx"},
+        ),
         # third-party imports are none of this test's business
         ("from docx.oxml.ns import qn", ["Scriptum", "_docx"], "_docx", set()),
         # nesting must not hide anything
         ("def f():\n    from .._pptx import x", ["Scriptum", "rdf"], "rdf", {"_pptx"}),
-        ("if TYPE_CHECKING:\n    from ..rdf.values import Table",
-         ["Scriptum", "element"], "element", {"rdf"}),
+        (
+            "if TYPE_CHECKING:\n    from ..rdf.values import Table",
+            ["Scriptum", "element"],
+            "element",
+            {"rdf"},
+        ),
     ],
 )
 def test_detector_finds_what_it_claims(source, package_parts, package, expected):

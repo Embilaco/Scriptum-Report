@@ -19,7 +19,7 @@ CASE_ROOT = THIS_DIR.parent
 if str(CASE_ROOT) not in sys.path:
     sys.path.append(str(CASE_ROOT))
 
-from _setup_docx_basic import *          # noqa: F401,F403
+from _setup_docx_basic import *  # noqa: F401,F403
 
 DOCUMENT = """_scriptum_:
   version: 4
@@ -38,7 +38,8 @@ def test_a_parfile_value_renders_the_parameter_not_none(tmp_path, monkeypatch):
     shutil.copy(THIS_DIR / "template.docx", tmp_path)
     (tmp_path / "data").mkdir()
     (tmp_path / "data" / "product.nv").write_text(
-        "Title:WhatEver-F1\nModified:1566996265000\n", encoding="utf-8")
+        "Title:WhatEver-F1\nModified:1566996265000\n", encoding="utf-8"
+    )
     (tmp_path / "case.yaml").write_text(DOCUMENT, encoding="utf-8")
     monkeypatch.chdir(tmp_path)
 
@@ -67,8 +68,7 @@ _content_:
 """
 
 
-def test_a_parameter_file_that_is_not_there_is_named(tmp_path, monkeypatch,
-                                                     capsys):
+def test_a_parameter_file_that_is_not_there_is_named(tmp_path, monkeypatch, capsys):
     """Word wrote the note into the document and said nothing in the run.
 
     The note is the contract -- the reason stands where the value would have

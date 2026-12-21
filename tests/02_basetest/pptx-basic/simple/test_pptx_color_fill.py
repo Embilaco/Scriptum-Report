@@ -25,7 +25,7 @@ CASE_ROOT = THIS_DIR.parent
 if str(CASE_ROOT) not in sys.path:
     sys.path.append(str(CASE_ROOT))
 
-from _setup_pptx_basic import *          # noqa: F401,F403
+from _setup_pptx_basic import *  # noqa: F401,F403
 
 DOCUMENT = """_scriptum_:
   version: 4
@@ -52,16 +52,20 @@ def test_a_color_modifier_paints_the_placeholder_text(tmp_path, monkeypatch):
 
     rdf = Scriptum.ReportDataFile("case.yaml")
     deck = Scriptum.ManagedPptx("template.pptx")
-    deck.artist(rdf, directfill=True, globalfill=True,
-                cleardust=True, setproperties=True)
+    deck.artist(
+        rdf, directfill=True, globalfill=True, cleardust=True, setproperties=True
+    )
     deck.remove_slide(0)
     deck.save("out.pptx", finish=False, createpdf=False)
 
-    colors = {run.text: run.font.color
-              for slide in pptx.Presentation("out.pptx").slides
-              for shape in slide.shapes if shape.has_text_frame
-              for paragraph in shape.text_frame.paragraphs
-              for run in paragraph.runs}
+    colors = {
+        run.text: run.font.color
+        for slide in pptx.Presentation("out.pptx").slides
+        for shape in slide.shapes
+        if shape.has_text_frame
+        for paragraph in shape.text_frame.paragraphs
+        for run in paragraph.runs
+    }
 
     assert colors["Corporate Report"].rgb == RGBColor(0x00, 0x55, 0x96)
-    assert colors["DRAFT"].rgb == RGBColor(0xDC, 0x14, 0x3C)   # crimson
+    assert colors["DRAFT"].rgb == RGBColor(0xDC, 0x14, 0x3C)  # crimson

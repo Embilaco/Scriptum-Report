@@ -21,7 +21,7 @@ CASE_ROOT = THIS_DIR.parent
 if str(CASE_ROOT) not in sys.path:
     sys.path.append(str(CASE_ROOT))
 
-from _setup_docx_basic import *          # noqa: F401,F403
+from _setup_docx_basic import *  # noqa: F401,F403
 
 DOCUMENT = """_scriptum_:
   version: 4
@@ -49,10 +49,12 @@ def build(tmp_path, monkeypatch, written):
     shutil.copy(THIS_DIR / "template.docx", tmp_path)
     (tmp_path / "data").mkdir()
     shutil.copy(DATA_SOURCE / "screw.png", tmp_path / "data")
-    (tmp_path / "data" / "caption.txt").write_text("words from a file",
-                                                   encoding="utf-8")
+    (tmp_path / "data" / "caption.txt").write_text(
+        "words from a file", encoding="utf-8"
+    )
     (tmp_path / "data" / "model.nv").write_text(
-        "Solver:Abaqus 2026\nNPoints:12474\n", encoding="utf-8")
+        "Solver:Abaqus 2026\nNPoints:12474\n", encoding="utf-8"
+    )
     (tmp_path / "case.yaml").write_text(DOCUMENT % written, encoding="utf-8")
     monkeypatch.chdir(tmp_path)
 
@@ -67,12 +69,15 @@ def build(tmp_path, monkeypatch, written):
 def test_a_picture_caption_says_its_words(written, words, tmp_path, monkeypatch):
     said = build(tmp_path, monkeypatch, written)
 
-    assert any(text.startswith("Figure") and text.endswith(f": {words}")
-               for text in said), said
+    assert any(
+        text.startswith("Figure") and text.endswith(f": {words}") for text in said
+    ), said
 
 
 def test_a_missing_caption_file_is_named_in_the_caption(tmp_path, monkeypatch):
     said = build(tmp_path, monkeypatch, "{file: not-there.txt}")
 
-    assert any(text.startswith("Figure") and "not-there.txt" in text
-               and "not found" in text for text in said), said
+    assert any(
+        text.startswith("Figure") and "not-there.txt" in text and "not found" in text
+        for text in said
+    ), said

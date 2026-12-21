@@ -59,8 +59,9 @@ def test_it_produces_exactly_what_load_produces(tmp_path):
     direct = load(document)
     through = ReportDataFile(document)
 
-    assert [".".join(t.myAddress) for t in through.tasks] == \
-        [".".join(t.myAddress) for t in direct.tasks]
+    assert [".".join(t.myAddress) for t in through.tasks] == [
+        ".".join(t.myAddress) for t in direct.tasks
+    ]
 
 
 @pytest.mark.parametrize("suffix", [".yaml", ".yml"])
@@ -75,12 +76,16 @@ def test_anything_but_a_yaml_document_is_refused(tmp_path, name):
     """The text format is not read any more, and it says so rather than
     falling through to a parser that does not exist or to a YAML parse of a
     file that is not one."""
-    document = write(tmp_path, name, """
+    document = write(
+        tmp_path,
+        name,
+        """
         *version=3
         *documenttype=docx
         section:a
         .head='Title'
-    """)
+    """,
+    )
 
     with pytest.raises(DocumentError) as caught:
         ReportDataFile(document)
@@ -94,20 +99,24 @@ def test_anything_but_a_yaml_document_is_refused(tmp_path, name):
 def test_errors_are_filled_and_the_exception_still_carries_them(tmp_path):
     """Readable either way: a caller that catches gets the whole set, and a
     caller that inspects the object afterwards finds the same list."""
-    document = write(tmp_path, "broken.yaml", """
+    document = write(
+        tmp_path,
+        "broken.yaml",
+        """
         _scriptum_:
           version: 2
           documentype: docx
         _content_:
           - section:a:
               - head: x
-    """)
+    """,
+    )
 
     rdf = None
     with pytest.raises(DocumentError) as caught:
         rdf = ReportDataFile(document)
 
-    assert rdf is None                      # the constructor did not return
+    assert rdf is None  # the constructor did not return
     assert len(caught.value.diagnostics) >= 3
     assert "needs at least 4" in str(caught.value)
 
@@ -138,8 +147,7 @@ def test_the_translated_corpus_loads_through_the_facade(tmp_path):
     source = TESTS_ROOT / "02_basetest" / "rdf"
     for sibling in source.glob("*.yaml"):
         shutil.copy(sibling, tmp_path / sibling.name)
-    shutil.copytree(TESTS_ROOT / "data_source", tmp_path / "data",
-                    dirs_exist_ok=True)
+    shutil.copytree(TESTS_ROOT / "data_source", tmp_path / "data", dirs_exist_ok=True)
 
     rdf = ReportDataFile(tmp_path / "rdf_big_docx.yaml")
 
@@ -217,8 +225,9 @@ def test_load_hands_the_warnings_back_on_the_document(tmp_path):
 def test_a_refused_document_says_its_warnings_after_its_errors(tmp_path, capsys):
     """An author fixing the errors sees the warnings in the same pass; they
     are not printed on their own, the exception being what is shown."""
-    document = write(tmp_path, "report.yaml",
-                     WITH_AN_EMPTY_GLOB + "      - _include_: absent.yaml\n")
+    document = write(
+        tmp_path, "report.yaml", WITH_AN_EMPTY_GLOB + "      - _include_: absent.yaml\n"
+    )
 
     with pytest.raises(DocumentError) as caught:
         ReportDataFile(document)
@@ -227,16 +236,18 @@ def test_a_refused_document_says_its_warnings_after_its_errors(tmp_path, capsys)
     assert len(error.diagnostics) == 1 and len(error.warnings) == 1
     message = str(error)
     assert message.index("cannot find") < message.index("WARNING: ")
-    assert "matched no files" in message[message.index("WARNING: "):]
+    assert "matched no files" in message[message.index("WARNING: ") :]
     assert capsys.readouterr().out == ""
 
 
 def test_a_refused_document_keeps_errors_and_warnings_apart(tmp_path):
-    document = write(tmp_path, "report.yaml",
-                     WITH_AN_EMPTY_GLOB + "      - _include_: absent.yaml\n")
+    document = write(
+        tmp_path, "report.yaml", WITH_AN_EMPTY_GLOB + "      - _include_: absent.yaml\n"
+    )
 
     class Kept(ReportDataFile):
         """__init__ raises, so the instance is only reachable from inside."""
+
         seen = None
 
         def __init__(self, filename):

@@ -32,15 +32,20 @@ def workspace(tmp_path: Path) -> Path:
 
 def _write_document(path: Path, image: str) -> Path:
     """A document whose one fill is ``image:preview``, loaded from ``data``."""
-    path.write_text("\n".join([
-        "_scriptum_:",
-        "  version: 4",
-        "  documenttype: docx",
-        "  datadir: ./data",
-        "_content_:",
-        "  - section:figures:",
-        f"      - image:preview: {{file: {image}}}",
-    ]), encoding="utf-8")
+    path.write_text(
+        "\n".join(
+            [
+                "_scriptum_:",
+                "  version: 4",
+                "  documenttype: docx",
+                "  datadir: ./data",
+                "_content_:",
+                "  - section:figures:",
+                f"      - image:preview: {{file: {image}}}",
+            ]
+        ),
+        encoding="utf-8",
+    )
     return path
 
 
@@ -48,7 +53,9 @@ def _image_task(rdf) -> object:
     return next(task for task in rdf.tasks if task.target == "image:preview")
 
 
-def test_image_value_temperatures_dimensions(monkeypatch: pytest.MonkeyPatch, workspace: Path) -> None:
+def test_image_value_temperatures_dimensions(
+    monkeypatch: pytest.MonkeyPatch, workspace: Path
+) -> None:
     """Existing images are loaded and expose their dimensions."""
 
     target_image = workspace / "data" / "camera.png"
@@ -89,11 +96,15 @@ def test_image_value_missing_file_returns_placeholder(
     task = _image_task(rdf)
     task.value.load()
 
-    assert "no file with image" in task.value.content, f"Asserion error: not found 'no file with image' in '{task.value.content}'"
+    assert "no file with image" in task.value.content, (
+        f"Asserion error: not found 'no file with image' in '{task.value.content}'"
+    )
     assert not task.value.object.exists
 
 
-def test_image_value_propagates_open_errors(monkeypatch: pytest.MonkeyPatch, workspace: Path) -> None:
+def test_image_value_propagates_open_errors(
+    monkeypatch: pytest.MonkeyPatch, workspace: Path
+) -> None:
     """Failures from ``Image.open`` bubble up for the caller to handle."""
 
     target_image = workspace / "data" / "camera.png"
@@ -168,7 +179,8 @@ def test_only_a_video_names_a_content_type() -> None:
 
 
 def test_the_video_a_document_builds_knows_its_type(
-        monkeypatch: pytest.MonkeyPatch, workspace: Path) -> None:
+    monkeypatch: pytest.MonkeyPatch, workspace: Path
+) -> None:
     """The value a video fill carries is the one the back ends ask."""
 
     document = workspace / "video.yaml"

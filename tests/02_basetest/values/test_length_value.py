@@ -10,13 +10,16 @@ from Scriptum.rdf.loader import DocumentError
 from Scriptum.rdf.values.length_value import LengthValue
 
 
-@pytest.mark.parametrize("written, shown", [
-    ("1in", "1.0 - unit: in"),
-    ("12.3cm", "12.3 - unit: cm"),
-    ("15pt", "15.0 - unit: pt"),
-    ("123.56mm", "123.56 - unit: mm"),
-    ("4inch", "4.0 - unit: in"),
-])
+@pytest.mark.parametrize(
+    "written, shown",
+    [
+        ("1in", "1.0 - unit: in"),
+        ("12.3cm", "12.3 - unit: cm"),
+        ("15pt", "15.0 - unit: pt"),
+        ("123.56mm", "123.56 - unit: mm"),
+        ("4inch", "4.0 - unit: in"),
+    ],
+)
 def test_length_units(written, shown):
     assert repr(LengthValue(written)) == shown
 
@@ -30,15 +33,20 @@ def test_a_length_that_is_not_a_number_says_so():
 
 def _document(tmp_path: Path, modifiers: str) -> Path:
     base = tmp_path / "testLength.yaml"
-    base.write_text("\n".join([
-        "_scriptum_:",
-        "  version: 4",
-        "  documenttype: docx",
-        "_content_:",
-        "  - section:mysection:",
-        "      - subsection:foo:",
-        f"          - image:generic: {{file: some.png, {modifiers}}}",
-    ]), encoding="utf-8")
+    base.write_text(
+        "\n".join(
+            [
+                "_scriptum_:",
+                "  version: 4",
+                "  documenttype: docx",
+                "_content_:",
+                "  - section:mysection:",
+                "      - subsection:foo:",
+                f"          - image:generic: {{file: some.png, {modifiers}}}",
+            ]
+        ),
+        encoding="utf-8",
+    )
     return base
 
 

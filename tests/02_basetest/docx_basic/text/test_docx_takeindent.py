@@ -41,13 +41,9 @@ CASE_ROOT = THIS_DIR.parent
 if str(CASE_ROOT) not in sys.path:
     sys.path.append(str(CASE_ROOT))
 
-from _setup_docx_basic import *          # noqa: F401,F403  (brings reset_state, os)
+from _setup_docx_basic import *  # noqa: F401,F403  (brings reset_state, os)
 
-HEADER = ("_scriptum_:\n"
-          "  version: 4\n"
-          "  documenttype: docx\n"
-          "  datadir: .\n"
-          "_content_:\n")
+HEADER = "_scriptum_:\n  version: 4\n  documenttype: docx\n  datadir: .\n_content_:\n"
 
 
 def template(markers, blockLines, indentedStyle=None):
@@ -63,6 +59,7 @@ def template(markers, blockLines, indentedStyle=None):
 
     if indentedStyle is not None:
         from docx.enum.style import WD_STYLE_TYPE
+
         style = document.styles.add_style("Marker", WD_STYLE_TYPE.PARAGRAPH)
         style.paragraph_format.left_indent = Cm(indentedStyle)
 
@@ -72,9 +69,11 @@ def template(markers, blockLines, indentedStyle=None):
         # The whole subsection sits at the indent, marker included -- which is
         # the shape the complaint comes from: content added at the marker used
         # to land at the margin between two paragraphs well inside it.
-        body = [document.add_paragraph(f"<subsection:sub{number}>SUB{number}"),
-                document.add_paragraph(f"<marker:content{flag}/>"),
-                document.add_paragraph(f"END SUB{number}</subsection:sub{number}>")]
+        body = [
+            document.add_paragraph(f"<subsection:sub{number}>SUB{number}"),
+            document.add_paragraph(f"<marker:content{flag}/>"),
+            document.add_paragraph(f"END SUB{number}</subsection:sub{number}>"),
+        ]
         for paragraph in body:
             if indentedStyle is not None:
                 paragraph.style = document.styles["Marker"]
@@ -109,12 +108,15 @@ def generate(tmp_path, markers, blockLines, indentedStyle=None):
 
     body = ""
     for number in range(1, len(markers) + 1):
-        body += (f"      - subsection:sub{number}:\n"
-                 f"          - marker:content:\n"
-                 f"              - text:block:\n"
-                 f"                  placeholder:one: filled\n")
+        body += (
+            f"      - subsection:sub{number}:\n"
+            f"          - marker:content:\n"
+            f"              - text:block:\n"
+            f"                  placeholder:one: filled\n"
+        )
     (tmp_path / "case.yaml").write_text(
-        HEADER + "  - section:main:\n" + body, encoding="utf-8")
+        HEADER + "  - section:main:\n" + body, encoding="utf-8"
+    )
 
     os.chdir(tmp_path)
     rdf = Scriptum.ReportDataFile("case.yaml")
@@ -144,6 +146,7 @@ BLOCK = [("opening line", None), ("closing line", None)]
 
 
 # ------------------------------------------------------- what it does
+
 
 def test_without_the_flag_the_block_keeps_the_templates_indent(tmp_path):
     """Today's behaviour, pinned: a plain marker donates nothing.
@@ -175,10 +178,11 @@ def test_the_shift_is_relative_so_the_block_keeps_its_own_shape(tmp_path):
     same delta and the 1 cm survives. No shipped block indents internally,
     so this template is the only instrument that can tell the two apart.
     """
-    said = generate(tmp_path, [(3.0, True)],
-                    [("opening line", None),
-                     ("middle line", 1.0),
-                     ("closing line", None)])
+    said = generate(
+        tmp_path,
+        [(3.0, True)],
+        [("opening line", None), ("middle line", 1.0), ("closing line", None)],
+    )
 
     assert indentOf(said, "opening line") == 3.0
     assert indentOf(said, "middle line") == 4.0
@@ -191,10 +195,11 @@ def test_a_block_that_starts_indented_is_shifted_by_the_difference(tmp_path):
     A block written at 0.5 cm and added at a 3.0 cm marker moves by 2.5, so
     its first line lands on the marker and everything keeps its offset.
     """
-    said = generate(tmp_path, [(3.0, True)],
-                    [("opening line", 0.5),
-                     ("middle line", 1.5),
-                     ("closing line", 0.5)])
+    said = generate(
+        tmp_path,
+        [(3.0, True)],
+        [("opening line", 0.5), ("middle line", 1.5), ("closing line", 0.5)],
+    )
 
     assert indentOf(said, "opening line") == 3.0
     assert indentOf(said, "middle line") == 4.0
@@ -270,9 +275,10 @@ def test_a_table_moves_with_its_own_caption(tmp_path):
     (tmp_path / "rows.csv").write_text("a,b\n1,2\n", encoding="utf-8")
     (tmp_path / "case.yaml").write_text(
         HEADER + "  - section:main:\n"
-                 "      - marker:content:\n"
-                 "          - table:narrow: {file: rows.csv, description: a caption}\n",
-        encoding="utf-8")
+        "      - marker:content:\n"
+        "          - table:narrow: {file: rows.csv, description: a caption}\n",
+        encoding="utf-8",
+    )
 
     os.chdir(tmp_path)
     rdf = Scriptum.ReportDataFile("case.yaml")

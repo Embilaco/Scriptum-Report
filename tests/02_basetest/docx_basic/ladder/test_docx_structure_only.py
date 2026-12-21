@@ -38,7 +38,7 @@ CASE_ROOT = THIS_DIR.parent
 if str(CASE_ROOT) not in sys.path:
     sys.path.append(str(CASE_ROOT))
 
-from _setup_docx_basic import *          # noqa: F401,F403  (brings reset_state, os)
+from _setup_docx_basic import *  # noqa: F401,F403  (brings reset_state, os)
 
 TEMPLATE = "template.docx"
 DOCUMENT = "ladder.yaml"
@@ -68,8 +68,9 @@ def blocks(path, wanted=None):
     found = []
     for paragraph in docx.Document(path).paragraphs:
         found += BLOCK.findall(paragraph.text)
-    return [(name, how or None) for name, how in found
-            if wanted is None or name == wanted]
+    return [
+        (name, how or None) for name, how in found if wanted is None or name == wanted
+    ]
 
 
 def texts(path):
@@ -77,6 +78,7 @@ def texts(path):
 
 
 # ------------------------------------------------- the instances, numbered
+
 
 def test_every_instance_carries_the_number_it_is_addressed_by(tmp_path):
     """The document's own reading of the ladder, in document order.
@@ -87,8 +89,11 @@ def test_every_instance_carries_the_number_it_is_addressed_by(tmp_path):
     branch. This is that, written out — and it is the thing hardest to
     picture from the document alone.
     """
-    numbered = [(name, how) for name, how in blocks(build(tmp_path))
-                if how and how.startswith("id=")]
+    numbered = [
+        (name, how)
+        for name, how in blocks(build(tmp_path))
+        if how and how.startswith("id=")
+    ]
 
     assert numbered == [
         ("subsection:alpha", "id=1"),
@@ -118,8 +123,9 @@ def test_the_blueprints_are_still_standing(tmp_path):
 
     level4 = blocks(document, "sub4section:level4-1")
     assert ("sub4section:level4-1", "id=1") in level4, "the one that was used"
-    assert level4.count(("sub4section:level4-1", "template")) > 1, \
+    assert level4.count(("sub4section:level4-1", "template")) > 1, (
         "and the copies that were not, one per clone that did not use it"
+    )
 
 
 def test_nothing_is_filled_and_no_tag_is_cleaned(tmp_path):
@@ -127,10 +133,12 @@ def test_nothing_is_filled_and_no_tag_is_cleaned(tmp_path):
     document's values reached the page."""
     said = texts(build(tmp_path))
 
-    assert any("<text:description/>" in line for line in said), \
+    assert any("<text:description/>" in line for line in said), (
         "the fill tags are what makes the file worth reading"
-    assert not any("the first alpha" in line for line in said), \
+    )
+    assert not any("the first alpha" in line for line in said), (
         "and no value was written"
+    )
     assert "<section:template>" in said, "the template section stays too"
 
 
@@ -143,10 +151,12 @@ def test_a_marker_add_is_already_in_its_place(tmp_path):
 
     assert placed, said[:20]
     for i in placed:
-        assert "<marker:content/>" in said[i + 1], \
-            f"an add stands in front of its marker: {said[i:i + 2]}"
-    assert not any("added at the alpha one marker" in line for line in said), \
+        assert "<marker:content/>" in said[i + 1], (
+            f"an add stands in front of its marker: {said[i : i + 2]}"
+        )
+    assert not any("added at the alpha one marker" in line for line in said), (
         "placed, not filled"
+    )
 
 
 def test_an_addressing_mistake_is_reported_here_too(tmp_path, capsys):

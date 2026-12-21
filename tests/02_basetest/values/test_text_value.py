@@ -21,19 +21,26 @@ def workspace(tmp_path: Path) -> Path:
 
 def _write_document(path: Path, value: str) -> Path:
     """A document whose one fill is ``text:description`` with *value*."""
-    path.write_text("\n".join([
-        "_scriptum_:",
-        "  version: 4",
-        "  documenttype: docx",
-        "  datadir: ./data",
-        "_content_:",
-        "  - section:content:",
-        f"      - text:description: {value}",
-    ]), encoding="utf-8")
+    path.write_text(
+        "\n".join(
+            [
+                "_scriptum_:",
+                "  version: 4",
+                "  documenttype: docx",
+                "  datadir: ./data",
+                "_content_:",
+                "  - section:content:",
+                f"      - text:description: {value}",
+            ]
+        ),
+        encoding="utf-8",
+    )
     return path
 
 
-def test_text_value_temperatures_existing_file(monkeypatch: pytest.MonkeyPatch, workspace: Path) -> None:
+def test_text_value_temperatures_existing_file(
+    monkeypatch: pytest.MonkeyPatch, workspace: Path
+) -> None:
     """Loading a referenced text file returns its content **as written** --
     the breaks the file has, not one more. (The old readlines-join doubled
     every line break, so a multi-line file rendered with a blank line after
@@ -59,7 +66,9 @@ def test_text_value_missing_file_returns_placeholder(
     """Missing files fall back to a helpful placeholder message."""
 
     monkeypatch.chdir(workspace)
-    document = _write_document(workspace / "text_missing.yaml", "{file: does_not_exist.txt}")
+    document = _write_document(
+        workspace / "text_missing.yaml", "{file: does_not_exist.txt}"
+    )
 
     rdf = ReportDataFile(str(document))
     task = next(t for t in rdf.tasks if t.target == "text:description")
@@ -69,11 +78,15 @@ def test_text_value_missing_file_returns_placeholder(
     assert "does_not_exist.txt" in task.value.content
 
 
-def test_text_value_embedded_literal(monkeypatch: pytest.MonkeyPatch, workspace: Path) -> None:
+def test_text_value_embedded_literal(
+    monkeypatch: pytest.MonkeyPatch, workspace: Path
+) -> None:
     """A scalar is text, and is passed through without touching the filesystem."""
 
     monkeypatch.chdir(workspace)
-    document = _write_document(workspace / "text_literal.yaml", "'Embedded literal line'")
+    document = _write_document(
+        workspace / "text_literal.yaml", "'Embedded literal line'"
+    )
 
     rdf = ReportDataFile(str(document))
     task = next(t for t in rdf.tasks if t.target == "text:description")

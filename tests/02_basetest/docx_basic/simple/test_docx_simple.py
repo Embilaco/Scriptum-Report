@@ -80,10 +80,15 @@ def test_the_picture_the_tables_and_the_headers(tmp_path):
     # image:mainmodel (screw.png, square) sits in the first cell of the title
     # table, behind <Image:MainModel width=8cm/>: one picture, 8 cm wide
     title_table = document.tables[0]
-    cell_pictures = [size for paragraph in title_table.cell(0, 0).paragraphs
-                     for size in drawings(paragraph)]
+    cell_pictures = [
+        size
+        for paragraph in title_table.cell(0, 0).paragraphs
+        for size in drawings(paragraph)
+    ]
     assert cell_pictures == [(8.0, 8.0)]
-    assert "Date: 25. Nov 2025" in title_table.cell(0, 1).text, "the global date:published"
+    assert "Date: 25. Nov 2025" in title_table.cell(0, 1).text, (
+        "the global date:published"
+    )
 
     # the template's own title-page picture is the only other inline one
     assert len(document.inline_shapes) == 1
@@ -91,8 +96,16 @@ def test_the_picture_the_tables_and_the_headers(tmp_path):
 
     # the revisions table (fixed), two blueprint tables (unfilled, cleaned)
     assert [(len(t.rows), len(t.columns)) for t in document.tables] == [
-        (1, 2), (5, 3), (2, 3), (2, 3)]
-    assert [cell.text for cell in document.tables[1].rows[0].cells] == ["Date", "Who", "What"]
+        (1, 2),
+        (5, 3),
+        (2, 3),
+        (2, 3),
+    ]
+    assert [cell.text for cell in document.tables[1].rows[0].cells] == [
+        "Date",
+        "Who",
+        "What",
+    ]
 
     # the global report:id reached the header of every section, next to the
     # template's logo, which is left as it is
@@ -100,8 +113,12 @@ def test_the_picture_the_tables_and_the_headers(tmp_path):
     for section in document.sections:
         texts = [p.text for p in section.header.paragraphs if p.text.strip()]
         assert any("Report Test a Screw" in text for text in texts), texts
-        assert [drawings(p) for p in section.header.paragraphs if drawings(p)] == [[(0.8, 1.25)]]
-        assert [p.text for p in section.footer.paragraphs if p.text.strip()] == ["pg. 2"]
+        assert [drawings(p) for p in section.header.paragraphs if drawings(p)] == [
+            [(0.8, 1.25)]
+        ]
+        assert [p.text for p in section.footer.paragraphs if p.text.strip()] == [
+            "pg. 2"
+        ]
 
     assert document.core_properties.author.startswith("Scriptum ")
 

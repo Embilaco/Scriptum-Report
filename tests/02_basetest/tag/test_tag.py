@@ -33,12 +33,16 @@ from Scriptum.tag.tag import Tag, createTag, getTag
 
 # --------------------------------------------------------------- the fix
 
-@pytest.mark.parametrize("tagtext", [
-    "a:b:c:d",
-    "a:b:c:d:e",
-    "subsection:instruction::2",      # the canonical four-slot form
-    "table:default:description:1",
-])
+
+@pytest.mark.parametrize(
+    "tagtext",
+    [
+        "a:b:c:d",
+        "a:b:c:d:e",
+        "subsection:instruction::2",  # the canonical four-slot form
+        "table:default:description:1",
+    ],
+)
 def test_more_than_three_segments_is_rejected(tagtext):
     """The branch is an assignment, not a comparison.
 
@@ -69,6 +73,7 @@ def test_rejected_over_long_tag_is_still_found_by_the_scanner():
 
 # ------------------------------------------------- the grammar it guards
 
+
 def test_one_segment_sets_namespace_and_name_to_the_same_word():
     tag = createTag("head")
 
@@ -97,6 +102,7 @@ def test_a_tag_is_lowercased_but_only_the_address():
 
 
 # --------------------------------------------- the id-as-argument design
+
 
 def test_the_instance_id_rides_as_an_argument():
     """``<head id=2/>`` scans and parses with no change to the grammar.
@@ -137,13 +143,17 @@ def test_an_argument_with_two_equals_signs_is_rejected():
 
 # ------------------------------------------------------- tag type basics
 
-@pytest.mark.parametrize("rawtag, expected", [
-    ("<head>", "open"),
-    ("</head>", "close"),
-    ("<head/>", "simple"),
-    ("</head/>", "invalid"),
-    ("< >", "invalid:empty"),
-])
+
+@pytest.mark.parametrize(
+    "rawtag, expected",
+    [
+        ("<head>", "open"),
+        ("</head>", "close"),
+        ("<head/>", "simple"),
+        ("</head/>", "invalid"),
+        ("< >", "invalid:empty"),
+    ],
+)
 def test_tag_type_is_decided_by_the_slashes(rawtag, expected):
     assert Tag(rawtag).tagtype == expected
 
@@ -156,6 +166,7 @@ def test_an_argument_without_a_value_is_kept_as_none():
 
 
 # ------------------------------------------------- instances and addresses
+
 
 def test_a_tag_with_no_id_is_instance_one():
     """What lets a pristine template be read without editing it: every block
@@ -176,13 +187,16 @@ def test_a_mistyped_id_reads_as_one_rather_than_raising():
     assert createTag("head id").instance == 1
 
 
-@pytest.mark.parametrize("written, canonical", [
-    ("head", ":head::1"),
-    ("head id=2", ":head::2"),
-    ("subsection:instruction", "subsection:instruction::1"),
-    ("table:default:description", "table:default:description:1"),
-    ("subsection:instruction template breakbefore", "subsection:instruction::1"),
-])
+@pytest.mark.parametrize(
+    "written, canonical",
+    [
+        ("head", ":head::1"),
+        ("head id=2", ":head::2"),
+        ("subsection:instruction", "subsection:instruction::1"),
+        ("table:default:description", "table:default:description:1"),
+        ("subsection:instruction template breakbefore", "subsection:instruction::1"),
+    ],
+)
 def test_the_canonical_address_of_a_tag(written, canonical):
     assert createTag(written).canonical == canonical
 
@@ -227,8 +241,11 @@ def test_numbering_makes_an_instance_which_is_never_a_blueprint():
     assert "template" not in tag.args
     assert "template" not in tag.tagtext.split()
     assert "breakbefore" in tag.args, "only template goes"
-    assert tag.withInstance(3).split() == \
-        ["subsection:instruction", "breakbefore", "id=3"]
+    assert tag.withInstance(3).split() == [
+        "subsection:instruction",
+        "breakbefore",
+        "id=3",
+    ]
 
 
 def test_a_numbered_tag_rescans_to_the_same_address():

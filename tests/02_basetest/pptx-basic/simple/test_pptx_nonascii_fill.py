@@ -23,7 +23,7 @@ CASE_ROOT = THIS_DIR.parent
 if str(CASE_ROOT) not in sys.path:
     sys.path.append(str(CASE_ROOT))
 
-from _setup_pptx_basic import *          # noqa: F401,F403
+from _setup_pptx_basic import *  # noqa: F401,F403
 
 DOCUMENT = """_scriptum_:
   version: 4
@@ -47,9 +47,11 @@ UTF8_SERIES = [
     "Emoji: 😀 🚀 🔧 📊",
 ]
 
-BLOCK_LINES = ["Erste Zeile — „gerade“ Anführung ✓",
-               "Zweite Zeile ‚einfach‘ … 😀",
-               "Dritte Zeile mit €-Zeichen"]
+BLOCK_LINES = [
+    "Erste Zeile — „gerade“ Anführung ✓",
+    "Zweite Zeile ‚einfach‘ … 😀",
+    "Dritte Zeile mit €-Zeichen",
+]
 
 
 def build(tmp_path, monkeypatch, document):
@@ -57,15 +59,17 @@ def build(tmp_path, monkeypatch, document):
 
     shutil.copy(THIS_DIR / "template.pptx", tmp_path)
     (tmp_path / "data").mkdir()
-    (tmp_path / "data" / "series.txt").write_text("\n".join(UTF8_SERIES),
-                                                  encoding="utf-8")
+    (tmp_path / "data" / "series.txt").write_text(
+        "\n".join(UTF8_SERIES), encoding="utf-8"
+    )
     (tmp_path / "case.yaml").write_text(document, encoding="utf-8")
     monkeypatch.chdir(tmp_path)
 
     rdf = Scriptum.ReportDataFile("case.yaml")
     deck = Scriptum.ManagedPptx("template.pptx")
-    deck.artist(rdf, directfill=True, globalfill=True,
-                cleardust=True, setproperties=True)
+    deck.artist(
+        rdf, directfill=True, globalfill=True, cleardust=True, setproperties=True
+    )
     deck.remove_slide(0)
     deck.save("out.pptx", finish=False, createpdf=False)
     return pptx.Presentation("out.pptx")
@@ -74,9 +78,12 @@ def build(tmp_path, monkeypatch, document):
 def said(finished):
     """Whole text frames, breaks intact -- a multi-line fill spans
     paragraphs, which the run-by-run reading of the case tests cuts apart."""
-    return [shape.text_frame.text
-            for slide in finished.slides
-            for shape in slide.shapes if shape.has_text_frame]
+    return [
+        shape.text_frame.text
+        for slide in finished.slides
+        for shape in slide.shapes
+        if shape.has_text_frame
+    ]
 
 
 def test_nonascii_values_reach_the_deck_verbatim(tmp_path, monkeypatch):
@@ -90,8 +97,7 @@ def test_nonascii_values_reach_the_deck_verbatim(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("line", UTF8_SERIES)
 def test_utf8_values_reach_the_deck_verbatim(line, tmp_path, monkeypatch):
-    document = (DOCUMENT.rsplit("- subtitle:", 1)[0]
-                + f"- subtitle: '{line}'\n")
+    document = DOCUMENT.rsplit("- subtitle:", 1)[0] + f"- subtitle: '{line}'\n"
     texts = said(build(tmp_path, monkeypatch, document))
 
     assert any(line in text for text in texts), (line, texts)
@@ -99,34 +105,41 @@ def test_utf8_values_reach_the_deck_verbatim(line, tmp_path, monkeypatch):
 
 def test_a_block_scalar_fill_keeps_its_line_breaks(tmp_path, monkeypatch):
     """``|`` through a placeholder: the breaks arrive on the slide."""
-    document = (DOCUMENT.rsplit("- subtitle:", 1)[0]
-                + "- subtitle: |\n"
-                + "".join(f"          {line}\n" for line in BLOCK_LINES))
+    document = (
+        DOCUMENT.rsplit("- subtitle:", 1)[0]
+        + "- subtitle: |\n"
+        + "".join(f"          {line}\n" for line in BLOCK_LINES)
+    )
     texts = said(build(tmp_path, monkeypatch, document))
 
     assert any("\n".join(BLOCK_LINES) in text for text in texts), texts
 
 
 def test_a_folded_scalar_fill_arrives_as_one_line(tmp_path, monkeypatch):
-    document = (DOCUMENT.rsplit("- subtitle:", 1)[0]
-                + "- subtitle: >\n"
-                + "          wrapped in the document,\n"
-                + "          one line on the slide\n")
+    document = (
+        DOCUMENT.rsplit("- subtitle:", 1)[0]
+        + "- subtitle: >\n"
+        + "          wrapped in the document,\n"
+        + "          one line on the slide\n"
+    )
     texts = said(build(tmp_path, monkeypatch, document))
 
-    assert any("wrapped in the document, one line on the slide" in text
-               for text in texts), texts
+    assert any(
+        "wrapped in the document, one line on the slide" in text for text in texts
+    ), texts
 
 
 def test_a_utf8_text_file_reaches_the_deck_line_by_line(tmp_path, monkeypatch):
     """The series through the file route: ``text:insert`` at the Material
     slide's marker clones the template's text block and fills it from the
     file, read as UTF-8 on every platform."""
-    document = (DOCUMENT
-                + "  - Material:\n"
-                + "      - title: Reihe\n"
-                + "      - marker:content:\n"
-                + "          - text:insert: {file: series.txt, info: '—', more: '…'}\n")
+    document = (
+        DOCUMENT
+        + "  - Material:\n"
+        + "      - title: Reihe\n"
+        + "      - marker:content:\n"
+        + "          - text:insert: {file: series.txt, info: '—', more: '…'}\n"
+    )
     texts = said(build(tmp_path, monkeypatch, document))
 
     for line in UTF8_SERIES:

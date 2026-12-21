@@ -93,7 +93,6 @@ def test_a_refused_document_lists_its_warnings_after_its_errors(tmp_path, capsys
 def test_strict_does_not_outrank_a_missing_path(tmp_path, capsys):
     document = write(tmp_path, WARNS)
 
-    code = check_rdf.main(["--strict", str(document),
-                           str(tmp_path / "absent.yaml")])
+    code = check_rdf.main(["--strict", str(document), str(tmp_path / "absent.yaml")])
 
     assert code == 2

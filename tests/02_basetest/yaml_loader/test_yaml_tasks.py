@@ -18,9 +18,17 @@ import textwrap
 
 import pytest
 
-from Scriptum.rdf.loader import (Diagnostics, DocumentError, GLOBAL_ROOT,
-                                 YamlSource, emit, load, read_content,
-                                 read_global, read_root)
+from Scriptum.rdf.loader import (
+    Diagnostics,
+    DocumentError,
+    GLOBAL_ROOT,
+    YamlSource,
+    emit,
+    load,
+    read_content,
+    read_global,
+    read_root,
+)
 
 SETTINGS = "_scriptum_:\n  version: 4\n  documenttype: docx\n"
 
@@ -31,10 +39,8 @@ def tasks_of(document, documenttype="docx"):
     diagnostics = Diagnostics()
     source = YamlSource.from_text(text.encode("utf-8"), "doc.yaml", diagnostics)
     header = read_root(source, diagnostics)
-    globals_ = read_global(header.global_node, source, header.settings,
-                           diagnostics)
-    entries = read_content(header.content_node, source, header.settings,
-                           diagnostics)
+    globals_ = read_global(header.global_node, source, header.settings, diagnostics)
+    entries = read_content(header.content_node, source, header.settings, diagnostics)
     assert not diagnostics, diagnostics.report()
     return emit(entries, header.settings, globals_)
 
@@ -44,6 +50,7 @@ def shape(tasks):
 
 
 # ------------------------------------------------------------------ order
+
 
 def test_a_container_comes_before_its_own_children():
     tasks = tasks_of("""
@@ -104,6 +111,7 @@ def test_a_marker_emits_no_task_of_its_own():
 
 # --------------------------------------------------------- apply or copy
 
+
 def test_the_first_instance_applies_and_the_next_copies():
     """The settled rule, now decided by the id. The text format got the same
     answer by renaming a repeat to foo_c002 and then checking whether the name
@@ -118,25 +126,29 @@ def test_the_first_instance_applies_and_the_next_copies():
     """)
 
     structural = [(t.what, t.myAddress[-1]) for t in tasks if not t.target]
-    assert structural == [("apply", "section:a::1"),
-                          ("apply", "subsection:b::1"),
-                          ("copy", "subsection:b::2")]
+    assert structural == [
+        ("apply", "section:a::1"),
+        ("apply", "subsection:b::1"),
+        ("copy", "subsection:b::2"),
+    ]
 
 
 def test_powerpoint_copies_every_instance():
     """Its template holds layouts, not slides, so there is no first instance
     sitting there to fill and the reuse question never arises."""
-    tasks = tasks_of("""
+    tasks = tasks_of(
+        """
         _content_:
           - TitleSlide:
               - title: one
           - TitleSlide:
               - title: two
-    """, documenttype="pptx")
+    """,
+        documenttype="pptx",
+    )
 
     structural = [(t.what, t.myAddress[-1]) for t in tasks if not t.target]
-    assert structural == [("copy", ":titleslide::1"),
-                          ("copy", ":titleslide::2")]
+    assert structural == [("copy", ":titleslide::1"), ("copy", ":titleslide::2")]
 
 
 def test_a_container_task_carries_itself_in_its_address():
@@ -197,6 +209,7 @@ def test_a_structural_task_carries_a_newsection_value():
 
 
 # ------------------------------------------------------- what a task says
+
 
 def test_target_is_the_template_name_and_myaddress_the_instance():
     """The split the whole id decision exists for.
@@ -298,18 +311,24 @@ def test_inspect_still_works_on_an_emitted_task():
 
 # ------------------------------------------------------------------- load
 
+
 def test_load_runs_every_stage(tmp_path):
     (tmp_path / "fragment.yaml").write_text(
-        "- subsection:b:\n    - head: from the fragment\n", encoding="utf-8")
+        "- subsection:b:\n    - head: from the fragment\n", encoding="utf-8"
+    )
     document = tmp_path / "report.yaml"
-    document.write_text(SETTINGS + textwrap.dedent("""
+    document.write_text(
+        SETTINGS
+        + textwrap.dedent("""
         _global_:
           report:status: Draft
         _content_:
           - section:a:
               - head: Title
               - _include_: fragment.yaml
-    """), encoding="utf-8")
+    """),
+        encoding="utf-8",
+    )
 
     loaded = load(document)
 
@@ -325,14 +344,17 @@ def test_load_runs_every_stage(tmp_path):
 
 def test_load_raises_with_every_diagnostic_not_the_first(tmp_path):
     document = tmp_path / "report.yaml"
-    document.write_text(textwrap.dedent("""
+    document.write_text(
+        textwrap.dedent("""
         _scriptum_:
           version: 2
           documentype: docx
         _content_:
           - 'section:a':
               - head: x
-    """), encoding="utf-8")
+    """),
+        encoding="utf-8",
+    )
 
     with pytest.raises(DocumentError) as caught:
         load(document)
@@ -352,7 +374,8 @@ def test_load_reports_a_file_it_cannot_read(tmp_path):
 
 def test_a_document_repr_says_what_it_holds(tmp_path):
     document = tmp_path / "report.yaml"
-    document.write_text(SETTINGS + "_content_:\n  - section:a:\n      - head: x\n",
-                        encoding="utf-8")
+    document.write_text(
+        SETTINGS + "_content_:\n  - section:a:\n      - head: x\n", encoding="utf-8"
+    )
 
     assert "2 tasks" in repr(load(document))

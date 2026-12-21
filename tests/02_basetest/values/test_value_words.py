@@ -30,7 +30,7 @@ WORDS = [
     ("{date: 2022-12-15, format: '%Y-%m-%d'}", "2022-12-15"),
     ("{file: caption.txt}", "words from a file"),
     ("{parfile: model.nv, parameter: Solver}", "Abaqus 2026"),
-    ("{parfile: model.nv, parameter: NPoints}", "12474"),       # typed as int
+    ("{parfile: model.nv, parameter: NPoints}", "12474"),  # typed as int
     ("{parfile: model.nv, parameter: Nope}", "Not found: 'Nope'"),
 ]
 
@@ -38,10 +38,12 @@ WORDS = [
 def modifier(tmp_path, monkeypatch, written):
     (tmp_path / "data").mkdir()
     ensure_link(DATA_SOURCE / "screw.png", tmp_path / "data" / "screw.png")
-    (tmp_path / "data" / "caption.txt").write_text("words from a file",
-                                                   encoding="utf-8")
+    (tmp_path / "data" / "caption.txt").write_text(
+        "words from a file", encoding="utf-8"
+    )
     (tmp_path / "data" / "model.nv").write_text(
-        "Solver:Abaqus 2026\nNPoints:12474\n", encoding="utf-8")
+        "Solver:Abaqus 2026\nNPoints:12474\n", encoding="utf-8"
+    )
     (tmp_path / "case.yaml").write_text(HEAD % written, encoding="utf-8")
     monkeypatch.chdir(tmp_path)
 
@@ -55,12 +57,16 @@ def test_a_modifier_says_its_words(written, words, tmp_path, monkeypatch):
     assert modifier(tmp_path, monkeypatch, written).words() == words
 
 
-@pytest.mark.parametrize("written, missing", [
-    ("{file: not-there.txt}", "not-there.txt"),
-    ("{parfile: not-there.nv, parameter: Solver}", "not-there.nv"),
-])
+@pytest.mark.parametrize(
+    "written, missing",
+    [
+        ("{file: not-there.txt}", "not-there.txt"),
+        ("{parfile: not-there.nv, parameter: Solver}", "not-there.nv"),
+    ],
+)
 def test_a_missing_file_is_named_instead_of_written_as_nothing(
-        written, missing, tmp_path, monkeypatch):
+    written, missing, tmp_path, monkeypatch
+):
     words = modifier(tmp_path, monkeypatch, written).words()
 
     assert missing in words and "not found" in words, words

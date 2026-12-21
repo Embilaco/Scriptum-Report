@@ -19,10 +19,22 @@ import textwrap
 
 import pytest
 
-from Scriptum.rdf.loader import (Diagnostics, YamlSource, read_content,
-                                 read_global, read_root)
-from Scriptum.rdf.values import (AnimationValue, ColorValue, FileValue,
-                                 ImageValue, NameValue, TableValue, TextValue)
+from Scriptum.rdf.loader import (
+    Diagnostics,
+    YamlSource,
+    read_content,
+    read_global,
+    read_root,
+)
+from Scriptum.rdf.values import (
+    AnimationValue,
+    ColorValue,
+    FileValue,
+    ImageValue,
+    NameValue,
+    TableValue,
+    TextValue,
+)
 
 SETTINGS = "_scriptum_:\n  version: 4\n  documenttype: docx\n"
 
@@ -33,11 +45,9 @@ def read(body, settings=SETTINGS):
     document = f"{settings}_content_:\n  - section:a:\n{text}\n"
 
     diagnostics = Diagnostics()
-    source = YamlSource.from_text(document.encode("utf-8"), "doc.yaml",
-                                  diagnostics)
+    source = YamlSource.from_text(document.encode("utf-8"), "doc.yaml", diagnostics)
     header = read_root(source, diagnostics)
-    tree = read_content(header.content_node, source, header.settings,
-                        diagnostics)
+    tree = read_content(header.content_node, source, header.settings, diagnostics)
     children = tree[0].children if tree else []
     return children, diagnostics
 
@@ -56,6 +66,7 @@ def failing(body, settings=SETTINGS):
 
 
 # ----------------------------------------------------------------- scalars
+
 
 def test_a_merge_key_is_refused_as_an_address_not_crashed_on():
     """``<<`` resolved to the 1.1 merge tag, which SafeLoader cannot construct
@@ -77,11 +88,14 @@ def test_unquoted_text_is_text():
     assert str(fill.value) == "Serving"
 
 
-@pytest.mark.parametrize("written, kind, shown", [
-    ("42", "int", "42"),
-    ("''", "str", ""),
-    ("'42'", "str", "42"),
-])
+@pytest.mark.parametrize(
+    "written, kind, shown",
+    [
+        ("42", "int", "42"),
+        ("''", "str", ""),
+        ("'42'", "str", "42"),
+    ],
+)
 def test_scalars_are_typed_by_yaml(written, kind, shown):
     fill = one(f"- head: {written}")
 
@@ -142,20 +156,23 @@ def test_a_block_scalar_keeps_its_line_breaks():
     """``|`` -- documented as the way to write genuinely multi-line text
     since the format existed, and never exercised anywhere. The breaks stay,
     and the scalar ends with the single newline that YAML's clip mode keeps."""
-    fill = one("- text:note: |\n"
-               "    Erste Zeile — „gerade“ ✓\n"
-               "    Zweite Zeile ‚einfach‘ … 😀\n")
+    fill = one(
+        "- text:note: |\n"
+        "    Erste Zeile — „gerade“ ✓\n"
+        "    Zweite Zeile ‚einfach‘ … 😀\n"
+    )
 
     assert fill.value.type == "str"
-    assert str(fill.value) == ("Erste Zeile — „gerade“ ✓\n"
-                               "Zweite Zeile ‚einfach‘ … 😀\n")
+    assert str(fill.value) == (
+        "Erste Zeile — „gerade“ ✓\nZweite Zeile ‚einfach‘ … 😀\n"
+    )
 
 
 def test_a_folded_scalar_folds_the_breaks_to_spaces():
     """``>`` -- the other documented block form: one line arrives."""
-    fill = one("- text:note: >\n"
-               "    wrapped in the document,\n"
-               "    one line in the report\n")
+    fill = one(
+        "- text:note: >\n    wrapped in the document,\n    one line in the report\n"
+    )
 
     assert str(fill.value) == "wrapped in the document, one line in the report\n"
 
@@ -174,27 +191,33 @@ def test_a_namespaced_colour_target_selects_it_too():
     assert fill.value.type == "color"
 
 
-@pytest.mark.parametrize("written, expected", [
-    ("ff0000", "FF0000"),
-    ("FF0000", "FF0000"),
-    ("'#ff0000'", "FF0000"),
-    ("red", "FF0000"),
-    ("steelblue", "4682B4"),
-    ("rgb(255,0,0)", "FF0000"),
-    ("rgb(255, 0, 0)", "FF0000"),
-    ("rgb(0,128,255)", "0080FF"),
-])
+@pytest.mark.parametrize(
+    "written, expected",
+    [
+        ("ff0000", "FF0000"),
+        ("FF0000", "FF0000"),
+        ("'#ff0000'", "FF0000"),
+        ("red", "FF0000"),
+        ("steelblue", "4682B4"),
+        ("rgb(255,0,0)", "FF0000"),
+        ("rgb(255, 0, 0)", "FF0000"),
+        ("rgb(0,128,255)", "0080FF"),
+    ],
+)
 def test_the_ways_a_colour_may_be_written(written, expected):
     fill = one(f"- color: {written}")
 
     assert fill.value.object.content == expected
 
 
-@pytest.mark.parametrize("written, expected", [
-    ("123456", "123456"),
-    ("012345", "012345"),
-    ("000000", "000000"),
-])
+@pytest.mark.parametrize(
+    "written, expected",
+    [
+        ("123456", "123456"),
+        ("012345", "012345"),
+        ("000000", "000000"),
+    ],
+)
 def test_an_all_digit_hex_survives_yamls_typing(written, expected):
     """Read from the node's raw text rather than from its typed value.
 
@@ -223,8 +246,9 @@ def test_the_hash_is_optional_but_costs_a_quote_when_it_is_used():
     assert "unless it is quoted" in report
 
 
-@pytest.mark.parametrize("written", ["nosuchcolour", "'#f00'", "rgb(300,0,0)",
-                                     "'#12345'"])
+@pytest.mark.parametrize(
+    "written", ["nosuchcolour", "'#f00'", "rgb(300,0,0)", "'#12345'"]
+)
 def test_an_unrecognised_colour_is_reported_instead_of_silently_black(written):
     """ColorValue still degrades to black -- a colour has nowhere to put an
     explanatory sentence -- but that fallback used to be the whole story: a
@@ -252,13 +276,17 @@ def test_rgb_split_by_a_flow_mapping_is_explained():
 
 # ------------------------------------------------------------ source keys
 
-@pytest.mark.parametrize("target, expected", [
-    ("image:generic", ImageValue),
-    ("text:body", TextValue),
-    ("video:clip", AnimationValue),
-    ("table:data", TableValue),
-    ("whatever:thing", FileValue),
-])
+
+@pytest.mark.parametrize(
+    "target, expected",
+    [
+        ("image:generic", ImageValue),
+        ("text:body", TextValue),
+        ("video:clip", AnimationValue),
+        ("table:data", TableValue),
+        ("whatever:thing", FileValue),
+    ],
+)
 def test_the_target_namespace_chooses_the_file_class(target, expected):
     """The mapping says where the bytes come from, the namespace says what
     they are."""
@@ -304,7 +332,7 @@ def test_from_reads_a_value_out_of_the_table_itself():
 
     caption = fill.actions["description"]
     assert caption.type == "readfrom"
-    assert caption.object == "row1"       # lowercased, as '@row1' was
+    assert caption.object == "row1"  # lowercased, as '@row1' was
 
 
 @pytest.mark.parametrize("spec", ["now", "today"])
@@ -340,6 +368,7 @@ def test_a_timestamp_may_be_a_number(written):
     which YAML types as a number; the loader used to refuse that with
     "'date' needs text"."""
     from datetime import datetime
+
     fill = one(f"- date:creation: {{date: {written}, format: '%Y'}}")
 
     assert str(fill.value) == datetime.fromtimestamp(float(written)).strftime("%Y")
@@ -391,6 +420,7 @@ def test_a_date_format_needs_text(written):
 
 def _strftime_rejects_an_unknown_directive():
     from datetime import datetime
+
     try:
         datetime(2001, 2, 3).strftime("%Q")
     except ValueError:
@@ -400,9 +430,11 @@ def _strftime_rejects_an_unknown_directive():
 
 # skipif evaluates the probe at collection time -- on platforms whose strftime
 # accepts unknown directives (glibc) the test is skipped, with the reason shown.
-@pytest.mark.skipif(not _strftime_rejects_an_unknown_directive(),
-                    reason="glibc prints an unknown directive literally; "
-                           "only Windows strftime rejects it")
+@pytest.mark.skipif(
+    not _strftime_rejects_an_unknown_directive(),
+    reason="glibc prints an unknown directive literally; "
+    "only Windows strftime rejects it",
+)
 def test_a_pattern_strftime_rejects_is_refused_not_swapped_for_the_default():
     """DateValue used to fall back to dateformat silently when strftime
     raised -- on Windows, that is; glibc never raises, so this half of the
@@ -469,11 +501,16 @@ def test_a_value_needs_a_source_key():
     assert "file" in report and "parfile" in report
 
 
-@pytest.mark.parametrize("body, text", [
-    ("- title:\n    From Typewriting to Variable Fonts:",
-     "From Typewriting to Variable Fonts"),
-    ("- title: {a}", "a"),
-])
+@pytest.mark.parametrize(
+    "body, text",
+    [
+        (
+            "- title:\n    From Typewriting to Variable Fonts:",
+            "From Typewriting to Variable Fonts",
+        ),
+        ("- title: {a}", "a"),
+    ],
+)
 def test_one_key_and_no_value_is_named_as_an_unquoted_colon(body, text):
     """The fingerprint from the directive: a fill that arrives as a mapping
     whose single key is not a source key and whose value is null is, almost
@@ -503,6 +540,7 @@ def test_a_companion_of_another_source_is_named():
 # each: how THIS value is written, in place of the setting that would
 # otherwise decide. The date and numbering halves are above; these are the
 # number half -- a table's cells and a parameter.
+
 
 def test_a_format_beside_a_table_is_its_own_number_format():
     fill = one("- table:results: {file: r.csv, format: '5.2f'}")
@@ -591,9 +629,9 @@ def test_a_format_on_a_source_that_claims_none_names_them_all_at_once():
 
 # -------------------------------------------------------------- modifiers
 
+
 def test_modifiers_are_the_remaining_keys():
-    fill = one("- image:generic: {file: a.png, description: 'a part', "
-               "info: Moore}")
+    fill = one("- image:generic: {file: a.png, description: 'a part', info: Moore}")
 
     assert sorted(fill.actions) == ["description", "info"]
     assert str(fill.actions["description"]) == "a part"
@@ -691,8 +729,9 @@ def test_a_modifier_may_not_carry_modifiers_of_its_own():
     version of this code did, having returned an empty actions dict without
     looking at what was in it.
     """
-    report = failing("- video:clip: {file: c.mp4, "
-                     "image:poster: {file: c.gif, width: 2cm}}")
+    report = failing(
+        "- video:clip: {file: c.mp4, image:poster: {file: c.gif, width: 2cm}}"
+    )
 
     assert "'width' is a modifier of a modifier" in report
 
@@ -715,16 +754,13 @@ def test_a_fill_given_a_sequence_is_told_it_reads_as_a_container():
 
 # ----------------------------------------------------------------- global
 
+
 def test_global_fills_are_built_like_any_other():
     diagnostics = Diagnostics()
-    document = (SETTINGS + "_global_:\n"
-                "  report:id: ID 4711\n"
-                "  report:version: 1.0\n")
-    source = YamlSource.from_text(document.encode("utf-8"), "doc.yaml",
-                                  diagnostics)
+    document = SETTINGS + "_global_:\n  report:id: ID 4711\n  report:version: 1.0\n"
+    source = YamlSource.from_text(document.encode("utf-8"), "doc.yaml", diagnostics)
     header = read_root(source, diagnostics)
-    entries = read_global(header.global_node, source, header.settings,
-                          diagnostics)
+    entries = read_global(header.global_node, source, header.settings, diagnostics)
 
     assert not diagnostics, diagnostics.report()
     assert [e.value.type for e in entries] == ["str", "float"]
@@ -736,11 +772,9 @@ def test_a_global_fill_takes_no_id():
     clones -- so a number would name something the match ignores."""
     diagnostics = Diagnostics()
     document = SETTINGS + "_global_:\n  report:id: ID 4711\n"
-    source = YamlSource.from_text(document.encode("utf-8"), "doc.yaml",
-                                  diagnostics)
+    source = YamlSource.from_text(document.encode("utf-8"), "doc.yaml", diagnostics)
     header = read_root(source, diagnostics)
-    entry, = read_global(header.global_node, source, header.settings,
-                         diagnostics)
+    (entry,) = read_global(header.global_node, source, header.settings, diagnostics)
 
     assert entry.address.id is None
     assert entry.address.puretag == "report:id"
@@ -750,8 +784,7 @@ def test_a_global_fill_takes_no_id():
 def test_a_marker_in_global_is_refused():
     diagnostics = Diagnostics()
     document = SETTINGS + "_global_:\n  marker:content: x\n"
-    source = YamlSource.from_text(document.encode("utf-8"), "doc.yaml",
-                                  diagnostics)
+    source = YamlSource.from_text(document.encode("utf-8"), "doc.yaml", diagnostics)
     header = read_root(source, diagnostics)
     read_global(header.global_node, source, header.settings, diagnostics)
 

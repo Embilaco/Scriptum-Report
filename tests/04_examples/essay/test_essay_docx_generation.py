@@ -32,7 +32,9 @@ if str(CASE_ROOT) not in sys.path:
 
 from _setup_examples import *
 
-module_path = Path(__file__).resolve().parent.parent.parent / "02_basetest" / "common_case.py"
+module_path = (
+    Path(__file__).resolve().parent.parent.parent / "02_basetest" / "common_case.py"
+)
 
 # Load the module from the given path
 spec = importlib.util.spec_from_file_location("common_case", str(module_path))
@@ -42,8 +44,14 @@ spec.loader.exec_module(module)
 CaseConfig = module.CaseConfig
 run_docx_case = module.run_docx_case
 said, normalise, reference, difference, portable, fold, drawings = (
-    module.said, module.normalise, module.reference, module.difference,
-    module.portable, module.fold, module.drawings)
+    module.said,
+    module.normalise,
+    module.reference,
+    module.difference,
+    module.portable,
+    module.fold,
+    module.drawings,
+)
 checkreport_comparison = module.checkreport_comparison
 
 REFERENCE = THIS_DIR / "expected" / "essay.json"
@@ -103,15 +111,23 @@ def test_chapters_pictures_tables_and_headers(tmp_path):
         "Contemporary Typographic Trends",
         "The Continuing Influence of Typewriting",
         "Selected Facts and Comparisons",
-        "Conclusion"]
+        "Conclusion",
+    ]
 
     # seven image:generic clones at the blueprint's <image:generic width=12cm>,
     # then image:conclude at its own size; the first three heights follow the
     # Wikimedia originals' proportions since ef6f126 swapped the scaled copies
     # for them
     assert [size for p in document.paragraphs for size in drawings(p)] == [
-        (12.0, 10.84), (12.0, 9.0), (12.0, 8.96), (12.0, 7.52),
-        (12.0, 3.69), (12.0, 7.1), (12.0, 6.63), (15.2, 10.16)]
+        (12.0, 10.84),
+        (12.0, 9.0),
+        (12.0, 8.96),
+        (12.0, 7.52),
+        (12.0, 3.69),
+        (12.0, 7.1),
+        (12.0, 6.63),
+        (15.2, 10.16),
+    ]
 
     captions = [p.text for p in document.paragraphs if p.style.name == "Caption"]
     assert captions == [
@@ -123,19 +139,29 @@ def test_chapters_pictures_tables_and_headers(tmp_path):
         "Figure 1: Different styles on a complex font - source: Google fonts",
         "Figure 1: EMOJI Font - Source: Google Fonts",
         "Table 1: Simplified timeline of key developments",
-        "Table 1: Comparison of writing and typography technologies."]
+        "Table 1: Comparison of writing and typography technologies.",
+    ]
 
     # the two CSV tables, read with ';' as the separator
     assert [(len(t.rows), len(t.columns)) for t in document.tables] == [(6, 3), (5, 4)]
-    assert [c.text for c in document.tables[0].rows[0].cells] == ["Year", "Innovation", "Example"]
+    assert [c.text for c in document.tables[0].rows[0].cells] == [
+        "Year",
+        "Innovation",
+        "Example",
+    ]
     assert [c.text for c in document.tables[1].rows[0].cells] == [
-        "Technology", "Typical Period", "Key Strengths", "Key Limitations"]
+        "Technology",
+        "Typical Period",
+        "Key Strengths",
+        "Key Limitations",
+    ]
 
     # the _global_ title in the header of every section
     assert len(document.sections) == 3
     for section in document.sections:
         assert [p.text for p in section.header.paragraphs if p.text.strip()] == [
-            "From Typewriting to Variable Fonts..."]
+            "From Typewriting to Variable Fonts..."
+        ]
 
 
 def test_the_checkreport_notebook_would_say_identical(tmp_path):

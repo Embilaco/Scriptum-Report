@@ -35,8 +35,14 @@ from Scriptum.element.table_roles import (
 DEFAULT = StyleOptions()
 
 #: the full sample of the probe deck: header, odd, even, total
-FULL = StyleOptions(header=True, total=True, bandedRows=True,
-                    firstCol=True, lastCol=True, bandedCols=True)
+FULL = StyleOptions(
+    header=True,
+    total=True,
+    bandedRows=True,
+    firstCol=True,
+    lastCol=True,
+    bandedCols=True,
+)
 
 
 def test_a_header_and_one_body_row_serve_every_row():
@@ -89,8 +95,9 @@ def test_one_row_has_no_roles_at_all():
 def test_the_columns_read_their_own_three_options():
     """First Column, Last Column and Banded Columns, and nothing else."""
     assert colRoles(4, 6, FULL, keepOwn=False) == [0, 1, 2, 1, 2, 3]
-    assert colRoles(4, 6, DEFAULT, keepOwn=False) == [0, 0, 0, 0, 0, 0], \
+    assert colRoles(4, 6, DEFAULT, keepOwn=False) == [0, 0, 0, 0, 0, 0], (
         "nothing ticked for columns: every column is the sample body"
+    )
 
 
 def test_rows_and_columns_do_not_read_each_others_options():
@@ -101,13 +108,16 @@ def test_rows_and_columns_do_not_read_each_others_options():
     assert colRoles(4, 5, sample, keepOwn=False) == [0, 1, 1, 1, 1]
 
 
-@pytest.mark.parametrize("first, last, banded, want", [
-    (True, True, True, [0, 1, 2, 1, 2, 3]),
-    (True, True, False, [0, 1, 1, 1, 1, 3]),
-    (True, False, True, [0, 1, 2, 1, 2, 1]),
-    (False, True, True, [0, 1, 0, 1, 0, 3]),
-    (False, False, False, [0, 0, 0, 0, 0, 0]),
-])
+@pytest.mark.parametrize(
+    "first, last, banded, want",
+    [
+        (True, True, True, [0, 1, 2, 1, 2, 3]),
+        (True, True, False, [0, 1, 1, 1, 1, 3]),
+        (True, False, True, [0, 1, 2, 1, 2, 1]),
+        (False, True, True, [0, 1, 0, 1, 0, 3]),
+        (False, False, False, [0, 0, 0, 0, 0, 0]),
+    ],
+)
 def test_one_axis_of_the_role_table(first, last, banded, want):
     """``roles`` is the axis both rows and columns are built from."""
     assert roles(4, 6, first, last, banded, keepOwn=False) == want
@@ -158,15 +168,17 @@ def test_the_role_table_leaves_the_places_the_sample_holds():
     assert cols == [0, 1, 2]
 
 
-@pytest.mark.parametrize("sample, colRoles, cols, want", [
-    (3, [0, 1, 2], 3, [0, 1, 2]),
-    (3, [0, 1, 2, 1, 1], 5, [0, 1, 2, 1, 1]),
-    (3, [0, 0, 0], 3, [0, 1, 2]),
-    (4, [0, 3], 2, [0, 3]),
-    (1, [0, 0, 0], 3, [0, 0, 0]),
-])
-def test_a_width_follows_the_place_before_the_role(sample, colRoles, cols,
-                                                   want):
+@pytest.mark.parametrize(
+    "sample, colRoles, cols, want",
+    [
+        (3, [0, 1, 2], 3, [0, 1, 2]),
+        (3, [0, 1, 2, 1, 1], 5, [0, 1, 2, 1, 1]),
+        (3, [0, 0, 0], 3, [0, 1, 2]),
+        (4, [0, 3], 2, [0, 3]),
+        (1, [0, 0, 0], 3, [0, 0, 0]),
+    ],
+)
+def test_a_width_follows_the_place_before_the_role(sample, colRoles, cols, want):
     """A template whose first column is twice the others means it.
 
     Only a column the sample does not hold takes the width of the role it

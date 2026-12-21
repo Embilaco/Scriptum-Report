@@ -16,9 +16,16 @@ from pathlib import Path
 
 import pytest
 
-from Scriptum.rdf.loader import (CONTENT_KEY, Diagnostics, GLOBAL_KEY,
-                                 SETTINGS_KEY, YamlSource, read_fragment,
-                                 read_global, read_root)
+from Scriptum.rdf.loader import (
+    CONTENT_KEY,
+    Diagnostics,
+    GLOBAL_KEY,
+    SETTINGS_KEY,
+    YamlSource,
+    read_fragment,
+    read_global,
+    read_root,
+)
 
 MINIMAL = """
 _scriptum_:
@@ -36,8 +43,8 @@ def read(text, name="doc.yaml"):
 
 # ------------------------------------------------------------ the shapes
 
-def test_a_root_document_is_a_mapping_of_the_three_reserved_keys(tmp_path,
-                                                                 monkeypatch):
+
+def test_a_root_document_is_a_mapping_of_the_three_reserved_keys(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     (tmp_path / "data").mkdir()
 
@@ -171,8 +178,7 @@ def test_a_repeated_global_address_is_rejected():
   report:status: Draft
   report:id: ID 0815
 """
-    source = YamlSource.from_text(document.encode("utf-8"), "doc.yaml",
-                                  diagnostics)
+    source = YamlSource.from_text(document.encode("utf-8"), "doc.yaml", diagnostics)
     header = read_root(source, diagnostics)
     assert not diagnostics, diagnostics.report()
 
@@ -209,6 +215,7 @@ def test_the_settings_block_must_be_a_mapping():
 
 # ---------------------------------------------------------- the schema
 
+
 def test_an_unknown_setting_is_an_error_not_a_shrug():
     """The change from ``*key=value``. ``*timeformat`` was accepted and
     ignored for years because the text format logged unknown keys and moved
@@ -217,7 +224,7 @@ def test_an_unknown_setting_is_an_error_not_a_shrug():
 
     report = diagnostics.report()
     assert "unknown setting 'timeformat'" in report
-    assert "documenttitle" in report          # the message lists what is known
+    assert "documenttitle" in report  # the message lists what is known
 
 
 def test_a_setting_name_is_lowercased_like_every_other_key():
@@ -236,8 +243,11 @@ _scriptum_:
 
 @pytest.mark.parametrize("name", ["version", "documenttype"])
 def test_required_settings_are_required(name):
-    lines = [line for line in MINIMAL.strip().splitlines()
-             if not line.strip().startswith(name)]
+    lines = [
+        line
+        for line in MINIMAL.strip().splitlines()
+        if not line.strip().startswith(name)
+    ]
     _, diagnostics = read("\n".join(lines) + "\n")
 
     assert f"{name} is required" in diagnostics.report()
@@ -253,8 +263,7 @@ def test_the_version_floor_is_four():
 
 @pytest.mark.parametrize("written", ["four", "true", "4.0"])
 def test_a_version_that_is_not_a_whole_number_is_rejected(written):
-    _, diagnostics = read(
-        f"_scriptum_:\n  version: {written}\n  documenttype: docx\n")
+    _, diagnostics = read(f"_scriptum_:\n  version: {written}\n  documenttype: docx\n")
 
     assert "must be a whole number" in diagnostics.report()
 
@@ -330,6 +339,7 @@ def test_an_empty_date_format_setting_is_refused(key):
 
 def _strftime_rejects_an_unknown_directive():
     from datetime import datetime
+
     try:
         datetime(2001, 2, 3).strftime("%Q")
     except ValueError:
@@ -339,9 +349,11 @@ def _strftime_rejects_an_unknown_directive():
 
 # skipif evaluates the probe at collection time -- on platforms whose strftime
 # accepts unknown directives (glibc) the test is skipped, with the reason shown.
-@pytest.mark.skipif(not _strftime_rejects_an_unknown_directive(),
-                    reason="glibc prints an unknown directive literally; "
-                           "only Windows strftime rejects it")
+@pytest.mark.skipif(
+    not _strftime_rejects_an_unknown_directive(),
+    reason="glibc prints an unknown directive literally; "
+    "only Windows strftime rejects it",
+)
 def test_a_date_format_setting_strftime_rejects_is_refused():
     _, diagnostics = read(MINIMAL + "  datetimeformat: '%Q'\n")
 
@@ -381,11 +393,14 @@ def test_a_float_format_setting_may_be_auto():
     assert header.settings.floatformat == "auto"
 
 
-@pytest.mark.parametrize("written, says", [
-    ("'q'", "is not a number format"),
-    ("''", "is empty"),
-    ("7.4", "must be text"),
-])
+@pytest.mark.parametrize(
+    "written, says",
+    [
+        ("'q'", "is not a number format"),
+        ("''", "is empty"),
+        ("7.4", "must be text"),
+    ],
+)
 def test_a_float_format_setting_that_cannot_format_is_refused(written, says):
     """It reaches every float the document writes. Read as plain text, the
     spec surfaced as a ValueError from the middle of a render -- or, in a
@@ -432,11 +447,15 @@ _contnet_:
 
     assert len(diagnostics) >= 6
     report = diagnostics.report()
-    for expected in ["needs at least 4", "unknown setting 'documentype'",
-                     "csvseparator must be", "does not exist",
-                     f"{GLOBAL_KEY} must be a mapping",
-                     "not allowed at the top level",
-                     "documenttype is required"]:
+    for expected in [
+        "needs at least 4",
+        "unknown setting 'documentype'",
+        "csvseparator must be",
+        "does not exist",
+        f"{GLOBAL_KEY} must be a mapping",
+        "not allowed at the top level",
+        "documenttype is required",
+    ]:
         assert expected in report, expected
 
 

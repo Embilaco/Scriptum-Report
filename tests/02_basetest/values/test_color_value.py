@@ -18,7 +18,6 @@ from Scriptum.rdf.values.color_value import ColorValue
         ("0000ff", "0000FF", (0, 0, 255)),
     ],
 )
-
 def test_color_value_normalization(name, expected_hex, expected_rgb):
     color = ColorValue(name)
 
@@ -27,7 +26,9 @@ def test_color_value_normalization(name, expected_hex, expected_rgb):
     assert color.for_pptx == expected_rgb
 
 
-@pytest.mark.parametrize("invalid", ["", "   ", "not-a-color", "#12345", "#1234567", None])
+@pytest.mark.parametrize(
+    "invalid", ["", "   ", "not-a-color", "#12345", "#1234567", None]
+)
 def test_color_value_invalid_input_degrades(invalid):
     """An unusable colour must not abort the run.
 

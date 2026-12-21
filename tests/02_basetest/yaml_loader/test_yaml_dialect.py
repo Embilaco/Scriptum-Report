@@ -27,6 +27,7 @@ def load(text):
 
 # ------------------------------------------------- what 1.2 gets right
 
+
 @pytest.mark.parametrize("written", ["no", "NO", "No", "on", "off", "yes", "y", "n"])
 def test_words_that_1_1_turns_into_booleans_stay_text(written):
     """The headline case. A table cell reading 'no' must survive as 'no'."""
@@ -49,6 +50,7 @@ def test_underscores_are_not_digit_separators():
 
 # ------------------------------- the trap: resolvers alone are not enough
 
+
 def test_a_leading_zero_is_decimal_not_octal():
     """This is what catches replacing the resolvers but not the constructors.
 
@@ -58,26 +60,32 @@ def test_a_leading_zero_is_decimal_not_octal():
     with nothing anywhere reporting a problem.
     """
     assert load("0755") == 755
-    assert yaml.safe_load("k: 0755\n")["k"] == 493      # what 1.1 does
+    assert yaml.safe_load("k: 0755\n")["k"] == 493  # what 1.1 does
 
 
-@pytest.mark.parametrize("written, expected", [
-    ("0o755", 493),
-    ("0x1f", 31),
-    ("-3", -3),
-    ("+7", 7),
-    ("007", 7),
-])
+@pytest.mark.parametrize(
+    "written, expected",
+    [
+        ("0o755", 493),
+        ("0x1f", 31),
+        ("-3", -3),
+        ("+7", 7),
+        ("007", 7),
+    ],
+)
 def test_explicit_bases_and_signs(written, expected):
     assert load(written) == expected
 
 
-@pytest.mark.parametrize("written, expected", [
-    ("1.0", 1.0),
-    ("2.5e3", 2500.0),
-    (".5", 0.5),
-    ("-0.25", -0.25),
-])
+@pytest.mark.parametrize(
+    "written, expected",
+    [
+        ("1.0", 1.0),
+        ("2.5e3", 2500.0),
+        (".5", 0.5),
+        ("-0.25", -0.25),
+    ],
+)
 def test_floats(written, expected):
     assert load(written) == expected
 
@@ -114,8 +122,16 @@ def test_ordinary_text_is_text(written):
 
 # ------------------------------------- 1.1 tags the core schema does not have
 
-@pytest.mark.parametrize("written", ["2022-12-15", "2022-12-15 14:24:59",
-                                     "2022-12-15T14:24:59Z", "2001-12-14t21:59:43.10-05:00"])
+
+@pytest.mark.parametrize(
+    "written",
+    [
+        "2022-12-15",
+        "2022-12-15 14:24:59",
+        "2022-12-15T14:24:59Z",
+        "2001-12-14t21:59:43.10-05:00",
+    ],
+)
 def test_a_timestamp_shaped_scalar_is_text(written):
     """1.1 resolved these to ``datetime.date`` / ``datetime.datetime``, so an
     unquoted ``{date: 2022-12-15}`` arrived at the loader as an object it could
@@ -133,13 +149,16 @@ def test_merge_and_value_indicators_are_text(written):
 
 
 def test_the_resolver_map_holds_exactly_the_core_schema():
-    tags = {tag.rsplit(":", 1)[-1]
-            for resolvers in Core12Loader.yaml_implicit_resolvers.values()
-            for tag, _ in resolvers}
+    tags = {
+        tag.rsplit(":", 1)[-1]
+        for resolvers in Core12Loader.yaml_implicit_resolvers.values()
+        for tag, _ in resolvers
+    }
     assert tags == {"null", "bool", "int", "float"}
 
 
 # --------------------------- the trap: mutating the shared resolver map
+
 
 def test_the_subclass_owns_its_resolver_map():
     """Structural guard for the second way to get this wrong.
@@ -151,8 +170,10 @@ def test_the_subclass_owns_its_resolver_map():
     """
     assert "yaml_implicit_resolvers" in Core12Loader.__dict__
     assert "yaml_constructors" in Core12Loader.__dict__
-    assert Core12Loader.yaml_implicit_resolvers is not \
-        yaml.SafeLoader.yaml_implicit_resolvers
+    assert (
+        Core12Loader.yaml_implicit_resolvers
+        is not yaml.SafeLoader.yaml_implicit_resolvers
+    )
 
 
 def test_importing_the_dialect_leaves_safeloader_alone():
@@ -163,11 +184,13 @@ def test_importing_the_dialect_leaves_safeloader_alone():
 
 # --------------------------------------------------------- still safe
 
+
 def test_an_unknown_tag_is_refused_rather_than_constructed():
     """Inherited from SafeLoader, and worth pinning: a document must not be
     able to name a Python type for the loader to instantiate. The text format
     reached ``eval`` on the same kind of input, which is why this is checked
     rather than assumed."""
     with pytest.raises(yaml.YAMLError):
-        yaml.load('k: !!python/object/apply:os.system ["echo hi"]\n',
-                  Loader=Core12Loader)
+        yaml.load(
+            'k: !!python/object/apply:os.system ["echo hi"]\n', Loader=Core12Loader
+        )

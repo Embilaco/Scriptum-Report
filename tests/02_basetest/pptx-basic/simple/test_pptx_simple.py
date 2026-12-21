@@ -31,7 +31,16 @@ if str(CASE_ROOT) not in sys.path:
 
 from _setup_pptx_basic import *
 from common_case import CaseConfig, run_pptx_case
-from common_case import said, normalise, reference, difference, portable, fold, shapes, size_cm
+from common_case import (
+    said,
+    normalise,
+    reference,
+    difference,
+    portable,
+    fold,
+    shapes,
+    size_cm,
+)
 from common_case import checkreport_comparison, com_quiet
 
 REFERENCE = THIS_DIR / "expected" / "powerpoint_simple.json"
@@ -80,8 +89,13 @@ def test_pictures_table_and_text_boxes_are_placed(tmp_path):
     slides = list(deck.slides)
 
     assert [slide.slide_layout.name for slide in slides] == [
-        "TitleSlide", "TaskProjectDefinition", "TitleContent", "TitleContent",
-        "Material", "BackCover"]
+        "TitleSlide",
+        "TaskProjectDefinition",
+        "TitleContent",
+        "TitleContent",
+        "Material",
+        "BackCover",
+    ]
     title, definition, table_slide, pictures_slide, material, back = slides
 
     # image:main_model and image:model_icon (screw.png, square), one each
@@ -90,9 +104,13 @@ def test_pictures_table_and_text_boxes_are_placed(tmp_path):
     assert pictures(definition) == [(3.4, 3.4)]
 
     # the parameter file's values placed at the definition slide's marker
-    boxes = [shape.text_frame.text for shape in shapes(definition, MSO_SHAPE_TYPE.TEXT_BOX)]
-    assert boxes == ["This is a description of the testplan\nmore description\nand even more ",
-                     "WhatEver-F1 "]
+    boxes = [
+        shape.text_frame.text for shape in shapes(definition, MSO_SHAPE_TYPE.TEXT_BOX)
+    ]
+    assert boxes == [
+        "This is a description of the testplan\nmore description\nand even more ",
+        "WhatEver-F1 ",
+    ]
 
     # table:small from table3.csv; the layout has no caption box, so the
     # description from row1 has nowhere to go and the table stands alone
@@ -107,7 +125,9 @@ def test_pictures_table_and_text_boxes_are_placed(tmp_path):
     assert pictures(pictures_slide) == [(1.21, 1.24), (2.96, 3.04)]
 
     # text:insert: the text file and its two extra fills, three boxes
-    boxes = [shape.text_frame.text for shape in shapes(material, MSO_SHAPE_TYPE.TEXT_BOX)]
+    boxes = [
+        shape.text_frame.text for shape in shapes(material, MSO_SHAPE_TYPE.TEXT_BOX)
+    ]
     assert boxes[0].startswith("A general text may look like this Lorem ipsum")
     assert boxes[1:] == ["Some further info Moore", "And even more Roger"]
 
@@ -152,18 +172,28 @@ def test_a_powerpoint_resave_keeps_what_the_deck_says(tmp_path, capsys):
         deck = run_pptx_case(config, tmp_path)
     out = capsys.readouterr().out
 
-    unfinished = next((signal for signal in ("failed to update",
-                                             "will prevent any finishing work",
-                                             "finishing needs pywin32")
-                       if signal in out), None)
+    unfinished = next(
+        (
+            signal
+            for signal in (
+                "failed to update",
+                "will prevent any finishing work",
+                "finishing needs pywin32",
+            )
+            if signal in out
+        ),
+        None,
+    )
     if unfinished:
-        tail = " ".join(out[out.index(unfinished):].split())
+        tail = " ".join(out[out.index(unfinished) :].split())
         pytest.xfail("PowerPoint could not finish the deck -- " + tail[:200])
 
     report = checkreport_comparison(deck, REFERENCE)
     assert report == "", report
     pdf = deck.parent / "final_report.pdf"
-    assert pdf.exists() and pdf.stat().st_size > 0, "createpdf left no PDF beside the deck"
+    assert pdf.exists() and pdf.stat().st_size > 0, (
+        "createpdf left no PDF beside the deck"
+    )
 
 
 def test_the_checkreport_notebook_would_say_identical(tmp_path):

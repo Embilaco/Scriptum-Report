@@ -34,7 +34,9 @@ if str(CASE_ROOT) not in sys.path:
 
 from _setup_examples import *
 
-module_path = Path(__file__).resolve().parent.parent.parent / "02_basetest" / "common_case.py"
+module_path = (
+    Path(__file__).resolve().parent.parent.parent / "02_basetest" / "common_case.py"
+)
 
 # Load the module from the given path
 spec = importlib.util.spec_from_file_location("common_case", str(module_path))
@@ -44,8 +46,13 @@ spec.loader.exec_module(module)
 CaseConfig = module.CaseConfig
 run_pptx_case = module.run_pptx_case
 said, normalise, reference, difference, portable, fold = (
-    module.said, module.normalise, module.reference, module.difference,
-    module.portable, module.fold)
+    module.said,
+    module.normalise,
+    module.reference,
+    module.difference,
+    module.portable,
+    module.fold,
+)
 checkreport_comparison = module.checkreport_comparison
 
 REFERENCE = THIS_DIR / "expected" / "powerpoint_input.json"
@@ -109,10 +116,19 @@ def test_pictures_tables_and_videos_are_placed(tmp_path):
     slides = list(deck.slides)
 
     assert [slide.slide_layout.name for slide in slides] == [
-        "TitleSlide", "TaskProjectDefinition", "Material",
-        "ResultsGeneral", "ResultsGeneral", "ResultsGeneral",
-        "ResultsAnimation", "ResultsTwoBlocks", "BackCover"]
-    title, definition, material, empty, result, video, animation, two_blocks, back = slides
+        "TitleSlide",
+        "TaskProjectDefinition",
+        "Material",
+        "ResultsGeneral",
+        "ResultsGeneral",
+        "ResultsGeneral",
+        "ResultsAnimation",
+        "ResultsTwoBlocks",
+        "BackCover",
+    ]
+    title, definition, material, empty, result, video, animation, two_blocks, back = (
+        slides
+    )
 
     # pictures: image:main_model and image:model_icon (screw.png, square),
     # image:history (curve_test.png) -- one each, at the size the slide shows
@@ -127,8 +143,11 @@ def test_pictures_tables_and_videos_are_placed(tmp_path):
     (table,) = of_kind(material, MSO_SHAPE_TYPE.TABLE)
     assert (len(table.table.rows), len(table.table.columns)) == (4, 5)
     assert table.table.cell(0, 0).text == "Type"
-    captions = [shape.text_frame.text for shape in material.shapes
-                if shape.has_text_frame and shape.text_frame.text.startswith("Table:")]
+    captions = [
+        shape.text_frame.text
+        for shape in material.shapes
+        if shape.has_text_frame and shape.text_frame.text.startswith("Table:")
+    ]
     assert captions == ["Table: Speed records of cars"]
 
     # the two videos, each with its poster frame
@@ -138,8 +157,11 @@ def test_pictures_tables_and_videos_are_placed(tmp_path):
         assert movie.poster_frame.content_type == "image/jpeg"
 
     # the two missing pictures are announced, not shown
-    announced = [shape.text_frame.text for shape in two_blocks.shapes
-                 if shape.has_text_frame and "non existing image file" in shape.text_frame.text]
+    announced = [
+        shape.text_frame.text
+        for shape in two_blocks.shapes
+        if shape.has_text_frame and "non existing image file" in shape.text_frame.text
+    ]
     assert len(announced) == 2
     assert all("result1" in text for text in announced)
 
@@ -157,12 +179,19 @@ def test_the_color_modifier_paints_the_added_text_box(tmp_path):
     deck = pptx.Presentation(build(tmp_path))
     video = list(deck.slides)[5]
 
-    boxes = [shape for shape in of_kind(video, MSO_SHAPE_TYPE.TEXT_BOX)
-             if "lengthy text" in shape.text_frame.text]
+    boxes = [
+        shape
+        for shape in of_kind(video, MSO_SHAPE_TYPE.TEXT_BOX)
+        if "lengthy text" in shape.text_frame.text
+    ]
     assert boxes, "the p:default text box is gone from the video slide"
-    (run,) = [run for paragraph in boxes[0].text_frame.paragraphs
-              for run in paragraph.runs if run.text.strip()]
-    assert run.font.color.rgb == RGBColor(0x00, 0xFF, 0x00)   # green
+    (run,) = [
+        run
+        for paragraph in boxes[0].text_frame.paragraphs
+        for run in paragraph.runs
+        if run.text.strip()
+    ]
+    assert run.font.color.rgb == RGBColor(0x00, 0xFF, 0x00)  # green
 
 
 def test_the_checkreport_notebook_would_say_identical(tmp_path):

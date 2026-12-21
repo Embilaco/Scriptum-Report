@@ -47,7 +47,7 @@ from pathlib import Path
 
 import pytest
 
-pytest.importorskip("docx")    # every registered case builds a Word document
+pytest.importorskip("docx")  # every registered case builds a Word document
 
 TESTS_ROOT = Path(__file__).resolve().parents[2]
 if str(TESTS_ROOT / "02_basetest") not in sys.path:
@@ -79,11 +79,13 @@ def reference_path(case, stem):
 
 # ------------------------------------------------------------- the registry
 
+
 def test_every_case_has_a_reference():
     """A missing reference would make a comparison vacuous."""
     for case, stem, _ in CASES:
-        assert reference_path(case, stem).is_file(), \
+        assert reference_path(case, stem).is_file(), (
             f"{stem}: no reference at {reference_path(case, stem)}"
+        )
         assert len(reference(reference_path(case, stem))) > 3, stem
 
 
@@ -102,12 +104,16 @@ def test_every_case_compares_in_its_own_test_file():
         test = TESTS_ROOT / case / test_file
         assert test.is_file(), f"{case}: {test_file} is not there"
         source = test.read_text(encoding="utf-8")
-        assert f"{stem}.json" in source, f"{case}/{test_file} does not name expected/{stem}.json"
-        assert "reference(" in source and "said(" in source, \
+        assert f"{stem}.json" in source, (
+            f"{case}/{test_file} does not name expected/{stem}.json"
+        )
+        assert "reference(" in source and "said(" in source, (
             f"{case}/{test_file} does not read the document back against it"
+        )
 
 
 # ------------------------------------------------------- the shared pieces
+
 
 def test_generating_the_same_document_twice_says_the_same_thing(tmp_path):
     """Self-test of the comparison, including the normalising and the path
@@ -117,10 +123,15 @@ def test_generating_the_same_document_twice_says_the_same_thing(tmp_path):
     case = TESTS_ROOT / "02_basetest" / "docx_basic" / "simple"
     documents = []
     for run in ("once", "twice"):
-        config = CaseConfig(name=run, case_dir=case, document_name="word_simple.yaml",
-                            template_doc_name="template.docx", output_name=f"{run}.docx",
-                            include_patterns=["*.yaml", "template.docx"],
-                            data_source_dir=DATA_SOURCE)
+        config = CaseConfig(
+            name=run,
+            case_dir=case,
+            document_name="word_simple.yaml",
+            template_doc_name="template.docx",
+            output_name=f"{run}.docx",
+            include_patterns=["*.yaml", "template.docx"],
+            data_source_dir=DATA_SOURCE,
+        )
         (tmp_path / run).mkdir()
         built = run_docx_case(config, tmp_path / run)
         documents.append(normalise(portable(said(built), built.parent)))
@@ -137,13 +148,14 @@ def test_normalise_hides_dates_and_only_dates():
     A date format that spells any part of itself in letters dates the
     reference, so every such part has to collapse.
     """
-    assert normalise(["Fri 12. Aug 2026 14:24:59",
-                      "Wed 3. September 2026",
-                      "Table 1: Tools used",
-                      "Monday"]) == ["# #. # # #:#:#",
-                                     "# #. # #",
-                                     "Table #: Tools used",
-                                     "Monday"]
+    assert normalise(
+        [
+            "Fri 12. Aug 2026 14:24:59",
+            "Wed 3. September 2026",
+            "Table 1: Tools used",
+            "Monday",
+        ]
+    ) == ["# #. # # #:#:#", "# #. # #", "Table #: Tools used", "Monday"]
 
 
 def test_normalise_leaves_a_word_that_merely_starts_like_a_date_alone():
@@ -153,7 +165,12 @@ def test_normalise_leaves_a_word_that_merely_starts_like_a_date_alone():
     collapsing month names at all, and it is cheap: a report that opens a
     sentence with 'May' loses one word from a comparison, where a reference
     that dates itself loses the whole suite one morning a month."""
-    assert normalise(["Monday", "Marched", "Augment", "Decoration"]) ==         ["Monday", "Marched", "Augment", "Decoration"]
+    assert normalise(["Monday", "Marched", "Augment", "Decoration"]) == [
+        "Monday",
+        "Marched",
+        "Augment",
+        "Decoration",
+    ]
     assert normalise(["May the run be green"]) == ["# the run be green"]
 
 
@@ -164,7 +181,9 @@ def test_portable_takes_the_workspace_out_of_a_quoted_path(tmp_path):
     quoted = f"no file with image: {str(tmp_path / 'data' / 'gone.png')!r}"
 
     assert portable([quoted, "untouched"], tmp_path) == [
-        "no file with image: 'data/gone.png'", "untouched"]
+        "no file with image: 'data/gone.png'",
+        "untouched",
+    ]
 
 
 def test_field_results_are_dropped_from_both_sides_and_captions_are_not():
@@ -177,7 +196,9 @@ def test_field_results_are_dropped_from_both_sides_and_captions_are_not():
     entries = [line for line in stored if FIELD_ENTRY.search(line)]
     kept = comparable(stored)
 
-    assert entries, "the reference holds no list entry any more -- recaptured without finish?"
+    assert entries, (
+        "the reference holds no list entry any more -- recaptured without finish?"
+    )
     assert all("\t" in line for line in entries)
     assert not any(FIELD_ENTRY.search(line) for line in kept)
     captions = [line for line in kept if line.startswith(("Table #: ", "Figure #: "))]

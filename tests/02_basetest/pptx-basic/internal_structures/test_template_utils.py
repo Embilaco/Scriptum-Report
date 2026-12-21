@@ -13,7 +13,7 @@ from types import SimpleNamespace
 
 import pytest
 
-pytest.importorskip("pptx")             # Scriptum._pptx needs the library
+pytest.importorskip("pptx")  # Scriptum._pptx needs the library
 from pptx.util import Cm
 
 from Scriptum._pptx.template_utils import (
@@ -37,9 +37,12 @@ def length(value, unit):
 
 # ------------------------------------------------------------- BoundingBox
 
+
 def test_a_box_knows_its_far_edges():
-    assert (box(top=10, left=20, width=100, height=50).right,
-            box(top=10, left=20, width=100, height=50).bottom) == (120, 60)
+    assert (
+        box(top=10, left=20, width=100, height=50).right,
+        box(top=10, left=20, width=100, height=50).bottom,
+    ) == (120, 60)
 
 
 def test_from_shape_reads_the_pptx_ordering():
@@ -60,12 +63,15 @@ def test_clamp_collapses_a_box_entirely_outside():
 def test_template_bounds_cover_all_shapes():
     """The union box over ``.thing`` geometry -- what a multi-shape template
     block occupies before it is scaled into its marker."""
-    shapes = [SimpleNamespace(thing=SimpleNamespace(top=0, left=0, width=10, height=10)),
-              SimpleNamespace(thing=SimpleNamespace(top=20, left=5, width=10, height=10))]
+    shapes = [
+        SimpleNamespace(thing=SimpleNamespace(top=0, left=0, width=10, height=10)),
+        SimpleNamespace(thing=SimpleNamespace(top=20, left=5, width=10, height=10)),
+    ]
     assert compute_template_bounds(shapes) == box(top=0, left=0, width=15, height=30)
 
 
 # ------------------------------------------------- actions to EMU lengths
+
 
 def test_a_length_action_converts_its_unit():
     actions = {"top": length(2, "cm")}
@@ -100,19 +106,19 @@ def test_top_and_left_move_the_box_inside_the_marker():
 
 
 def test_an_oversized_override_is_capped_at_the_marker():
-    resolved = resolve_template_box(MARKER, Cm(4), Cm(3),
-                                    {"width": length(20, "cm")})
+    resolved = resolve_template_box(MARKER, Cm(4), Cm(3), {"width": length(20, "cm")})
     assert resolved.width == Cm(10)
 
 
 def test_mode_available_fills_the_marker_instead():
-    resolved = resolve_template_box(MARKER, Cm(4), Cm(3), {},
-                                    default_width="available",
-                                    default_height="available")
+    resolved = resolve_template_box(
+        MARKER, Cm(4), Cm(3), {}, default_width="available", default_height="available"
+    )
     assert (resolved.width, resolved.height) == (Cm(10), Cm(5))
 
 
 # ------------------------------------------------- float_from_actions
+
 
 def said(words):
     """A modifier whose number is in its words, as a file-backed one is.
@@ -132,17 +138,21 @@ def test_a_number_is_the_value_objects_own_scalar():
     assert float_from_actions({"scale": action}, "scale") == 1.5
 
 
-@pytest.mark.parametrize("words, want", [
-    ("30", 30.0),
-    (" 1.5\n", 1.5),             # as a text file hands over a line
-    ("40", 40.0),                      # a parameter file, typed int by the reader
-])
+@pytest.mark.parametrize(
+    "words, want",
+    [
+        ("30", 30.0),
+        (" 1.5\n", 1.5),  # as a text file hands over a line
+        ("40", 40.0),  # a parameter file, typed int by the reader
+    ],
+)
 def test_a_number_otherwise_comes_from_what_the_value_says(words, want):
     assert float_from_actions({"volume": said(words)}, "volume") == want
 
 
-@pytest.mark.parametrize("words", ["file 'volume.txt' not found",
-                                   "Not found: 'Volume'", "", "loud"])
+@pytest.mark.parametrize(
+    "words", ["file 'volume.txt' not found", "Not found: 'Volume'", "", "loud"]
+)
 def test_words_that_are_not_a_number_are_not_a_number(words):
     """What a missing file or an absent parameter says, and plain prose.
 

@@ -28,7 +28,7 @@ CASE_ROOT = THIS_DIR.parent
 if str(CASE_ROOT) not in sys.path:
     sys.path.append(str(CASE_ROOT))
 
-from _setup_docx_basic import *          # noqa: F401,F403
+from _setup_docx_basic import *  # noqa: F401,F403
 
 #: two rows, two columns -- narrower than every table template in the fixture
 SMALL_CSV = "A;B\n1;2\n"
@@ -62,8 +62,7 @@ def workspace(tmp_path, monkeypatch, document, name):
     monkeypatch.chdir(tmp_path)
 
 
-def test_a_template_column_the_csv_does_not_reach_is_emptied(tmp_path,
-                                                             monkeypatch):
+def test_a_template_column_the_csv_does_not_reach_is_emptied(tmp_path, monkeypatch):
     """Through the whole chain: the third column of a 2x3 template."""
     import Scriptum
 
@@ -76,14 +75,15 @@ def test_a_template_column_the_csv_does_not_reach_is_emptied(tmp_path,
     document.save("out.docx")
 
     tables = docx.Document("out.docx").tables
-    filled = [table for table in tables
-              if table.cell(0, 0).text.strip() == "A"]
+    filled = [table for table in tables if table.cell(0, 0).text.strip() == "A"]
     assert len(filled) == 1, [t.cell(0, 0).text for t in tables]
     table = filled[0]
 
     assert (len(table.rows), len(table.columns)) == (2, 3)
-    assert [[cell.text.strip() for cell in row.cells] for row in table.rows] \
-        == [["A", "B", ""], ["1", "2", ""]]
+    assert [[cell.text.strip() for cell in row.cells] for row in table.rows] == [
+        ["A", "B", ""],
+        ["1", "2", ""],
+    ]
 
 
 def table_value(tmp_path, monkeypatch):
@@ -139,4 +139,6 @@ def test_a_template_smaller_than_the_csv_still_grows(tmp_path, monkeypatch):
     value.fill(DocTableElement(table))
 
     assert [[cell.text for cell in row.cells] for row in table.rows] == [
-        ["A", "B"], ["1", "2"]]
+        ["A", "B"],
+        ["1", "2"],
+    ]

@@ -36,7 +36,7 @@ CASE_ROOT = THIS_DIR.parent
 if str(CASE_ROOT) not in sys.path:
     sys.path.append(str(CASE_ROOT))
 
-from _setup_docx_basic import *          # noqa: F401,F403
+from _setup_docx_basic import *  # noqa: F401,F403
 
 #: One value in the title section and nothing else, so every other tag the
 #: template carries -- the picture in the title table among them -- is left

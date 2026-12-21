@@ -83,21 +83,23 @@ def test_every_picture_is_placed_at_its_size(tmp_path):
 
     placed = [size for p in document.paragraphs for size in drawings(p)]
     assert placed == [
-        (5.0, 5.14),    # image:main        <image:main width=5cm/>, pudding.jpg
-        (0.8, 0.8),     # image:allover     global, height 8mm, in section one
-        (0.8, 0.8),     # image:allover     global, at the top of section two
-        (4.0, 4.0),     # image:inline      <image:inline width=4cm/>, camera.png
-        (0.8, 0.8),     # image:allover     global, ALLOVER in section two
-        (5.0, 5.0),     # image:generic::1  width=5cm, screw.png
-        (5.0, 3.33),    # image:generic::2  width=5cm, curve_test.png
-        (4.0, 4.0),     # image:lonely::1   height=4cm, screw.png
-        (2.57, 4.02),   # icon:rocket       the template's own picture, copied
-        (2.0, 1.33),    # image:small::1    width=2cm, curve_test.png
-        (2.0, 2.0),     # image:small::2    width=2cm, screw.png
+        (5.0, 5.14),  # image:main        <image:main width=5cm/>, pudding.jpg
+        (0.8, 0.8),  # image:allover     global, height 8mm, in section one
+        (0.8, 0.8),  # image:allover     global, at the top of section two
+        (4.0, 4.0),  # image:inline      <image:inline width=4cm/>, camera.png
+        (0.8, 0.8),  # image:allover     global, ALLOVER in section two
+        (5.0, 5.0),  # image:generic::1  width=5cm, screw.png
+        (5.0, 3.33),  # image:generic::2  width=5cm, curve_test.png
+        (4.0, 4.0),  # image:lonely::1   height=4cm, screw.png
+        (2.57, 4.02),  # icon:rocket       the template's own picture, copied
+        (2.0, 1.33),  # image:small::1    width=2cm, curve_test.png
+        (2.0, 2.0),  # image:small::2    width=2cm, screw.png
     ]
     assert len(document.inline_shapes) == 11
     announced = [p.text for p in document.paragraphs if "no file with image" in p.text]
-    assert len(announced) == 2, "image:existing and image:lonely::2 name not-existing.png"
+    assert len(announced) == 2, (
+        "image:existing and image:lonely::2 name not-existing.png"
+    )
 
 
 def test_global_image_fills_place_their_pictures(tmp_path):
@@ -119,11 +121,15 @@ def test_global_image_fills_place_their_pictures(tmp_path):
     header, footer = first.header.paragraphs, first.footer.paragraphs
     assert drawings(header[0]) == [(1.0, 1.0)], "<image:header width=1cm/> at 1 cm high"
     assert header[1].text == "Here comes the header"
-    assert drawings(footer[0]) == [(1.0, 1.5)], "the direct image:footer fill, 1.5 cm high"
+    assert drawings(footer[0]) == [(1.0, 1.5)], (
+        "the direct image:footer fill, 1.5 cm high"
+    )
     assert footer[1].text.startswith("Here comes the footer")
     assert drawings(footer[1]) == [(0.8, 0.8)], "image:allover in the footer"
 
-    left_over = [p.text for p in document.paragraphs + header + footer if "<image:" in p.text]
+    left_over = [
+        p.text for p in document.paragraphs + header + footer if "<image:" in p.text
+    ]
     assert not left_over
 
 
