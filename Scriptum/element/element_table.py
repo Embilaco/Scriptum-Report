@@ -86,7 +86,8 @@ class TableElement(Element):
         else:
             try:
                 mystr += [
-                    f" cols={len(self.thing.table.rows[0].cells)} rows={len(self.thing.table.rows)}"
+                    f" cols={len(self.thing.table.rows[0].cells)} "
+                    f"rows={len(self.thing.table.rows)}"
                 ]
             except Exception:
                 mystr += [f"this is a {self.thing!r} {self.thing.shape_type}"]

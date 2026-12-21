@@ -29,7 +29,8 @@ def _load_managed_pptx() -> type[object] | None:
     spec = importlib.util.find_spec("Scriptum._pptx.reportPptx")
     if spec is None:
         print(
-            "ERROR: Unable to import Scriptum PowerPoint support. Ensure python-pptx is installed.",
+            "ERROR: Unable to import Scriptum PowerPoint support. Ensure python-pptx "
+            "is installed.",
             file=sys.stderr,
         )
         return None

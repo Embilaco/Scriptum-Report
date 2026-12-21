@@ -7,7 +7,8 @@
 ##################
 # MODULE _pptx.reportPptx
 # PROVIDES
-#   class ManagedPptx - manage a full powerpoint pptx-file and combines all other modules in the package
+#   class ManagedPptx - manage a full powerpoint pptx-file and combines all other
+#   modules in the package
 #                       main entry for powerpoint-documents
 
 
@@ -29,7 +30,8 @@ from ..version import version
 from ..rdf.tasks.report_task import GLOBAL_ROOT, ReportTask
 
 # and what not
-# _NOT_ALLOWED = '\\,:;~+*#&%$' # by default OPENING and CLOSING will be added to this list, never tested for unicode characters
+# _NOT_ALLOWED = '\\,:;~+*#&%$' # by default OPENING and CLOSING will be added to this
+# list, never tested for unicode characters
 # _WRONG_CLOSING = '>'
 
 
@@ -54,8 +56,12 @@ class ManagedPptx:
 
         # to be filled:
         self.layouts = {}  # this will hold all layouts that can be used for new slides
-        self.config_layouts = {}  # this will hold all layouts named "config:foo" that contain configs for colors, sizes etc.
-        self.template_layouts = {}  # this will hold all layouts named "template:bar" that contain structures to be used elsewhere
+        # this will hold all layouts named "config:foo" that contain configs for colors,
+        # sizes etc.
+        self.config_layouts = {}
+        # this will hold all layouts named "template:bar" that contain structures to be
+        # used elsewhere
+        self.template_layouts = {}
 
         # first of all scan it
 
@@ -80,7 +86,8 @@ class ManagedPptx:
                 print("... successfully loaded!")
 
         # store the template in action
-        # yes, that is dangerous in case we are working with more than one template in the same session
+        # yes, that is dangerous in case we are working with more than one template in
+        # the same session
         self.slides = []  # we ignore all existing slides!
         self.collectglobal = []
         self.allelements = {}
@@ -92,7 +99,8 @@ class ManagedPptx:
 
         check shapes and tags during that loop, but do not store them
 
-        limitation: we do extract only the first master, every other master will be ignored
+        limitation: we do extract only the first master, every other master will be
+        ignored
         """
 
         errors = []
@@ -107,7 +115,8 @@ class ManagedPptx:
                 or lname in self.template_layouts
             ):
                 errors += [
-                    f"found multiple layouts that return the normalized name {lname!r}, laout is {layout.name!r}"
+                    "found multiple layouts that return the normalized name "
+                    f"{lname!r}, laout is {layout.name!r}"
                 ]
 
             # print(layout.name)
@@ -132,7 +141,8 @@ class ManagedPptx:
                             open = open[:-1]
                     if open:
                         errors += [
-                            f"xml element(s) are not fully closed in layout {layout.name!r}"
+                            "xml element(s) are not fully closed in layout "
+                            f"{layout.name!r}"
                         ]
                         errors += [f"   {o!r} unclosed" for o in open]
 
@@ -154,7 +164,8 @@ class ManagedPptx:
                             open = open[:-1]
                     if open:
                         errors += [
-                            f"xml element(s) are not fully closed in layout {layout.name!r}"
+                            "xml element(s) are not fully closed in layout "
+                            f"{layout.name!r}"
                         ]
                         errors += [f"   {o!r} unclosed" for o in open]
             else:
@@ -169,7 +180,8 @@ class ManagedPptx:
                         # print(tag.ns, tag.name, tag.tagtype)
                         if tag.tagtype != "simple":
                             errors += [
-                                f"Expect simple tag in {tag.rawtag} for layout {layout.name!r}"
+                                f"Expect simple tag in {tag.rawtag} for layout "
+                                f"{layout.name!r}"
                             ]
 
         return errors
@@ -199,9 +211,11 @@ class ManagedPptx:
 
         # extract fonts and sizes
         #    <p type=xxx/> - for normal paragraphs, captions, headers
-        #    <p type=code/> - for code font, just font spec, size will be derived by paragraph
+        #    <p type=code/> - for code font, just font spec, size will be derived by
+        #    paragraph
         #    <p type=.../> - custom font for special words
-        #    <size:tiny/>, <size:small/>, ... - just the font sizes, follow latex or a different notation
+        #    <size:tiny/>, <size:small/>, ... - just the font sizes, follow latex or a
+        #    different notation
 
         pars = {}
         sizes = {}
@@ -240,7 +254,8 @@ class ManagedPptx:
         groupshapes with a picture and at least a text-shape with a <image:foo/> tag
         shapes with text and a structure or a simpe tag or series of simple tags
         groupshapes with text and ...
-        shapes with the same name:ns tags like table:default and table:default:description
+        shapes with the same name:ns tags like table:default and
+        table:default:description
         """
         self.templates = {}
         for layout in self.template_layouts.values():
@@ -250,7 +265,8 @@ class ManagedPptx:
                 shapes = getShapes(shape)
 
                 if len(shapes) > 1:
-                    # this is a groupshape, use it as it is, there is no combination method implemented yet
+                    # this is a groupshape, use it as it is, there is no combination
+                    # method implemented yet
                     self.templates.update(makeTemplate(shapes, ttype="group"))
                     continue
 
@@ -307,7 +323,8 @@ class ManagedPptx:
             # thus every task after this one works on self.currentslide!
             slide = self.add_slide(section)
 
-            # however we need to collect all elements to do the global tasks later, just before saving
+            # however we need to collect all elements to do the global tasks later, just
+            # before saving
             for element in slide.ph:
                 # print('E',element, element.tags)
                 for tag in element.tags:
@@ -326,13 +343,15 @@ class ManagedPptx:
             # print('add', elems)
             if not elems:
                 print(
-                    f"CHECK: ups, no way to add, there is no task {mpath[-1]} in path {'.'.join(mpath[:-1])}"
+                    f"CHECK: ups, no way to add, there is no task {mpath[-1]} in path "
+                    f"{'.'.join(mpath[:-1])}"
                 )
             else:
                 if len(elems) > 1:
                     # this should usually not happen - but who knows
                     print(
-                        "WARNING: found more than one element as base shape for 'add' operation!"
+                        "WARNING: found more than one element as base shape for 'add' "
+                        "operation!"
                     )
                     print(f"         will take the first only on {mpath!r}")
                 elem = elems[0]
@@ -358,7 +377,8 @@ class ManagedPptx:
             self.currentslide.multiply_placeholder("tocn", 6, templates)
             # for element in elements:
             #    for tag in element.tags:
-            #        self.allelements[tag.puretag] = self.allelements.get(tag.puretag,[])+[element]
+            #        self.allelements[tag.puretag] =
+            #            self.allelements.get(tag.puretag,[])+[element]
         elif value.type == "information only":
             pass  # is never used - just for infomation and debugging added
         else:
@@ -380,7 +400,8 @@ class ManagedPptx:
             slide = self.currentslide
             if len(path) > 1:
                 print(
-                    f"WARNING: confusing path used to address placeholder: {'.'.join(path)}"
+                    "WARNING: confusing path used to address placeholder: "
+                    f"{'.'.join(path)}"
                 )
                 print("         take last section of that path!")
             p = path[-1]  # should be one element in all cases

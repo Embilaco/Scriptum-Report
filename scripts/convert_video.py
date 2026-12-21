@@ -260,7 +260,10 @@ def build_parser() -> argparse.ArgumentParser:
         "-o",
         "--output",
         type=Path,
-        help="Write converted files to DIR. Defaults to the directory of each input file.",
+        help=(
+            "Write converted files to DIR. "
+            "Defaults to the directory of each input file."
+        ),
     )
     parser.add_argument(
         "-f",

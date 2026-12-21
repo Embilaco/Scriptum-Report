@@ -109,12 +109,14 @@ class TableAttrs:
 
         if rows < 3 and cols < 3 and not quiet:
             print(
-                "NOTE: the size of the table template is too small, not much formating extracted!"
+                "NOTE: the size of the table template is too small, not much formating "
+                "extracted!"
             )
 
         if (rows > 4 or cols > 4) and not quiet:
             print(
-                "NOTE: the size of the table template is bigger than required, not all formating used!"
+                "NOTE: the size of the table template is bigger than required, not all "
+                "formating used!"
             )
 
     def setAttrs(self, newtable: Any) -> None:

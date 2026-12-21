@@ -43,7 +43,7 @@ AT_A_MARKER = """  - TitleContent:
       - title: A video
       - marker:content:
           - video:generic: {{file: {video}, image:poster: {{file: world_avi_poster.jpg}}}}
-"""
+"""  # noqa: E501 - one YAML flow mapping per line
 
 PATHS = [(ON_THE_SLIDE, "the slide placeholder"), (AT_A_MARKER, "a marker")]
 

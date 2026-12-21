@@ -29,7 +29,8 @@ class Slide:
         by position and size of the placeholders... if not two are above each other...
 
         further information:
-        a placeholder cannot be placed inside a group - thus groupshapes are impossible at this level
+        a placeholder cannot be placed inside a group - thus groupshapes are impossible
+        at this level
 
          * IDEA: test .shape_id and/or .name of shape - still not working
 
@@ -41,7 +42,8 @@ class Slide:
         # add a new slide based on the layout
         self.slide = prs.slides.add_slide(layout)
 
-        # be careful: these are the tags, but the placeholders from the layout not the final slide shapes
+        # be careful: these are the tags, but the placeholders from the layout not the
+        # final slide shapes
         self.tag_in_ph = {}  # one tag might be in different/many placeholders
         self.ph = []  # series of placeholders (elements)
         # self.sph = {}
@@ -62,7 +64,8 @@ class Slide:
                 unusable += [f"{phtype!r} -> {ph.text!r}"]
                 continue
 
-            # create a unique id by position -> assume we have not two or more placeholders by same size and position
+            # create a unique id by position -> assume we have not two or more
+            # placeholders by same size and position
             ph_id = (ph.left, ph.top, ph.width, ph.height)
 
             # for now keep here a list of tuples, maybe a dict wil do
@@ -82,8 +85,10 @@ class Slide:
                         _elems = [PptImageElement(ph, tags)]
                     elif phtype == "multiple":
                         ## multiply it... but keep tags the same
-                        # _elems = [PptTextElement(ph, tags), PptTableElement(ph, tags), PptImageElement(ph, tags)]
-                        # take only a text element since we will not add tables or images to that template, we will overlay them!
+                        # _elems = [PptTextElement(ph, tags), PptTableElement(ph, tags),
+                        #     PptImageElement(ph, tags)]
+                        # take only a text element since we will not add tables or
+                        # images to that template, we will overlay them!
                         _elems = [PptTextElement(ph, tags)]
 
                     self.ph += _elems
@@ -96,20 +101,24 @@ class Slide:
 
         if unusable:
             print(
-                f"WARNING: we found placeholders which cannot be used on layout {layout.name!r}"
+                "WARNING: we found placeholders which cannot be used on layout "
+                f"{layout.name!r}"
             )
             print(
-                "         Date/Time and some other special placeholders cannot be set by Scriptum yet."
+                "         Date/Time and some other special placeholders cannot be set "
+                "by Scriptum yet."
             )
             print(f"         content: {' '.join(f'{u!r}' for u in unusable)}")
 
         if layout_ph_tags:
             print(
-                f"WARNING: we lost some placeholders while creating the slide {layout.name!r}"
+                "WARNING: we lost some placeholders while creating the slide "
+                f"{layout.name!r}"
             )
-            print(
-                f"         tags lost: {' '.join(tag.rawtag for phid, tags in layout_ph_tags for tag in tags)}"
+            lost_tags = " ".join(
+                tag.rawtag for phid, tags in layout_ph_tags for tag in tags
             )
+            print(f"         tags lost: {lost_tags}")
 
     def hide_placeholders(self):
         """set all empty placeholders to a single space
@@ -150,10 +159,12 @@ class Slide:
             # base = templates[0]
 
             # for i in range(2,count+2):
-            #     newElem = base.copy(self,ph.left+i*shiftx,ph.top+i*shifty,ph.width,ph.height)
+            #     newElem = base.copy(
+            #         self,ph.left+i*shiftx,ph.top+i*shifty,ph.width,ph.height)
             #     newElem.text="<%s%d/>"%(tagname,i)
             #     newElements.append(newElem)
-            #     #somecopy(sorted_ph[0],ph.left+i*shiftx,ph.top+i*shifty,ph.width,ph.height)
+            #     #somecopy(
+            #     #    sorted_ph[0],ph.left+i*shiftx,ph.top+i*shifty,ph.width,ph.height)
         return newElements
 
     def fitText(self, name=None, shape=None):

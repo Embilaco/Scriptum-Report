@@ -70,7 +70,8 @@ class DocParagraphElement(DocElement, ParagraphElement):
 
     def copy(self, anchor, parent, newpath=[], newname="", section=None):
         """copy all elements just before the anchor,
-        in case of self.type == 'struct', rename the first and last element if newname is set
+        in case of self.type == 'struct', rename the first and last element if newname
+        is set
 
         in this case we ignore section since we don't deliver a structure"""
         # print('newpath', newpath)

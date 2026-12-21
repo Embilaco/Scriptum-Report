@@ -23,7 +23,8 @@ class Template:
     - Paragraph - quite simple from simple tagged entries and only from section:template
     - StructuredElement - consist of paragraphs and tables enclosed in open/close tags
 
-    templates can be added to marker:content or to the end of a previous template (close-tag)
+    templates can be added to marker:content or to the end of a previous template
+    (close-tag)
     """
 
     def __init__(self, ttype, element):
@@ -85,7 +86,8 @@ def copy_table_before(anchor_paragraph, source_table):
 
 
 def copy_paragraph_before(anchor_paragraph, source_paragraph):
-    """Return copy of `source_paragraph`, inserted directly before `anchor_paragraph`."""
+    """Return copy of `source_paragraph`, inserted directly before
+    `anchor_paragraph`."""
     # new_p = deepcopy(source_paragraph._p)
     new_p = deepcopy(source_paragraph)
     anchor_paragraph._p.addprevious(new_p)

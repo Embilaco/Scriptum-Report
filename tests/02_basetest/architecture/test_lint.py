@@ -10,11 +10,10 @@ test_repo_hygiene.py leaves git alone when there is none. Pyright is not
 run from here: it is a Node program that downloads itself on first use, so
 it is a separate command (see AGENTS.md).
 
-TEMPORARY: ``test_ruff_check_is_clean`` is marked ``xfail`` while the lint
-cleanup is under way (stages of 2026-12-21, see Session_2026-12-21.md).
-Remove ``CLEANUP`` as the last step, so that a lint finding fails the gate
-from then on. The format check has been a hard gate since the whole tree was
-formatted (2026-12-21).
+Both tests are hard gates: the whole tree was formatted and made lint-clean on
+2026-12-21 (Session_2026-12-21.md), so a finding or an unformatted file fails
+the gate from now on. After a ``ruff check --fix`` or a hand edit, run
+``ruff format`` before the gate.
 """
 
 import importlib.util
@@ -26,12 +25,6 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 TARGETS = ["Scriptum", "scripts", "tests"]
-
-CLEANUP = pytest.mark.xfail(
-    reason="cleanup in progress: remove this marker when ruff is clean",
-    strict=False,
-)
-
 
 def _ruff(*args):
     if importlib.util.find_spec("ruff") is None:
@@ -45,7 +38,6 @@ def _ruff(*args):
     )
 
 
-@CLEANUP
 def test_ruff_check_is_clean():
     done = _ruff("check")
     assert done.returncode == 0, done.stdout + done.stderr

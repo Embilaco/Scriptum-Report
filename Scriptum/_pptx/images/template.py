@@ -53,7 +53,8 @@ class ImageTemplate:
 
             if debug:
                 print(
-                    f"old relative position for element ({i}): {element.attrs.top} {element.attrs.left}"
+                    f"old relative position for element ({i}): {element.attrs.top} "
+                    f"{element.attrs.left}"
                 )
 
             # make relative to the template
@@ -63,7 +64,8 @@ class ImageTemplate:
 
             if debug:
                 print(
-                    f"new relative position for element ({i}): {element.attrs.top} {element.attrs.left}"
+                    f"new relative position for element ({i}): {element.attrs.top} "
+                    f"{element.attrs.left}"
                 )
 
     def imageTag(self) -> Any:
@@ -263,7 +265,8 @@ class AnimationTemplate(ImageTemplate):
                     element_height = scale_dimension(box.height - attrs.top, scale)
 
                     # print('V',element_width, element_height, scale)
-                    # print('PO2', posterimage, posterimage.content, posterimage.object.filename)
+                    # print('PO2', posterimage, posterimage.content,
+                    #     posterimage.object.filename)
                     img_width, img_height = self._resolve_image_geometry(
                         posterimage.object, element_width, element_height
                     )

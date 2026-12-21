@@ -58,8 +58,10 @@ class StructuredElement:
         - a closing paragraph
 
         the opening paragraph will be kept, while the tag is later deleted
-        the closing paragraph (self.anchor.thing) will be kept during generation as you can always add new content before
-        that paragraph, at the end it will be deleted (self.markForDeletion) - self.parent is required for this
+        the closing paragraph (self.anchor.thing) will be kept during generation as you
+        can always add new content before
+        that paragraph, at the end it will be deleted (self.markForDeletion) -
+        self.parent is required for this
 
         """
 
@@ -217,8 +219,10 @@ class StructuredElement:
                         # we just add this element anyhow
                         elem.path = self.path
                         self.structure += [(etag, elem)]
-                        # in case this is marked as anchor we can reset the structure self.anchor
-                        # this can help while adding substructures before that point just to have
+                        # in case this is marked as anchor we can reset the structure
+                        # self.anchor
+                        # this can help while adding substructures before that point
+                        # just to have
                         # content correctly placed at the end of that structure
                         if "anchor" in etag.args:
                             self.anchor = elem
@@ -226,16 +230,20 @@ class StructuredElement:
                     # that element belongs to the next level substructure
                     substructure += [(etag, elem)]
             elif etag.puretag == self.tag.puretag:
-                # keep this element as main entry and exit elements from and to that structure
+                # keep this element as main entry and exit elements from and to that
+                # structure
                 self.structure += [(etag, elem)]
                 if etag.ns in ["table"]:
                     self.markForDeletion(elem)
                 # if etag.ns not in ['table']:
-                #     # the opening or closing of that structure is part of the structure
+                #     # the opening or closing of that structure is part of the
+                #         structure
                 #     self.structure += [(etag,elem)]
                 # else:
                 #     print(etag.puretag,tag.puretag,etag.ns,tag.ns,elem)
-                #     self.error += ['you cannot open or close that structure in a table: %s: %s, %s'%(self.path, etag.rawtag, tag.rawtag)]
+                #     self.error += [
+                #       'you cannot open or close that structure in a table: %s: %s, %s'
+                #       %(self.path, etag.rawtag, tag.rawtag)]
             elif etag.tagtype == "open":
                 # a new open tag
                 # why does this belong to the structure itself?
@@ -254,8 +262,8 @@ class StructuredElement:
             elif etag.tagtype == "close":
                 if not subtag:
                     self.error += [
-                        "There is a closed tag, not opened or a wrong simple tag: %s: %s"
-                        % (self.path, etag.rawtag)
+                        "There is a closed tag, not opened or a wrong simple tag: %s: "
+                        "%s" % (self.path, etag.rawtag)
                     ]
                     continue
                 if etag.puretag == subtag.puretag:
@@ -307,7 +315,8 @@ class StructuredElement:
         if subtag:
             # there is some unclosed tag...
             self.error += [
-                f"There is an open, but never closed tag, probably a typo: {self.path} - {subtag.rawtag}"
+                f"There is an open, but never closed tag, probably a typo: {self.path} "
+                f"- {subtag.rawtag}"
             ]
         # print('explore z', self.structure)
         # self.generateTemplates()
@@ -351,7 +360,8 @@ class StructuredElement:
                 break
             elif type(t) is Tag and (e.path + [t.canonical])[:pathlen] == path:
                 # the thing I am looking for is ????
-                # print('exact tag',(e.path+[t.puretag])[:pathlen],'<->',path,e.path,t.puretag)
+                # print('exact tag',
+                #     (e.path+[t.puretag])[:pathlen],'<->',path,e.path,t.puretag)
                 result += [(t, e)]
                 break
             elif e.path[:pathlen] == path:
@@ -455,7 +465,8 @@ class StructuredElement:
         """redfined in the subclasses, however here used to copy the structure allowever
 
         copy all elements just before the anchor,
-        in case of self.type == 'struct', rename the first and last element if newname is set"""
+        in case of self.type == 'struct', rename the first and last element if newname
+        is set"""
 
         from .paragraphs import DocParagraphElement
         from .tables import DocTableElement
@@ -536,7 +547,8 @@ class StructuredElement:
         # print(parent.path)
         # print(parent.structure)
         # and to the addressbook:
-        # in this case we may have a series of new entries structures of structures with images and tables
+        # in this case we may have a series of new entries structures of structures with
+        # images and tables
         section.buildAddressbook()
         # print('MMMM',mycopy.path)
         # print(section.addressbook.keys())

@@ -20,7 +20,8 @@ CLOSING = "/?>"
 
 # what is allowed
 # we don't care about the case, but always start with a letter
-# in contrast to XML standards parameters are NOT enclosed in '' or "" since word tends to use other characters for these enclosings
+# in contrast to XML standards parameters are NOT enclosed in '' or "" since word tends
+# to use other characters for these enclosings
 GENERIC_PATTERN = "[a-z]+[a-z0-9_\\- :;,=]*"
 RECOMPILEFLAGS = re.IGNORECASE | re.UNICODE
 # and what not
@@ -36,7 +37,8 @@ class Tag:
         )
         self.burned = False  # when True it will not be used furthermore
         self.tagtype = ""  # open, close, simple, invalid...
-        self.puretag = ""  # the pure and clean tag, lowercase, e.g. section:foo, whatever:name, etc.
+        # the pure and clean tag, lowercase, e.g. section:foo, whatever:name, etc.
+        self.puretag = ""
         self.args = []
         self.ns = None
         self.name = None
@@ -256,7 +258,8 @@ class Tag:
             ns, name = ns_name
         else:
             error += [
-                f"cannot rewrite tag, new tag will be invalid: {self.ns}:{self.name} --> {puretag}"
+                f"cannot rewrite tag, new tag will be invalid: {self.ns}:{self.name} "
+                f"--> {puretag}"
             ]
 
         if ns != self.ns:
@@ -290,7 +293,8 @@ def getTag(text):
 
     for further reading start at: https://www.w3schools.com/XML/xml_syntax.asp
 
-    Thus pattern is only the inner part of the tag 'x foo=123' formulated as regular expression
+    Thus pattern is only the inner part of the tag 'x foo=123' formulated as regular
+    expression
     """
 
     # denied = [ c for c in _NOT_ALLOWED+opening+closing if c in innertext ]

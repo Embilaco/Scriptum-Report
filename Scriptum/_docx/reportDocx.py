@@ -8,7 +8,8 @@
 ###################
 # MODULE _docx.reportDocx
 # PROVIDES
-#   class ManagedDocx - manage a full word docx-file and combines all other modules in the package
+#   class ManagedDocx - manage a full word docx-file and combines all other modules in
+#   the package
 #                       main entry for word-documents
 
 #
@@ -333,8 +334,10 @@ class ManagedDocx:
     ):
         """the final marriage between document and rdf and content
 
-        usually all options are True, setting them to False will skip the step during typesetting
-        however, this may cause some unintendent results, so use it with care and for debugging only
+        usually all options are True, setting them to False will skip the step during
+        typesetting
+        however, this may cause some unintendent results, so use it with care and for
+        debugging only
 
         * addcopy - apply all add and copy operations
         * directfill - fill all content that is directly addressed
@@ -379,7 +382,8 @@ class ManagedDocx:
                             # claim a subAnchor from, and the section is
                             # already in the document, so this is a no-op.
                             continue
-                        # 'apply' is used on structures and sections that already exist in the document
+                        # 'apply' is used on structures and sections that already exist
+                        # in the document
                         #
                         # will just fill the already existing content later
                         # but we will remove any subAnchor from parent if it exists
@@ -452,23 +456,27 @@ class ManagedDocx:
                         continue
 
                     if t.what == "add":
-                        # 'add' is used when we add by '+' new content from templates after an @anchor
+                        # 'add' is used when we add by '+' new content from templates
+                        # after an @anchor
                         parent = root.addressbook.get(".".join(t.myAddress[:-1]), None)
                         if not parent:
                             print(
-                                f"WARNING: cannot find parent structure {('.'.join(t.myAddress[:-1]))}"
+                                "WARNING: cannot find parent structure "
+                                f"{('.'.join(t.myAddress[:-1]))}"
                             )
                             continue
                         where = parent.findExact(t.myAddress[:-1] + [t.where])
                         if not where:
                             print(
-                                f"WARNING: No place to add found: {t.myAddress} {t.where} {where}"
+                                f"WARNING: No place to add found: {t.myAddress} "
+                                f"{t.where} {where}"
                             )
                             continue
 
                         anchor = where[0][1]
                         tpl = self.sections.findTemplate(t.target)
-                        # print('   add tpl and anchor 0', t.myAddress, where, anchor, tpl)
+                        # print('   add tpl and anchor 0', t.myAddress, where, anchor,
+                        #     tpl)
 
                         if tpl:
                             # print('   add tpl and anchor 1', parent)
@@ -502,7 +510,8 @@ class ManagedDocx:
                                 )
 
                     elif t.what == "copy":
-                        # 'copy' is used in any case we need to duplicate e.g. a section while the existing one is already in place
+                        # 'copy' is used in any case we need to duplicate e.g. a section
+                        # while the existing one is already in place
                         # print('addressbook is:')
                         # for k,v in root.addressbook.items():
                         #    print(' k,v',k,v)
@@ -511,7 +520,8 @@ class ManagedDocx:
                         # print('parent is', parent)
                         if not parent or not parent.anchor:
                             print(
-                                f"WARNING: No place to copy found: {('.'.join(t.myAddress[:-1]))}"
+                                "WARNING: No place to copy found: "
+                                f"{('.'.join(t.myAddress[:-1]))}"
                             )
                             continue
 
@@ -577,7 +587,8 @@ class ManagedDocx:
                 # print('\n',t.isCopy, t.path,t.myAddress,t.target,t.value)
                 if t.target:
                     # apply it on path, means: apply it on exact this item
-                    # print('  apply to', t.myAddress, t.target, 'v',t.value.object, 'v')
+                    # print('  apply to', t.myAddress, t.target, 'v',t.value.object,
+                    #     'v')
                     self.apply(t.myAddress, t)
 
         if not globalfill:

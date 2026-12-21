@@ -82,7 +82,10 @@ class ReportTask:
     def __repr__(self) -> str:
         rval = "   " + ".".join(self.path) + " = " + self.value.__repr__()
         if self.modified:
-            rval += f"\n     +-> modified: what = {self.what}; where = {self.where}; actions = {self.actions}"
+            rval += (
+                f"\n     +-> modified: what = {self.what}; where = {self.where}; "
+                f"actions = {self.actions}"
+            )
 
         if self.myAddress != self.path:
             rval += f"\n     +-> new (full) path: {'.'.join(self.myAddress)}"

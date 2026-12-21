@@ -279,7 +279,8 @@ class NameValueReader:
                     try:
                         return self.unparsed[lkey]
                     except Exception:
-                        # always return something meaningful, exceptions are hard to catch in a process
+                        # always return something meaningful, exceptions are hard to
+                        # catch in a process
                         return f"KeyError in file {self.filename!r} - {key}"
 
     def bracket(self, condensed=True, all=True):

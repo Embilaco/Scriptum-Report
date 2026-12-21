@@ -58,7 +58,8 @@ def replaceTextInRuns(
 ) -> Optional[Any]:
     """there is one issue with that routine:
 
-    it looks that non-printable characters like newlines, at least in PPT, will fail this routine
+    it looks that non-printable characters like newlines, at least in PPT, will fail
+    this routine
 
     in that case the loop after print(SE...) will not start due to wrong indices?
     @TODO: further inevstigate
@@ -67,7 +68,8 @@ def replaceTextInRuns(
     # now it is quite tricky to replace and search in the same loop
     runraster: list[int] = []
     s = 0
-    # we may have several independent runs, which tells us the start indices in the full string
+    # we may have several independent runs, which tells us the start indices in the full
+    # string
     for length in [len(r.text) for r in runs]:
         runraster += [s]
         s += length
@@ -75,11 +77,13 @@ def replaceTextInRuns(
 
     # find inside full text the regex "tagre"
     # foundraster is a list of tuples telling the indices of matches start and end
-    # old: foundraster = [ (f.start(),f.start()+len(f.group())) for f in tagre.finditer(text) ]
+    # old: foundraster = [ (f.start(),f.start()+len(f.group())) for f in
+    #     tagre.finditer(text) ]
     foundraster = [(f.start(), f.end()) for f in regex.finditer(text)]
     # print('>>>',text,runraster, foundraster)
 
-    # now we run the foundraster reversed since we replace which changes the indices of the matches at the right
+    # now we run the foundraster reversed since we replace which changes the indices of
+    # the matches at the right
     # startrun is the run that HOLDS the replacement afterwards, and it holds
     # nothing else: the replacement goes into the first run the match fully
     # covers, never appended onto a run that kept template text around the

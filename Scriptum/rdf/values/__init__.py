@@ -1,6 +1,7 @@
 """Value subpackage exposing common value classes.
 
-Values are the singletons to get info from rdf (config) and put it to elements (result = pptx/docx...)
+Values are the singletons to get info from rdf (config) and put it to elements (result =
+pptx/docx...)
 """
 
 from .base import Value

@@ -37,7 +37,8 @@ known_placeholder_types = {
 }
 
 known_shape_types = {
-    MSO_SHAPE_TYPE.AUTO_SHAPE: "frame",  # "AutoShape" - use it for images used in templates for now
+    # "AutoShape" - use it for images used in templates for now
+    MSO_SHAPE_TYPE.AUTO_SHAPE: "frame",
     MSO_SHAPE_TYPE.CALLOUT: "unsupported",  # "Callout shape"
     MSO_SHAPE_TYPE.CANVAS: "unsupported",  # "Drawing canvas"
     MSO_SHAPE_TYPE.CHART: "unsupported",  #  "bar chart"

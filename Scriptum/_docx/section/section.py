@@ -25,9 +25,11 @@ class Section(StructuredElement):
         a section starts and ends with a paragraph and a tag.ns == section
         for the very first and the very last of the contained paragraphs
 
-        Thus, it might be a limitation, that no table can start or end a section (not tested)
+        Thus, it might be a limitation, that no table can start or end a section (not
+        tested)
 
-        This means on the other side, that there can't be an "alinea" or "pilcrow" between
+        This means on the other side, that there can't be an "alinea" or "pilcrow"
+        between
         </section:name> and the section break itself - which sometimes happens
 
         Maybe future option: ignore empty paragraphs from the last filled...
@@ -45,7 +47,8 @@ class Section(StructuredElement):
         _warning = []
 
         # FIRST OF ALL
-        # find the very first paragraph and the last and check if that is a valid section
+        # find the very first paragraph and the last and check if that is a valid
+        # section
         # set its main tag and name
         # <section:foo>
         # </section:foo> -> anchor
@@ -63,7 +66,8 @@ class Section(StructuredElement):
                 obj = DocParagraphElement(first)
                 if not obj.tags or obj.tags[0].ns != "section":
                     _error += [
-                        "Section doesn't start with a 'section'-tag - check your document",
+                        "Section doesn't start with a 'section'-tag - check your "
+                        "document",
                         "Paragraph is:",
                         f"  {obj.thing.text!r}",
                         "  if empty: search for empty paragraphs between section tags",
@@ -87,7 +91,8 @@ class Section(StructuredElement):
                 else:
                     if self.tag and self.tag.name != obj.tags[-1].name:
                         _error += [
-                            f"Section {self.tag.name!r} doesn't end with the same name - check your document"
+                            f"Section {self.tag.name!r} doesn't end with the same name "
+                            "- check your document"
                         ]
                     # now we don't need that tag anymore
                     # self.markForDeletion(obj)
@@ -106,7 +111,8 @@ class Section(StructuredElement):
         # finally feed this long list to a StructuredElement as the main container
         # at this level we can "see" only pure paragraphs or tables
 
-        # for a section we take the footers/headers as well and inject them into the section elements
+        # for a section we take the footers/headers as well and inject them into the
+        # section elements
 
         _elements = [elem for elem in section.iter_inner_content()]
         _lastelement = _elements[-1]
@@ -132,7 +138,8 @@ class Section(StructuredElement):
                 obj = DocTableElement(elem)
             else:
                 # note: image elements are part of a paragraph (even in table)
-                # floating images are yet not supported (not implemented in python-docx v1.2)
+                # floating images are yet not supported (not implemented in python-docx
+                # v1.2)
                 # thus, this error message will point to something unknown!
                 _warning += [f"Unknown element type found {type(elem)!r}. Ignored!"]
                 continue
@@ -144,8 +151,10 @@ class Section(StructuredElement):
                 for tag in obj.tags:
                     if tag.ns == "ignore":  # do ignore if...
                         if "all" in tag.args and "below" in tag.args:
-                            # usually used only for the documentation section to avoid false warnings and errors
-                            # however, we may use that in any section - what was never tested!
+                            # usually used only for the documentation section to avoid
+                            # false warnings and errors
+                            # however, we may use that in any section - what was never
+                            # tested!
                             ignore_rest = True
                             break
                     if (
@@ -154,7 +163,8 @@ class Section(StructuredElement):
                         and self.name != "template"
                     ):
                         _warning += [
-                            f"Simple tag argument 'template' ({tag.puretag}) found outside the template section. Ignored!"
+                            f"Simple tag argument 'template' ({tag.puretag}) found "
+                            "outside the template section. Ignored!"
                         ]
                         continue
                     unfolded += [(tag, obj)]
@@ -181,10 +191,11 @@ class Section(StructuredElement):
 
         since:
 
-        > *a common cause is that deleting a section break merges the formatting from the section below it,*
-        > *not the one above. To fix this, you may need to link the header/footer to the previous section*
-        > *before deleting the break, or if the problem occurs at the end of the document, copy the header*
-        > *from the previous section to the new one and then delete the old section break.*
+        > *a common cause is that deleting a section break merges the formatting from
+        > the section below it, not the one above. To fix this, you may need to link the
+        > header/footer to the previous section before deleting the break, or if the
+        > problem occurs at the end of the document, copy the header from the previous
+        > section to the new one and then delete the old section break.*
 
         """
         for e in self.section.iter_inner_content():
@@ -197,13 +208,15 @@ class Section(StructuredElement):
 
         if not self.section.header.is_linked_to_previous:
             print(
-                "INFO: Correcting header to be linked to previous to save previous header"
+                "INFO: Correcting header to be linked to previous to save previous "
+                "header"
             )
             self.section.header.is_linked_to_previous = True
 
         if not self.section.footer.is_linked_to_previous:
             print(
-                "INFO: Correcting footer to be linked to previous to save previous footer"
+                "INFO: Correcting footer to be linked to previous to save previous "
+                "footer"
             )
             self.section.footer.is_linked_to_previous = True
 

@@ -39,7 +39,10 @@ class DocTableElement(DocElement, TableElement):
                     found = []
                     for tag in obj.tags:
                         if tag.tagtype != "simple":
-                            tag.tagtype = f"invalid:notallowed_{tag.tagtype}_tag_{tag.puretag}"  # allow only simple tags
+                            # allow only simple tags
+                            tag.tagtype = (
+                                f"invalid:notallowed_{tag.tagtype}_tag_{tag.puretag}"
+                            )
                             found += [tag]
                         elif tag.ns == "comment":
                             # ignore - better remove

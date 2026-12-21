@@ -25,7 +25,8 @@ def test_counter_formats(tmp_path: Path):
                 "      - subsection:foo:",
                 "          - number: {numbering: '1', format: '%s)', start: 2}",
                 "          - roman: {numbering: I, format: '%s)', start: 4}",
-                "          - freestyle: {numbering: F, format: '%s -', start: 'A;b;C;4;Jojo;K'}",
+                "          - freestyle: {numbering: F, format: '%s -', start: "
+                "'A;b;C;4;Jojo;K'}",
                 "          - lowroman: {numbering: i, format: '%s )', start: 3}",
                 "          - char: {numbering: A, format: '%s )', start: 3}",
                 "          - lowchar: {numbering: a, format: '%s )', start: 6}",

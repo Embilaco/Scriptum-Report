@@ -31,9 +31,11 @@ def test_tables(monkeypatch: MonkeyPatch, tmp_path: Path):
                 "      - table:generic: {file: table1.csv, description: {from: row1}}",
                 "      - table:generic: {file: table2.csv, description: 'Hello world'}",
                 "      - marker:foo:",
-                "          - table:generic: {file: table3.csv, description: {from: row1}}",
+                "          - table:generic: {file: table3.csv, description: {from: "
+                "row1}}",
                 "          # not existing",
-                "          - table:generic: {file: table4.csv, description: {from: row1}}",
+                "          - table:generic: {file: table4.csv, description: {from: "
+                "row1}}",
             ]
         ),
         encoding="utf-8",

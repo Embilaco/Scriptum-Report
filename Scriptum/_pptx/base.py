@@ -192,7 +192,8 @@ def findTargetAndTagInElements(
     elements: Sequence[Element],
 ) -> Union[tuple[Element, Tag], Literal[True]]:
     """find exactly one element and its tag that macthes the target
-    This prevents us at this point to find possible multiple occurences of tag in the elements
+    This prevents us at this point to find possible multiple occurences of tag in the
+    elements
     Which restricts for instance the tags to be unique in the given context!
     """
     match: Optional[Element] = None

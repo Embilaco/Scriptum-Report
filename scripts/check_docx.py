@@ -29,7 +29,8 @@ def _load_managed_docx() -> type[object] | None:
     spec = importlib.util.find_spec("Scriptum._docx.reportDocx")
     if spec is None:
         print(
-            "ERROR: Unable to import Scriptum Word support. Ensure python-docx is installed.",
+            "ERROR: Unable to import Scriptum Word support. Ensure python-docx is "
+            "installed.",
             file=sys.stderr,
         )
         return None

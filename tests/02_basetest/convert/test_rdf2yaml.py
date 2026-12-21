@@ -348,7 +348,7 @@ def test_modifiers_become_keys_of_the_value_mapping(tmp_path):
         .table:t=file:tools.csv+description=@row1
         .image:i=file:a.png+description='a plus + sign inside'+width=4cm
         .video:v=file:harmonic.mp4+image:poster=file:harmonic.jpg+description='an animated beam'
-    """,
+    """,  # noqa: E501 - one entry per line in the .rdf format
     )
     loaded = load(out)
     by_target = {t.target: t for t in loaded.tasks if t.target}

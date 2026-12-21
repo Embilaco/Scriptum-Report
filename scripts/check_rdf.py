@@ -24,7 +24,8 @@ from pathlib import Path
 from typing import Iterable, Sequence
 
 
-# either Scriptum is installed or we take the one that is hopefully relative to this file
+# either Scriptum is installed or we take the one that is hopefully relative to this
+# file
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 REPO_PARENT = PROJECT_ROOT.parent

@@ -432,8 +432,10 @@ class Converter:
             if parent_path != primary[0]:
                 for entry in entries:
                     entry.note = entry.note or (
-                        f"CHECK: this belongs under {'.'.join(parent_path) or 'the document'}, "
-                        f"not under {'.'.join(primary[0]) or 'the document'} where the rest "
+                        "CHECK: this belongs under "
+                        f"{'.'.join(parent_path) or 'the document'}, "
+                        f"not under {'.'.join(primary[0]) or 'the document'} where the "
+                        "rest "
                         "of this fragment is included"
                     )
                 fragment_warning = (
@@ -519,7 +521,8 @@ class Converter:
             return
         if key in document.settings:
             document.setting_notes.append(
-                f"CHECK: *{key} was set again at {where} ({value}); only the first is kept"
+                f"CHECK: *{key} was set again at {where} ({value}); only the first is "
+                "kept"
             )
             document.warn(f"{where}: *{key} set twice; the first value is kept")
             return
