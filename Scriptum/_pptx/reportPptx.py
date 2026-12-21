@@ -355,7 +355,7 @@ class ManagedPptx:
                 for shape in self.currentslide.layout.placeholders
                 if getTag(shape.text)[0].name == target
             ]
-            elements = self.currentslide.multiply_placeholder("tocn", 6, templates)
+            self.currentslide.multiply_placeholder("tocn", 6, templates)
             # for element in elements:
             #    for tag in element.tags:
             #        self.allelements[tag.puretag] = self.allelements.get(tag.puretag,[])+[element]

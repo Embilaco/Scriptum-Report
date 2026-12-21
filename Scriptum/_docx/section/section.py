@@ -55,7 +55,7 @@ class Section(StructuredElement):
             _error += ["Empty section found - check your document"]
         else:
             # first one has to start as a paragraph!
-            if type(first) != Paragraph:
+            if type(first) is not Paragraph:
                 _error += [
                     "Section is not starting with a Paragraph - check your document"
                 ]
@@ -125,10 +125,10 @@ class Section(StructuredElement):
 
         unfolded = []
         for elem in _elements:
-            if type(elem) == Paragraph:
+            if type(elem) is Paragraph:
                 obj = DocParagraphElement(elem)
                 anchor = obj  # keep last
-            elif type(elem) == Table:
+            elif type(elem) is Table:
                 obj = DocTableElement(elem)
             else:
                 # note: image elements are part of a paragraph (even in table)
@@ -188,9 +188,9 @@ class Section(StructuredElement):
 
         """
         for e in self.section.iter_inner_content():
-            if type(e) == Paragraph:
+            if type(e) is Paragraph:
                 delete_paragraph(e)
-            elif type(e) == Table:
+            elif type(e) is Table:
                 delete_table(e)
             else:
                 print(f"how to delete this? {e}")

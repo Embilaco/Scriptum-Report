@@ -132,7 +132,9 @@ def test_pictures_tables_and_videos_are_placed(tmp_path):
 
     # pictures: image:main_model and image:model_icon (screw.png, square),
     # image:history (curve_test.png) -- one each, at the size the slide shows
-    pictures = lambda slide: [size(p) for p in of_kind(slide, MSO_SHAPE_TYPE.PICTURE)]
+    def pictures(slide):
+        return [size(p) for p in of_kind(slide, MSO_SHAPE_TYPE.PICTURE)]
+
     assert pictures(title) == [(7.99, 7.99)]
     assert pictures(definition) == [(3.4, 3.4)]
     assert pictures(result) == [(12.58, 8.39)]

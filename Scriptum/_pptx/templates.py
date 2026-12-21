@@ -89,7 +89,7 @@ def makeTemplate(shapes: list, ttype="__undefined__") -> dict:
 
     elif ttype in ("p", "text"):
         for shape in shapes:
-            if shape.tags[0].child == None:
+            if shape.tags[0].child is None:
                 # is the master tag
                 break
         # but we transfer all shapes

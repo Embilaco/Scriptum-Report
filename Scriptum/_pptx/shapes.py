@@ -30,16 +30,20 @@ def getShapes(source, placeholder: bool = False) -> list:
 
     if placeholder:
         _source = source.placeholders
-        _shtype = lambda x: known_placeholder_types.get(
-            x.placeholder_format.type, "unsupported"
-        )
+
+        def _shtype(x):
+            return known_placeholder_types.get(x.placeholder_format.type, "unsupported")
     elif hasattr(source, "shapes"):
         _source = source.shapes
-        _shtype = lambda x: known_shape_types.get(x.shape_type, "unsupported")
+
+        def _shtype(x):
+            return known_shape_types.get(x.shape_type, "unsupported")
     else:
         # single shape, seems to be a template
         _source = [source]
-        _shtype = lambda x: known_shape_types.get(x.shape_type, "unsupported")
+
+        def _shtype(x):
+            return known_shape_types.get(x.shape_type, "unsupported")
 
     for shape in _source:
         shtype = _shtype(shape)

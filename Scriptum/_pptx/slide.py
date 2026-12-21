@@ -128,7 +128,7 @@ class Slide:
 
         not yet complete since clone/copy is not working"""
 
-        shift = 100  # arbitrary
+        shift = 100  # noqa: F841 - arbitrary; for the commented-out copy below
 
         c = len(templates)
         newElements = []
@@ -136,7 +136,7 @@ class Slide:
             print(f"failed to find tags for numbering... {tagname!r}")
 
         elif c == 1:
-            ph = templates[0]
+            ph = templates[0]  # noqa: F841 - the copy below does not work yet
             # copy element
             # somecopy(ph,ph.left,ph.top+shift,ph.width,ph.height)
         elif c >= 2:

@@ -40,7 +40,7 @@ class Element(object):
         # print('   tag to replace',tagname, self.hastag(tagname), replace)
         found = False
 
-        if (tag := self.hastag(tagname)) != False:
+        if (tag := self.hastag(tagname)) is not False:
             # print('   inside replaceTagInAll:', tag, tagname)
             found = self.replaceTag(tag, replace)
             if found:
@@ -68,9 +68,9 @@ def replaceTextInRuns(
     runraster: list[int] = []
     s = 0
     # we may have several independent runs, which tells us the start indices in the full string
-    for l in [len(r.text) for r in runs]:
+    for length in [len(r.text) for r in runs]:
         runraster += [s]
-        s += l
+        s += length
     runraster += [s]
 
     # find inside full text the regex "tagre"

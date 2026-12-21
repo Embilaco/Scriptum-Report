@@ -12,7 +12,7 @@ def convertFromLength(
     length,  # length value
 ) -> Optional[Any]:
     """convert into pptx/docx units"""
-    if length == None:
+    if length is None:
         return None
     myunit = length.object.unit
     myval = length.object.value

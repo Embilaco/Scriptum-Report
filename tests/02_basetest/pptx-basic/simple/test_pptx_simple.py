@@ -99,7 +99,9 @@ def test_pictures_table_and_text_boxes_are_placed(tmp_path):
     title, definition, table_slide, pictures_slide, material, back = slides
 
     # image:main_model and image:model_icon (screw.png, square), one each
-    pictures = lambda slide: [size_cm(p) for p in shapes(slide, MSO_SHAPE_TYPE.PICTURE)]
+    def pictures(slide):
+        return [size_cm(p) for p in shapes(slide, MSO_SHAPE_TYPE.PICTURE)]
+
     assert pictures(title) == [(7.99, 7.99)]
     assert pictures(definition) == [(3.4, 3.4)]
 

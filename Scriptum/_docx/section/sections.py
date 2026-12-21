@@ -81,7 +81,7 @@ class Sections:
         one blueprint however many copies are made of it, and the tree's
         paths carry instance numbers now.
         """
-        if type(name) == str:
+        if type(name) is str:
             wanted = puretagOf(name)
             # e.path can be empty: the template section's own opening
             # paragraph rides along in the list.

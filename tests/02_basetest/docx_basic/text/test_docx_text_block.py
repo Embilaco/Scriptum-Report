@@ -244,7 +244,7 @@ def test_a_block_with_no_placeholders_reports_it_as_INFO(tmp_path, capsys):
 def test_a_source_key_at_the_block_says_the_same(tmp_path, capsys):
     """Not only a scalar: `{file: ...}` written at the block is the same
     mistake, and the message quotes an excerpt of what would have landed."""
-    said = generate(
+    generate(
         tmp_path, "          - text:block: {file: notes.txt}\n", "<placeholder:one/>"
     )
     out = capsys.readouterr().out

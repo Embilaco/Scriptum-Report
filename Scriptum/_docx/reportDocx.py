@@ -86,7 +86,7 @@ class ManagedDocx:
 
         # print('\nstart to apply:', what, task)
 
-        if type(what) == str:
+        if type(what) is str:
             # this may return many nad is used in global search only!
             found = self.sections.findGlobal(what)
         else:
@@ -139,7 +139,7 @@ class ManagedDocx:
                 if hasattr(e, "subtype") and e.subtype == "text":
                     # DocTextBlockElement
                     e.fill(task)
-                elif type(t) == str:
+                elif type(t) is str:
                     print(f"ERROR: FIX - no fill on {t} {e}")
                     continue
                 elif not t or t.burned:
@@ -487,7 +487,7 @@ class ManagedDocx:
                                 anchor.thing._p.getprevious() if takeindent else None
                             )
 
-                            newElement = tpl.copy(
+                            tpl.copy(
                                 anchor,
                                 parent=parent,
                                 newpath=t.myAddress[:-1],
@@ -676,7 +676,7 @@ class ManagedDocx:
     def findTableOfContents(self):
         """find the table of contents, other tables untouched for now"""
         b = self.document._body._body
-        if (m := b.find(qn("w:sdt"))) != None:
+        if (m := b.find(qn("w:sdt"))) is not None:
             # print(m)
             try:
                 n = (

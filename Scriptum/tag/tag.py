@@ -183,17 +183,17 @@ class Tag:
 
         yet only used in images, but ..."""
         if name in self.args:
-            l = self.args[name].lower()
-            unit = l[-2:]
+            raw = self.args[name].lower()
+            unit = raw[-2:]
             if unit in ["mm", "cm", "in", "pt"]:
                 vi = -2
-            elif l.endswith("inch"):
+            elif raw.endswith("inch"):
                 unit = "in"
                 vi = -4
             else:
                 return None
             try:
-                value = float(l[:vi])
+                value = float(raw[:vi])
                 return units[unit](value)
             except (ValueError, KeyError):
                 return None
@@ -204,14 +204,14 @@ class Tag:
         """try to extract name as a float
         usually used in 'scale=50%', 'scale=0.5' and so on"""
         if name in self.args:
-            l = self.args[name]
-            if l.endswith("%"):
-                l = l[:-1]
+            raw = self.args[name]
+            if raw.endswith("%"):
+                raw = raw[:-1]
                 d = 100
             else:
                 d = 1
             try:
-                value = float(l) / d
+                value = float(raw) / d
                 return value
             except ValueError:
                 return None

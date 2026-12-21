@@ -83,7 +83,7 @@ class StructuredElement:
         self.tags = []
         self.active = []
         for _tag, elem in content:
-            if type(_tag) == Tag:
+            if type(_tag) is Tag:
                 self.tags += [_tag]
                 self.active += [elem]
             elif tag == "struct":
@@ -333,12 +333,12 @@ class StructuredElement:
         *behind* the blueprint in structure order, so the scan continues
         instead of stopping at the flagged block"""
 
-        l = len(path)
+        pathlen = len(path)
         result = []
 
         # this is any sub level
         # in order to avoid search inside all, we first look for the parent
-        # print('search exact...:', l, self.path, path)
+        # print('search exact...:', pathlen, self.path, path)
         for t, e in self.structure:
             # print('exact what?',self.path,t,e.path,path)
             # cycle over all elements in that structure
@@ -349,14 +349,14 @@ class StructuredElement:
                     continue
                 result += [(t, e)]
                 break
-            elif type(t) == Tag and (e.path + [t.canonical])[:l] == path:
+            elif type(t) is Tag and (e.path + [t.canonical])[:pathlen] == path:
                 # the thing I am looking for is ????
-                # print('exact tag',(e.path+[t.puretag])[:l],'<->',path,e.path,t.puretag)
+                # print('exact tag',(e.path+[t.puretag])[:pathlen],'<->',path,e.path,t.puretag)
                 result += [(t, e)]
                 break
-            elif e.path[:l] == path:
+            elif e.path[:pathlen] == path:
                 # at least the thing and the element e have the same root?
-                # print('exact subpath',e.path[:l],'<->',path)
+                # print('exact subpath',e.path[:pathlen],'<->',path)
                 result += [(t, e)]
                 break
             # elif e.path == path:
@@ -366,7 +366,7 @@ class StructuredElement:
             else:
                 # nothing matched
                 if 0:
-                    if type(t) == Tag:
+                    if type(t) is Tag:
                         print(f"exact nothing {t.puretag} {e.path} <?> {path}")
                     else:
                         print(f"exact nothing {t} {e.path} <?> {path}")
@@ -443,7 +443,7 @@ class StructuredElement:
                 continue
             done.append(elem)
             # print(tag,elem)
-            if type(tag) == str:  # -> struct?
+            if type(tag) is str:  # -> struct?
                 self.deepcopy += elem.createTemplate()
             elif hasattr(elem.thing, "_tbl"):
                 self.deepcopy += [deepcopy(elem.thing._tbl)]
@@ -484,7 +484,7 @@ class StructuredElement:
             print(f"INFO: No page break due to {e}")
 
         for dc in self.deepcopy:
-            if type(dc) == CT_Tbl:
+            if type(dc) is CT_Tbl:
                 newElements += [
                     DocTableElement(
                         copy_table_before(
@@ -582,14 +582,14 @@ class StructuredElement:
         print(f"{_indent}  will iterate as:")
         for t, e in self.structure:
             if t in ["struct", "image", "table"]:
-                if level == None:
+                if level is None:
                     e.inspect(indent=indent + 3)
                 elif level == 0:
                     print(f"{_indent}  skip next structure: {e.HEADER} {e.name}")
                 else:
                     e.inspect(level=level - 1, indent=indent + 3)
             else:
-                if type(t) == Tag:
+                if type(t) is Tag:
                     print(f"{_indent}  tagged element: {t.rawtag} {e}")
                 else:
                     if hasattr(e, "text"):

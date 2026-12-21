@@ -20,7 +20,7 @@ def test_parameter_case1(tmp_path) -> None:
     In two halves, because only one of them reads the same on every machine.
     """
 
-    document = write(
+    write(
         tmp_path,
         "namevalue.yaml",
         """_scriptum_:
@@ -32,7 +32,7 @@ _content_:
 """,
     )
 
-    nv_path = write(
+    write(
         tmp_path,
         "basic.nv",
         """Title:WhatEver-F1
@@ -99,7 +99,7 @@ def test_a_parameter_from_a_file_that_is_not_there_says_so(tmp_path) -> None:
     The wording is the one ``Value.words()`` and the Word fill already use
     for the same situation.
     """
-    document = write(
+    write(
         tmp_path,
         "missing.yaml",
         """_scriptum_:
