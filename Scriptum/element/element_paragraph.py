@@ -20,7 +20,7 @@ class ParagraphElement(Element):
 
     def __repr__(self) -> str:
         extra = f"--> {self.thing.text.encode('utf8')[:VISIBLE_CHARS]}..."
-        return f'element of type paragraph : {self.id!r} {extra}'
+        return f"element of type paragraph : {self.id!r} {extra}"
                 
     #def burntag(self,tag):
     #    """burn all tags named tag in that element"""
@@ -46,7 +46,7 @@ class ParagraphElement(Element):
             return None
         
         # in a placeholder it is quite simple - it is always "empty"
-        if hasattr(self.thing, 'is_placeholder') and self.thing.is_placeholder:
+        if hasattr(self.thing, "is_placeholder") and self.thing.is_placeholder:
             self.thing.text = replace
             tag.burned = True
             return None

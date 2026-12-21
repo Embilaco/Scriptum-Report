@@ -84,7 +84,7 @@ from .nodes import (YamlSource, describe, is_mapping, is_null, is_scalar,
 class Entry:
     """Base: where it is, and which marker it sits in."""
 
-    __slots__ = ('address', 'node', 'path', 'marker')
+    __slots__ = ("address", "node", "path", "marker")
 
     def __init__(self, address, node, path, marker=None):
         self.address = address
@@ -102,13 +102,13 @@ class Entry:
         return tuple(a.canonical for a in self.path)
 
     def __repr__(self):
-        return f'{type(self).__name__}({self.address})'
+        return f"{type(self).__name__}({self.address})"
 
 
 class Container(Entry):
     """A section, subsection or slide: a level of the ladder, with a body."""
 
-    __slots__ = ('children',)
+    __slots__ = ("children",)
 
     def __init__(self, address, node, path, children, marker=None):
         super().__init__(address, node, path, marker)
@@ -118,7 +118,7 @@ class Container(Entry):
 class Marker(Entry):
     """A position in the template, and the things to add there."""
 
-    __slots__ = ('children',)
+    __slots__ = ("children",)
 
     def __init__(self, address, node, path, children, marker=None):
         super().__init__(address, node, path, marker)
@@ -128,7 +128,7 @@ class Marker(Entry):
 class Fill(Entry):
     """A target and its value. An *add* when :attr:`marker` is set."""
 
-    __slots__ = ('value_node', 'value', 'actions')
+    __slots__ = ("value_node", "value", "actions")
 
     def __init__(self, address, node, path, value_node, value, actions,
                  marker=None):
@@ -153,8 +153,8 @@ class _Context:
     parameter gets passed in the wrong order.
     """
 
-    __slots__ = ('source', 'ladder', 'settings', 'diagnostics', 'open_files',
-                 'include_depth', 'dry')
+    __slots__ = ("source", "ladder", "settings", "diagnostics", "open_files",
+                 "include_depth", "dry")
 
     def __init__(self, source, ladder, settings, diagnostics, open_files=(),
                  include_depth=0, dry=False):
@@ -240,8 +240,8 @@ def _read_entry(node, context, depth, path, display, counters, marker):
         context.error(message, at, where)
 
     if not is_mapping(node):
-        report(f'an entry is a mapping of one address to its value, not '
-               f'{describe(node)}')
+        report(f"an entry is a mapping of one address to its value, not "
+               f"{describe(node)}")
         return None
 
     pairs = items(node, context.source, context.diagnostics, display)
@@ -249,10 +249,10 @@ def _read_entry(node, context, depth, path, display, counters, marker):
         # items() has already said why (duplicate key, or a key that is not
         # text). An empty mapping reaches here with nothing said.
         if not node.value:
-            report('an entry needs an address')
+            report("an entry needs an address")
         return None
     if len(pairs) > 1:
-        written = ', '.join(repr(key) for key, _, _ in pairs)
+        written = ", ".join(repr(key) for key, _, _ in pairs)
         report(f'an entry has exactly one key, the address. Found {written}. '
                'Each one needs its own "-".', at=pairs[1][1])
         return None
@@ -272,9 +272,9 @@ def _read_entry(node, context, depth, path, display, counters, marker):
         # Said here rather than left to the address rule, whose "cannot
         # begin with _" is true and tells the author nothing about where
         # the key they wrote does belong.
-        report(f'{key} belongs inside {IF_KEY}, beside its other two keys: '
-               f'{TEST_KEY}, {THEN_KEY}, {ELSE_KEY}. It is not an entry of '
-               'its own.', at=key_node)
+        report(f"{key} belongs inside {IF_KEY}, beside its other two keys: "
+               f"{TEST_KEY}, {THEN_KEY}, {ELSE_KEY}. It is not an entry of "
+               "its own.", at=key_node)
         return None
 
     address = addresses.parse(key, key_node, context.source,
@@ -303,17 +303,17 @@ def _read_marker(address, value_node, key_node, context, depth, path, display,
         context.error(message, at, display)
 
     if not is_container:
-        report(f'{address.puretag} is a marker: its value is the sequence of '
-               'things to add there, not a value of its own')
+        report(f"{address.puretag} is a marker: its value is the sequence of "
+               "things to add there, not a value of its own")
         return None
     if not path:
-        report(f'{address.puretag} needs a container around it. A marker is a '
-               'position inside an element of the template, so there has to be '
-               'an element for it to be inside.')
+        report(f"{address.puretag} needs a container around it. A marker is a "
+               "position inside an element of the template, so there has to be "
+               "an element for it to be inside.")
         return None
     if marker is not None:
-        report(f'{address.puretag} is inside {marker}. A marker names one '
-               'position; nesting a second inside it names no place at all.')
+        report(f"{address.puretag} is inside {marker}. A marker names one "
+               "position; nesting a second inside it names no place at all.")
         return None
 
     # A marker addresses **instance 1** of its tag: the template holds one,
@@ -336,8 +336,8 @@ def _read_container(address, value_node, key_node, context, depth, path,
         context.error(message, at, display)
 
     if marker is not None:
-        report(f'{address.puretag} is a container, and a marker adds elements '
-               f'rather than levels. Move it out of {marker}.')
+        report(f"{address.puretag} is a container, and a marker adds elements "
+               f"rather than levels. Move it out of {marker}.")
         return None
 
     if not _check_ladder(address, depth, context.ladder, value_node, report):
@@ -357,9 +357,9 @@ def _read_fill(address, value_node, key_node, context, path, parent_display,
                display, counters, marker):
     if not path:
         context.error(
-            f'{address.puretag} is a fill and needs a container around it. '
-            f'{CONTENT_KEY} holds the elements of the document; a value goes '
-            'inside one of them.', key_node, parent_display)
+            f"{address.puretag} is a fill and needs a container around it. "
+            f"{CONTENT_KEY} holds the elements of the document; a value goes "
+            "inside one of them.", key_node, parent_display)
         return None
 
     value, actions = fills.read(value_node, fills.selector_for(address),
@@ -411,13 +411,13 @@ def _read_include(value_node, key_node, context, depth, path, display,
     """
     if is_sequence(value_node) or is_mapping(value_node):
         context.error(
-            f'{INCLUDE_KEY} takes one path or glob, not {describe(value_node)}',
+            f"{INCLUDE_KEY} takes one path or glob, not {describe(value_node)}",
             value_node, display)
         return None
 
     pattern = context.source.value(value_node)
     if not isinstance(pattern, str) or not pattern.strip():
-        context.error(f'{INCLUDE_KEY} needs a path or glob to include',
+        context.error(f"{INCLUDE_KEY} needs a path or glob to include",
                       value_node, display)
         return None
     pattern = pattern.strip()
@@ -430,8 +430,8 @@ def _read_include(value_node, key_node, context, depth, path, display,
 
     if context.include_depth >= MAX_INCLUDE_DEPTH:
         context.error(
-            f'includes nest more than {MAX_INCLUDE_DEPTH} deep, which is a '
-            'mistake rather than a structure', value_node, display)
+            f"includes nest more than {MAX_INCLUDE_DEPTH} deep, which is a "
+            "mistake rather than a structure", value_node, display)
         return None
 
     filenames = _resolve(pattern, context, value_node, display)
@@ -462,20 +462,20 @@ def _resolve(pattern, context, node, display):
     base = os.path.dirname(os.path.abspath(context.source.filename))
     joined = pattern if os.path.isabs(pattern) else os.path.join(base, pattern)
 
-    if any(character in pattern for character in '*?['):
+    if any(character in pattern for character in "*?["):
         # Sorted, because glob returns filesystem order, which Python does not
         # guarantee -- and because order defines instance identity, the same
         # inputs could otherwise produce different addresses on different
         # machines, with nothing reporting it.
         matches = sorted(glob.glob(joined))
         if not matches:
-            context.warning(f'{pattern!r} matched no files - nothing is '
-                            'included here', node, display)
+            context.warning(f"{pattern!r} matched no files - nothing is "
+                            "included here", node, display)
             return []
         return matches
 
     if not os.path.exists(joined):
-        context.error(f'cannot find {pattern!r}', node, display)
+        context.error(f"cannot find {pattern!r}", node, display)
         return []
     return [joined]
 
@@ -489,8 +489,8 @@ def _read_one_include(filename, pattern, context, node, depth, path, display,
         # it is still open. Including one fragment twice as siblings is the
         # reuse the format exists for, and the text format's shared visited set
         # refused it -- the second include reported a cycle that was not one.
-        context.error(f'{pattern!r} includes itself: '
-                      f'{os.path.abspath(filename)}', node, display)
+        context.error(f"{pattern!r} includes itself: "
+                      f"{os.path.abspath(filename)}", node, display)
         return []
 
     source = YamlSource.from_path(filename, context.diagnostics,
@@ -503,10 +503,10 @@ def _read_one_include(filename, pattern, context, node, depth, path, display,
         # empty fragment has no line to point at, and the entry that asked
         # for it is where the author will look.
         name = os.path.basename(filename)
-        matched = '' if name == os.path.basename(pattern) \
-            else f' (matched by {pattern!r})'
-        context.warning(f'{name!r}{matched} is empty - nothing is included '
-                        'from it', node, display)
+        matched = "" if name == os.path.basename(pattern) \
+            else f" (matched by {pattern!r})"
+        context.warning(f"{name!r}{matched} is empty - nothing is included "
+                        "from it", node, display)
         return []
 
     fragment = read_fragment(source, context.diagnostics)
@@ -561,16 +561,16 @@ def _read_if(value_node, key_node, context, depth, path, display, counters,
                    f'{", ".join(known)}', at=part_key)
             continue
         if name in parts:
-            report(f'{key!r} is written twice: keys are read without regard '
-                   'to case', at=part_key)
+            report(f"{key!r} is written twice: keys are read without regard "
+                   "to case", at=part_key)
             continue
         parts[name] = (part_key, part_node)
 
     result = None
     if TEST_KEY not in parts:
-        report(f'{IF_KEY} needs a {TEST_KEY}: the value to ask about and what '
-               'is asked of it, such as '
-               '{parfile: run.nv, parameter: Status, is: done}')
+        report(f"{IF_KEY} needs a {TEST_KEY}: the value to ask about and what "
+               "is asked of it, such as "
+               "{parfile: run.nv, parameter: Status, is: done}")
     else:
         result = conditions.evaluate(
             parts[TEST_KEY][1], context.source, context.settings,
@@ -579,7 +579,7 @@ def _read_if(value_node, key_node, context, depth, path, display, counters,
                                                   display + (TEST_KEY,)))
 
     if THEN_KEY not in parts and ELSE_KEY not in parts:
-        report(f'{IF_KEY} needs a branch: {THEN_KEY}, {ELSE_KEY} or both')
+        report(f"{IF_KEY} needs a branch: {THEN_KEY}, {ELSE_KEY} or both")
 
     spliced = []
     for name, taken in ((THEN_KEY, result is True), (ELSE_KEY, result is False)):
@@ -618,8 +618,8 @@ def _absolute(filename):
 # -------------------------------------------------------------- the rules
 
 def _check_ladder(address, depth, ladder, value_node, report):
-    order = ladder['order']
-    expected = ladder['names'].get(depth)
+    order = ladder["order"]
+    expected = ladder["names"].get(depth)
 
     if expected is None:
         report(f'nothing nests this deep. The ladder is: {" > ".join(order)}')
@@ -630,11 +630,11 @@ def _check_ladder(address, depth, ladder, value_node, report):
 
     # PowerPoint addresses a slide by its layout name, so a bare name is a
     # legal container there. Word's ladder is mandatory at every level.
-    if not ladder['mandatory'] and not address.namespace:
+    if not ladder["mandatory"] and not address.namespace:
         return True
 
-    written = f'{address.namespace!r}' if address.namespace else 'no namespace'
-    hint = ''
+    written = f"{address.namespace!r}" if address.namespace else "no namespace"
+    hint = ""
     if is_null(value_node):
         # Overwhelmingly this is a fill whose value went missing rather than a
         # container someone meant to leave empty -- and a value opening with
@@ -645,14 +645,14 @@ def _check_ladder(address, depth, ladder, value_node, report):
                 'that a value starting with "#" is a YAML comment unless it '
                 'is quoted.')
     elif is_sequence(value_node):
-        hint = (' A sequence value is a body, so this reads as a container. '
+        hint = (" A sequence value is a body, so this reads as a container. "
                 "A fill's value is a scalar or a mapping")
         if all(is_scalar(item) for item in value_node.value):
             # A body of bare items is never right; a value that starts with
             # '- ' on its own line is the common way to get one by accident.
             hint += (" -- and a value that starts with '- ' reads as a list "
-                     'item, so quote it if it is text')
-        hint += '.'
+                     "item, so quote it if it is text")
+        hint += "."
     report(f'{address.puretag} is at depth {depth}, where the namespace must '
            f'be {expected!r}, but it has {written}. '
            f'The ladder is: {" > ".join(order)}.{hint}')
@@ -694,9 +694,9 @@ def read_global(global_node, source, settings, diagnostics):
             # it stands. Refused in words of its own, the address rule
             # having nothing useful to say about it.
             diagnostics.error(
-                f'{IF_KEY} is not read in {GLOBAL_KEY}: a global fill is '
-                'applied everywhere and is not conditional. Write the '
-                f'condition in {CONTENT_KEY}, around the entries it decides.',
+                f"{IF_KEY} is not read in {GLOBAL_KEY}: a global fill is "
+                "applied everywhere and is not conditional. Write the "
+                f"condition in {CONTENT_KEY}, around the entries it decides.",
                 node=key_node, filename=source.filename, path=(GLOBAL_KEY,))
             continue
 
@@ -707,9 +707,9 @@ def read_global(global_node, source, settings, diagnostics):
 
         if address.is_marker:
             diagnostics.error(
-                f'{address.puretag} names a position inside one element, and '
-                f'{GLOBAL_KEY} applies to every element. Put the marker in '
-                f'{CONTENT_KEY}, where there is an element for it to be in.',
+                f"{address.puretag} names a position inside one element, and "
+                f"{GLOBAL_KEY} applies to every element. Put the marker in "
+                f"{CONTENT_KEY}, where there is an element for it to be in.",
                 node=key_node, filename=source.filename, path=(GLOBAL_KEY,))
             continue
 
@@ -739,6 +739,6 @@ def walk(entries):
 
 
 __all__ = [
-    'Entry', 'Container', 'Marker', 'Fill',
-    'read_content', 'read_global', 'walk', 'Address', 'MAX_INCLUDE_DEPTH',
+    "Entry", "Container", "Marker", "Fill",
+    "read_content", "read_global", "walk", "Address", "MAX_INCLUDE_DEPTH",
 ]

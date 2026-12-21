@@ -19,7 +19,7 @@ class DocParagraphElement(DocElement,ParagraphElement):
         # init 
         ParagraphElement.__init__(self)
         DocElement.__init__(self,elem)
-        self.type = 'paragraph'
+        self.type = "paragraph"
         self.thing = elem
         self.path = path # for almost all paragraphs is this empty FIX?
         self.anchor = False
@@ -31,14 +31,14 @@ class DocParagraphElement(DocElement,ParagraphElement):
         #? self.isTemplate = False
         if tags:
             t = tags[0] # do not allow this in mixed tags, template is always the first!
-            if t.args and 'template' in t.args:
+            if t.args and "template" in t.args:
                 self.isTemplate = True
             # clean comments
             for tag in tags:
-                if tag.ns == 'comment':
-                    self.replaceTag(tag,'')
+                if tag.ns == "comment":
+                    self.replaceTag(tag,"")
                     tag.burn()
-                elif tag.ns == 'marker':
+                elif tag.ns == "marker":
                     self.tags += [tag] # we still keep those active
                 else:
                     self.tags += [tag]
@@ -66,7 +66,7 @@ class DocParagraphElement(DocElement,ParagraphElement):
         self.deepcopy = [deepcopy(self.thing._p)]
         return self.deepcopy
 
-    def copy(self, anchor, parent, newpath=[], newname='', section=None):
+    def copy(self, anchor, parent, newpath=[], newname="", section=None):
         """copy all elements just before the anchor,
         in case of self.type == 'struct', rename the first and last element if newname is set
         
@@ -108,9 +108,9 @@ def delete_paragraph_if_empty(paragraph):
     if paragraph.text:
         return
     for c in paragraph._element.iterchildren():
-        if c.find(wordtags['w:drawing']) is not None:
+        if c.find(wordtags["w:drawing"]) is not None:
             return
-    if paragraph._element.find(wordtags['m:oMath']) is not None:
+    if paragraph._element.find(wordtags["m:oMath"]) is not None:
         return
     delete_paragraph(paragraph)
 
@@ -134,26 +134,26 @@ def renderedText(tag, value):
     if value.tostring:
         return None
 
-    if value.type == 'file' and tag.tagtype in ('open', 'simple'):
+    if value.type == "file" and tag.tagtype in ("open", "simple"):
         if not value.object.exists:
-            return f'file {value.object.filename!r} not found'
-        if value.subtype == 'text':
+            return f"file {value.object.filename!r} not found"
+        if value.subtype == "text":
             return value.object.content
-        if value.subtype == 'video':
-            return (f'{value.object.filename!r}: videos cannot be added to a '
-                    f'word document')
-        if value.subtype == 'unclear':
-            return f'{value.object.filename!r}: unclear what to do'
+        if value.subtype == "video":
+            return (f"{value.object.filename!r}: videos cannot be added to a "
+                    f"word document")
+        if value.subtype == "unclear":
+            return f"{value.object.filename!r}: unclear what to do"
         # an image or a table places itself; nothing to write here
         return None
 
-    if value.type == 'parfile':
+    if value.type == "parfile":
         if not value.object.exists:
             # the note goes where the value stood; the run names the
             # parameter too, which the note cannot
-            print(f'WARNING: {value.object.missing()} -- said where the '
-                  f'value stood')
-            return f'file {value.object.filename!r} not found'
+            print(f"WARNING: {value.object.missing()} -- said where the "
+                  f"value stood")
+            return f"file {value.object.filename!r} not found"
         # load() fills value.content; reading it as the return value put the
         # word 'None' on the page once
         value.load()
@@ -209,13 +209,13 @@ class DocTextBlockElement(StructuredElement):
         block itself that has nowhere to go.
         """
         if value is None:
-            return ''
+            return ""
         try:
             value.load()
             text = renderedText(self.tag, value)
             return (str(value) if text is None else text).strip()
         except Exception:                      # a value that cannot render
-            return ''                          # says nothing worth reporting
+            return ""                          # says nothing worth reporting
 
     def fill(self, task) -> None:
         """Write the document's placeholders into the block.
@@ -242,7 +242,7 @@ class DocTextBlockElement(StructuredElement):
         # -- so the words going nowhere is expected, not a mistake: INFO.
         written = self.wouldWrite(task.value)
         if written:
-            excerpt = written if len(written) <= 40 else written[:37] + '...'
+            excerpt = written if len(written) <= 40 else written[:37] + "..."
             slots = self.slots()
             if slots:
                 print(f'WARNING: {self.tag.puretag!r} is a text block and '
@@ -250,11 +250,11 @@ class DocTextBlockElement(StructuredElement):
                       f'nowhere - name one of its placeholders instead: '
                       f'{", ".join(slots)}')
             else:
-                print(f'INFO: {self.tag.puretag!r} is a text block with no '
-                      f'placeholders, so it carries its own text entire and '
-                      f'{excerpt!r} is written nowhere')
+                print(f"INFO: {self.tag.puretag!r} is a text block with no "
+                      f"placeholders, so it carries its own text entire and "
+                      f"{excerpt!r} is written nowhere")
 
-        self.structure[0][1].replaceTag(self.tag, '')
+        self.structure[0][1].replaceTag(self.tag, "")
         self.tag.burn()
 
         for name, value in (task.actions or {}).items():
@@ -307,7 +307,7 @@ class DocTextBlockElement(StructuredElement):
     
         section.addressbook[".".join(mycopy.path)] = mycopy
         
-        parent.structure.append(('text',mycopy))
+        parent.structure.append(("text",mycopy))
 
         return mycopy
 

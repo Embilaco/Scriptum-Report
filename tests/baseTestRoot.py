@@ -9,7 +9,7 @@ import pytest
 # Ensure the package root is importable
 TEST_ROOT = Path(__file__).resolve().parent # -> resolve to Scriptum/tests/.
 
-DATA_SOURCE = TEST_ROOT / 'data_source'
+DATA_SOURCE = TEST_ROOT / "data_source"
 
 # install folder of Scriptum
 SCRIPTUM_BASE = TEST_ROOT.parent
@@ -83,4 +83,4 @@ def setupTestEnvironment(tmp_path, data_source, report_source, include_patterns)
 
     os.chdir(tmp_path)
 
-    print(f'\nTEST runs in {tmp_path}')
+    print(f"\nTEST runs in {tmp_path}")

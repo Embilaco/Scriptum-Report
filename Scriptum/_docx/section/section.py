@@ -33,8 +33,8 @@ class Section(StructuredElement):
 
         self.section = section # native section...
         # start empty init later
-        self.parent = '' # sections don't have a parent other than the document itself
-        self.name = ''
+        self.parent = "" # sections don't have a parent other than the document itself
+        self.name = ""
         self.markedForDeletion = []
         self.structure = [] # will be reinitialized later
 
@@ -49,18 +49,18 @@ class Section(StructuredElement):
         iterator = section.iter_inner_content()
         first = last = next(iterator, None)
         if not first:
-            _error += ['Empty section found - check your document']
+            _error += ["Empty section found - check your document"]
         else:
             # first one has to start as a paragraph!
             if type(first) != Paragraph:
-                _error += ['Section is not starting with a Paragraph - check your document']
+                _error += ["Section is not starting with a Paragraph - check your document"]
             else:
                 obj = DocParagraphElement(first)
                 if not obj.tags or obj.tags[0].ns != "section":
                     _error += ["Section doesn't start with a 'section'-tag - check your document",
-                                   'Paragraph is:',
-                                   f'  {obj.thing.text!r}',
-                                   '  if empty: search for empty paragraphs between section tags']
+                                   "Paragraph is:",
+                                   f"  {obj.thing.text!r}",
+                                   "  if empty: search for empty paragraphs between section tags"]
                 else:
                     self.tag = obj.tags[0]
                     self.name = self.tag.name
@@ -101,7 +101,7 @@ class Section(StructuredElement):
 
         _elements = [ elem for elem in section.iter_inner_content() ]
         _lastelement = _elements[-1]
-        if self.name != 'template': # ignore footer/header in template section
+        if self.name != "template": # ignore footer/header in template section
             _elements = _elements[:-1]+[ elem for elem in chain(
                             section.header.iter_inner_content(),
                             section.footer.iter_inner_content()) 
@@ -126,13 +126,13 @@ class Section(StructuredElement):
             else:
                 ignore_rest = False
                 for tag in obj.tags:
-                    if tag.ns == 'ignore': # do ignore if...
-                        if 'all' in tag.args and 'below' in tag.args:
+                    if tag.ns == "ignore": # do ignore if...
+                        if "all" in tag.args and "below" in tag.args:
                             # usually used only for the documentation section to avoid false warnings and errors
                             # however, we may use that in any section - what was never tested!
                             ignore_rest = True
                             break
-                    if 'template' in tag.args and tag.tagtype == 'simple' and self.name != 'template':
+                    if "template" in tag.args and tag.tagtype == "simple" and self.name != "template":
                         _warning += [
                             f"Simple tag argument 'template' ({tag.puretag}) found outside the template section. Ignored!"
                         ]
@@ -172,14 +172,14 @@ class Section(StructuredElement):
             elif type(e) == Table:
                 delete_table(e)
             else:
-                print(f'how to delete this? {e}')
+                print(f"how to delete this? {e}")
 
         if not self.section.header.is_linked_to_previous:
-            print('INFO: Correcting header to be linked to previous to save previous header')
+            print("INFO: Correcting header to be linked to previous to save previous header")
             self.section.header.is_linked_to_previous = True
 
         if not self.section.footer.is_linked_to_previous:
-            print('INFO: Correcting footer to be linked to previous to save previous footer')
+            print("INFO: Correcting footer to be linked to previous to save previous footer")
             self.section.footer.is_linked_to_previous = True
 
         # hp = None
@@ -244,8 +244,8 @@ class Section(StructuredElement):
         # base entry is this section
         # self.name = tag.name + self.type = tag.ns
         
-        self.addressbook = {'.'.join(self.path): self}
+        self.addressbook = {".".join(self.path): self}
 
         for e in self.iterOnStructures():
-            self.addressbook['.'.join(e.path)] = e
+            self.addressbook[".".join(e.path)] = e
 

@@ -36,7 +36,7 @@ for candidate in (REPO_PARENT, PROJECT_ROOT):
 try:
     import Scriptum
 except ImportError:
-    print('Cannot evaluate report document, package Scriptum not found!')
+    print("Cannot evaluate report document, package Scriptum not found!")
     raise SystemExit(1)
 
 
@@ -57,7 +57,7 @@ def _validate(paths: Iterable[Path], debug: bool, strict: bool = False) -> int:
             # A DocumentError carries every diagnostic; a refused extension or
             # an unreadable file reads the same way.
             print(f"{path}: invalid Scriptum report document")
-            print('errors detected:')
+            print("errors detected:")
             for line in str(exc).splitlines():
                 print(f"    {line}")
             exit_code = max(exit_code, 1)
@@ -72,7 +72,7 @@ def _validate(paths: Iterable[Path], debug: bool, strict: bool = False) -> int:
         if debug:
             captured = buffer.getvalue()
             for warning in warnings:
-                captured = captured.replace(f'WARNING: {warning}\n', '', 1)
+                captured = captured.replace(f"WARNING: {warning}\n", "", 1)
             if captured:
                 print(captured, end="")
 
@@ -80,7 +80,7 @@ def _validate(paths: Iterable[Path], debug: bool, strict: bool = False) -> int:
               f"({len(document.tasks)} tasks, documenttype "
               f"{document.settings.documenttype!r})")
         for warning in warnings:
-            for line in f'WARNING: {warning}'.splitlines():
+            for line in f"WARNING: {warning}".splitlines():
                 print(f"    {line}")
         files = io.StringIO()
         with redirect_stdout(files):

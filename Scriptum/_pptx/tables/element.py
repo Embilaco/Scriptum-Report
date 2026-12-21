@@ -37,9 +37,9 @@ class PptTableElement(PptElement, TableElement):
     def sampleSize(self):
         if self.sample is None:
             return super().sampleSize()
-        grid = self.sample._tbl.find(qn('a:tblGrid'))
+        grid = self.sample._tbl.find(qn("a:tblGrid"))
         return (len(self.sample.rows),
-                0 if grid is None else len(grid.findall(qn('a:gridCol'))))
+                0 if grid is None else len(grid.findall(qn("a:gridCol"))))
 
     def keepsSurplus(self) -> bool:
         """a table built beside its template has no surplus to keep"""

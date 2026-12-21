@@ -58,8 +58,8 @@ class Slide:
                 continue
 
             phtype = extract_placeholder_type(ph)
-            if phtype == 'unsupported':
-                unusable += [f'{phtype!r} -> {ph.text!r}']
+            if phtype == "unsupported":
+                unusable += [f"{phtype!r} -> {ph.text!r}"]
                 continue
 
             # create a unique id by position -> assume we have not two or more placeholders by same size and position
@@ -74,13 +74,13 @@ class Slide:
             
             for i, (lph_id, phtype, tags) in enumerate(layout_ph_tags):
                 if ph_id == lph_id:
-                    if phtype == 'text':
+                    if phtype == "text":
                         _elems = [PptTextElement(ph, tags)]
-                    elif phtype == 'table':
+                    elif phtype == "table":
                         _elems = [PptTableElement(ph, tags)]
-                    elif phtype == 'image':
+                    elif phtype == "image":
                         _elems = [PptImageElement(ph, tags)]
-                    elif phtype == 'multiple':
+                    elif phtype == "multiple":
                         ## multiply it... but keep tags the same
                         #_elems = [PptTextElement(ph, tags), PptTableElement(ph, tags), PptImageElement(ph, tags)]
                         # take only a text element since we will not add tables or images to that template, we will overlay them!
@@ -93,12 +93,12 @@ class Slide:
                     break
 
         if unusable:
-            print(f'WARNING: we found placeholders which cannot be used on layout {layout.name!r}')
-            print('         Date/Time and some other special placeholders cannot be set by Scriptum yet.')
+            print(f"WARNING: we found placeholders which cannot be used on layout {layout.name!r}")
+            print("         Date/Time and some other special placeholders cannot be set by Scriptum yet.")
             print(f"         content: {' '.join(f'{u!r}' for u in unusable)}")
 
         if layout_ph_tags:
-            print(f'WARNING: we lost some placeholders while creating the slide {layout.name!r}')
+            print(f"WARNING: we lost some placeholders while creating the slide {layout.name!r}")
             print(
                 f"         tags lost: {' '.join(tag.rawtag for phid, tags in layout_ph_tags for tag in tags)}"
             )
@@ -109,8 +109,8 @@ class Slide:
         """
         
         for ph in self.ph:
-            if hasattr(ph,'text') and ph.text == '':
-                ph.text = ' '
+            if hasattr(ph,"text") and ph.text == "":
+                ph.text = " "
     
     def multiply_placeholder(self, tagname: str, count: int, templates):
         """there are two placeholders with the same name
@@ -125,14 +125,14 @@ class Slide:
         c = len(templates)
         newElements = []
         if  c == 0:
-            print(f'failed to find tags for numbering... {tagname!r}')
+            print(f"failed to find tags for numbering... {tagname!r}")
             
         elif c == 1:
             ph = templates[0]
             # copy element
             #somecopy(ph,ph.left,ph.top+shift,ph.width,ph.height)
         elif c >= 2:
-            print(f'multiply_placeholder {len(templates)} {templates}')
+            print(f"multiply_placeholder {len(templates)} {templates}")
             # sorted_ph = sorted(templates, 
             #                    key=lambda elem: elem.top+elem.left)[:2]
             # print(sorted_ph)

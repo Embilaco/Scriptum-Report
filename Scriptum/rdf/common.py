@@ -4,7 +4,7 @@ import os
 from typing import Tuple
 
 
-def getCorrectFile(name: str, relative: bool = False, datadir: str = '.') -> Tuple[str, bool]:
+def getCorrectFile(name: str, relative: bool = False, datadir: str = ".") -> Tuple[str, bool]:
     """Find the correct file, optionally considering relative paths."""
     exists = False
     if name == os.path.abspath(name):

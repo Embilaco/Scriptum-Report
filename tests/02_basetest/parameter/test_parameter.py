@@ -32,7 +32,7 @@ _content_:
     )
 
     nv_path = write(
-        tmp_path, 'basic.nv',
+        tmp_path, "basic.nv",
         """Title:WhatEver-F1
 CreatedFrom:Variant B
 Revision: 0815
@@ -47,15 +47,15 @@ ijk'
 
     os.chdir(tmp_path)
 
-    rdf = ReportDataFile('namevalue.yaml')
+    rdf = ReportDataFile("namevalue.yaml")
 
-    task = next(t for t in rdf.tasks if t.target == 'position')
+    task = next(t for t in rdf.tasks if t.target == "position")
     task.value.load()
 
     # The *instant* is absolute, and is pinned as one: thirteen digits are
     # milliseconds, and the datetime that comes back stands for exactly that
     # second, wherever the clock is set.
-    assert strToTime(f'{MODIFIED}000').timestamp() == MODIFIED
+    assert strToTime(f"{MODIFIED}000").timestamp() == MODIFIED
 
     # The *rendering* is naive local time by decision -- `now` is the local
     # clock, a timestamp is converted to it, and no time zone is ever
@@ -65,8 +65,8 @@ ijk'
     # the first CI run said so. What holds everywhere is that the fill
     # rendered *that* instant with datetimeformat, whose default is ISO 8601
     # (it was '%c': 'Wed Aug 28 14:44:25 2019').
-    expected = datetime.fromtimestamp(MODIFIED).strftime('%Y-%m-%d %H:%M:%S')
-    assert task.value.content == expected, f'value not correct: {task.value.content}'
+    expected = datetime.fromtimestamp(MODIFIED).strftime("%Y-%m-%d %H:%M:%S")
+    assert task.value.content == expected, f"value not correct: {task.value.content}"
 
 
 def test_a_reader_whose_file_is_not_there_is_still_a_reader(tmp_path) -> None:
@@ -79,7 +79,7 @@ def test_a_reader_whose_file_is_not_there_is_still_a_reader(tmp_path) -> None:
     not there.
     """
     os.chdir(tmp_path)
-    reader = NameValueReader(NameValue('gone.nv', False, SETTINGS(), 'Title'))
+    reader = NameValueReader(NameValue("gone.nv", False, SETTINGS(), "Title"))
 
     assert reader.exists is False
     assert reader.parsed == {}
@@ -98,7 +98,7 @@ def test_a_parameter_from_a_file_that_is_not_there_says_so(tmp_path) -> None:
     for the same situation.
     """
     document = write(
-        tmp_path, 'missing.yaml',
+        tmp_path, "missing.yaml",
         """_scriptum_:
   version: 4
   documenttype: docx
@@ -109,11 +109,11 @@ _content_:
     )
     os.chdir(tmp_path)
 
-    rdf = ReportDataFile('missing.yaml')
-    task = next(t for t in rdf.tasks if t.target == 'position')
+    rdf = ReportDataFile("missing.yaml")
+    task = next(t for t in rdf.tasks if t.target == "position")
 
     assert "file 'gone.nv' not found" in str(task.value.object.content)
     assert "file 'gone.nv' not found" in str(task.value.load())
     assert task.value.words() == task.value.object.content, \
-        'one situation, one sentence, whichever route writes it'
+        "one situation, one sentence, whichever route writes it"
     assert "parameter 'Title'" in task.value.object.missing()

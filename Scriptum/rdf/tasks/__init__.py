@@ -2,4 +2,4 @@
 
 from .report_task import GLOBAL_ROOT, ReportTask
 
-__all__ = ['GLOBAL_ROOT', 'ReportTask']
+__all__ = ["GLOBAL_ROOT", "ReportTask"]

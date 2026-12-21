@@ -24,7 +24,7 @@ from .loader import Diagnostics, DocumentError, load
 from .tasks import ReportTask
 
 #: Extensions read as report documents.
-YAML_SUFFIXES = ('.yaml', '.yml')
+YAML_SUFFIXES = (".yaml", ".yml")
 
 
 class ReportDataFile:
@@ -76,12 +76,12 @@ class ReportDataFile:
         self.settings = document.settings
         self.warnings = [str(entry) for entry in document.warnings]
         for warning in self.warnings:
-            print(f'WARNING: {warning}')
+            print(f"WARNING: {warning}")
 
     def __repr__(self):
         """For debugging: where it came from, what it runs under, how much."""
-        return (f'ReportDataFile({self.source!r}, {len(self.tasks)} tasks, '
-                f'settings={self.settings!r})')
+        return (f"ReportDataFile({self.source!r}, {len(self.tasks)} tasks, "
+                f"settings={self.settings!r})")
 
     def inspect(self):
         """One dict per task -- the debug view the notebooks print."""
@@ -95,14 +95,14 @@ class ReportDataFile:
         audit the inputs before a document is built.
         """
 
-        missing = ['Missing files']
-        found = ['Existing files']
+        missing = ["Missing files"]
+        found = ["Existing files"]
         for task in self.tasks:
-            if task.value.type in ['file', 'parfile']:
+            if task.value.type in ["file", "parfile"]:
                 if not task.value.object.exists:
                     missing += [task.value.object.filename]
                 else:
                     found += [task.value.object.filename]
 
-        print('\n '.join(found))
-        print('\n '.join(missing))
+        print("\n ".join(found))
+        print("\n ".join(missing))

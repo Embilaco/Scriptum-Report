@@ -28,7 +28,7 @@ import yaml
 from .dialect import Core12Loader
 from .diagnostics import Position
 
-_NULL_TAG = 'tag:yaml.org,2002:null'
+_NULL_TAG = "tag:yaml.org,2002:null"
 
 
 class YamlSource:
@@ -72,7 +72,7 @@ class YamlSource:
                               node=_MarkNode(mark), filename=filename)
             return None
         except yaml.YAMLError as exc:
-            diagnostics.error(f'cannot parse YAML: {exc}', filename=filename)
+            diagnostics.error(f"cannot parse YAML: {exc}", filename=filename)
             return None
         finally:
             # Frees the parser's state machine. Construction of already-composed
@@ -82,7 +82,7 @@ class YamlSource:
         if root is None:
             if allow_empty:
                 return cls(None, loader, filename)
-            diagnostics.error('the document is empty', filename=filename)
+            diagnostics.error("the document is empty", filename=filename)
             return None
 
         # What composes fine and would go wrong later, or has gone wrong
@@ -101,10 +101,10 @@ class YamlSource:
     def from_path(cls, path, diagnostics, allow_empty=False):
         """Read and compose a file. Bytes in, so the BOM rules above apply."""
         try:
-            with open(path, 'rb') as handle:
+            with open(path, "rb") as handle:
                 text = handle.read()
         except OSError as exc:
-            diagnostics.error(f'cannot read {path}: {exc.strerror or exc}',
+            diagnostics.error(f"cannot read {path}: {exc.strerror or exc}",
                               filename=str(path))
             return None
         return cls.from_text(text, str(path), diagnostics, allow_empty)
@@ -133,7 +133,7 @@ class YamlSource:
 class _MarkNode:
     """Adapter letting a bare PyYAML mark be positioned like a node."""
 
-    __slots__ = ('start_mark',)
+    __slots__ = ("start_mark",)
 
     def __init__(self, mark):
         self.start_mark = mark if mark is not None else _ORIGIN
@@ -147,22 +147,22 @@ class _Origin:
 _ORIGIN = _Origin()
 
 
-def _marked_message(exc, line=''):
-    problem = (exc.problem or 'malformed YAML').strip()
-    context = (exc.context or '').strip()
-    message = f'{context}, {problem}' if context else problem
+def _marked_message(exc, line=""):
+    problem = (exc.problem or "malformed YAML").strip()
+    context = (exc.context or "").strip()
+    message = f"{context}, {problem}" if context else problem
     hint = _quoting_hint(message, line)
-    return f'{message}. {hint}' if hint else message
+    return f"{message}. {hint}" if hint else message
 
 
 def _line_of(text, mark):
     """The source line a mark points at, for a hint to quote back."""
     if mark is None:
-        return ''
+        return ""
     if isinstance(text, bytes):
-        text = text.decode('utf-8', errors='replace').lstrip(chr(0xFEFF))
+        text = text.decode("utf-8", errors="replace").lstrip(chr(0xFEFF))
     lines = text.splitlines()
-    return lines[mark.line] if 0 <= mark.line < len(lines) else ''
+    return lines[mark.line] if 0 <= mark.line < len(lines) else ""
 
 
 #: PyYAML's scanner and parser name the token they choked on; an author
@@ -170,24 +170,24 @@ def _line_of(text, mark):
 #: author most likely did. The value part of the line is quoted back when it
 #: can be found, so the fix is in the message.
 _QUOTING_HINTS = (
-    ('mapping values are not allowed here',
+    ("mapping values are not allowed here",
      "An unquoted value that contains ': ' or ends with ':' reads as a nested "
      "key"),
-    ('sequence entries are not allowed here',
+    ("sequence entries are not allowed here",
      "An unquoted value that starts with '- ' reads as a list item"),
-    ('mapping keys are not allowed here',
+    ("mapping keys are not allowed here",
      "An unquoted value that starts with '? ' reads as a complex key"),
-    ('found undefined alias',
+    ("found undefined alias",
      "An unquoted value that starts with '*' reads as a YAML alias"),
     ("found character '\\t'",
-     'YAML indents with spaces; a tab cannot start a token'),
-    ('cannot start any token',
+     "YAML indents with spaces; a tab cannot start a token"),
+    ("cannot start any token",
      "An unquoted value cannot start with '%', '@' or '`'"),
-    ('while scanning a block scalar',
+    ("while scanning a block scalar",
      "'|' and '>' start a block scalar, whose text goes on the following "
      "lines, indented; a value that starts with '|' or '>' must be quoted"),
-    ('while scanning a quoted scalar',
-     'A quoted value was opened and never closed'),
+    ("while scanning a quoted scalar",
+     "A quoted value was opened and never closed"),
 )
 
 
@@ -199,11 +199,11 @@ def _quoting_hint(message, line):
     else:
         explanation = _quote_inside_quotes(line)
         if not explanation:
-            return ''
+            return ""
     value = _value_part(line)
     if value and not value.startswith(("'", '"')):
         quoted = "'" + value.replace("'", "''") + "'"
-        return f'{explanation}. Quote the value: {quoted}'
+        return f"{explanation}. Quote the value: {quoted}"
     return explanation
 
 
@@ -215,7 +215,7 @@ def _quote_inside_quotes(line):
     """
     value = _value_part(line)
     if not value.startswith("'"):
-        return ''
+        return ""
     body = value[1:]
     index = 0
     while index < len(body):
@@ -224,12 +224,12 @@ def _quote_inside_quotes(line):
                 index += 2
                 continue
             rest = body[index + 1:].strip()
-            if rest and not rest.startswith('#'):
+            if rest and not rest.startswith("#"):
                 return ("A single quote inside a single-quoted value is "
                         "written twice: 'it''s'")
-            return ''
+            return ""
         index += 1
-    return ''
+    return ""
 
 
 def _value_part(line):
@@ -239,10 +239,10 @@ def _value_part(line):
     the separator is the colon-space, never a bare colon.
     """
     stripped = line.strip()
-    if stripped.startswith('- '):
+    if stripped.startswith("- "):
         stripped = stripped[2:].lstrip()
-    _, separator, value = stripped.partition(': ')
-    return value.strip() if separator else ''
+    _, separator, value = stripped.partition(": ")
+    return value.strip() if separator else ""
 
 
 def _unreadable_markup(root, loader):
@@ -263,12 +263,12 @@ def _unreadable_markup(root, loader):
         seen.add(id(node))
         if node.tag not in constructible:
             shown = _shown(node)
-            written = node.tag if node.tag.startswith('!') else ''
-            quoted = ' '.join(part for part in (written, shown) if part)
+            written = node.tag if node.tag.startswith("!") else ""
+            quoted = " ".join(part for part in (written, shown) if part)
             problems.append((node, (
-                f'{node.tag!r} is a YAML tag, which this format does not '
+                f"{node.tag!r} is a YAML tag, which this format does not "
                 f"read. A value that starts with '!' must be quoted"
-                + (f": '{quoted}'" if quoted else ''))))
+                + (f": '{quoted}'" if quoted else ""))))
         if is_sequence(node):
             for child in node.value:
                 walk(child)
@@ -285,9 +285,9 @@ def _unreadable_markup(root, loader):
         shown = _shown(node)
         problems.append((node, (
             f"'&{anchor}' reads as a YAML anchor, and nothing refers to it, so "
-            'the word is dropped from the value. If it is part of the text, '
-            'quote the value'
-            + (f": '&{anchor} {shown}'" if shown else ''))))
+            "the word is dropped from the value. If it is part of the text, "
+            "quote the value"
+            + (f": '&{anchor} {shown}'" if shown else ""))))
 
     problems.sort(key=lambda pair: (pair[0].start_mark.line,
                                     pair[0].start_mark.column))
@@ -296,7 +296,7 @@ def _unreadable_markup(root, loader):
 
 def _shown(node):
     """A scalar's text for a hint, or '' for anything else."""
-    return node.value.strip() if is_scalar(node) and isinstance(node.value, str) else ''
+    return node.value.strip() if is_scalar(node) and isinstance(node.value, str) else ""
 
 
 # ------------------------------------------------------------- node kinds
@@ -325,14 +325,14 @@ def is_null(node):
 def describe(node):
     """How to name this node's kind in a diagnostic."""
     if node is None:
-        return 'nothing'
+        return "nothing"
     if is_mapping(node):
-        return 'a mapping'
+        return "a mapping"
     if is_sequence(node):
-        return 'a sequence'
+        return "a sequence"
     if is_null(node):
-        return 'empty'
-    return 'a scalar'
+        return "empty"
+    return "a scalar"
 
 
 # ---------------------------------------------------------------- walking
@@ -359,14 +359,14 @@ def items(node, source, diagnostics, path=()):
             # types it as a number, so it never reaches the rule that would
             # have explained itself. Say what to do about it here.
             written = key_node.value if is_scalar(key_node) else None
-            hint = f' Quote it if you meant the text {written!r}.' if written \
-                else ''
-            diagnostics.error(f'a key must be plain text.{hint}',
+            hint = f" Quote it if you meant the text {written!r}." if written \
+                else ""
+            diagnostics.error(f"a key must be plain text.{hint}",
                               node=key_node, filename=source.filename, path=path)
             continue
         if key in seen:
             diagnostics.error(
-                f'duplicate key {key!r}, first written at line {seen[key]}',
+                f"duplicate key {key!r}, first written at line {seen[key]}",
                 node=key_node, filename=source.filename, path=path)
             continue
         seen[key] = key_node.start_mark.line + 1
@@ -380,7 +380,7 @@ def sequence(node):
 
 
 __all__ = [
-    'YamlSource',
-    'is_mapping', 'is_sequence', 'is_scalar', 'is_null', 'describe',
-    'pairs', 'items', 'sequence',
+    "YamlSource",
+    "is_mapping", "is_sequence", "is_scalar", "is_null", "describe",
+    "pairs", "items", "sequence",
 ]

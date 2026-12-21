@@ -21,7 +21,7 @@ import sys
 
 import pytest
 
-pptx = pytest.importorskip('pptx')
+pptx = pytest.importorskip("pptx")
 from pptx.enum.shapes import MSO_SHAPE_TYPE
 
 THIS_DIR = Path(__file__).resolve().parent
@@ -34,7 +34,7 @@ from common_case import CaseConfig, run_pptx_case
 from common_case import said, normalise, reference, difference, portable, fold, shapes, size_cm
 from common_case import checkreport_comparison, com_quiet
 
-REFERENCE = THIS_DIR / 'expected' / 'powerpoint_simple.json'
+REFERENCE = THIS_DIR / "expected" / "powerpoint_simple.json"
 
 
 def build(tmp_path):
@@ -54,7 +54,7 @@ def build(tmp_path):
 
 
 def test_document_is_created(tmp_path):
-    print(f'\nWorking in {tmp_path}')
+    print(f"\nWorking in {tmp_path}")
 
     result_path = build(tmp_path)
 
@@ -80,8 +80,8 @@ def test_pictures_table_and_text_boxes_are_placed(tmp_path):
     slides = list(deck.slides)
 
     assert [slide.slide_layout.name for slide in slides] == [
-        'TitleSlide', 'TaskProjectDefinition', 'TitleContent', 'TitleContent',
-        'Material', 'BackCover']
+        "TitleSlide", "TaskProjectDefinition", "TitleContent", "TitleContent",
+        "Material", "BackCover"]
     title, definition, table_slide, pictures_slide, material, back = slides
 
     # image:main_model and image:model_icon (screw.png, square), one each
@@ -91,14 +91,14 @@ def test_pictures_table_and_text_boxes_are_placed(tmp_path):
 
     # the parameter file's values placed at the definition slide's marker
     boxes = [shape.text_frame.text for shape in shapes(definition, MSO_SHAPE_TYPE.TEXT_BOX)]
-    assert boxes == ['This is a description of the testplan\nmore description\nand even more ',
-                     'WhatEver-F1 ']
+    assert boxes == ["This is a description of the testplan\nmore description\nand even more ",
+                     "WhatEver-F1 "]
 
     # table:small from table3.csv; the layout has no caption box, so the
     # description from row1 has nowhere to go and the table stands alone
     (table,) = shapes(table_slide, MSO_SHAPE_TYPE.TABLE)
     assert (len(table.table.rows), len(table.table.columns)) == (4, 5)
-    assert table.table.cell(0, 0).text == 'Type'
+    assert table.table.cell(0, 0).text == "Type"
     assert shapes(table_slide, MSO_SHAPE_TYPE.TEXT_BOX) == []
 
     # both pictures of the next slide are placed at their size: image:generic
@@ -108,11 +108,11 @@ def test_pictures_table_and_text_boxes_are_placed(tmp_path):
 
     # text:insert: the text file and its two extra fills, three boxes
     boxes = [shape.text_frame.text for shape in shapes(material, MSO_SHAPE_TYPE.TEXT_BOX)]
-    assert boxes[0].startswith('A general text may look like this Lorem ipsum')
-    assert boxes[1:] == ['Some further info Moore', 'And even more Roger']
+    assert boxes[0].startswith("A general text may look like this Lorem ipsum")
+    assert boxes[1:] == ["Some further info Moore", "And even more Roger"]
 
-    assert len(back.shapes) == 0, 'BackCover takes nothing from the document'
-    assert deck.core_properties.author.startswith('Scriptum ')
+    assert len(back.shapes) == 0, "BackCover takes nothing from the document"
+    assert deck.core_properties.author.startswith("Scriptum ")
 
 
 def test_the_deck_carries_the_documents_title(tmp_path):
@@ -121,7 +121,7 @@ def test_the_deck_carries_the_documents_title(tmp_path):
     'AutoReport' afterwards, so a broken ``setproperties`` went unseen."""
     deck = pptx.Presentation(build(tmp_path))
 
-    assert deck.core_properties.title == 'This is a bloody test document'
+    assert deck.core_properties.title == "This is a bloody test document"
 
 
 def test_a_powerpoint_resave_keeps_what_the_deck_says(tmp_path, capsys):
@@ -152,18 +152,18 @@ def test_a_powerpoint_resave_keeps_what_the_deck_says(tmp_path, capsys):
         deck = run_pptx_case(config, tmp_path)
     out = capsys.readouterr().out
 
-    unfinished = next((signal for signal in ('failed to update',
-                                             'will prevent any finishing work',
-                                             'finishing needs pywin32')
+    unfinished = next((signal for signal in ("failed to update",
+                                             "will prevent any finishing work",
+                                             "finishing needs pywin32")
                        if signal in out), None)
     if unfinished:
-        tail = ' '.join(out[out.index(unfinished):].split())
-        pytest.xfail('PowerPoint could not finish the deck -- ' + tail[:200])
+        tail = " ".join(out[out.index(unfinished):].split())
+        pytest.xfail("PowerPoint could not finish the deck -- " + tail[:200])
 
     report = checkreport_comparison(deck, REFERENCE)
-    assert report == '', report
-    pdf = deck.parent / 'final_report.pdf'
-    assert pdf.exists() and pdf.stat().st_size > 0, 'createpdf left no PDF beside the deck'
+    assert report == "", report
+    pdf = deck.parent / "final_report.pdf"
+    assert pdf.exists() and pdf.stat().st_size > 0, "createpdf left no PDF beside the deck"
 
 
 def test_the_checkreport_notebook_would_say_identical(tmp_path):
@@ -174,4 +174,4 @@ def test_the_checkreport_notebook_would_say_identical(tmp_path):
     the suite."""
     report = checkreport_comparison(build(tmp_path), REFERENCE)
     if report:
-        pytest.xfail('CheckReport.ipynb would not say IDENTICAL -- ' + report)
+        pytest.xfail("CheckReport.ipynb would not say IDENTICAL -- " + report)

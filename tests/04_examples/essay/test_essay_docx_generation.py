@@ -23,7 +23,7 @@ import sys
 
 import pytest
 
-docx = pytest.importorskip('docx')
+docx = pytest.importorskip("docx")
 
 THIS_DIR = Path(__file__).resolve().parent
 CASE_ROOT = Path(__file__).resolve().parent.parent
@@ -32,10 +32,10 @@ if str(CASE_ROOT) not in sys.path:
 
 from _setup_examples import *
 
-module_path = Path(__file__).resolve().parent.parent.parent / '02_basetest' / 'common_case.py'
+module_path = Path(__file__).resolve().parent.parent.parent / "02_basetest" / "common_case.py"
 
 # Load the module from the given path
-spec = importlib.util.spec_from_file_location('common_case', str(module_path))
+spec = importlib.util.spec_from_file_location("common_case", str(module_path))
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 
@@ -46,7 +46,7 @@ said, normalise, reference, difference, portable, fold, drawings = (
     module.portable, module.fold, module.drawings)
 checkreport_comparison = module.checkreport_comparison
 
-REFERENCE = THIS_DIR / 'expected' / 'essay.json'
+REFERENCE = THIS_DIR / "expected" / "essay.json"
 
 
 def build(tmp_path):
@@ -58,7 +58,7 @@ def build(tmp_path):
         template_doc_name="essay.docx",
         output_name="final_essay.docx",
         include_patterns=["essay*.yaml", "essay.docx"],
-        data_source_dir=THIS_DIR / 'data',
+        data_source_dir=THIS_DIR / "data",
         finish=False,
         createpdf=False,
     )
@@ -66,7 +66,7 @@ def build(tmp_path):
 
 
 def test_essay_document_is_created(tmp_path):
-    print(f'\nWorking in {tmp_path}')
+    print(f"\nWorking in {tmp_path}")
 
     result_path = build(tmp_path)
 
@@ -90,20 +90,20 @@ def test_chapters_pictures_tables_and_headers(tmp_path):
 
     # the chapters, in the order the document names them: the intro, the nine
     # clones of subsection:content, the facts section, the conclusion
-    chapters = [p.text for p in document.paragraphs if p.style.name == 'Heading 1']
+    chapters = [p.text for p in document.paragraphs if p.style.name == "Heading 1"]
     assert chapters == [
-        'Introduction',
-        'Early Experiments and the Birth of the Typewriter',
-        'Standardization, Visible Writing, and Social Effects',
-        'The Rise of Electric Typewriters',
-        'From Word Processors to Digital Keyboards',
-        'Digital Typewriting and the Evolution of Fonts',
-        'Variable Fonts: A New Frontier in Letter Design',
-        'Color Fonts and Multicolored Letterforms',
-        'Contemporary Typographic Trends',
-        'The Continuing Influence of Typewriting',
-        'Selected Facts and Comparisons',
-        'Conclusion']
+        "Introduction",
+        "Early Experiments and the Birth of the Typewriter",
+        "Standardization, Visible Writing, and Social Effects",
+        "The Rise of Electric Typewriters",
+        "From Word Processors to Digital Keyboards",
+        "Digital Typewriting and the Evolution of Fonts",
+        "Variable Fonts: A New Frontier in Letter Design",
+        "Color Fonts and Multicolored Letterforms",
+        "Contemporary Typographic Trends",
+        "The Continuing Influence of Typewriting",
+        "Selected Facts and Comparisons",
+        "Conclusion"]
 
     # seven image:generic clones at the blueprint's <image:generic width=12cm>,
     # then image:conclude at its own size; the first three heights follow the
@@ -113,29 +113,29 @@ def test_chapters_pictures_tables_and_headers(tmp_path):
         (12.0, 10.84), (12.0, 9.0), (12.0, 8.96), (12.0, 7.52),
         (12.0, 3.69), (12.0, 7.1), (12.0, 6.63), (15.2, 10.16)]
 
-    captions = [p.text for p in document.paragraphs if p.style.name == 'Caption']
+    captions = [p.text for p in document.paragraphs if p.style.name == "Caption"]
     assert captions == [
-        'Figure 1: The Sholes and Glidden (1876) - later Remington #1',
-        'Figure 1: Remington #2 with a shift key',
-        'Figure 1: IBM Selectric II',
-        'Figure 1: Microsoft Word 1.0 for DOS (1983)',
-        'Figure 1: Mono spaced font - source: Google fonts',
-        'Figure 1: Different styles on a complex font - source: Google fonts',
-        'Figure 1: EMOJI Font - Source: Google Fonts',
-        'Table 1: Simplified timeline of key developments',
-        'Table 1: Comparison of writing and typography technologies.']
+        "Figure 1: The Sholes and Glidden (1876) - later Remington #1",
+        "Figure 1: Remington #2 with a shift key",
+        "Figure 1: IBM Selectric II",
+        "Figure 1: Microsoft Word 1.0 for DOS (1983)",
+        "Figure 1: Mono spaced font - source: Google fonts",
+        "Figure 1: Different styles on a complex font - source: Google fonts",
+        "Figure 1: EMOJI Font - Source: Google Fonts",
+        "Table 1: Simplified timeline of key developments",
+        "Table 1: Comparison of writing and typography technologies."]
 
     # the two CSV tables, read with ';' as the separator
     assert [(len(t.rows), len(t.columns)) for t in document.tables] == [(6, 3), (5, 4)]
-    assert [c.text for c in document.tables[0].rows[0].cells] == ['Year', 'Innovation', 'Example']
+    assert [c.text for c in document.tables[0].rows[0].cells] == ["Year", "Innovation", "Example"]
     assert [c.text for c in document.tables[1].rows[0].cells] == [
-        'Technology', 'Typical Period', 'Key Strengths', 'Key Limitations']
+        "Technology", "Typical Period", "Key Strengths", "Key Limitations"]
 
     # the _global_ title in the header of every section
     assert len(document.sections) == 3
     for section in document.sections:
         assert [p.text for p in section.header.paragraphs if p.text.strip()] == [
-            'From Typewriting to Variable Fonts...']
+            "From Typewriting to Variable Fonts..."]
 
 
 def test_the_checkreport_notebook_would_say_identical(tmp_path):
@@ -146,4 +146,4 @@ def test_the_checkreport_notebook_would_say_identical(tmp_path):
     anything else reports as xfailed with the first difference."""
     report = checkreport_comparison(build(tmp_path), REFERENCE)
     if report:
-        pytest.xfail('CheckReport.ipynb would not say IDENTICAL -- ' + report)
+        pytest.xfail("CheckReport.ipynb would not say IDENTICAL -- " + report)

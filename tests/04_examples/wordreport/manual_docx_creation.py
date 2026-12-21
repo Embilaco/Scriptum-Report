@@ -7,9 +7,9 @@
 #
 import Scriptum
 
-rdf = Scriptum.ReportDataFile('word_input.yaml')
+rdf = Scriptum.ReportDataFile("word_input.yaml")
 
-document = Scriptum.ManagedDocx('template.docx')
+document = Scriptum.ManagedDocx("template.docx")
 document.typesetting(
     rdf,
     addcopy=True,
@@ -21,4 +21,4 @@ document.typesetting(
     setproperties=True,
 )
 
-document.save('final_report.docx', finish=True, createpdf=True)
+document.save("final_report.docx", finish=True, createpdf=True)

@@ -12,7 +12,7 @@ import os
 class ImageValue:
     """from task to content used in elements etc."""
     def __init__(self, filename: str, exists: bool):
-        self.subtype = 'image' 
+        self.subtype = "image" 
         self.filename = filename
         self.exists = exists
         self.width = -1
@@ -39,9 +39,9 @@ class ImageValue:
 
     def __str__(self) -> str:
         if self.exists:
-            return f'image from file: {self.filename!r}'
+            return f"image from file: {self.filename!r}"
         else:
-            return f'no file with image: {self.filename!r}'
+            return f"no file with image: {self.filename!r}"
 
     def __repr__(self) -> str:
         return f"{self.filename!r} exists: {self.exists} ({self.subtype})"
@@ -51,20 +51,20 @@ class ImageValue:
 #: mimetypes.guess_type, which on Windows reads the registry -- the same
 #: document must pack the same file the same way on every machine.
 VIDEO_MIME = {
-    '.mp4': 'video/mp4',
-    '.m4v': 'video/mp4',
-    '.mov': 'video/quicktime',
-    '.wmv': 'video/x-ms-wmv',
-    '.avi': 'video/x-msvideo',
-    '.mpg': 'video/mpeg',
-    '.mpeg': 'video/mpeg',
-    '.webm': 'video/webm',
+    ".mp4": "video/mp4",
+    ".m4v": "video/mp4",
+    ".mov": "video/quicktime",
+    ".wmv": "video/x-ms-wmv",
+    ".avi": "video/x-msvideo",
+    ".mpg": "video/mpeg",
+    ".mpeg": "video/mpeg",
+    ".webm": "video/webm",
 }
 
 class AnimationValue(ImageValue):
     def __init__(self, filename: str, exists: bool):
         super().__init__(filename, exists)
-        self.subtype = 'video' 
+        self.subtype = "video" 
 
     @property
     def content(self):
@@ -88,11 +88,11 @@ class AnimationValue(ImageValue):
         what python-pptx would have written anyway.
         """
         return VIDEO_MIME.get(os.path.splitext(self.filename)[1].lower(),
-                              'video/unknown')
+                              "video/unknown")
 
     def __str__(self) -> str:
         if self.exists:
-            return f'video from file: {self.filename!r}'
+            return f"video from file: {self.filename!r}"
         else:
-            return f'no file with video: {self.filename!r}'
+            return f"no file with video: {self.filename!r}"
  

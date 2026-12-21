@@ -13,25 +13,25 @@ except ModuleNotFoundError:  # pragma: no cover - fallback for environments with
         """Lightweight fallback parser approximating :mod:`dateutil.parser`."""
 
         _FORMATS = [
-            '%m/%d/%y %H:%M:%S',
-            '%m/%d/%Y %H:%M:%S',
-            '%Y-%m-%d %H:%M:%S',
-            '%Y-%m-%dT%H:%M:%S',
-            '%Y-%m-%d',
-            '%m/%d/%y',
-            '%m/%d/%Y',
-            '%a %b %d %H:%M:%S %Y',
-            '%H:%M:%S',
-            '%H:%M',
+            "%m/%d/%y %H:%M:%S",
+            "%m/%d/%Y %H:%M:%S",
+            "%Y-%m-%d %H:%M:%S",
+            "%Y-%m-%dT%H:%M:%S",
+            "%Y-%m-%d",
+            "%m/%d/%y",
+            "%m/%d/%Y",
+            "%a %b %d %H:%M:%S %Y",
+            "%H:%M:%S",
+            "%H:%M",
         ]
 
         @staticmethod
         def parse(value: str) -> datetime:
             trimmed = value.strip()
             if not trimmed:
-                raise ValueError('Empty date string')
+                raise ValueError("Empty date string")
 
-            iso_candidate = trimmed.replace('Z', '+00:00')
+            iso_candidate = trimmed.replace("Z", "+00:00")
             try:
                 return datetime.fromisoformat(iso_candidate)
             except ValueError:
@@ -48,7 +48,7 @@ except ModuleNotFoundError:  # pragma: no cover - fallback for environments with
     date_parser = _SimpleDateParser()
 
 
-_NUMERIC = re.compile(r'^[-+]?\d+(?:\.\d+)?$')
+_NUMERIC = re.compile(r"^[-+]?\d+(?:\.\d+)?$")
 
 #: The epoch, local time -- what an unreadable spec degrades to.
 EPOCH = datetime.fromtimestamp(0)
@@ -101,20 +101,20 @@ class DateValue:
         problem = None
         keyword = spec.strip().lower() if isinstance(spec, str) else None
 
-        if keyword == 'now':
+        if keyword == "now":
             dt = datetime.now()
             default = settings.datetimeformat
-        elif keyword == 'today':
+        elif keyword == "today":
             dt = datetime.today()
             default = settings.dateformat
         else:
             dt = self._parse(spec)
             default = settings.datetimeformat
             if dt is None:
-                problem = f'{spec!r} is not a date'
+                problem = f"{spec!r} is not a date"
                 if not HAS_DATEUTIL:
-                    problem += (' (python-dateutil is not installed; without it only '
-                                'ISO 8601 and a few common forms are recognised)')
+                    problem += (" (python-dateutil is not installed; without it only "
+                                "ISO 8601 and a few common forms are recognised)")
                 dt = EPOCH
 
         self.format = format if format else default
@@ -123,7 +123,7 @@ class DateValue:
         try:
             self.value = dt.strftime(self.format)
         except (ValueError, TypeError) as error:
-            problem = problem or f'{self.format!r} is not a strftime pattern: {error}'
+            problem = problem or f"{self.format!r} is not a strftime pattern: {error}"
             self.value = dt.strftime(settings.dateformat)
 
         self.valid = problem is None
@@ -141,7 +141,7 @@ class DateValue:
         if isinstance(spec, (int, float)) or _NUMERIC.match(text):
             try:
                 stamp = float(text)
-                if '.' not in text and len(text.lstrip('+-')) >= 13:
+                if "." not in text and len(text.lstrip("+-")) >= 13:
                     stamp /= 1000.0
                 return datetime.fromtimestamp(stamp)
             except (ValueError, OverflowError, OSError):
@@ -159,7 +159,7 @@ class DateValue:
     def __repr__(self) -> str:
         shown = f"'{self.value}' - use format '{self.format}'"
         if not self.valid:
-            shown += f' - invalid: {self.problem}'
+            shown += f" - invalid: {self.problem}"
         return shown
 
     def __str__(self) -> str:

@@ -10,11 +10,11 @@ class SETTINGS:
     # a plain Python process and follow the process locale the moment a host
     # calls setlocale(), so the same document read differently in a notebook
     # and on the command line. Both remain available as explicit settings.
-    dateformat     = '%Y-%m-%d'
-    datetimeformat = '%Y-%m-%d %H:%M:%S'
-    datadir        = '.' # for almost all and global data, files etc.
-    nvseparator    = ':' # new in version 2
-    csvseparator   = ';' # new in version 3
+    dateformat     = "%Y-%m-%d"
+    datetimeformat = "%Y-%m-%d %H:%M:%S"
+    datadir        = "." # for almost all and global data, files etc.
+    nvseparator    = ":" # new in version 2
+    csvseparator   = ";" # new in version 3
     # Six significant digits, no width: how a float the DOCUMENT itself
     # carries is written -- a float literal of a fill. '7.4f' until
     # 2026-12-07, which wrote 1.5 as ' 1.5000', leading space included,
@@ -23,12 +23,12 @@ class SETTINGS:
     # CSV cell and a parameter keep the text their file wrote unless a
     # `format` beside the value says otherwise. Writing 7.4f here again
     # gets the old look for the document's own floats.
-    floatformat    = '.6g' # new in version 3
-    documenttitle  = 'Autoreport' # new in version 3
+    floatformat    = ".6g" # new in version 3
+    documenttitle  = "Autoreport" # new in version 3
     documenttype   = None # new and important in version 3
     # allowed keys
-    allowed = ['version','dateformat','datetimeformat','datadir','nvseparator','csvseparator',
-               'floatformat', 'documenttitle']
+    allowed = ["version","dateformat","datetimeformat","datadir","nvseparator","csvseparator",
+               "floatformat", "documenttitle"]
     def __init__(self,settings=None):
         if settings:
             self.version = settings.version

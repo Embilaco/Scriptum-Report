@@ -33,8 +33,8 @@ from Scriptum.rdf.loader import (Container, Diagnostics, DocumentError,
                                  YamlSource, load, read_content, read_global,
                                  read_root, walk)
 
-SETTINGS = ('_scriptum_:\n  version: 4\n  documenttype: docx\n'
-            '  datadir: ./data\n')
+SETTINGS = ("_scriptum_:\n  version: 4\n  documenttype: docx\n"
+            "  datadir: ./data\n")
 
 PARAMETERS = """
 ValueX:1
@@ -50,20 +50,20 @@ Empty:
 def write(tmp_path, name, text):
     path = tmp_path / name
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(textwrap.dedent(text).lstrip('\n'), encoding='utf-8')
+    path.write_text(textwrap.dedent(text).lstrip("\n"), encoding="utf-8")
     return path
 
 
 def workspace(tmp_path):
-    write(tmp_path, 'data/run.nv', PARAMETERS)
-    write(tmp_path, 'data/status.txt', 'Done\n')
+    write(tmp_path, "data/run.nv", PARAMETERS)
+    write(tmp_path, "data/status.txt", "Done\n")
     return tmp_path
 
 
 def read(tmp_path, content):
     """Write *content* as a root document beside its data and walk it."""
     workspace(tmp_path)
-    path = write(tmp_path, 'doc.yaml', SETTINGS + textwrap.dedent(content))
+    path = write(tmp_path, "doc.yaml", SETTINGS + textwrap.dedent(content))
 
     diagnostics = Diagnostics()
     source = YamlSource.from_path(path, diagnostics)
@@ -85,7 +85,7 @@ def taken(tmp_path, test):
                   _else_:
                     - head: else
     """)
-    heads = [str(e.value) for e in walk(tree) if e.address.name == 'head']
+    heads = [str(e.value) for e in walk(tree) if e.address.name == "head"]
     return (heads[0] if heads else None), diagnostics
 
 
@@ -114,12 +114,12 @@ def test_the_branch_that_holds_lands_where_the_entry_sits(tmp_path):
     assert not diagnostics, diagnostics.report()
     assert not diagnostics.warnings
     children = tree[0].children
-    assert canonicals(children) == [':head::1', ':head::2',
-                                    'subsection:b::1', ':head::3']
-    assert [str(c.value) for c in children if c.address.name == 'head'] == \
-        ['before', 'taken', 'after']
+    assert canonicals(children) == [":head::1", ":head::2",
+                                    "subsection:b::1", ":head::3"]
+    assert [str(c.value) for c in children if c.address.name == "head"] == \
+        ["before", "taken", "after"]
     assert isinstance(children[2], Container)
-    assert children[2].canonical_path == ('section:a::1',)
+    assert children[2].canonical_path == ("section:a::1",)
 
 
 def test_only_what_is_taken_is_numbered(tmp_path):
@@ -140,8 +140,8 @@ def test_only_what_is_taken_is_numbered(tmp_path):
     """)
 
     assert not diagnostics, diagnostics.report()
-    assert canonicals(tree[0].children) == ['subsection:b::1',
-                                            'subsection:b::2']
+    assert canonicals(tree[0].children) == ["subsection:b::1",
+                                            "subsection:b::2"]
 
 
 def test_a_branch_at_the_top_level_holds_sections(tmp_path):
@@ -156,7 +156,7 @@ def test_a_branch_at_the_top_level_holds_sections(tmp_path):
     """)
 
     assert not diagnostics, diagnostics.report()
-    assert canonicals(tree) == ['section:a::1', 'section:z::1']
+    assert canonicals(tree) == ["section:a::1", "section:z::1"]
 
 
 def test_a_branch_inside_a_marker_adds_at_that_marker(tmp_path):
@@ -201,7 +201,7 @@ def test_an_if_with_only_else_reads_as_unless(tmp_path):
     """)
 
     assert not diagnostics, diagnostics.report()
-    assert [str(c.value) for c in tree[0].children] == ['unless']
+    assert [str(c.value) for c in tree[0].children] == ["unless"]
 
 
 def test_an_if_may_stand_inside_a_branch(tmp_path):
@@ -220,17 +220,17 @@ def test_an_if_may_stand_inside_a_branch(tmp_path):
     """)
 
     assert not diagnostics, diagnostics.report()
-    assert [str(c.value) for c in tree[0].children] == ['one and not failed']
+    assert [str(c.value) for c in tree[0].children] == ["one and not failed"]
 
 
 def test_a_fragment_may_hold_an_if_and_a_branch_an_include(tmp_path):
-    write(tmp_path, 'part.yaml', """
+    write(tmp_path, "part.yaml", """
         - _if_:
             _test_: {parfile: run.nv, parameter: ValueX, atleast: 1}
             _then_:
               - _include_: deeper.yaml
     """)
-    write(tmp_path, 'deeper.yaml', '- head: from the deepest\n')
+    write(tmp_path, "deeper.yaml", "- head: from the deepest\n")
     tree, diagnostics = read(tmp_path, """
         _content_:
           - section:a:
@@ -238,7 +238,7 @@ def test_a_fragment_may_hold_an_if_and_a_branch_an_include(tmp_path):
     """)
 
     assert not diagnostics, diagnostics.report()
-    assert [str(c.value) for c in tree[0].children] == ['from the deepest']
+    assert [str(c.value) for c in tree[0].children] == ["from the deepest"]
 
 
 def test_the_keys_read_in_any_case(tmp_path):
@@ -257,82 +257,82 @@ def test_the_keys_read_in_any_case(tmp_path):
 
 # ------------------------------------------------------------ the tests
 
-@pytest.mark.parametrize('test, branch', [
+@pytest.mark.parametrize("test, branch", [
     # numbers compare as numbers, however either side is written
-    ('{parfile: run.nv, parameter: ValueX, is: 1}', 'then'),
-    ("{parfile: run.nv, parameter: ValueX, is: '1'}", 'then'),
-    ('{parfile: run.nv, parameter: ValueX, is: 1.0}', 'then'),
-    ('{parfile: run.nv, parameter: ValueX, is: 2}', 'else'),
-    ('{parfile: run.nv, parameter: ValueX, isnot: 2}', 'then'),
-    ('{parfile: run.nv, parameter: ValueX, isnot: 1}', 'else'),
-    ('{parfile: run.nv, parameter: Mass, is: 0.0040386641}', 'then'),
-    ("{parfile: run.nv, parameter: Model Name, is: '007'}", 'then'),
-    ('{parfile: run.nv, parameter: Model Name, is: 7}', 'then'),
+    ("{parfile: run.nv, parameter: ValueX, is: 1}", "then"),
+    ("{parfile: run.nv, parameter: ValueX, is: '1'}", "then"),
+    ("{parfile: run.nv, parameter: ValueX, is: 1.0}", "then"),
+    ("{parfile: run.nv, parameter: ValueX, is: 2}", "else"),
+    ("{parfile: run.nv, parameter: ValueX, isnot: 2}", "then"),
+    ("{parfile: run.nv, parameter: ValueX, isnot: 1}", "else"),
+    ("{parfile: run.nv, parameter: Mass, is: 0.0040386641}", "then"),
+    ("{parfile: run.nv, parameter: Model Name, is: '007'}", "then"),
+    ("{parfile: run.nv, parameter: Model Name, is: 7}", "then"),
     # words compare without regard to case, and without their blanks
-    ('{parfile: run.nv, parameter: Status, is: COMPLETED}', 'then'),
-    ('{parfile: run.nv, parameter: Status, is: completed}', 'then'),
-    ("{parfile: run.nv, parameter: Status, is: ' Completed '}", 'then'),
-    ('{parfile: run.nv, parameter: Status, is: failed}', 'else'),
-    ('{parfile: run.nv, parameter: status, is: completed}', 'then'),
+    ("{parfile: run.nv, parameter: Status, is: COMPLETED}", "then"),
+    ("{parfile: run.nv, parameter: Status, is: completed}", "then"),
+    ("{parfile: run.nv, parameter: Status, is: ' Completed '}", "then"),
+    ("{parfile: run.nv, parameter: Status, is: failed}", "else"),
+    ("{parfile: run.nv, parameter: status, is: completed}", "then"),
     # a list
-    ('{parfile: run.nv, parameter: Status, in: [done, completed]}', 'then'),
-    ('{parfile: run.nv, parameter: Status, in: [done, failed]}', 'else'),
-    ('{parfile: run.nv, parameter: ValueX, in: [3, 2, 1.0]}', 'then'),
-    ("{parfile: run.nv, parameter: Status, in: ['a, b', completed]}", 'then'),
+    ("{parfile: run.nv, parameter: Status, in: [done, completed]}", "then"),
+    ("{parfile: run.nv, parameter: Status, in: [done, failed]}", "else"),
+    ("{parfile: run.nv, parameter: ValueX, in: [3, 2, 1.0]}", "then"),
+    ("{parfile: run.nv, parameter: Status, in: ['a, b', completed]}", "then"),
     # ordering
-    ('{parfile: run.nv, parameter: Ratio, greaterthan: 0.4}', 'then'),
-    ('{parfile: run.nv, parameter: Ratio, greaterthan: 0.5}', 'else'),
-    ('{parfile: run.nv, parameter: Ratio, atleast: 0.5}', 'then'),
-    ('{parfile: run.nv, parameter: Ratio, lessthan: 0.5}', 'else'),
-    ('{parfile: run.nv, parameter: Ratio, atmost: 0.5}', 'then'),
-    ("{parfile: run.nv, parameter: Ratio, lessthan: '1e0'}", 'then'),
-    ('{parfile: run.nv, parameter: Mass, lessthan: 0.005}', 'then'),
+    ("{parfile: run.nv, parameter: Ratio, greaterthan: 0.4}", "then"),
+    ("{parfile: run.nv, parameter: Ratio, greaterthan: 0.5}", "else"),
+    ("{parfile: run.nv, parameter: Ratio, atleast: 0.5}", "then"),
+    ("{parfile: run.nv, parameter: Ratio, lessthan: 0.5}", "else"),
+    ("{parfile: run.nv, parameter: Ratio, atmost: 0.5}", "then"),
+    ("{parfile: run.nv, parameter: Ratio, lessthan: '1e0'}", "then"),
+    ("{parfile: run.nv, parameter: Mass, lessthan: 0.005}", "then"),
     # several operators must all hold: a range
-    ('{parfile: run.nv, parameter: Ratio, atleast: 0, lessthan: 1}', 'then'),
-    ('{parfile: run.nv, parameter: Ratio, atleast: 0.6, lessthan: 1}', 'else'),
+    ("{parfile: run.nv, parameter: Ratio, atleast: 0, lessthan: 1}", "then"),
+    ("{parfile: run.nv, parameter: Ratio, atleast: 0.6, lessthan: 1}", "else"),
     # exists
-    ('{parfile: run.nv, parameter: ValueX, exists: yes}', 'then'),
-    ('{parfile: run.nv, parameter: Nope, exists: yes}', 'else'),
-    ('{parfile: run.nv, parameter: Nope, exists: no}', 'then'),
-    ('{parfile: absent.nv, parameter: ValueX, exists: yes}', 'else'),
-    ('{parfile: absent.nv, parameter: ValueX, exists: no}', 'then'),
-    ('{file: status.txt, exists: yes}', 'then'),
-    ('{file: status.txt, exists: on}', 'then'),
-    ('{file: status.txt, exists: 1}', 'then'),
-    ('{file: status.txt, exists: no}', 'else'),
-    ('{file: absent.txt, exists: yes}', 'else'),
-    ('{file: absent.txt, exists: off}', 'then'),
-    ('{file: absent.txt, exists: 0}', 'then'),
-    ('{parfile: run.nv, parameter: ValueX, exists: yes, is: 1}', 'then'),
-    ('{parfile: run.nv, parameter: ValueX, exists: yes, is: 2}', 'else'),
+    ("{parfile: run.nv, parameter: ValueX, exists: yes}", "then"),
+    ("{parfile: run.nv, parameter: Nope, exists: yes}", "else"),
+    ("{parfile: run.nv, parameter: Nope, exists: no}", "then"),
+    ("{parfile: absent.nv, parameter: ValueX, exists: yes}", "else"),
+    ("{parfile: absent.nv, parameter: ValueX, exists: no}", "then"),
+    ("{file: status.txt, exists: yes}", "then"),
+    ("{file: status.txt, exists: on}", "then"),
+    ("{file: status.txt, exists: 1}", "then"),
+    ("{file: status.txt, exists: no}", "else"),
+    ("{file: absent.txt, exists: yes}", "else"),
+    ("{file: absent.txt, exists: off}", "then"),
+    ("{file: absent.txt, exists: 0}", "then"),
+    ("{parfile: run.nv, parameter: ValueX, exists: yes, is: 1}", "then"),
+    ("{parfile: run.nv, parameter: ValueX, exists: yes, is: 2}", "else"),
     # a date by name: 2022-12-15 was a Thursday in December
-    ('{date: 2022-12-15, is: Thursday}', 'then'),
-    ('{date: 2022-12-15, is: thu}', 'then'),
-    ('{date: 2022-12-15, is: Friday}', 'else'),
-    ('{date: 2022-12-15, isnot: Friday}', 'then'),
-    ('{date: 2022-12-15, is: December}', 'then'),
-    ('{date: 2022-12-15, is: DEC}', 'then'),
-    ('{date: 2022-12-15, is: January}', 'else'),
-    ('{date: 2022-12-15, in: [Saturday, Sunday]}', 'else'),
-    ('{date: 2022-12-15, in: [Wednesday, Thursday]}', 'then'),
-    ('{date: 2022-12-15, in: [November, December]}', 'then'),
-    ('{date: 2022-12-15, is: Thursday, isnot: January}', 'then'),
+    ("{date: 2022-12-15, is: Thursday}", "then"),
+    ("{date: 2022-12-15, is: thu}", "then"),
+    ("{date: 2022-12-15, is: Friday}", "else"),
+    ("{date: 2022-12-15, isnot: Friday}", "then"),
+    ("{date: 2022-12-15, is: December}", "then"),
+    ("{date: 2022-12-15, is: DEC}", "then"),
+    ("{date: 2022-12-15, is: January}", "else"),
+    ("{date: 2022-12-15, in: [Saturday, Sunday]}", "else"),
+    ("{date: 2022-12-15, in: [Wednesday, Thursday]}", "then"),
+    ("{date: 2022-12-15, in: [November, December]}", "then"),
+    ("{date: 2022-12-15, is: Thursday, isnot: January}", "then"),
     # a date against a date: both sides are moments
-    ('{date: 2022-12-15, greaterthan: 2022-12-14}', 'then'),
-    ('{date: 2022-12-15, greaterthan: 2022-12-15}', 'else'),
-    ('{date: 2022-12-15, atleast: 2022-12-15}', 'then'),
-    ('{date: 2022-12-15, lessthan: 2022-12-15 00:00:01}', 'then'),
-    ('{date: 2022-12-15 14:24:59, atmost: 2022-12-15}', 'else'),
-    ('{date: 2022-12-15, atleast: 2022-01-01, lessthan: 2023-01-01}', 'then'),
-    ('{date: 2022-12-15, lessthan: today}', 'then'),
-    ('{date: 2022-12-15, lessthan: now}', 'then'),
-    ('{date: now, greaterthan: 2022-12-15}', 'then'),
-    ('{date: 1671062400, lessthan: 1671062401}', 'then'),
-    ('{date: 1960-06-01, lessthan: 1961-01-01}', 'then'),
+    ("{date: 2022-12-15, greaterthan: 2022-12-14}", "then"),
+    ("{date: 2022-12-15, greaterthan: 2022-12-15}", "else"),
+    ("{date: 2022-12-15, atleast: 2022-12-15}", "then"),
+    ("{date: 2022-12-15, lessthan: 2022-12-15 00:00:01}", "then"),
+    ("{date: 2022-12-15 14:24:59, atmost: 2022-12-15}", "else"),
+    ("{date: 2022-12-15, atleast: 2022-01-01, lessthan: 2023-01-01}", "then"),
+    ("{date: 2022-12-15, lessthan: today}", "then"),
+    ("{date: 2022-12-15, lessthan: now}", "then"),
+    ("{date: now, greaterthan: 2022-12-15}", "then"),
+    ("{date: 1671062400, lessthan: 1671062401}", "then"),
+    ("{date: 1960-06-01, lessthan: 1961-01-01}", "then"),
     # today is the day from its first second, on either side
-    ('{date: today, atleast: today, atmost: today}', 'then'),
-    ('{date: now, atleast: today}', 'then'),
-    ('{date: today, atmost: now}', 'then'),
+    ("{date: today, atleast: today, atmost: today}", "then"),
+    ("{date: now, atleast: today}", "then"),
+    ("{date: today, atmost: now}", "then"),
 ])
 def test_a_test_takes_its_branch(tmp_path, test, branch):
     found, diagnostics = taken(tmp_path, test)
@@ -347,71 +347,71 @@ def test_a_parameter_is_compared_as_the_file_wrote_it(tmp_path):
     timestamp. A test asks about the number the file holds, and its answer
     does not move with ``datetimeformat``."""
     found, diagnostics = taken(
-        tmp_path, '{parfile: run.nv, parameter: Count, greaterthan: 100000000}')
+        tmp_path, "{parfile: run.nv, parameter: Count, greaterthan: 100000000}")
 
     assert not diagnostics.warnings, diagnostics.warning_report()
-    assert found == 'then'
+    assert found == "then"
 
     found, _ = taken(tmp_path,
-                     '{parfile: run.nv, parameter: Count, is: 123456789}')
-    assert found == 'then'
+                     "{parfile: run.nv, parameter: Count, is: 123456789}")
+    assert found == "then"
 
 
 # ----------------------------------------------- missing is false, and said
 
-@pytest.mark.parametrize('test, said', [
-    ('{parfile: run.nv, parameter: Nope, is: 1}', "'Nope' is not in 'run.nv'"),
-    ('{parfile: run.nv, parameter: Nope, isnot: 1}',
+@pytest.mark.parametrize("test, said", [
+    ("{parfile: run.nv, parameter: Nope, is: 1}", "'Nope' is not in 'run.nv'"),
+    ("{parfile: run.nv, parameter: Nope, isnot: 1}",
      "'Nope' is not in 'run.nv'"),
-    ('{parfile: run.nv, parameter: Nope, in: [1, 2]}',
+    ("{parfile: run.nv, parameter: Nope, in: [1, 2]}",
      "'Nope' is not in 'run.nv'"),
-    ('{parfile: run.nv, parameter: Nope, lessthan: 1}',
+    ("{parfile: run.nv, parameter: Nope, lessthan: 1}",
      "'Nope' is not in 'run.nv'"),
-    ('{parfile: absent.nv, parameter: ValueX, is: 1}',
+    ("{parfile: absent.nv, parameter: ValueX, is: 1}",
      "'absent.nv' is not there"),
-    ('{parfile: absent.nv, parameter: ValueX, isnot: 1}',
+    ("{parfile: absent.nv, parameter: ValueX, isnot: 1}",
      "'absent.nv' is not there"),
 ])
 def test_a_missing_value_is_false_with_a_warning(tmp_path, test, said):
     found, diagnostics = taken(tmp_path, test)
 
     assert not diagnostics, diagnostics.report()
-    assert found == 'else'
+    assert found == "else"
     assert len(diagnostics.warnings) == 1
     report = diagnostics.warning_report()
-    assert said in report and 'the test is false' in report
+    assert said in report and "the test is false" in report
 
 
 def test_a_missing_value_under_exists_is_an_answer_not_a_warning(tmp_path):
-    for test in ('{parfile: run.nv, parameter: Nope, exists: yes}',
-                 '{parfile: run.nv, parameter: Nope, exists: yes, is: 1}',
-                 '{file: absent.txt, exists: no}'):
+    for test in ("{parfile: run.nv, parameter: Nope, exists: yes}",
+                 "{parfile: run.nv, parameter: Nope, exists: yes, is: 1}",
+                 "{file: absent.txt, exists: no}"):
         _, diagnostics = taken(tmp_path, test)
         assert not diagnostics, diagnostics.report()
         assert not diagnostics.warnings, test
 
 
-@pytest.mark.parametrize('operator', ['greaterthan', 'lessthan', 'atleast',
-                                      'atmost'])
+@pytest.mark.parametrize("operator", ["greaterthan", "lessthan", "atleast",
+                                      "atmost"])
 def test_a_value_that_is_no_number_cannot_be_ordered(tmp_path, operator):
     found, diagnostics = taken(
-        tmp_path, f'{{parfile: run.nv, parameter: Status, {operator}: 3}}')
+        tmp_path, f"{{parfile: run.nv, parameter: Status, {operator}: 3}}")
 
     assert not diagnostics, diagnostics.report()
-    assert found == 'else'
+    assert found == "else"
     report = diagnostics.warning_report()
     assert "'COMPLETED' is not a number" in report and operator in report
 
 
 def test_a_warning_of_a_test_names_the_test(tmp_path):
-    path = tmp_path / 'doc.yaml'
+    path = tmp_path / "doc.yaml"
     _, diagnostics = taken(tmp_path,
-                           '{parfile: run.nv, parameter: Nope, is: 1}')
+                           "{parfile: run.nv, parameter: Nope, is: 1}")
 
     warning = diagnostics.warnings[0]
     assert warning.position.filename == str(path)
     assert warning.position.line == 9
-    assert warning.path == ('_content_', 'section:a', '_if_', '_test_')
+    assert warning.path == ("_content_", "section:a", "_if_", "_test_")
 
 
 # --------------------------------------- the branch not taken is checked
@@ -430,9 +430,9 @@ def test_a_mistake_in_the_branch_not_taken_is_reported(tmp_path):
     """)
 
     report = diagnostics.report()
-    assert 'needs one source key' in report
+    assert "needs one source key" in report
     assert "namespace must be 'subsection'" in report
-    assert '_if_ > _else_' in report
+    assert "_if_ > _else_" in report
 
 
 def test_the_branch_not_taken_follows_no_include_and_says_no_warning(tmp_path):
@@ -458,7 +458,7 @@ def test_the_branch_not_taken_follows_no_include_and_says_no_warning(tmp_path):
 
     assert not diagnostics, diagnostics.report()
     assert not diagnostics.warnings, diagnostics.warning_report()
-    assert [str(c.value) for c in tree[0].children] == ['no chapter']
+    assert [str(c.value) for c in tree[0].children] == ["no chapter"]
 
 
 def test_an_include_without_a_value_is_an_error_in_either_branch(tmp_path):
@@ -471,7 +471,7 @@ def test_an_include_without_a_value_is_an_error_in_either_branch(tmp_path):
                     - _include_:
     """)
 
-    assert 'needs a path or glob' in diagnostics.report()
+    assert "needs a path or glob" in diagnostics.report()
 
 
 def test_a_wrong_test_still_has_both_branches_checked(tmp_path):
@@ -487,74 +487,74 @@ def test_a_wrong_test_still_has_both_branches_checked(tmp_path):
     """)
 
     report = diagnostics.report()
-    assert 'a test needs an operator' in report
-    assert 'needs one source key' in report
+    assert "a test needs an operator" in report
+    assert "needs one source key" in report
     assert "namespace must be 'subsection'" in report
     assert tree[0].children == []
 
 
 # ------------------------------------------------- what is written wrongly
 
-@pytest.mark.parametrize('test, said', [
-    ('done', 'written as a mapping'),
-    ('[a, b]', 'written as a mapping'),
-    ('{}', 'needs a source and an operator'),
-    ('{is: 1}', 'a test needs one source key'),
-    ('{date: today, file: b.txt, exists: yes}', 'one source key, not 2'),
+@pytest.mark.parametrize("test, said", [
+    ("done", "written as a mapping"),
+    ("[a, b]", "written as a mapping"),
+    ("{}", "needs a source and an operator"),
+    ("{is: 1}", "a test needs one source key"),
+    ("{date: today, file: b.txt, exists: yes}", "one source key, not 2"),
     ("{numbering: 1, format: '%s', is: 1}", "'numbering' cannot be tested"),
-    ('{from: row1, is: 1}', "'from' cannot be tested"),
-    ('{parfile: run.nv, parameter: ValueX}', 'a test needs an operator'),
-    ('{parfile: run.nv, is: 1}', "'parfile' needs 'parameter'"),
-    ('{parfile: run.nv, parameter: ValueX, equals: 1}',
+    ("{from: row1, is: 1}", "'from' cannot be tested"),
+    ("{parfile: run.nv, parameter: ValueX}", "a test needs an operator"),
+    ("{parfile: run.nv, is: 1}", "'parfile' needs 'parameter'"),
+    ("{parfile: run.nv, parameter: ValueX, equals: 1}",
      "'equals' is not an operator"),
-    ('{parfile: run.nv, parameter: ValueX, description: x, is: 1}',
+    ("{parfile: run.nv, parameter: ValueX, description: x, is: 1}",
      "'description' is not an operator"),
     ("{parfile: run.nv, parameter: ValueX, format: '.3f', is: 1}",
-     'a test compares what the file wrote'),
-    ('{file: status.txt, parameter: x, is: 1}',
+     "a test compares what the file wrote"),
+    ("{file: status.txt, parameter: x, is: 1}",
      "'parameter' does not belong to 'file'"),
-    ('{parfile: run.nv, parameter: ValueX, is: true}', 'true and false'),
-    ('{parfile: run.nv, parameter: ValueX, is: [1, 2]}',
-     'needs a single value'),
-    ('{parfile: run.nv, parameter: ValueX, is: }', 'needs a single value'),
-    ('{parfile: run.nv, parameter: ValueX, in: 1}', "'in' takes a list"),
-    ('{parfile: run.nv, parameter: ValueX, in: []}', 'at least one value'),
-    ('{parfile: run.nv, parameter: ValueX, in: [1, [2]]}',
-     'needs a single value'),
-    ('{parfile: run.nv, parameter: ValueX, greaterthan: many}',
+    ("{parfile: run.nv, parameter: ValueX, is: true}", "true and false"),
+    ("{parfile: run.nv, parameter: ValueX, is: [1, 2]}",
+     "needs a single value"),
+    ("{parfile: run.nv, parameter: ValueX, is: }", "needs a single value"),
+    ("{parfile: run.nv, parameter: ValueX, in: 1}", "'in' takes a list"),
+    ("{parfile: run.nv, parameter: ValueX, in: []}", "at least one value"),
+    ("{parfile: run.nv, parameter: ValueX, in: [1, [2]]}",
+     "needs a single value"),
+    ("{parfile: run.nv, parameter: ValueX, greaterthan: many}",
      "compares numbers, and 'many' is not one"),
-    ('{parfile: run.nv, parameter: ValueX, exists: maybe}',
-     'wants yes or no'),
-    ('{parfile: run.nv, parameter: ValueX, exists: true}', 'true and false'),
+    ("{parfile: run.nv, parameter: ValueX, exists: maybe}",
+     "wants yes or no"),
+    ("{parfile: run.nv, parameter: ValueX, exists: true}", "true and false"),
     # a text the document carries is known when it is written
-    ('{text: Draft, is: draft}', "'text' cannot be tested"),
-    ('{text: Draft, in: [final, released]}', "'text' cannot be tested"),
-    ('{text: a, exists: yes}', "'text' cannot be tested"),
+    ("{text: Draft, is: draft}", "'text' cannot be tested"),
+    ("{text: Draft, in: [final, released]}", "'text' cannot be tested"),
+    ("{text: a, exists: yes}", "'text' cannot be tested"),
     # a file is asked whether it is there, and nothing else
-    ('{file: status.txt, is: done}', "'is' cannot be asked of a file"),
-    ('{file: status.txt, isnot: done}', "'isnot' cannot be asked of a file"),
-    ('{file: status.txt, in: [done]}', "'in' cannot be asked of a file"),
-    ('{file: status.txt, atleast: 1}', "'atleast' cannot be asked of a file"),
-    ('{file: status.txt, exists: yes, is: done}',
+    ("{file: status.txt, is: done}", "'is' cannot be asked of a file"),
+    ("{file: status.txt, isnot: done}", "'isnot' cannot be asked of a file"),
+    ("{file: status.txt, in: [done]}", "'in' cannot be asked of a file"),
+    ("{file: status.txt, atleast: 1}", "'atleast' cannot be asked of a file"),
+    ("{file: status.txt, exists: yes, is: done}",
      "'is' cannot be asked of a file"),
-    ('{file: absent.txt, is: done}', "'is' cannot be asked of a file"),
+    ("{file: absent.txt, is: done}", "'is' cannot be asked of a file"),
     # a date is a moment: a name, or another date
     ("{date: today, format: '%A', is: Monday}",
      "a test asks about the date itself"),
-    ('{date: today, is: 2026-12-18}',
-     'is not the name of a weekday or of a month'),
-    ('{date: today, is: 12}', 'is not the name of a weekday or of a month'),
-    ('{date: today, isnot: someday}',
-     'is not the name of a weekday or of a month'),
-    ('{date: today, in: [Monday, Funday]}',
+    ("{date: today, is: 2026-12-18}",
+     "is not the name of a weekday or of a month"),
+    ("{date: today, is: 12}", "is not the name of a weekday or of a month"),
+    ("{date: today, isnot: someday}",
+     "is not the name of a weekday or of a month"),
+    ("{date: today, in: [Monday, Funday]}",
      "'Funday' is not the name of a weekday or of a month"),
-    ('{date: today, atleast: soon}',
+    ("{date: today, atleast: soon}",
      "compares a date with a date, and 'soon' is not one"),
-    ('{date: today, atleast: Monday}',
+    ("{date: today, atleast: Monday}",
      "compares a date with a date, and 'Monday' is not one"),
     ("{date: today, exists: yes}", "'date' is neither"),
-    ('{date: nonsense, is: 1}', 'nonsense'),
-    ('{parfile: run.nv, parameter: ValueX, is: 1, IS: 2}', 'is written twice'),
+    ("{date: nonsense, is: 1}", "nonsense"),
+    ("{parfile: run.nv, parameter: ValueX, is: 1, IS: 2}", "is written twice"),
 ])
 def test_a_test_written_wrongly_is_refused(tmp_path, test, said):
     found, diagnostics = taken(tmp_path, test)
@@ -563,23 +563,23 @@ def test_a_test_written_wrongly_is_refused(tmp_path, test, said):
     assert found is None
 
 
-@pytest.mark.parametrize('body, said', [
-    ('_if_: done', '_if_ takes a mapping'),
-    ('_if_:', '_if_ takes a mapping'),
-    ('_if_: [a]', '_if_ takes a mapping'),
-    ('_if_: {_then_: [], _else_: []}', '_if_ needs a _test_'),
-    ('_if_: {_test_: {file: status.txt, exists: yes}}', '_if_ needs a branch'),
-    ('_if_: {_test_: {file: status.txt, exists: yes}, _then_: [], then: []}',
+@pytest.mark.parametrize("body, said", [
+    ("_if_: done", "_if_ takes a mapping"),
+    ("_if_:", "_if_ takes a mapping"),
+    ("_if_: [a]", "_if_ takes a mapping"),
+    ("_if_: {_then_: [], _else_: []}", "_if_ needs a _test_"),
+    ("_if_: {_test_: {file: status.txt, exists: yes}}", "_if_ needs a branch"),
+    ("_if_: {_test_: {file: status.txt, exists: yes}, _then_: [], then: []}",
      "'then' is not a key of _if_"),
-    ('_if_: {_test_: {file: status.txt, exists: yes}, _then_: {head: x}}',
-     '_then_ is a sequence of entries'),
-    ('_if_: {_test_: {file: status.txt, exists: yes}, _else_: words}',
-     '_else_ is a sequence of entries'),
-    ('_if_: {_test_: {file: status.txt, exists: yes}, _then_: [], _THEN_: []}',
-     'is written twice'),
-    ('_then_: []', '_then_ belongs inside _if_'),
-    ('_else_: []', '_else_ belongs inside _if_'),
-    ('_test_: {file: status.txt, exists: yes}', '_test_ belongs inside _if_'),
+    ("_if_: {_test_: {file: status.txt, exists: yes}, _then_: {head: x}}",
+     "_then_ is a sequence of entries"),
+    ("_if_: {_test_: {file: status.txt, exists: yes}, _else_: words}",
+     "_else_ is a sequence of entries"),
+    ("_if_: {_test_: {file: status.txt, exists: yes}, _then_: [], _THEN_: []}",
+     "is written twice"),
+    ("_then_: []", "_then_ belongs inside _if_"),
+    ("_else_: []", "_else_ belongs inside _if_"),
+    ("_test_: {file: status.txt, exists: yes}", "_test_ belongs inside _if_"),
 ])
 def test_an_if_written_wrongly_is_refused(tmp_path, body, said):
     _, diagnostics = read(tmp_path, f"""
@@ -616,7 +616,7 @@ def test_an_if_is_not_read_in_global(tmp_path):
     where the ones in ``_content_`` are sequences. Refused in words of its
     own -- the address rule would only say that it begins with ``_``."""
     workspace(tmp_path)
-    path = write(tmp_path, 'doc.yaml', SETTINGS + textwrap.dedent("""
+    path = write(tmp_path, "doc.yaml", SETTINGS + textwrap.dedent("""
         _global_:
           report:status: Draft
           _if_:
@@ -633,16 +633,16 @@ def test_an_if_is_not_read_in_global(tmp_path):
 
     report = diagnostics.report()
     assert len(diagnostics) == 1
-    assert '_if_ is not read in _global_' in report
-    assert '_content_' in report
-    assert [f.address.puretag for f in fills] == ['report:status']
+    assert "_if_ is not read in _global_" in report
+    assert "_content_" in report
+    assert [f.address.puretag for f in fills] == ["report:status"]
 
 
 # ------------------------------------------------------- through load()
 
 def test_the_tasks_are_those_of_the_branch_taken(tmp_path):
     workspace(tmp_path)
-    document = write(tmp_path, 'doc.yaml', SETTINGS + textwrap.dedent("""
+    document = write(tmp_path, "doc.yaml", SETTINGS + textwrap.dedent("""
         _content_:
           - section:a:
               - head: before
@@ -659,18 +659,18 @@ def test_the_tasks_are_those_of_the_branch_taken(tmp_path):
     loaded = load(document)
 
     assert [t.myAddress for t in loaded.tasks] == [
-        ['section:a::1'],
-        ['section:a::1', ':head::1'],
-        ['section:a::1', 'subsection:b::1'],
-        ['section:a::1', 'subsection:b::1', ':head::1'],
-        ['section:a::1', ':head::2'],
+        ["section:a::1"],
+        ["section:a::1", ":head::1"],
+        ["section:a::1", "subsection:b::1"],
+        ["section:a::1", "subsection:b::1", ":head::1"],
+        ["section:a::1", ":head::2"],
     ]
     assert loaded.warnings == []
 
 
 def test_a_document_with_a_wrong_test_is_refused_as_a_whole(tmp_path):
     workspace(tmp_path)
-    document = write(tmp_path, 'doc.yaml', SETTINGS + textwrap.dedent("""
+    document = write(tmp_path, "doc.yaml", SETTINGS + textwrap.dedent("""
         _content_:
           - section:a:
               - _if_:

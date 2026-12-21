@@ -23,7 +23,7 @@ import sys
 
 import pytest
 
-docx = pytest.importorskip('docx')
+docx = pytest.importorskip("docx")
 
 THIS_DIR = Path(__file__).resolve().parent
 CASE_ROOT = Path(__file__).resolve().parent.parent
@@ -35,10 +35,10 @@ from common_case import CaseConfig, run_docx_case
 from common_case import said, normalise, reference, difference, portable, fold, drawings
 from common_case import checkreport_comparison
 
-REFERENCE = THIS_DIR / 'expected' / 'word_images.json'
+REFERENCE = THIS_DIR / "expected" / "word_images.json"
 
 
-def build(tmp_path, template='template.docx', case_dir=THIS_DIR):
+def build(tmp_path, template="template.docx", case_dir=THIS_DIR):
     """The images case, typeset with *template* from *case_dir*."""
     config = CaseConfig(
         name="report",
@@ -55,7 +55,7 @@ def build(tmp_path, template='template.docx', case_dir=THIS_DIR):
 
 
 def test_document_is_created(tmp_path):
-    print(f'\nWorking in {tmp_path}')
+    print(f"\nWorking in {tmp_path}")
 
     result_path = build(tmp_path)
 
@@ -96,8 +96,8 @@ def test_every_picture_is_placed_at_its_size(tmp_path):
         (2.0, 2.0),     # image:small::2    width=2cm, screw.png
     ]
     assert len(document.inline_shapes) == 11
-    announced = [p.text for p in document.paragraphs if 'no file with image' in p.text]
-    assert len(announced) == 2, 'image:existing and image:lonely::2 name not-existing.png'
+    announced = [p.text for p in document.paragraphs if "no file with image" in p.text]
+    assert len(announced) == 2, "image:existing and image:lonely::2 name not-existing.png"
 
 
 def test_global_image_fills_place_their_pictures(tmp_path):
@@ -111,19 +111,19 @@ def test_global_image_fills_place_their_pictures(tmp_path):
     """
     document = docx.Document(build(tmp_path))
 
-    allover = [p for p in document.paragraphs if p.text.startswith('ALLOVER')]
-    assert len(allover) == 2, 'one ALLOVER paragraph per body section'
+    allover = [p for p in document.paragraphs if p.text.startswith("ALLOVER")]
+    assert len(allover) == 2, "one ALLOVER paragraph per body section"
     assert [drawings(p) for p in allover] == [[(0.8, 0.8)], [(0.8, 0.8)]]
 
     first = document.sections[0]
     header, footer = first.header.paragraphs, first.footer.paragraphs
-    assert drawings(header[0]) == [(1.0, 1.0)], '<image:header width=1cm/> at 1 cm high'
-    assert header[1].text == 'Here comes the header'
-    assert drawings(footer[0]) == [(1.0, 1.5)], 'the direct image:footer fill, 1.5 cm high'
-    assert footer[1].text.startswith('Here comes the footer')
-    assert drawings(footer[1]) == [(0.8, 0.8)], 'image:allover in the footer'
+    assert drawings(header[0]) == [(1.0, 1.0)], "<image:header width=1cm/> at 1 cm high"
+    assert header[1].text == "Here comes the header"
+    assert drawings(footer[0]) == [(1.0, 1.5)], "the direct image:footer fill, 1.5 cm high"
+    assert footer[1].text.startswith("Here comes the footer")
+    assert drawings(footer[1]) == [(0.8, 0.8)], "image:allover in the footer"
 
-    left_over = [p.text for p in document.paragraphs + header + footer if '<image:' in p.text]
+    left_over = [p.text for p in document.paragraphs + header + footer if "<image:" in p.text]
     assert not left_over
 
 
@@ -134,21 +134,21 @@ def test_a_header_shared_by_linked_sections_gets_its_picture_once(tmp_path):
     no tag and has to leave the paragraph alone instead of failing on the run
     it did not get.
     """
-    case = tmp_path / 'case'
+    case = tmp_path / "case"
     case.mkdir()
-    shutil.copy(THIS_DIR / 'word_images.yaml', case)
-    template = docx.Document(THIS_DIR / 'template.docx')
+    shutil.copy(THIS_DIR / "word_images.yaml", case)
+    template = docx.Document(THIS_DIR / "template.docx")
     template.sections[1].header.is_linked_to_previous = True
     template.sections[1].footer.is_linked_to_previous = True
-    template.save(case / 'linked.docx')
+    template.save(case / "linked.docx")
 
-    document = docx.Document(build(tmp_path, 'linked.docx', case))
+    document = docx.Document(build(tmp_path, "linked.docx", case))
 
     assert all(s.header.is_linked_to_previous for s in document.sections[1:])
     first = document.sections[0]
     assert drawings(first.header.paragraphs[0]) == [(1.0, 1.0)]
     assert drawings(first.footer.paragraphs[1]) == [(0.8, 0.8)]
-    allover = [p for p in document.paragraphs if p.text.startswith('ALLOVER')]
+    allover = [p for p in document.paragraphs if p.text.startswith("ALLOVER")]
     assert [drawings(p) for p in allover] == [[(0.8, 0.8)], [(0.8, 0.8)]]
 
 
@@ -160,4 +160,4 @@ def test_the_checkreport_notebook_would_say_identical(tmp_path):
     anything else reports as xfailed with the first difference."""
     report = checkreport_comparison(build(tmp_path), REFERENCE)
     if report:
-        pytest.xfail('CheckReport.ipynb would not say IDENTICAL -- ' + report)
+        pytest.xfail("CheckReport.ipynb would not say IDENTICAL -- " + report)

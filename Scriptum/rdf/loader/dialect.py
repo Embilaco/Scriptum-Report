@@ -70,31 +70,31 @@ import yaml
 
 #: Tags whose 1.1 behaviour is replaced wholesale.
 _REPLACED = frozenset({
-    'tag:yaml.org,2002:bool',
-    'tag:yaml.org,2002:int',
-    'tag:yaml.org,2002:float',
+    "tag:yaml.org,2002:bool",
+    "tag:yaml.org,2002:int",
+    "tag:yaml.org,2002:float",
 })
 
 #: 1.1 tags the core schema does not have at all. A scalar that would have
 #: resolved to one of these is a plain string here.
 _DROPPED = frozenset({
-    'tag:yaml.org,2002:timestamp',
-    'tag:yaml.org,2002:merge',
-    'tag:yaml.org,2002:value',
-    'tag:yaml.org,2002:yaml',
+    "tag:yaml.org,2002:timestamp",
+    "tag:yaml.org,2002:merge",
+    "tag:yaml.org,2002:value",
+    "tag:yaml.org,2002:yaml",
 })
 
 #: YAML 1.2 core schema. Note what is absent: ``yes``/``no``/``on``/``off``,
 #: sexagesimals, ``_`` digit separators, and leading-zero octal.
-BOOL_1_2 = re.compile(r'^(?:true|True|TRUE|false|False|FALSE)$')
+BOOL_1_2 = re.compile(r"^(?:true|True|TRUE|false|False|FALSE)$")
 
 #: A sign is allowed on the decimal form only, as in the 1.2 core schema.
-INT_1_2 = re.compile(r'^(?:[-+]?[0-9]+|0o[0-7]+|0x[0-9a-fA-F]+)$')
+INT_1_2 = re.compile(r"^(?:[-+]?[0-9]+|0o[0-7]+|0x[0-9a-fA-F]+)$")
 
 FLOAT_1_2 = re.compile(
-    r'^(?:[-+]?(?:\.[0-9]+|[0-9]+(?:\.[0-9]*)?)(?:[eE][-+]?[0-9]+)?'
-    r'|[-+]?\.(?:inf|Inf|INF)'
-    r'|\.(?:nan|NaN|NAN))$'
+    r"^(?:[-+]?(?:\.[0-9]+|[0-9]+(?:\.[0-9]*)?)(?:[eE][-+]?[0-9]+)?"
+    r"|[-+]?\.(?:inf|Inf|INF)"
+    r"|\.(?:nan|NaN|NAN))$"
 )
 
 
@@ -139,20 +139,20 @@ Core12Loader.yaml_implicit_resolvers = {
 }
 
 Core12Loader.add_implicit_resolver(
-    'tag:yaml.org,2002:bool', BOOL_1_2, list('tTfF'))
+    "tag:yaml.org,2002:bool", BOOL_1_2, list("tTfF"))
 Core12Loader.add_implicit_resolver(
-    'tag:yaml.org,2002:int', INT_1_2, list('-+0123456789'))
+    "tag:yaml.org,2002:int", INT_1_2, list("-+0123456789"))
 Core12Loader.add_implicit_resolver(
-    'tag:yaml.org,2002:float', FLOAT_1_2, list('-+0123456789.'))
+    "tag:yaml.org,2002:float", FLOAT_1_2, list("-+0123456789."))
 
 
 def _construct_bool(loader, node):
-    return loader.construct_scalar(node).lower() == 'true'
+    return loader.construct_scalar(node).lower() == "true"
 
 
 def _construct_int(loader, node):
     text = loader.construct_scalar(node)
-    if text[:2].lower() in ('0o', '0x'):
+    if text[:2].lower() in ("0o", "0x"):
         # base 0 reads the 0o/0x prefix; base 10 is used everywhere else so a
         # leading zero stays decimal instead of turning into octal.
         return int(text, 0)
@@ -162,16 +162,16 @@ def _construct_int(loader, node):
 def _construct_float(loader, node):
     text = loader.construct_scalar(node)
     lowered = text.lower()
-    if lowered.endswith('.inf'):
-        return float('-inf') if lowered.startswith('-') else float('inf')
-    if lowered.endswith('.nan'):
-        return float('nan')
+    if lowered.endswith(".inf"):
+        return float("-inf") if lowered.startswith("-") else float("inf")
+    if lowered.endswith(".nan"):
+        return float("nan")
     return float(text)
 
 
-Core12Loader.add_constructor('tag:yaml.org,2002:bool', _construct_bool)
-Core12Loader.add_constructor('tag:yaml.org,2002:int', _construct_int)
-Core12Loader.add_constructor('tag:yaml.org,2002:float', _construct_float)
+Core12Loader.add_constructor("tag:yaml.org,2002:bool", _construct_bool)
+Core12Loader.add_constructor("tag:yaml.org,2002:int", _construct_int)
+Core12Loader.add_constructor("tag:yaml.org,2002:float", _construct_float)
 
 
-__all__ = ['Core12Loader', 'BOOL_1_2', 'INT_1_2', 'FLOAT_1_2']
+__all__ = ["Core12Loader", "BOOL_1_2", "INT_1_2", "FLOAT_1_2"]

@@ -15,25 +15,25 @@
 import re
 
 # how tags look like
-OPENING='</?'
-CLOSING='/?>'
+OPENING="</?"
+CLOSING="/?>"
 
 # what is allowed
 # we don't care about the case, but always start with a letter
 # in contrast to XML standards parameters are NOT enclosed in '' or "" since word tends to use other characters for these enclosings
-GENERIC_PATTERN='[a-z]+[a-z0-9_\\- :;,=]*'
+GENERIC_PATTERN="[a-z]+[a-z0-9_\\- :;,=]*"
 RECOMPILEFLAGS=re.IGNORECASE|re.UNICODE
 # and what not
-NOT_ALLOWED_IN_ARGS = ':' # not allowed in further args
-NOT_ALLOWED_IN_TAG = '\\'
+NOT_ALLOWED_IN_ARGS = ":" # not allowed in further args
+NOT_ALLOWED_IN_TAG = "\\"
 #
 
 class Tag:
     def __init__(self,rawtag):
         self.rawtag = rawtag # as given in document, mostly for printing, or replication
         self.burned = False # when True it will not be used furthermore
-        self.tagtype = '' # open, close, simple, invalid...
-        self.puretag = '' # the pure and clean tag, lowercase, e.g. section:foo, whatever:name, etc.
+        self.tagtype = "" # open, close, simple, invalid...
+        self.puretag = "" # the pure and clean tag, lowercase, e.g. section:foo, whatever:name, etc.
         self.args = []
         self.ns = None
         self.name = None
@@ -42,29 +42,29 @@ class Tag:
         #self.inElement = -1 # yet not really used
         # further split content
         innertext = rawtag[1:-1]
-        if innertext.startswith('/') and innertext.endswith('/'):
-            self.tagtype = 'invalid'
-        elif innertext.startswith('/'):
-            self.tagtype = 'close'
+        if innertext.startswith("/") and innertext.endswith("/"):
+            self.tagtype = "invalid"
+        elif innertext.startswith("/"):
+            self.tagtype = "close"
             innertext = innertext[1:]
-        elif innertext.endswith('/'):
-            self.tagtype = 'simple'
+        elif innertext.endswith("/"):
+            self.tagtype = "simple"
             innertext = innertext[:-1]
         else:
-            if innertext.strip() == '':
-                self.tagtype = 'invalid:empty'
+            if innertext.strip() == "":
+                self.tagtype = "invalid:empty"
             else:
-                self.tagtype = 'open'
+                self.tagtype = "open"
         
         # this is what we finally search while replacing the full tag
         self.tagtext = innertext
         
-        if 'invalid' not in self.tagtype:
+        if "invalid" not in self.tagtype:
             tagcontent = innertext.split()
             # this is the "address" to find a tag in the document
             self.puretag = tagcontent[0].lower()
             # the first part can be split by : or not
-            ns_name = self.puretag.split(':')
+            ns_name = self.puretag.split(":")
             if len(ns_name) == 1:
                 self.ns = ns_name[0]
                 self.name = ns_name[0]
@@ -79,25 +79,25 @@ class Tag:
                 # all left as None, and then quietly matched nothing instead of
                 # being reported. The address grammar has three segments at
                 # most, so anything longer is an error and has to say so.
-                self.tagtype = 'invalid:ns_name'
+                self.tagtype = "invalid:ns_name"
             
             args = {}
-            if [ c for c in NOT_ALLOWED_IN_ARGS if c in ''.join(tagcontent[1:]) ]:
-                self.tagtype = 'invalid:not_allowed'
+            if [ c for c in NOT_ALLOWED_IN_ARGS if c in "".join(tagcontent[1:]) ]:
+                self.tagtype = "invalid:not_allowed"
             else:
                 for t in tagcontent[1:]:
-                    t = t.split('=')
+                    t = t.split("=")
                     if len(t) == 1:
                         args[t[0].lower()] = None
                     elif len(t) == 2:
                         args[t[0].lower()] = t[1]
                     else:
-                        self.tagtype = 'invalid:args_wrong'
-            if 'invalid' not in self.tagtype:
+                        self.tagtype = "invalid:args_wrong"
+            if "invalid" not in self.tagtype:
                 self.args = args
 
-        if 'invalid' in self.tagtype:
-            self.puretag = ''
+        if "invalid" in self.tagtype:
+            self.puretag = ""
 
     @property
     def instance(self):
@@ -120,7 +120,7 @@ class Tag:
         before the diagnostics that would explain it.
         """
         try:
-            return int(self.args.get('id', 1))
+            return int(self.args.get("id", 1))
         except (TypeError, ValueError):
             return 1
 
@@ -133,13 +133,13 @@ class Tag:
         to the same word, which duplicates the value and makes "is there a
         namespace?" unanswerable; the slots keep them apart.
         """
-        parts = self.puretag.split(':') if self.puretag else ['']
-        namespace, name, child = '', parts[0], ''
+        parts = self.puretag.split(":") if self.puretag else [""]
+        namespace, name, child = "", parts[0], ""
         if len(parts) == 2:
             namespace, name = parts
         elif len(parts) > 2:
             namespace, name, child = parts[0], parts[1], parts[2]
-        return f'{namespace}:{name}:{child}:{self.instance}'
+        return f"{namespace}:{name}:{child}:{self.instance}"
 
     def withInstance(self, number):
         """This tag's text, numbered -- **without** changing this tag.
@@ -154,11 +154,11 @@ class Tag:
         the end, content and all. The nested blueprints a clone carries keep
         the argument: their tags are not the one being numbered.
         """
-        head, _, rest = self.tagtext.partition(' ')
+        head, _, rest = self.tagtext.partition(" ")
         keep = [part for part in rest.split()
-                if not part.lower().startswith('id=')
-                and part.lower() != 'template']
-        return ' '.join([head] + keep + [f'id={number}'])
+                if not part.lower().startswith("id=")
+                and part.lower() != "template"]
+        return " ".join([head] + keep + [f"id={number}"])
 
     def setInstance(self, number):
         """Number this tag, in place, by writing an ``id`` argument.
@@ -167,8 +167,8 @@ class Tag:
         and the tag stays readable. Returns the new tag text.
         """
         self.args = dict(self.args)
-        self.args['id'] = str(number)
-        self.args.pop('template', None)
+        self.args["id"] = str(number)
+        self.args.pop("template", None)
         self.tagtext = self.withInstance(number)
         return self.tagtext
 
@@ -182,10 +182,10 @@ class Tag:
         if name in self.args:
             l = self.args[name].lower()
             unit = l[-2:]
-            if unit in ['mm', 'cm', 'in', 'pt']:
+            if unit in ["mm", "cm", "in", "pt"]:
                 vi = -2
-            elif l.endswith('inch'):
-                unit = 'in'
+            elif l.endswith("inch"):
+                unit = "in"
                 vi = -4
             else:
                 return None
@@ -202,7 +202,7 @@ class Tag:
         usually used in 'scale=50%', 'scale=0.5' and so on"""
         if name in self.args:
             l = self.args[name]
-            if l.endswith('%'):
+            if l.endswith("%"):
                 l = l[:-1]
                 d = 100
             else:
@@ -242,12 +242,12 @@ class Tag:
 
         error = []
 
-        if 'invalid' in self.tagtype:
+        if "invalid" in self.tagtype:
             error += [
-                f'cannot rewrite tag, old tag was invalid: {self.ns}:{self.name}'
+                f"cannot rewrite tag, old tag was invalid: {self.ns}:{self.name}"
             ]
 
-        ns_name = puretag.split(':')
+        ns_name = puretag.split(":")
         if len(ns_name) == 1:
             ns = ns_name[0]
             name = ns_name[0]
@@ -255,12 +255,12 @@ class Tag:
             ns, name = ns_name
         else:
             error += [
-                f'cannot rewrite tag, new tag will be invalid: {self.ns}:{self.name} --> {puretag}'
+                f"cannot rewrite tag, new tag will be invalid: {self.ns}:{self.name} --> {puretag}"
             ]
 
         if ns != self.ns:
             error += [
-                f'cannot rewrite tag with new namespace: {self.ns} --> {puretag}'
+                f"cannot rewrite tag with new namespace: {self.ns} --> {puretag}"
             ]
 
         if not error:
@@ -272,13 +272,13 @@ class Tag:
     def printable(self, newline="\n     "):
         """return the printable tag, not using the common __str__ or __repr__"""
         _printable = [
-                     f'Tag: {self.rawtag}',
-                     f'tagtype: {self.tagtype}',
-                     f'namespace: {self.ns}',
-                     f'name: {self.name}',
-                     f'args: {self.args}',
-                     f'burned: {self.burned}',
-                     f'puretag: {self.puretag}',
+                     f"Tag: {self.rawtag}",
+                     f"tagtype: {self.tagtype}",
+                     f"namespace: {self.ns}",
+                     f"name: {self.name}",
+                     f"args: {self.args}",
+                     f"burned: {self.burned}",
+                     f"puretag: {self.puretag}",
                      #': %s'%self.,
                      ]
 
@@ -323,13 +323,13 @@ def puretagOf(address: str) -> str:
     A template is looked up by the name a document writes, never by an
     instance: there is one blueprint however many copies are made of it.
     """
-    parts = address.split(':')
+    parts = address.split(":")
     if len(parts) != 4:
         return address
     namespace, name, child, _instance = parts
     if not namespace:
         return name
-    return f'{namespace}:{name}:{child}' if child else f'{namespace}:{name}'
+    return f"{namespace}:{name}:{child}" if child else f"{namespace}:{name}"
 
 
 def createTag(tagtext:str):

@@ -23,7 +23,7 @@ class FloatValue:
         if settings is None:
             settings = {}
         self.value = value
-        self.floatformat = getattr(settings, 'floatformat', '.6g')
+        self.floatformat = getattr(settings, "floatformat", ".6g")
 
     @property
     def content(self):
@@ -63,46 +63,46 @@ class NumberValue:
 
         k = str(kind).strip()
         f = str(format)
-        value = f'numbering {k!r} {f!r}' + (f' from {start!r}' if start is not None else '')
+        value = f"numbering {k!r} {f!r}" + (f" from {start!r}" if start is not None else "")
 
         err = False
-        if k == 'F':
-            s = '' if start is None else str(start)
+        if k == "F":
+            s = "" if start is None else str(start)
         else:
             try:
                 s = 1 if start is None else int(start)
             except Exception:
-                self.str = f'- failed to understand {value}'
+                self.str = f"- failed to understand {value}"
                 values = []
                 err = True
 
         if not err:
             values = []
-            if k == 'F':
-                values = [f % v for v in s.split(';')]
+            if k == "F":
+                values = [f % v for v in s.split(";")]
                 s = 1
             else:
                 for i in range(100):
-                    if k == '1':
+                    if k == "1":
                         values += [f % (i + 1)]
-                    elif k == 'a':
+                    elif k == "a":
                         values += [f % chr(i + 97)]
                         if i >= 26:
                             break
-                    elif k == 'A':
+                    elif k == "A":
                         values += [f % chr(i + 65)]
                         if i >= 26:
                             break
-                    elif k == 'i':
+                    elif k == "i":
                         values += [(f % self._int_to_roman(i + 1)).lower()]
                         if i >= 39:
                             break
-                    elif k == 'I':
+                    elif k == "I":
                         values += [f % self._int_to_roman(i + 1)]
                         if i >= 39:
                             break
                     else:
-                        self.str = f'- unknown number format in {value}'
+                        self.str = f"- unknown number format in {value}"
                         values = []
                         err = True
                         break
@@ -110,7 +110,7 @@ class NumberValue:
             values = values[s - 1:]
 
         if not err:
-            self.str = '[ ' + str(values[:3])[1:-1] + ', ... ]'
+            self.str = "[ " + str(values[:3])[1:-1] + ", ... ]"
 
         self.numbers = iter(values)
 
@@ -122,13 +122,13 @@ class NumberValue:
         """Convert an integer to a Roman numeral (up to 39)."""
 
         ints = (10, 9, 5, 4, 1)
-        nums = ('X', 'IX', 'V', 'IV', 'I')
+        nums = ("X", "IX", "V", "IV", "I")
         result = []
         for i in range(len(ints)):
             count = int(input / ints[i])
             result.append(nums[i] * count)
             input -= ints[i] * count
-        return ''.join(result)
+        return "".join(result)
 
     def __repr__(self) -> str:
         return self.str
@@ -137,6 +137,6 @@ class NumberValue:
     def content(self):
         return next(self)
 
-ZeroValue = types.ModuleType('ZeroFloat')
+ZeroValue = types.ModuleType("ZeroFloat")
 ZeroValue.object = FloatValue(0.0)
-ZeroValue.type = 'float'
+ZeroValue.type = "float"

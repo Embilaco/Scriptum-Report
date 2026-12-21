@@ -3,7 +3,7 @@
 #: ``path[0]`` of a task that fills everywhere rather than at one address.
 #: A back end recognises a global task by this. It follows the document
 #: key so the two cannot drift apart.
-GLOBAL_ROOT = '_global_'
+GLOBAL_ROOT = "_global_"
 
 
 class ReportTask:
@@ -65,7 +65,7 @@ class ReportTask:
         cls._debug = bool(enabled)
 
     def __init__(self, myAddress, path, target, value,
-                 what='', where='', actions=None):
+                 what="", where="", actions=None):
         self.serial = 0
         self.myAddress = list(myAddress)
         self.path = list(path)
@@ -75,13 +75,13 @@ class ReportTask:
         self.where = where
         self.actions = dict(actions) if actions else {}
         self.modified = bool(what or where or self.actions)
-        self.finaltarget = self.myAddress[-1] if self.myAddress else ''
+        self.finaltarget = self.myAddress[-1] if self.myAddress else ""
 
         if self.actions:
             self.value.applyActions(self.actions)
 
     def __repr__(self) -> str:
-        rval = '   ' + '.'.join(self.path) + ' = ' + self.value.__repr__()
+        rval = "   " + ".".join(self.path) + " = " + self.value.__repr__()
         if self.modified:
             rval += f"\n     +-> modified: what = {self.what}; where = {self.where}; actions = {self.actions}"
 
@@ -91,20 +91,20 @@ class ReportTask:
 
     def _inspect(self):
         r = {
-            'number': self.serial,
-            'path': self.path,
-            'value': self.value,
-            'address': self.myAddress,
+            "number": self.serial,
+            "path": self.path,
+            "value": self.value,
+            "address": self.myAddress,
         }
         if self.target:
-            r['target'] = self.target
+            r["target"] = self.target
         if ReportTask._debug:
-            r['modified'] = self.modified
+            r["modified"] = self.modified
         if self.modified:
-            r['what'] = self.what
+            r["what"] = self.what
             if self.where:
-                r['where'] = self.where
+                r["where"] = self.where
             if self.actions:
-                r['actions'] = self.actions
+                r["actions"] = self.actions
 
         return r

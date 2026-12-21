@@ -64,8 +64,8 @@ class StyleOptions:
         self.bandedCols = bool(bandedCols)
 
     def __repr__(self) -> str:
-        ticked = [name for name in ('header', 'total', 'bandedRows',
-                                    'firstCol', 'lastCol', 'bandedCols')
+        ticked = [name for name in ("header", "total", "bandedRows",
+                                    "firstCol", "lastCol", "bandedCols")
                   if getattr(self, name)]
         return f"StyleOptions({', '.join(ticked) or 'nothing ticked'})"
 

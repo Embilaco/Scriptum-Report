@@ -120,7 +120,7 @@ class TableTemplate:
                         # the table value has worked the caption out; one
                         # that says nothing is None there, and a run
                         # takes text only
-                        replacestring = value.object.content.caption or ''
+                        replacestring = value.object.content.caption or ""
                     else:
                         replacestring = newtag.rawtag
                     #print('NNN',newtag.printable)

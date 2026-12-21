@@ -90,7 +90,7 @@ def test_the_columns_read_their_own_three_options():
     """First Column, Last Column and Banded Columns, and nothing else."""
     assert colRoles(4, 6, FULL, keepOwn=False) == [0, 1, 2, 1, 2, 3]
     assert colRoles(4, 6, DEFAULT, keepOwn=False) == [0, 0, 0, 0, 0, 0], \
-        'nothing ticked for columns: every column is the sample body'
+        "nothing ticked for columns: every column is the sample body"
 
 
 def test_rows_and_columns_do_not_read_each_others_options():
@@ -101,7 +101,7 @@ def test_rows_and_columns_do_not_read_each_others_options():
     assert colRoles(4, 5, sample, keepOwn=False) == [0, 1, 1, 1, 1]
 
 
-@pytest.mark.parametrize('first, last, banded, want', [
+@pytest.mark.parametrize("first, last, banded, want", [
     (True, True, True, [0, 1, 2, 1, 2, 3]),
     (True, True, False, [0, 1, 1, 1, 1, 3]),
     (True, False, True, [0, 1, 2, 1, 2, 1]),
@@ -115,8 +115,8 @@ def test_one_axis_of_the_role_table(first, last, banded, want):
 
 def test_a_table_grows_to_the_data_and_keeps_the_template_otherwise():
     """Neither Total Row nor Last Column: the 2026-12-05 surplus rule."""
-    assert tableSize((4, 3), (7, 5), DEFAULT) == (7, 5), 'grows to the data'
-    assert tableSize((4, 3), (2, 2), DEFAULT) == (4, 3), 'and never shrinks'
+    assert tableSize((4, 3), (7, 5), DEFAULT) == (7, 5), "grows to the data"
+    assert tableSize((4, 3), (2, 2), DEFAULT) == (4, 3), "and never shrinks"
 
 
 def test_a_total_row_shrinks_the_table_to_the_data():
@@ -141,8 +141,8 @@ def test_the_role_table_rebuilds_the_axis_that_has_to():
     """
     rows, cols = roleTable((4, 3), (2, 4), StyleOptions(total=True))
 
-    assert rows == [0, 3], 'rebuilt, and the total still lands last'
-    assert cols == [0, 1, 2, 0], 'kept, then the body for the new column'
+    assert rows == [0, 3], "rebuilt, and the total still lands last"
+    assert cols == [0, 1, 2, 0], "kept, then the body for the new column"
 
 
 def test_the_role_table_leaves_the_places_the_sample_holds():
@@ -158,7 +158,7 @@ def test_the_role_table_leaves_the_places_the_sample_holds():
     assert cols == [0, 1, 2]
 
 
-@pytest.mark.parametrize('sample, colRoles, cols, want', [
+@pytest.mark.parametrize("sample, colRoles, cols, want", [
     (3, [0, 1, 2], 3, [0, 1, 2]),
     (3, [0, 1, 2, 1, 1], 5, [0, 1, 2, 1, 1]),
     (3, [0, 0, 0], 3, [0, 1, 2]),
@@ -176,12 +176,12 @@ def test_a_width_follows_the_place_before_the_role(sample, colRoles, cols,
 
 
 def test_the_data_decides_where_the_words_end():
-    data = [['A', 'B'], ['1']]
+    data = [["A", "B"], ["1"]]
 
-    assert wordsFor(data, 0, 0) == 'A'
-    assert wordsFor(data, 1, 0) == '1'
-    assert wordsFor(data, 1, 1) is None, 'a short row ends here'
-    assert wordsFor(data, 2, 0) is None, 'and so does the data'
+    assert wordsFor(data, 0, 0) == "A"
+    assert wordsFor(data, 1, 0) == "1"
+    assert wordsFor(data, 1, 1) is None, "a short row ends here"
+    assert wordsFor(data, 2, 0) is None, "and so does the data"
 
 
 def test_numbers_arrive_as_the_reader_wrote_them():
@@ -190,4 +190,4 @@ def test_numbers_arrive_as_the_reader_wrote_them():
     A number arrives here as text -- with its column's spec applied, or
     exactly as its file wrote it where the document asked for none.
     """
-    assert wordsFor([[7.885]], 0, 0) == '7.885'
+    assert wordsFor([[7.885]], 0, 0) == "7.885"

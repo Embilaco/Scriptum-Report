@@ -24,7 +24,7 @@ class StringValue:
 class TextValue:
     """from rdf/task to content used in elements etc."""
     def __init__(self, filename, exists):
-        self.subtype = 'text'
+        self.subtype = "text"
         self.filename = filename
         self.exists = exists
 
@@ -38,14 +38,14 @@ class TextValue:
             # keeps each line's newline), so a multi-line file rendered with
             # a blank line after every line. Unnoticed while every text
             # fixture was a single line.
-            with open(self.filename, 'r', encoding='utf-8') as f:
+            with open(self.filename, "r", encoding="utf-8") as f:
                 content = f.read()
         else:
             content = str(self)
         return content
 
     def __str__(self) -> str:
-        return f'non existing file {self.filename!r}'
+        return f"non existing file {self.filename!r}"
 
     def __repr__(self) -> str:
         return f"{self.filename!r} exists: {self.exists} ({self.subtype})"

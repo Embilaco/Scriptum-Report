@@ -6,10 +6,10 @@
 #
 import Scriptum
 
-base_rdf = 'essay.yaml'
+base_rdf = "essay.yaml"
 rdf = Scriptum.ReportDataFile(base_rdf)
 
-document = Scriptum.ManagedDocx('essay.docx')
+document = Scriptum.ManagedDocx("essay.docx")
 document.typesetting(
     rdf,
     addcopy=True,
@@ -21,4 +21,4 @@ document.typesetting(
     setproperties=True,
 )
 
-document.save('final_essay.docx', finish=True, createpdf=True)
+document.save("final_essay.docx", finish=True, createpdf=True)

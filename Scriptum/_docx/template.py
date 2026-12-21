@@ -27,8 +27,8 @@ class Template:
 
     def __init__(self, ttype, element):
 
-        if ttype == 'struct':
-            self.type = 'struct'
+        if ttype == "struct":
+            self.type = "struct"
             self.path = element.path
             _elements = []
             for p,t,e in element: # we need only the elements from now on, tags are derived again below
@@ -38,18 +38,18 @@ class Template:
             self.elements = _elements  
 
         else:
-            self.type = 'simple'
+            self.type = "simple"
             # simple tags are always in the template section, even if not ?
             # Canonical, like every other path in the tree.
-            self.path = ['section:template::1', ttype.canonical]
+            self.path = ["section:template::1", ttype.canonical]
             self.elements = [element]
             
     def inspect(self):
         """visualize the content of that element"""
-        print(f'TEMPLATE (start): {self.type} path={self.path}')
+        print(f"TEMPLATE (start): {self.type} path={self.path}")
         for elem in self.elements:
-            print(f'  element: {elem}')
-        print(f'TEMPLATE (end): {self.path}')
+            print(f"  element: {elem}")
+        print(f"TEMPLATE (end): {self.path}")
 
 def numberTag(element, tag, canonical, selfclosing=False):
     """Number a cloned element's tag instead of renaming it.
@@ -66,9 +66,9 @@ def numberTag(element, tag, canonical, selfclosing=False):
     The replacement text is computed before the tag changes, because
     ``replaceTag`` has to match what is still written in the document.
     """
-    instance = canonical.rsplit(':', 1)[-1] or '1'
+    instance = canonical.rsplit(":", 1)[-1] or "1"
     numbered = tag.withInstance(instance)
-    element.replaceTag(tag, f'<{numbered}/>' if selfclosing else f'<{numbered}>')
+    element.replaceTag(tag, f"<{numbered}/>" if selfclosing else f"<{numbered}>")
     tag.setInstance(instance)
 
 
@@ -122,12 +122,12 @@ def _documentDefaultLeftIndent(paragraph):
         styles = paragraph.part.styles.element
     except (AttributeError, KeyError, ValueError):
         return None
-    path = '/'.join(qn(tag) for tag in
-                    ('w:docDefaults', 'w:pPrDefault', 'w:pPr', 'w:ind'))
+    path = "/".join(qn(tag) for tag in
+                    ("w:docDefaults", "w:pPrDefault", "w:pPr", "w:ind"))
     ind = styles.find(path)
     if ind is None:
         return None
-    left = ind.get(qn('w:left'))
+    left = ind.get(qn("w:left"))
     return None if left is None else Twips(int(left))
 
 
@@ -149,10 +149,10 @@ def effectiveLeftIndent(paragraph):
     seen = set()
     while style is not None and id(style) not in seen:
         seen.add(id(style))                    # a self-based style cannot loop
-        fmt = getattr(style, 'paragraph_format', None)
+        fmt = getattr(style, "paragraph_format", None)
         if fmt is not None and fmt.left_indent is not None:
             return fmt.left_indent
-        style = getattr(style, 'base_style', None)
+        style = getattr(style, "base_style", None)
 
     return _documentDefaultLeftIndent(paragraph)
 
@@ -166,21 +166,21 @@ def _shiftTable(tbl, delta):
     properties are out of schema order.
     """
     tblPr = tbl.tblPr
-    ind = tblPr.find(qn('w:tblInd'))
+    ind = tblPr.find(qn("w:tblInd"))
     if ind is None:
         current = 0
-        ind = OxmlElement('w:tblInd')
-        tblPr.insert_element_before(ind, 'w:tblBorders', 'w:shd', 'w:tblLayout',
-                                    'w:tblCellMar', 'w:tblLook', 'w:tblCaption',
-                                    'w:tblDescription', 'w:tblPrChange')
+        ind = OxmlElement("w:tblInd")
+        tblPr.insert_element_before(ind, "w:tblBorders", "w:shd", "w:tblLayout",
+                                    "w:tblCellMar", "w:tblLook", "w:tblCaption",
+                                    "w:tblDescription", "w:tblPrChange")
     else:
         # Anything but `dxa` is a width this cannot add to -- start from zero
         # rather than treat a percentage as twentieths of a point.
-        current = int(ind.get(qn('w:w')) or 0) \
-            if (ind.get(qn('w:type')) or 'dxa') == 'dxa' else 0
+        current = int(ind.get(qn("w:w")) or 0) \
+            if (ind.get(qn("w:type")) or "dxa") == "dxa" else 0
 
-    ind.set(qn('w:type'), 'dxa')
-    ind.set(qn('w:w'), str(max(0, current + Emu(delta).twips)))
+    ind.set(qn("w:type"), "dxa")
+    ind.set(qn("w:w"), str(max(0, current + Emu(delta).twips)))
 
 
 def _saysSomething(paragraph):
@@ -191,7 +191,7 @@ def _saysSomething(paragraph):
     """
     text = paragraph.text
     for tag in getTag(text):
-        text = getReTag(tag).sub('', text)
+        text = getReTag(tag).sub("", text)
     return bool(text.strip())
 
 

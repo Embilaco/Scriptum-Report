@@ -10,9 +10,9 @@ from .protocols import TableContent, TableSource
 # what it needs from a content producer is declared structurally, see
 # protocols.py.
 __all__ = [
-    'Element',
-    'ParagraphElement',
-    'TableElement',
-    'TableContent',
-    'TableSource',
+    "Element",
+    "ParagraphElement",
+    "TableElement",
+    "TableContent",
+    "TableSource",
     ]

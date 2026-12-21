@@ -28,26 +28,26 @@ def test_counter_formats(tmp_path: Path):
         "          - char: {numbering: A, format: '%s )', start: 3}",
         "          - lowchar: {numbering: a, format: '%s )', start: 6}",
         "          - strange: {numbering: U, format: '%s )', start: 6}",
-        ]), encoding='utf-8')
+        ]), encoding="utf-8")
 
     rdf = ReportDataFile(str(base))
 
     #print(next(t for t in rdf.tasks if t.target == "number").value)
     #print([t.value for t in rdf.tasks if t.value.type == 'numbering'])
-    assert rdf.errors == [], f'Asserion failed: {rdf.errors}'
-    numberings = [t.value for t in rdf.tasks if t.value.type == 'numbering']
+    assert rdf.errors == [], f"Asserion failed: {rdf.errors}"
+    numberings = [t.value for t in rdf.tasks if t.value.type == "numbering"]
     assert len(numberings) == 7
     assert not any("failed to" in v.object.str for v in numberings)
     assert any("unknown number format" in v.object.str for v in numberings)
 
     number = next(t for t in rdf.tasks if t.target == "number").value
-    assert next(number.object) == '2)'
-    assert next(number.object) == '3)'
+    assert next(number.object) == "2)"
+    assert next(number.object) == "3)"
     roman = next(t for t in rdf.tasks if t.target == "roman").value
-    assert next(roman.object) == 'IV)'
+    assert next(roman.object) == "IV)"
     freestyle = next(t for t in rdf.tasks if t.target == "freestyle").value
-    assert next(freestyle.object) == 'A -'
-    assert next(freestyle.object) == 'b -'
+    assert next(freestyle.object) == "A -"
+    assert next(freestyle.object) == "b -"
 
 
 def test_number_formats(monkeypatch: MonkeyPatch, tmp_path: Path):
@@ -71,13 +71,13 @@ def test_number_formats(monkeypatch: MonkeyPatch, tmp_path: Path):
         "  - section:intro:",
         "      - value:count: 42",
         "      - mypi:pi: 3.141",
-        ]), encoding='utf-8')
+        ]), encoding="utf-8")
 
     monkeypatch.chdir(workdir)
 
     rdf = ReportDataFile(str(base))
 
-    assert rdf.errors == [], f'Asserion failed: {rdf.errors}'
+    assert rdf.errors == [], f"Asserion failed: {rdf.errors}"
 
     contents = {}
     for task in rdf.tasks:
@@ -87,8 +87,8 @@ def test_number_formats(monkeypatch: MonkeyPatch, tmp_path: Path):
             contents[task.target] = (task.value.type, task.value.content)
 
     assert contents == {
-        'value:count': ('int', '42'),
-        'mypi:pi': ('float', '3.141'),     # .6g, the default
+        "value:count": ("int", "42"),
+        "mypi:pi": ("float", "3.141"),     # .6g, the default
     }
 
 
@@ -112,13 +112,13 @@ def test_a_float_literal_can_have_its_format_chosen_for_it(
         "      - value:count: 42",
         "      - mypi:pi: 3.141",
         "      - tiny:mass: 0.0000012",
-        ]), encoding='utf-8')
+        ]), encoding="utf-8")
 
     monkeypatch.chdir(tmp_path)
 
     rdf = ReportDataFile(str(base))
 
-    assert rdf.errors == [], f'Assertion failed: {rdf.errors}'
+    assert rdf.errors == [], f"Assertion failed: {rdf.errors}"
 
     contents = {}
     for task in rdf.tasks:
@@ -127,7 +127,7 @@ def test_a_float_literal_can_have_its_format_chosen_for_it(
             contents[task.target] = (task.value.type, task.value.content)
 
     assert contents == {
-        'value:count': ('int', '42'),
-        'mypi:pi': ('float', '3.141'),
-        'tiny:mass': ('float', '1.200e-06'),
+        "value:count": ("int", "42"),
+        "mypi:pi": ("float", "3.141"),
+        "tiny:mass": ("float", "1.200e-06"),
     }

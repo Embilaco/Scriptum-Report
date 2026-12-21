@@ -7,7 +7,7 @@ class FileValue:
 
     def __init__(self, filename: str, exists: bool = False):
         self.filename = filename
-        self.subtype = 'unclear'
+        self.subtype = "unclear"
         self.exists = exists
 
     def __repr__(self) -> str:

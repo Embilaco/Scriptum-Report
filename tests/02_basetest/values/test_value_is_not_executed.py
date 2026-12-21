@@ -30,12 +30,12 @@ def _document(tmp_path: Path, fills: list[str]) -> Path:
         "  documenttype: docx",
         "_content_:",
         "  - section:a:",
-    ] + [f"      - {fill}" for fill in fills]), encoding='utf-8')
+    ] + [f"      - {fill}" for fill in fills]), encoding="utf-8")
     return base
 
 
 def test_an_expression_in_a_value_is_text_and_is_not_executed(tmp_path: Path):
-    os.environ.pop('SCRIPTUM_RDF_EXECUTED', None)
+    os.environ.pop("SCRIPTUM_RDF_EXECUTED", None)
 
     rdf = ReportDataFile(str(_document(tmp_path, [
         f"head: '{PAYLOAD}'",
@@ -43,11 +43,11 @@ def test_an_expression_in_a_value_is_text_and_is_not_executed(tmp_path: Path):
         "call: '__import__(\"os\").getpid()'",
     ])))
 
-    assert 'SCRIPTUM_RDF_EXECUTED' not in os.environ, (
-        'reading a document executed code from a value'
+    assert "SCRIPTUM_RDF_EXECUTED" not in os.environ, (
+        "reading a document executed code from a value"
     )
     values = [t.value for t in rdf.tasks if t.target]
-    assert [v.type for v in values] == ['str', 'str', 'str']
+    assert [v.type for v in values] == ["str", "str", "str"]
     assert str(values[0]) == PAYLOAD
     assert str(os.getpid()) not in str(values[2])
 
@@ -59,6 +59,6 @@ def test_arithmetic_is_text_too(tmp_path: Path):
                                                    "real: 3.5"])))
 
     by_target = {t.target: t.value for t in rdf.tasks if t.target}
-    assert (by_target['sum'].type, str(by_target['sum'])) == ('str', '2+3')
-    assert by_target['number'].type == 'int'
-    assert by_target['real'].type == 'float'
+    assert (by_target["sum"].type, str(by_target["sum"])) == ("str", "2+3")
+    assert by_target["number"].type == "int"
+    assert by_target["real"].type == "float"

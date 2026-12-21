@@ -23,7 +23,7 @@ import sys
 
 import pytest
 
-docx = pytest.importorskip('docx')
+docx = pytest.importorskip("docx")
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import parse_xml
 from docx.oxml.ns import nsdecls, qn
@@ -39,12 +39,12 @@ from _setup_docx_basic import *          # noqa: F401,F403
 from Scriptum._docx.tables import DocTableElement
 
 #: the four row looks of the probe deck: header, odd, even, total
-ROWS = [('1F4E79', 'FFFFFF', True, 'CENTER', 11, 'Header'),
-        ('DDEBF7', '000000', False, 'RIGHT', 9, 'odd'),
-        ('FFFFFF', '000000', False, 'RIGHT', 9, 'even'),
-        ('BDD7EE', '1F4E79', True, 'RIGHT', 10, 'Total')]
+ROWS = [("1F4E79", "FFFFFF", True, "CENTER", 11, "Header"),
+        ("DDEBF7", "000000", False, "RIGHT", 9, "odd"),
+        ("FFFFFF", "000000", False, "RIGHT", 9, "even"),
+        ("BDD7EE", "1F4E79", True, "RIGHT", 10, "Total")]
 
-LOOK = ('header', 'odd', 'even', 'total')
+LOOK = ("header", "odd", "even", "total")
 
 
 class Source:
@@ -58,16 +58,16 @@ class Source:
         self.cols = max(len(row) for row in data)
 
 
-def table_data(rows, cols, head='h'):
-    return [[f'{head}{j}' for j in range(cols)]] + \
-           [[f'r{i}c{j}' for j in range(cols)] for i in range(1, rows)]
+def table_data(rows, cols, head="h"):
+    return [[f"{head}{j}" for j in range(cols)]] + \
+           [[f"r{i}c{j}" for j in range(cols)] for i in range(1, rows)]
 
 
 def sample(rows, cols, bold_first_col=True, **look):
     """a template table whose every row carries one of the four looks"""
     document = docx.Document()
     table = document.add_table(rows=rows, cols=cols)
-    table.style = document.styles['Table Grid']
+    table.style = document.styles["Table Grid"]
     for i in range(rows):
         fill, colour, bold, align, size, label = ROWS[i % len(ROWS)]
         for j in range(cols):
@@ -76,7 +76,7 @@ def sample(rows, cols, bold_first_col=True, **look):
                 f'<w:shd {nsdecls("w")} w:val="clear" w:fill="{fill}"/>'))
             paragraph = cell.paragraphs[0]
             paragraph.alignment = getattr(WD_ALIGN_PARAGRAPH, align)
-            run = paragraph.add_run(f'{label}{j}')
+            run = paragraph.add_run(f"{label}{j}")
             run.bold = bold or (bold_first_col and j == 0)
             run.font.size = Pt(size)
             run.font.color.rgb = RGBColor.from_string(colour)
@@ -87,14 +87,14 @@ def sample(rows, cols, bold_first_col=True, **look):
 
 def tblLook(table, bitmask=None, **flags):
     """write the Table Style Options the way Word does, or used to"""
-    old = table._tbl.tblPr.find(qn('w:tblLook'))
+    old = table._tbl.tblPr.find(qn("w:tblLook"))
     if old is not None:
         table._tbl.tblPr.remove(old)
     element = parse_xml(f'<w:tblLook {nsdecls("w")}/>')
     if bitmask is not None:
-        element.set(qn('w:val'), bitmask)
+        element.set(qn("w:val"), bitmask)
     for name, value in flags.items():
-        element.set(qn(f'w:{name}'), '1' if value else '0')
+        element.set(qn(f"w:{name}"), "1" if value else "0")
     table._tbl.tblPr.append(element)
 
 
@@ -104,7 +104,7 @@ def looks(cell):
     paragraph = cell.paragraphs[0]
     run = paragraph.runs[0] if paragraph.runs else None
     return (
-        None if shd is None else shd.get(qn('w:fill')),
+        None if shd is None else shd.get(qn("w:fill")),
         None if run is None or run.font.color.rgb is None
         else str(run.font.color.rgb),
         None if run is None else run.bold,
@@ -137,8 +137,8 @@ def test_a_row_the_csv_adds_looks_like_the_body_sample():
     DocTableElement(table).fillTable(Source(table_data(5, 3)))
 
     assert (len(table.rows), len(table.columns)) == (5, 3)
-    assert row_looks(table) == ['header', 'odd', 'odd', 'odd', 'odd']
-    assert [cell.text for cell in table.rows[4].cells] == ['r4c0', 'r4c1', 'r4c2']
+    assert row_looks(table) == ["header", "odd", "odd", "odd", "odd"]
+    assert [cell.text for cell in table.rows[4].cells] == ["r4c0", "r4c1", "r4c2"]
 
 
 def test_the_words_land_in_the_runs_that_carry_the_look():
@@ -149,7 +149,7 @@ def test_the_words_land_in_the_runs_that_carry_the_look():
 
     assert looks(table.cell(0, 1)) == look_of(0, column=1)
     assert looks(table.cell(1, 1)) == look_of(1, column=1)
-    assert table.cell(0, 1).text == 'h1'
+    assert table.cell(0, 1).text == "h1"
 
 
 def test_banded_rows_alternate_past_the_sample():
@@ -158,7 +158,7 @@ def test_banded_rows_alternate_past_the_sample():
 
     DocTableElement(table).fillTable(Source(table_data(6, 3)))
 
-    assert row_looks(table) == ['header', 'odd', 'even', 'odd', 'even', 'odd']
+    assert row_looks(table) == ["header", "odd", "even", "odd", "even", "odd"]
 
 
 def test_without_banded_rows_every_added_row_is_the_first_body_row():
@@ -166,8 +166,8 @@ def test_without_banded_rows_every_added_row_is_the_first_body_row():
 
     DocTableElement(table).fillTable(Source(table_data(5, 3)))
 
-    assert row_looks(table) == ['header', 'odd', 'even', 'odd', 'odd'], \
-        'the template keeps its own rows; what is added is the odd one'
+    assert row_looks(table) == ["header", "odd", "even", "odd", "odd"], \
+        "the template keeps its own rows; what is added is the odd one"
 
 
 def test_a_ticked_total_row_lands_last():
@@ -175,7 +175,7 @@ def test_a_ticked_total_row_lands_last():
 
     DocTableElement(table).fillTable(Source(table_data(6, 3)))
 
-    assert row_looks(table) == ['header', 'odd', 'even', 'odd', 'even', 'total']
+    assert row_looks(table) == ["header", "odd", "even", "odd", "even", "total"]
 
 
 def test_a_ticked_total_row_shrinks_the_table_to_the_data():
@@ -185,7 +185,7 @@ def test_a_ticked_total_row_shrinks_the_table_to_the_data():
     DocTableElement(table).fillTable(Source(table_data(3, 3)))
 
     assert len(table.rows) == 3
-    assert row_looks(table) == ['header', 'odd', 'total']
+    assert row_looks(table) == ["header", "odd", "total"]
 
 
 def test_without_a_total_row_the_templates_own_rows_stand():
@@ -194,10 +194,10 @@ def test_without_a_total_row_the_templates_own_rows_stand():
 
     DocTableElement(table).fillTable(Source(table_data(2, 3)))
 
-    assert len(table.rows) == 4, 'the rows a template draws are its own'
-    assert row_looks(table) == ['header', 'odd', 'even', 'total']
-    assert [cell.text for cell in table.rows[2].cells] == ['', '', ''], \
-        'kept, and emptied'
+    assert len(table.rows) == 4, "the rows a template draws are its own"
+    assert row_looks(table) == ["header", "odd", "even", "total"]
+    assert [cell.text for cell in table.rows[2].cells] == ["", "", ""], \
+        "kept, and emptied"
 
 
 def test_an_added_column_looks_like_the_body_column():
@@ -207,19 +207,19 @@ def test_an_added_column_looks_like_the_body_column():
 
     assert len(table.columns) == 4
     for j in (1, 2, 3):
-        assert looks(table.cell(1, j)) == look_of(1, column=1), f'column {j}'
-    assert looks(table.cell(1, 0)) == look_of(1, column=0), 'the first column'
+        assert looks(table.cell(1, j)) == look_of(1, column=1), f"column {j}"
+    assert looks(table.cell(1, 0)) == look_of(1, column=0), "the first column"
 
 
 def test_the_old_bitmask_is_read_like_the_attributes():
     """Word 2007 wrote only ``w:val``: 04A0 is header + first column."""
     table = sample(3, 3)
-    tblLook(table, bitmask='04A0')
+    tblLook(table, bitmask="04A0")
 
     DocTableElement(table).fillTable(Source(table_data(5, 3)))
 
-    assert row_looks(table) == ['header', 'odd', 'even', 'odd', 'even'], \
-        '04A0 has noVBand but not noHBand, so the rows band'
+    assert row_looks(table) == ["header", "odd", "even", "odd", "even"], \
+        "04A0 has noVBand but not noHBand, so the rows band"
 
 
 def test_a_cloned_row_keeps_the_sample_row_height():
@@ -231,24 +231,24 @@ def test_a_cloned_row_keeps_the_sample_row_height():
 
     for i in (1, 2, 3):
         height = table.rows[i]._tr.find(f'{qn("w:trPr")}/{qn("w:trHeight")}')
-        assert height is not None and height.get(qn('w:val')) == '567', \
-            f'row {i} lost the sample height'
+        assert height is not None and height.get(qn("w:val")) == "567", \
+            f"row {i} lost the sample height"
 
 
 def test_a_style_based_table_is_filled_as_it_was():
     """No direct formatting anywhere: nothing to copy, and nothing added."""
     document = docx.Document()
     table = document.add_table(rows=2, cols=2)
-    table.style = document.styles['Table Grid']
+    table.style = document.styles["Table Grid"]
     for i in range(2):
         for j in range(2):
-            table.cell(i, j).text = f'sample{i}{j}'
+            table.cell(i, j).text = f"sample{i}{j}"
 
     DocTableElement(table).fillTable(Source(table_data(4, 2)))
 
     assert [[cell.text for cell in row.cells] for row in table.rows] == [
-        ['h0', 'h1'], ['r1c0', 'r1c1'], ['r2c0', 'r2c1'], ['r3c0', 'r3c1']]
+        ["h0", "h1"], ["r1c0", "r1c1"], ["r2c0", "r2c1"], ["r3c0", "r3c1"]]
     for row in table.rows:
         for cell in row.cells:
             assert cell._tc.find(f'{qn("w:tcPr")}/{qn("w:shd")}') is None, \
-                'nothing invented where the template said nothing'
+                "nothing invented where the template said nothing"

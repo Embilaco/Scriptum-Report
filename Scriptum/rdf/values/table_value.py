@@ -21,7 +21,7 @@ class TableValue:
     """
     def __init__(self, filename, exists, settings):
 
-        self.subtype = 'table'
+        self.subtype = "table"
         self.separator = settings.csvseparator
         # No default: a cell says what its file wrote unless a `format`
         # beside the file says how this table's numbers are written. The
@@ -42,7 +42,7 @@ class TableValue:
         self.actions = actions
 
     def __str__(self) -> str:
-        return f'non existing file {self.filename!r}'
+        return f"non existing file {self.filename!r}"
 
     def __repr__(self) -> str:
         return f"{self.filename!r} exists: {self.exists} ({self.subtype})"
@@ -50,7 +50,7 @@ class TableValue:
     @property
     def content(self):
         if not self._parsed:
-            self._raw_content = Table(self, self.actions, dataSource='CSV')
+            self._raw_content = Table(self, self.actions, dataSource="CSV")
             self._parsed = True
         return self._raw_content
         
@@ -63,12 +63,12 @@ class Table:
     
     
     """
-    def __init__(self, object: TableValue, actions: dict = {}, dataSource: str = 'CSV'):
-        if dataSource == 'CSV':
+    def __init__(self, object: TableValue, actions: dict = {}, dataSource: str = "CSV"):
+        if dataSource == "CSV":
             _raw_content = CSVTable(object, actions)
         else:
-            _raw_content = types.ClassType('UnknownTable')
-            _raw_content.caption = 'unknown/not implemented TableType'
+            _raw_content = types.ClassType("UnknownTable")
+            _raw_content.caption = "unknown/not implemented TableType"
             _raw_content.data = []
             _raw_content.rows = 0
             _raw_content.cols = 0
@@ -104,32 +104,32 @@ class CSVTable:
         if obj.exists:
             data = []
             try:
-                with open(obj.filename, 'r', encoding='utf-8') as f:
+                with open(obj.filename, "r", encoding="utf-8") as f:
                     for row in csv.reader(f, delimiter=obj.separator):
                         data += [[v.strip() for v in row]] # clean it
             except Exception as e:
-                data = [[f'Cannot read csv file {obj.filename!r}']]
+                data = [[f"Cannot read csv file {obj.filename!r}"]]
             
-            desc = ''
+            desc = ""
             #print(actions, 'description' in actions, actions.keys())
-            if 'description' in actions:
-                v = actions['description']
-                if v.type == 'readfrom':
+            if "description" in actions:
+                v = actions["description"]
+                if v.type == "readfrom":
                     # rowx
                     v = v.object
-                    if v.startswith('row'):
-                        i = int(v.replace('row',''))-1 # zero based correction
+                    if v.startswith("row"):
+                        i = int(v.replace("row",""))-1 # zero based correction
                         try:
                             desc = data[i][0]
                             del data[i]
                         except:
-                            desc = f'cannot extract description from {v}'
+                            desc = f"cannot extract description from {v}"
                 else:
                     # whatever else carries words: a literal, a text file,
                     # a parameter, a date. Only a literal was read here, and
                     # every other caption was written as nothing.
                     desc = v.words()
-                actions['description'] = desc
+                actions["description"] = desc
             self.rows = len(data)
             self.cols = max([ len(r) for r in data ])
 
@@ -138,7 +138,7 @@ class CSVTable:
             # it unwritten -- and template sample text showing through)
             for r in data:
                 if len(r) < self.cols:
-                    r += [''] * (self.cols - len(r))
+                    r += [""] * (self.cols - len(r))
 
             # Typed first, written after. `auto` chooses a column's spec
             # from that column, so no cell of it can be written before every
@@ -148,10 +148,10 @@ class CSVTable:
             for r in data:
                 row = []
                 for v in r:
-                    if v == '':
+                    if v == "":
                         # an empty cell reads as a blank so the fill really
                         # overwrites the template's cell
-                        row += [' ']
+                        row += [" "]
                         continue
                     try:
                         row += [int(v)]

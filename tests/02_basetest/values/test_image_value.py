@@ -40,7 +40,7 @@ def _write_document(path: Path, image: str) -> Path:
         "_content_:",
         "  - section:figures:",
         f"      - image:preview: {{file: {image}}}",
-    ]), encoding='utf-8')
+    ]), encoding="utf-8")
     return path
 
 
@@ -69,7 +69,7 @@ def test_image_value_temperatures_dimensions(monkeypatch: pytest.MonkeyPatch, wo
 
     rdf = ReportDataFile(str(document))
     task = _image_task(rdf)
-    assert task.value.type == 'file' and task.value.subtype == 'image'
+    assert task.value.type == "file" and task.value.subtype == "image"
     task.value.load()
 
     assert task.value.content.size == (640, 480)
@@ -129,22 +129,22 @@ _content_:
 
 #: extension -> content type, and the fall-back for anything unlisted
 MIME_CASES = [
-    ('clip.mp4', 'video/mp4'),
-    ('clip.m4v', 'video/mp4'),
-    ('clip.MOV', 'video/quicktime'),
-    ('clip.wmv', 'video/x-ms-wmv'),
-    ('clip.avi', 'video/x-msvideo'),
-    ('clip.mpg', 'video/mpeg'),
-    ('clip.mpeg', 'video/mpeg'),
-    ('clip.webm', 'video/webm'),
-    ('clip.mkv', 'video/unknown'),
-    ('clip', 'video/unknown'),
-    ('clip.mp4.bak', 'video/unknown'),
-    ('data/sub.dir/clip.mp4', 'video/mp4'),
+    ("clip.mp4", "video/mp4"),
+    ("clip.m4v", "video/mp4"),
+    ("clip.MOV", "video/quicktime"),
+    ("clip.wmv", "video/x-ms-wmv"),
+    ("clip.avi", "video/x-msvideo"),
+    ("clip.mpg", "video/mpeg"),
+    ("clip.mpeg", "video/mpeg"),
+    ("clip.webm", "video/webm"),
+    ("clip.mkv", "video/unknown"),
+    ("clip", "video/unknown"),
+    ("clip.mp4.bak", "video/unknown"),
+    ("data/sub.dir/clip.mp4", "video/mp4"),
 ]
 
 
-@pytest.mark.parametrize('filename, mime', MIME_CASES)
+@pytest.mark.parametrize("filename, mime", MIME_CASES)
 def test_animation_value_names_its_content_type(filename: str, mime: str) -> None:
     """The extension decides it, case does not, the unlisted stays unknown.
 
@@ -164,18 +164,18 @@ def test_only_a_video_names_a_content_type() -> None:
     itself; moving this up to ``ImageValue`` would offer a .jpg a video type.
     """
 
-    assert not hasattr(ImageValue('photo.jpg', True), 'mime_type')
+    assert not hasattr(ImageValue("photo.jpg", True), "mime_type")
 
 
 def test_the_video_a_document_builds_knows_its_type(
         monkeypatch: pytest.MonkeyPatch, workspace: Path) -> None:
     """The value a video fill carries is the one the back ends ask."""
 
-    document = workspace / 'video.yaml'
-    document.write_text(VIDEO_DOCUMENT, encoding='utf-8')
+    document = workspace / "video.yaml"
+    document.write_text(VIDEO_DOCUMENT, encoding="utf-8")
     monkeypatch.chdir(workspace)
 
     rdf = ReportDataFile(str(document))
-    task = next(task for task in rdf.tasks if task.target == 'video:clip')
+    task = next(task for task in rdf.tasks if task.target == "video:clip")
 
-    assert task.value.object.mime_type == 'video/x-msvideo'
+    assert task.value.object.mime_type == "video/x-msvideo"

@@ -98,40 +98,40 @@ from . import fills
 from .nodes import describe, is_mapping, is_null, is_scalar, is_sequence, items
 
 #: In the order they are listed to an author.
-OPERATORS = ('exists', 'is', 'isnot', 'in', 'greaterthan', 'lessthan',
-             'atleast', 'atmost')
+OPERATORS = ("exists", "is", "isnot", "in", "greaterthan", "lessthan",
+             "atleast", "atmost")
 
 #: The sources a test can ask about.
-SOURCES = ('parfile', 'file', 'date')
+SOURCES = ("parfile", "file", "date")
 
 #: source key -> the keys that belong to it in a test. Narrower than a
 #: fill's: ``format`` says how a value is *written*, and a test compares
 #: what the file wrote, or a date as the moment it is.
 COMPANIONS = {
-    'parfile': ('parameter',),
+    "parfile": ("parameter",),
 }
 
 #: What a date is asked by name. English, whatever the locale: a document
 #: must not mean something else on another machine.
-WEEKDAYS = ('monday', 'tuesday', 'wednesday', 'thursday', 'friday',
-            'saturday', 'sunday')
-MONTHS = ('january', 'february', 'march', 'april', 'may', 'june', 'july',
-          'august', 'september', 'october', 'november', 'december')
+WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday",
+            "saturday", "sunday")
+MONTHS = ("january", "february", "march", "april", "may", "june", "july",
+          "august", "september", "october", "november", "december")
 
 _ORDERING = {
-    'greaterthan': lambda value, operand: value > operand,
-    'lessthan': lambda value, operand: value < operand,
-    'atleast': lambda value, operand: value >= operand,
-    'atmost': lambda value, operand: value <= operand,
+    "greaterthan": lambda value, operand: value > operand,
+    "lessthan": lambda value, operand: value < operand,
+    "atleast": lambda value, operand: value >= operand,
+    "atmost": lambda value, operand: value <= operand,
 }
 
 #: A decimal number, with or without exponent. Narrower than ``float()``,
 #: which also takes ``1_000``, ``nan`` and ``infinity`` -- none of which an
 #: author comparing a parameter means.
-_NUMBER = re.compile(r'^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?$')
+_NUMBER = re.compile(r"^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?$")
 
-_YES = frozenset({'yes', 'on', '1'})
-_NO = frozenset({'no', 'off', '0'})
+_YES = frozenset({"yes", "on", "1"})
+_NO = frozenset({"no", "off", "0"})
 
 
 def number(value):
@@ -166,16 +166,16 @@ def evaluate(node, source, settings, diagnostics, path, warn):
                           path=path)
 
     if not is_mapping(node):
-        report('a test is a value and what is asked of it, written as a '
-               f'mapping, not {describe(node)}: '
-               '{parfile: run.nv, parameter: Status, is: done}')
+        report("a test is a value and what is asked of it, written as a "
+               f"mapping, not {describe(node)}: "
+               "{parfile: run.nv, parameter: Status, is: done}")
         return None
 
     pairs = items(node, source, diagnostics, path)
     if not pairs:
         if not node.value:
-            report('a test needs a source and an operator: '
-                   '{parfile: run.nv, parameter: Status, is: done}')
+            report("a test needs a source and an operator: "
+                   "{parfile: run.nv, parameter: Status, is: done}")
         return None
 
     ok = True
@@ -187,9 +187,9 @@ def evaluate(node, source, settings, diagnostics, path, warn):
             # read without regard to case, so `is` and `IS` are a repeat as
             # well, and letting the second win would decide a condition by
             # an operand the author may not know is in play.
-            report(f'{written!r} is written twice: keys are read without '
-                   f'regard to case, and {entries[name][0]!r} is the same '
-                   'key', at=key_node)
+            report(f"{written!r} is written twice: keys are read without "
+                   f"regard to case, and {entries[name][0]!r} is the same "
+                   "key", at=key_node)
             ok = False
             continue
         entries[name] = (written, key_node, value_node)
@@ -206,9 +206,9 @@ def evaluate(node, source, settings, diagnostics, path, warn):
                f'{", ".join(sorted(found))}', at=entries[sorted(found)[1]][1])
         ok = False
     elif found[0] not in SOURCES:
-        why = ('A text the document carries is known when it is written, '
-               'so a test of it decides nothing. ' if found[0] == 'text'
-               else '')
+        why = ("A text the document carries is known when it is written, "
+               "so a test of it decides nothing. " if found[0] == "text"
+               else "")
         report(f'{found[0]!r} cannot be tested. {why}A test asks about one '
                f'of: {", ".join(SOURCES)}', at=entries[found[0]][1])
         ok = False
@@ -223,17 +223,17 @@ def evaluate(node, source, settings, diagnostics, path, warn):
         if name in fills.SOURCE_KEYS or name in OPERATORS \
                 or name in companions:
             continue
-        if name == 'format' and key in ('file', 'parfile'):
+        if name == "format" and key in ("file", "parfile"):
             report("'format' says how a number is written, and a test "
-                   'compares what the file wrote. Leave it out.', at=key_node)
-        elif name == 'format' and key == 'date':
+                   "compares what the file wrote. Leave it out.", at=key_node)
+        elif name == "format" and key == "date":
             report("'format' says how a date is written, and a test asks "
-                   'about the date itself: its weekday or month by name '
-                   '(is: Monday), or whether it is before or after another '
-                   '(atleast: 2027-01-01). Leave it out.', at=key_node)
+                   "about the date itself: its weekday or month by name "
+                   "(is: Monday), or whether it is before or after another "
+                   "(atleast: 2027-01-01). Leave it out.", at=key_node)
         elif key is not None and any(name in names
                                      for names in COMPANIONS.values()):
-            report(f'{written!r} does not belong to {key!r}', at=key_node)
+            report(f"{written!r} does not belong to {key!r}", at=key_node)
         else:
             report(f'{written!r} is not an operator. Known: '
                    f'{", ".join(OPERATORS)}', at=key_node)
@@ -247,8 +247,8 @@ def evaluate(node, source, settings, diagnostics, path, warn):
     # -------------------------------------------------------- the operands
     operands = {}
     for name in operators:
-        if key == 'file' and name != 'exists':
-            report(f'{entries[name][0]!r} cannot be asked of a file. A test '
+        if key == "file" and name != "exists":
+            report(f"{entries[name][0]!r} cannot be asked of a file. A test "
                    "asks whether a file is there - 'exists' - or about a "
                    "parameter in one: 'parfile' with 'parameter'.",
                    at=entries[name][1])
@@ -266,7 +266,7 @@ def evaluate(node, source, settings, diagnostics, path, warn):
     if key is not None:
         wanted = {name: entries[name] for name in (key, *companions)
                   if name in entries}
-        value = fills._build(key, wanted, 'text', source, settings,
+        value = fills._build(key, wanted, "text", source, settings,
                              diagnostics, path, report)
         if value is None:
             ok = False
@@ -277,40 +277,40 @@ def evaluate(node, source, settings, diagnostics, path, warn):
     present, text, absent = _subject(key, value, entries)
 
     results = []
-    if 'exists' in operands:
-        results.append(present == operands['exists'])
+    if "exists" in operands:
+        results.append(present == operands["exists"])
 
-    others = [name for name in operators if name != 'exists']
+    others = [name for name in operators if name != "exists"]
     if others and not present:
         # `exists` is the one operator that asks about this. A test carrying
         # it has its answer; any other is false, and says why.
-        if 'exists' not in operands:
-            warn(f'{absent}, so the test is false', entries[key][2])
+        if "exists" not in operands:
+            warn(f"{absent}, so the test is false", entries[key][2])
         return False
 
     for name in others:
         operand = operands[name]
-        if key == 'date':
+        if key == "date":
             moment = _moment(value.object, written_spec=entries[key][2].value)
-            if name == 'is':
+            if name == "is":
                 results.append(_named(moment, operand))
-            elif name == 'isnot':
+            elif name == "isnot":
                 results.append(not _named(moment, operand))
-            elif name == 'in':
+            elif name == "in":
                 results.append(any(_named(moment, item) for item in operand))
             else:
                 results.append(_ORDERING[name](moment, operand))
-        elif name == 'is':
+        elif name == "is":
             results.append(same(text, operand))
-        elif name == 'isnot':
+        elif name == "isnot":
             results.append(not same(text, operand))
-        elif name == 'in':
+        elif name == "in":
             results.append(any(same(text, item) for item in operand))
         else:
             read = number(text)
             if read is None:
-                warn(f'{_shown(text)} is not a number, so {name!r} cannot be '
-                     'decided and the test is false', entries[name][2])
+                warn(f"{_shown(text)} is not a number, so {name!r} cannot be "
+                     "decided and the test is false", entries[name][2])
                 return False
             results.append(_ORDERING[name](read, operand))
 
@@ -334,7 +334,7 @@ def _moment(date, written_spec):
     trouble with a date before 1970, which Windows will not turn into one.
     """
     moment = date.dt
-    if isinstance(written_spec, str) and written_spec.strip().lower() == 'today':
+    if isinstance(written_spec, str) and written_spec.strip().lower() == "today":
         moment = moment.replace(hour=0, minute=0, second=0, microsecond=0)
     return moment
 
@@ -342,7 +342,7 @@ def _moment(date, written_spec):
 def _named(moment, name):
     """Is *moment* on the weekday, or in the month, that *name* is."""
     kind, index = name
-    return (moment.weekday() if kind == 'weekday' else moment.month - 1) \
+    return (moment.weekday() if kind == "weekday" else moment.month - 1) \
         == index
 
 
@@ -354,7 +354,7 @@ def _name(value):
     if not isinstance(value, str):
         return None
     word = value.strip().lower()
-    for kind, names in (('weekday', WEEKDAYS), ('month', MONTHS)):
+    for kind, names in (("weekday", WEEKDAYS), ("month", MONTHS)):
         for index, full in enumerate(names):
             if word == full or (len(word) == 3 and word == full[:3]):
                 return kind, index
@@ -366,20 +366,20 @@ def _operand(name, node, key, source, settings, report):
 
     def scalar(item, what):
         if not is_scalar(item) or is_null(item):
-            report(f'{what} needs a single value, not {describe(item)}',
+            report(f"{what} needs a single value, not {describe(item)}",
                    at=item)
             return _WRONG
         value = source.value(item)
         if isinstance(value, bool):
-            report('true and false are not values this format uses. Quote '
-                   'it if you meant the word.', at=item)
+            report("true and false are not values this format uses. Quote "
+                   "it if you meant the word.", at=item)
             return _WRONG
         return value
 
-    if name == 'exists':
-        if key not in (None, 'file', 'parfile'):
+    if name == "exists":
+        if key not in (None, "file", "parfile"):
             report(f"'exists' asks whether a file or a parameter is there, "
-                   f'and {key!r} is neither', at=node)
+                   f"and {key!r} is neither", at=node)
             return _WRONG
         value = scalar(node, "'exists'")
         if value is _WRONG:
@@ -392,10 +392,10 @@ def _operand(name, node, key, source, settings, report):
         report(f"'exists' wants yes or no, not {value!r}", at=node)
         return _WRONG
 
-    if name == 'in':
+    if name == "in":
         if not is_sequence(node):
             report("'in' takes a list of values: in: [done, finished], not "
-                   f'{describe(node)}', at=node)
+                   f"{describe(node)}", at=node)
             return _WRONG
         if not node.value:
             report("'in' needs at least one value to compare with", at=node)
@@ -403,37 +403,37 @@ def _operand(name, node, key, source, settings, report):
         values = [scalar(item, "an item of 'in'") for item in node.value]
         if any(v is _WRONG for v in values):
             return _WRONG
-        if key == 'date':
+        if key == "date":
             values = [_date_name(v, item, report)
                       for v, item in zip(values, node.value)]
             if any(v is _WRONG for v in values):
                 return _WRONG
         return values
 
-    value = scalar(node, f'{name!r}')
+    value = scalar(node, f"{name!r}")
     if value is _WRONG:
         return _WRONG
 
-    if key == 'date':
-        if name in ('is', 'isnot'):
+    if key == "date":
+        if name in ("is", "isnot"):
             return _date_name(value, node, report)
         # A bare weekday or month name is refused before it is parsed:
         # python-dateutil reads 'Monday' as a date of its own choosing, and
         # the answer would then depend on whether it is installed.
         other = None if _name(value) else DateValue(value, settings)
         if other is None or not other.valid:
-            report(f'{name!r} compares a date with a date, and {value!r} is '
-                   'not one. Write it as 2027-01-01, as today or now, or as '
-                   'a Unix timestamp.', at=node)
+            report(f"{name!r} compares a date with a date, and {value!r} is "
+                   "not one. Write it as 2027-01-01, as today or now, or as "
+                   "a Unix timestamp.", at=node)
             return _WRONG
         return _moment(other, written_spec=value)
 
-    if name in ('is', 'isnot'):
+    if name in ("is", "isnot"):
         return value
 
     read = number(value)
     if read is None:
-        report(f'{name!r} compares numbers, and {value!r} is not one',
+        report(f"{name!r} compares numbers, and {value!r} is not one",
                at=node)
         return _WRONG
     return read
@@ -442,10 +442,10 @@ def _operand(name, node, key, source, settings, report):
 def _date_name(value, node, report):
     found = _name(value)
     if found is None:
-        report(f'{value!r} is not the name of a weekday or of a month, which '
-               'is what a date is asked with is, isnot and in: is: Monday, '
-               'is: December. To compare it with another date, use '
-               'greaterthan, lessthan, atleast or atmost.', at=node)
+        report(f"{value!r} is not the name of a weekday or of a month, which "
+               "is what a date is asked with is, isnot and in: is: Monday, "
+               "is: December. To compare it with another date, use "
+               "greaterthan, lessthan, atleast or atmost.", at=node)
         return _WRONG
     return found
 
@@ -459,28 +459,28 @@ def _subject(key, value, entries):
     """
     written = entries[key][2].value
 
-    if key == 'parfile':
+    if key == "parfile":
         state, text = value.object.lookup()
-        if state == 'found':
-            return True, text, ''
-        if state == 'nofile':
-            return False, None, f'{written!r} is not there'
-        return False, None, (f'{value.object.parameter!r} is not in '
-                             f'{written!r}')
+        if state == "found":
+            return True, text, ""
+        if state == "nofile":
+            return False, None, f"{written!r} is not there"
+        return False, None, (f"{value.object.parameter!r} is not in "
+                             f"{written!r}")
 
-    if key == 'file':
+    if key == "file":
         # asked `exists` and nothing else, so there is no text to hand back
-        return value.object.exists, None, f'{written!r} is not there'
+        return value.object.exists, None, f"{written!r} is not there"
 
     # a `date` is always there: the document carries it
-    return True, str(value), ''
+    return True, str(value), ""
 
 
 def _shown(text):
     """A value for a message: quoted, and cut where it runs long."""
     text = str(text).strip()
-    return repr(text if len(text) <= 40 else text[:37] + '...')
+    return repr(text if len(text) <= 40 else text[:37] + "...")
 
 
-__all__ = ['evaluate', 'number', 'same', 'OPERATORS', 'SOURCES',
-           'WEEKDAYS', 'MONTHS']
+__all__ = ["evaluate", "number", "same", "OPERATORS", "SOURCES",
+           "WEEKDAYS", "MONTHS"]

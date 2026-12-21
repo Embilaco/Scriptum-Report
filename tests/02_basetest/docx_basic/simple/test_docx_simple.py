@@ -21,7 +21,7 @@ import sys
 
 import pytest
 
-docx = pytest.importorskip('docx')
+docx = pytest.importorskip("docx")
 
 THIS_DIR = Path(__file__).resolve().parent
 CASE_ROOT = Path(__file__).resolve().parent.parent
@@ -33,7 +33,7 @@ from common_case import CaseConfig, run_docx_case
 from common_case import said, normalise, reference, difference, portable, fold, drawings
 from common_case import checkreport_comparison
 
-REFERENCE = THIS_DIR / 'expected' / 'word_simple.json'
+REFERENCE = THIS_DIR / "expected" / "word_simple.json"
 
 
 def build(tmp_path):
@@ -53,7 +53,7 @@ def build(tmp_path):
 
 
 def test_document_is_created(tmp_path):
-    print(f'\nWorking in {tmp_path}')
+    print(f"\nWorking in {tmp_path}")
 
     result_path = build(tmp_path)
 
@@ -83,7 +83,7 @@ def test_the_picture_the_tables_and_the_headers(tmp_path):
     cell_pictures = [size for paragraph in title_table.cell(0, 0).paragraphs
                      for size in drawings(paragraph)]
     assert cell_pictures == [(8.0, 8.0)]
-    assert 'Date: 25. Nov 2025' in title_table.cell(0, 1).text, 'the global date:published'
+    assert "Date: 25. Nov 2025" in title_table.cell(0, 1).text, "the global date:published"
 
     # the template's own title-page picture is the only other inline one
     assert len(document.inline_shapes) == 1
@@ -92,18 +92,18 @@ def test_the_picture_the_tables_and_the_headers(tmp_path):
     # the revisions table (fixed), two blueprint tables (unfilled, cleaned)
     assert [(len(t.rows), len(t.columns)) for t in document.tables] == [
         (1, 2), (5, 3), (2, 3), (2, 3)]
-    assert [cell.text for cell in document.tables[1].rows[0].cells] == ['Date', 'Who', 'What']
+    assert [cell.text for cell in document.tables[1].rows[0].cells] == ["Date", "Who", "What"]
 
     # the global report:id reached the header of every section, next to the
     # template's logo, which is left as it is
     assert len(document.sections) == 6
     for section in document.sections:
         texts = [p.text for p in section.header.paragraphs if p.text.strip()]
-        assert any('Report Test a Screw' in text for text in texts), texts
+        assert any("Report Test a Screw" in text for text in texts), texts
         assert [drawings(p) for p in section.header.paragraphs if drawings(p)] == [[(0.8, 1.25)]]
-        assert [p.text for p in section.footer.paragraphs if p.text.strip()] == ['pg. 2']
+        assert [p.text for p in section.footer.paragraphs if p.text.strip()] == ["pg. 2"]
 
-    assert document.core_properties.author.startswith('Scriptum ')
+    assert document.core_properties.author.startswith("Scriptum ")
 
 
 def test_the_documents_title_is_the_settings_default(tmp_path):
@@ -111,7 +111,7 @@ def test_the_documents_title_is_the_settings_default(tmp_path):
     writes the settings default -- the pptx twin pins the set case."""
     document = docx.Document(build(tmp_path))
 
-    assert document.core_properties.title == 'Autoreport'
+    assert document.core_properties.title == "Autoreport"
 
 
 def test_the_checkreport_notebook_would_say_identical(tmp_path):
@@ -121,4 +121,4 @@ def test_the_checkreport_notebook_would_say_identical(tmp_path):
     first difference instead of staying out of the suite."""
     report = checkreport_comparison(build(tmp_path), REFERENCE)
     if report:
-        pytest.xfail('CheckReport.ipynb would not say IDENTICAL -- ' + report)
+        pytest.xfail("CheckReport.ipynb would not say IDENTICAL -- " + report)

@@ -63,4 +63,4 @@ class TableSource(Protocol):
         """The parsed table. Only meaningful when :attr:`exists` is true."""
 
 
-__all__ = ['TableContent', 'TableSource']
+__all__ = ["TableContent", "TableSource"]

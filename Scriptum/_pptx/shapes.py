@@ -29,32 +29,32 @@ def getShapes(source, placeholder:bool = False) -> list:
 
     if placeholder:
         _source = source.placeholders
-        _shtype = lambda x: known_placeholder_types.get(x.placeholder_format.type,'unsupported')
-    elif hasattr(source, 'shapes'):
+        _shtype = lambda x: known_placeholder_types.get(x.placeholder_format.type,"unsupported")
+    elif hasattr(source, "shapes"):
         _source = source.shapes
-        _shtype = lambda x: known_shape_types.get(x.shape_type,'unsupported')
+        _shtype = lambda x: known_shape_types.get(x.shape_type,"unsupported")
     else:
         # single shape, seems to be a template
         _source = [source]
-        _shtype = lambda x: known_shape_types.get(x.shape_type,'unsupported')
+        _shtype = lambda x: known_shape_types.get(x.shape_type,"unsupported")
         
     for shape in _source:
         shtype = _shtype(shape)
         #print(shape,shtype)
-        if shtype == 'unsupported':
+        if shtype == "unsupported":
             continue # ignore
 
-        if shtype == 'text':
+        if shtype == "text":
             #print(shape.text)
             tags = getTag(shape.text)
             shapes += [PptTextElement(shape, tags)]
-        elif shtype == 'table':
+        elif shtype == "table":
             tags = getTag(shape.table.cell(0,0).text)
             shapes += [PptTableElement(shape, tags)]
-        elif shtype in ['image','frame']:
+        elif shtype in ["image","frame"]:
             tags = getTag(shape.text)
             shapes += [PptImageElement(shape, tags)]
-        elif shtype == 'group':
+        elif shtype == "group":
             shapes += getShapes(shape)# group shapes - never touched within placeholders
         else:
             pass
@@ -65,13 +65,13 @@ def extract_placeholder_type(placeholder):
     """raw extract of the placeholder type"""
 
     t = placeholder.placeholder_format.type
-    return known_placeholder_types.get(t,'unknown')
+    return known_placeholder_types.get(t,"unknown")
 
 class Unused_Shape:
     """all shapes other than GroupShapes"""
     def __init__(self,shape):
         self.shape = shape
-        if hasattr(shape,'text'):
+        if hasattr(shape,"text"):
             self.tags = getTag(shape.text)
         else:
             self.tags = []

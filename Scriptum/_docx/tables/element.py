@@ -23,8 +23,8 @@ class DocTableElement(DocElement, TableElement):
     def __init__(self, elem):
         # init 
         super().__init__(elem)
-        self.type = 'table'
-        self.content ='_table_'
+        self.type = "table"
+        self.content ="_table_"
         self.thing = elem
         self.path = []
         self.anchor = False
@@ -36,14 +36,14 @@ class DocTableElement(DocElement, TableElement):
                     obj = DocParagraphElement(p)
                     found = []
                     for tag in obj.tags:
-                        if tag.tagtype != 'simple':
+                        if tag.tagtype != "simple":
                             tag.tagtype = (
-                                f'invalid:notallowed_{tag.tagtype}_tag_{tag.puretag}'
+                                f"invalid:notallowed_{tag.tagtype}_tag_{tag.puretag}"
                             )  # allow only simple tags
                             found += [tag]
-                        elif tag.ns == 'comment':
+                        elif tag.ns == "comment":
                             # ignore - better remove
-                            obj.replaceTag(tag,'')
+                            obj.replaceTag(tag,"")
                             tag.burn()
                         else:
                             found += [tag]

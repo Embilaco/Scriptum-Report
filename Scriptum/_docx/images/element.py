@@ -110,13 +110,13 @@ class DocImageBlockElement(StructuredElement):
 
         etag = newElements[0].tags[0]
         
-        if self.subtype == 'structure':
+        if self.subtype == "structure":
             mycopy = DocImageBlockElement(
                 etag, newpath, parent, newUnfoldedElements, None
             )
             mycopy.explore()
         
-            if mycopy.subtype == 'structure':
+            if mycopy.subtype == "structure":
                 section.addressbook[".".join(mycopy.path)] = mycopy
         else:
             
@@ -127,7 +127,7 @@ class DocImageBlockElement(StructuredElement):
             mycopy.structure = [(etag,newElements[0])]
             # add this one into the parents structure
         
-        parent.structure.append(('image',mycopy))
+        parent.structure.append(("image",mycopy))
 
         return mycopy
 
@@ -149,8 +149,8 @@ class DocImageBlockElement(StructuredElement):
                 # nothing about where. The run goes on either way -- an
                 # element left standing is a blank line, not a broken
                 # document.
-                print(f'WARNING: {t.rawtag!r} is cleaned, but its '
-                      f'{type(element).__name__} could not be dropped: {e}')
+                print(f"WARNING: {t.rawtag!r} is cleaned, but its "
+                      f"{type(element).__name__} could not be dropped: {e}")
 
 
 def getSizeFrom(
@@ -161,9 +161,9 @@ def getSizeFrom(
     ) -> Tuple[float, float]:
     """Extract the size from tag, actions, and image if possible."""
 
-    width = tag.getLength("width", units) or convertFromLength(actions.get('width',None))
-    height = tag.getLength("height", units) or convertFromLength(actions.get('height',None))
-    scale = actions.get('scale')
+    width = tag.getLength("width", units) or convertFromLength(actions.get("width",None))
+    height = tag.getLength("height", units) or convertFromLength(actions.get("height",None))
+    scale = actions.get("scale")
     if scale:
         scale = scale.value
     scale = tag.getFloat("scale") or scale

@@ -23,7 +23,7 @@ def cellParagraphs(cell: Any) -> Any:
     object -- the same duck typing that lets resizeTable call add_row for
     both libraries.
     """
-    frame = getattr(cell, 'text_frame', None)
+    frame = getattr(cell, "text_frame", None)
     return cell.paragraphs if frame is None else frame.paragraphs
 
 
@@ -38,7 +38,7 @@ def emptyCell(cell: Any) -> None:
     """
     for paragraph in cellParagraphs(cell):
         for run in paragraph.runs:
-            run.text = ''
+            run.text = ""
 
 
 def writeCell(cell: Any, words: str) -> None:
@@ -66,10 +66,10 @@ def writeCell(cell: Any, words: str) -> None:
     else:
         runs[0].text = words
         for run in runs[1:]:
-            run.text = ''
+            run.text = ""
     for paragraph in paragraphs[1:]:
         for run in paragraph.runs:
-            run.text = ''
+            run.text = ""
 
 
 class TableElement(Element):
@@ -77,20 +77,20 @@ class TableElement(Element):
     def __init__(self):
         """feed it with one element"""
         super().__init__()
-        self.type = 'table'
+        self.type = "table"
         
     def __repr__(self) -> str:
-        mystr = [f'element of type table: {self.id!r}']
-        if hasattr(self.thing, 'is_placeholder') and self.thing.is_placeholder:
-            mystr += [' so far, so empty - only a placeholder']
+        mystr = [f"element of type table: {self.id!r}"]
+        if hasattr(self.thing, "is_placeholder") and self.thing.is_placeholder:
+            mystr += [" so far, so empty - only a placeholder"]
         else:
             try:
                 mystr += [
                     f" cols={len(self.thing.table.rows[0].cells)} rows={len(self.thing.table.rows)}"
                 ]
             except:
-                mystr += [f'this is a {self.thing!r} {self.thing.shape_type}']
-        return ':'.join(mystr)
+                mystr += [f"this is a {self.thing!r} {self.thing.shape_type}"]
+        return ":".join(mystr)
         
 
     def resizeTable(self, ncols: int, nrows: int) -> None:
@@ -160,8 +160,8 @@ class TableElement(Element):
         rows, cols = size
         table = self.thing.table
         if rows < len(table.rows) or cols < len(table.columns):
-            print(f'NOTE: a table of {len(table.rows)}x{len(table.columns)} '
-                  f'cannot shrink to {rows}x{cols} here')
+            print(f"NOTE: a table of {len(table.rows)}x{len(table.columns)} "
+                  f"cannot shrink to {rows}x{cols} here")
         self.resizeTable(cols, rows)
 
     def fillTable(self, tableValueObject: TableSource) -> None:

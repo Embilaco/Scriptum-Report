@@ -49,7 +49,7 @@ class ManagedPptx:
         self._debug=debug
         
         if debug:
-            print('Loading presentation template...')
+            print("Loading presentation template...")
         self.document = Presentation(document_name)
 
         # first of all we scan all layouts for syntactical errors
@@ -69,8 +69,8 @@ class ManagedPptx:
         self.warnings = []
 
         if errors:
-            print('\n'.join(errors))
-            print('every further error may be a result of these errors...')
+            print("\n".join(errors))
+            print("every further error may be a result of these errors...")
         
         # most of the following is experimental
         
@@ -80,9 +80,9 @@ class ManagedPptx:
         
         if debug:
             if errors:
-                print('... loaded with errors!')
+                print("... loaded with errors!")
             else:
-                print('... successfully loaded!')
+                print("... successfully loaded!")
 
         # store the template in action
         # yes, that is dangerous in case we are working with more than one template in the same session
@@ -103,7 +103,7 @@ class ManagedPptx:
         errors = []
         
         for layout in self.document.slide_layouts:
-            lname = layout.name.lower().replace(' ','').strip()
+            lname = layout.name.lower().replace(" ","").strip()
 
             # we assume that there is no layouts with the same normalizd name!
             if lname in self.config_layouts or lname in self.layouts or lname in self.template_layouts:
@@ -123,9 +123,9 @@ class ManagedPptx:
                     # tags must be opened and closed in the same shape
                     open = []
                     for tag in shape.tags:
-                        if tag.tagtype == 'open':
+                        if tag.tagtype == "open":
                             open += [tag.puretag]
-                        elif tag.tagtype == 'close' and open and tag.puretag == open[-1]:
+                        elif tag.tagtype == "close" and open and tag.puretag == open[-1]:
                             open = open[:-1]
                     if open:
                         errors += [f"xml element(s) are not fully closed in layout {layout.name!r}"]
@@ -141,9 +141,9 @@ class ManagedPptx:
                     # tags must be opened and closed in the same shape
                     open = []
                     for tag in shape.tags:
-                        if tag.tagtype == 'open':
+                        if tag.tagtype == "open":
                             open += [tag.puretag]
-                        elif tag.tagtype == 'close' and open and tag.puretag == open[-1]:
+                        elif tag.tagtype == "close" and open and tag.puretag == open[-1]:
                             open = open[:-1]
                     if open:
                         errors += [f"xml element(s) are not fully closed in layout {layout.name!r}"]
@@ -158,7 +158,7 @@ class ManagedPptx:
                     #print(element, element.isplaceholder)
                     for tag in element.tags:
                         #print(tag.ns, tag.name, tag.tagtype)
-                        if tag.tagtype != 'simple':
+                        if tag.tagtype != "simple":
                             errors += [f"Expect simple tag in {tag.rawtag} for layout {layout.name!r}" ]
 
         return errors
@@ -175,18 +175,18 @@ class ManagedPptx:
         # each cell contains a different color
         colors = {}
         for layoutname in self.config_layouts.keys():
-            if not layoutname.lower().startswith('colors'):
+            if not layoutname.lower().startswith("colors"):
                 continue
             layout = self.config_layouts[layoutname]
             for shape in layout.shapes:
-                if hasattr(shape,'has_table') and shape.has_table:
+                if hasattr(shape,"has_table") and shape.has_table:
                     for r in shape.table.rows:
                         for cell in r.cells:
                             if cell.text:
                                 colorname = cell.text.lower()
                                 solidFill = cell._tc.tcPr.solidFill
                                 colors[colorname] = getColorFromSolidFill(solidFill)
-        self.config['colors'] = colors
+        self.config["colors"] = colors
 
         # extract fonts and sizes
         #    <p type=xxx/> - for normal paragraphs, captions, headers
@@ -197,25 +197,25 @@ class ManagedPptx:
         pars = {}
         sizes = {}
         for layoutname in self.config_layouts.keys():
-            if not layoutname.lower().startswith('defaults'):
+            if not layoutname.lower().startswith("defaults"):
                 continue
 
             for shape in layout.shapes:
-                if not hasattr(shape,'text'):
+                if not hasattr(shape,"text"):
                     continue
                 tags = getTag(shape.text)
                 if tags:
                     # extract only first tag
                     tag = tags[0]
-                    if tag.ns == 'p' and tag.name == 'p' and 'type' in tag.args:
+                    if tag.ns == "p" and tag.name == "p" and "type" in tag.args:
                         #print(tag.puretag, tag.args)
-                        pars[tag.args['type']] = extractFontAndDecorators(shape.text_frame.paragraphs[0])
-                    elif tag.ns == 'size':
+                        pars[tag.args["type"]] = extractFontAndDecorators(shape.text_frame.paragraphs[0])
+                    elif tag.ns == "size":
                         #print(tag.puretag, tag.name)
-                        sizes[tag.name] = int(extractFontAndDecorators(shape.text_frame.paragraphs[0])['sz'])#/100
+                        sizes[tag.name] = int(extractFontAndDecorators(shape.text_frame.paragraphs[0])["sz"])#/100
             
-        self.config['paragraphs'] = pars
-        self.config['sizes'] = sizes
+        self.config["paragraphs"] = pars
+        self.config["sizes"] = sizes
         
     #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     def extractTemplates(self, verbose=False) -> None:
@@ -236,7 +236,7 @@ class ManagedPptx:
 
                 if len(shapes) > 1:
                     # this is a groupshape, use it as it is, there is no combination method implemented yet
-                    self.templates.update(makeTemplate(shapes, ttype = 'group'))
+                    self.templates.update(makeTemplate(shapes, ttype = "group"))
                     continue
                 
                 if not shapes or not shapes[0].tags:
@@ -253,7 +253,7 @@ class ManagedPptx:
     def add_slide(self, layoutname: str) -> Slide:
         """add a slide given by layoutname"""
         
-        lname = layoutname.lower().replace(' ','').strip()
+        lname = layoutname.lower().replace(" ","").strip()
         layout = self.layouts[lname]
         self.currentslide = Slide(self.document, layout)
         self.slides += [self.currentslide]
@@ -285,7 +285,7 @@ class ManagedPptx:
             # collect them all to complete them at the end of everything
             self.collectglobal += [(target,task)]
 
-        elif task.what == 'copy':
+        elif task.what == "copy":
             # every time we go back to highest level we create a new slide
             # thus every task after this one works on self.currentslide!
             slide = self.add_slide(section)
@@ -296,7 +296,7 @@ class ManagedPptx:
                 for tag in element.tags:
                     self.allelements[tag.puretag] = self.allelements.get(tag.puretag,[])+[element]
 
-        elif task.what == 'add':
+        elif task.what == "add":
             # adding content which does not yet exist requires templates
             # to be added where a @marker:content exists as general shape and target
             # we need to find the task.where first
@@ -320,19 +320,19 @@ class ManagedPptx:
                 else:
                     print(f"WARNING: ups, there is no template {target} in templates")
 
-        elif value.type == 'numbering':
-            print(f'do a numbering {value} {section} {path} {target}')
+        elif value.type == "numbering":
+            print(f"do a numbering {value} {section} {path} {target}")
             for shape in self.currentslide.layout.placeholders:
                 print(f"{shape.text} {getTag(shape.text)[0].name}")
 
             templates = [ self.makeTemplate(shape) 
                           for shape in self.currentslide.layout.placeholders
                           if getTag(shape.text)[0].name == target]
-            elements = self.currentslide.multiply_placeholder('tocn',6,templates)
+            elements = self.currentslide.multiply_placeholder("tocn",6,templates)
             #for element in elements:
             #    for tag in element.tags:
             #        self.allelements[tag.puretag] = self.allelements.get(tag.puretag,[])+[element]
-        elif value.type == 'information only':
+        elif value.type == "information only":
             pass # is never used - just for infomation and debugging added 
         else:
             # those are the simple tasks where we simply replace the content/tag
@@ -353,7 +353,7 @@ class ManagedPptx:
             slide = self.currentslide
             if len(path) > 1:
                 print(f"WARNING: confusing path used to address placeholder: {'.'.join(path)}")
-                print('         take last section of that path!')
+                print("         take last section of that path!")
             p = path[-1] # should be one element in all cases
             #print(slide.tag_in_ph)
             elems = slide.tag_in_ph.get(p,[])
@@ -367,19 +367,19 @@ class ManagedPptx:
                cleardust=True,
                setproperties=True):
         """the final marriage between document and rdf"""
-        print('painting the shapes:')
+        print("painting the shapes:")
         if not directfill:                
-            print('   SKIP: fill the canvas...')
+            print("   SKIP: fill the canvas...")
         else:
-            print('   fill the canvas...')
+            print("   fill the canvas...")
             for task in rdf.tasks:
                 # print(task, task.value, task.value.type)
                 self.applyTask(task)
         
         if not globalfill:                
-            print('   SKIP: fill the global canvas...')
+            print("   SKIP: fill the global canvas...")
         else:
-            print('   fill the global canvas...')
+            print("   fill the global canvas...")
             if self.collectglobal:
                 #print(self.collectglobal)
                 # do now the global tasks
@@ -389,25 +389,25 @@ class ManagedPptx:
                         genericFill(elems, task)
         
         if not cleardust:                
-            print('   SKIP: clearing all the dust...')
+            print("   SKIP: clearing all the dust...")
         else:
-            print('   clearing all the dust...')
+            print("   clearing all the dust...")
             # hide all placeholders with a blank
             for elems in self.allelements.values():
                 for elem in elems:
                     if elem.thing.has_text_frame and elem.isplaceholder and not elem.thing.text:
-                        elem.thing.text = ' '
+                        elem.thing.text = " "
 
         if not setproperties:                
-            print('   SKIP: set properties...')
+            print("   SKIP: set properties...")
         else:
-            print('   set properties...')
+            print("   set properties...")
 
             documenttitle = rdf.settings.documenttitle
-            self.document.core_properties.author = f'Scriptum {version}'
+            self.document.core_properties.author = f"Scriptum {version}"
             self.document.core_properties.title = documenttitle
 
-        print('done')
+        print("done")
         
     #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     def save(self, filename, finish=False, createpdf=False):
@@ -417,8 +417,8 @@ class ManagedPptx:
         self.document.save(filename)
         
         if finish:
-            if os.name != 'nt':
-                print(f'Running on {os.name} will prevent any finishing work...')
+            if os.name != "nt":
+                print(f"Running on {os.name} will prevent any finishing work...")
             else:
                 # win32com is imported at finish time, not at module import:
                 # a Windows install without pywin32 keeps a working back end,
@@ -426,20 +426,20 @@ class ManagedPptx:
                 try:
                     import win32com.client
                 except ImportError:
-                    print('finishing needs pywin32 -- the Scriptum-Report[windows] '
-                          'extra; the presentation is saved, but unfinished')
+                    print("finishing needs pywin32 -- the Scriptum-Report[windows] "
+                          "extra; the presentation is saved, but unfinished")
                     return
 
                 in_file = os.path.abspath(filename)
-                out_file = os.path.abspath(os.path.splitext(os.path.basename(filename))[0]+'.pdf')
+                out_file = os.path.abspath(os.path.splitext(os.path.basename(filename))[0]+".pdf")
                 ppSaveAsPDF = 32
 
                 try:
                     try:
-                        powerp = win32com.client.GetActiveObject('PowerPoint.Application')
+                        powerp = win32com.client.GetActiveObject("PowerPoint.Application")
                         doquit = False
                     except:
-                        powerp = win32com.client.Dispatch('PowerPoint.Application')
+                        powerp = win32com.client.Dispatch("PowerPoint.Application")
                         doquit = True
                     # PowerPoint refuses Visible = False on the application
                     # (and with UserControl = True it cannot be hidden at
@@ -459,4 +459,4 @@ class ManagedPptx:
                     if doquit:
                         powerp.Quit()
                 except Exception as e:
-                    print(f'failed to update and save as PDF\nReason:\n{e}')
+                    print(f"failed to update and save as PDF\nReason:\n{e}")

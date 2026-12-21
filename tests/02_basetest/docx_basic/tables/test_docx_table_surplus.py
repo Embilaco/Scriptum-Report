@@ -21,7 +21,7 @@ import sys
 
 import pytest
 
-docx = pytest.importorskip('docx')
+docx = pytest.importorskip("docx")
 
 THIS_DIR = Path(__file__).resolve().parent
 CASE_ROOT = THIS_DIR.parent
@@ -31,7 +31,7 @@ if str(CASE_ROOT) not in sys.path:
 from _setup_docx_basic import *          # noqa: F401,F403
 
 #: two rows, two columns -- narrower than every table template in the fixture
-SMALL_CSV = 'A;B\n1;2\n'
+SMALL_CSV = "A;B\n1;2\n"
 
 #: the shipped template's ``table:orange`` is 2x3 and carries sample text in
 #: its first row, which is what makes a surplus column observable
@@ -56,9 +56,9 @@ _content_:
 
 
 def workspace(tmp_path, monkeypatch, document, name):
-    (tmp_path / 'data').mkdir(exist_ok=True)
-    (tmp_path / 'data' / 'small.csv').write_text(SMALL_CSV, encoding='utf-8')
-    (tmp_path / name).write_text(document, encoding='utf-8')
+    (tmp_path / "data").mkdir(exist_ok=True)
+    (tmp_path / "data" / "small.csv").write_text(SMALL_CSV, encoding="utf-8")
+    (tmp_path / name).write_text(document, encoding="utf-8")
     monkeypatch.chdir(tmp_path)
 
 
@@ -67,31 +67,31 @@ def test_a_template_column_the_csv_does_not_reach_is_emptied(tmp_path,
     """Through the whole chain: the third column of a 2x3 template."""
     import Scriptum
 
-    shutil.copy(THIS_DIR / 'template.docx', tmp_path)
-    workspace(tmp_path, monkeypatch, DOCUMENT, 'case.yaml')
+    shutil.copy(THIS_DIR / "template.docx", tmp_path)
+    workspace(tmp_path, monkeypatch, DOCUMENT, "case.yaml")
 
-    rdf = Scriptum.ReportDataFile('case.yaml')
-    document = Scriptum.ManagedDocx('template.docx', rdf)
+    rdf = Scriptum.ReportDataFile("case.yaml")
+    document = Scriptum.ManagedDocx("template.docx", rdf)
     document.typesetting(rdf)
-    document.save('out.docx')
+    document.save("out.docx")
 
-    tables = docx.Document('out.docx').tables
+    tables = docx.Document("out.docx").tables
     filled = [table for table in tables
-              if table.cell(0, 0).text.strip() == 'A']
+              if table.cell(0, 0).text.strip() == "A"]
     assert len(filled) == 1, [t.cell(0, 0).text for t in tables]
     table = filled[0]
 
     assert (len(table.rows), len(table.columns)) == (2, 3)
     assert [[cell.text.strip() for cell in row.cells] for row in table.rows] \
-        == [['A', 'B', ''], ['1', '2', '']]
+        == [["A", "B", ""], ["1", "2", ""]]
 
 
 def table_value(tmp_path, monkeypatch):
     """The real value a document builds for ``small.csv``."""
-    workspace(tmp_path, monkeypatch, VALUE_ONLY, 'value.yaml')
+    workspace(tmp_path, monkeypatch, VALUE_ONLY, "value.yaml")
 
-    rdf = ReportDataFile('value.yaml')
-    task = next(task for task in rdf.tasks if task.target == 'table:sample')
+    rdf = ReportDataFile("value.yaml")
+    task = next(task for task in rdf.tasks if task.target == "table:sample")
     return task.value.object
 
 
@@ -108,23 +108,23 @@ def test_surplus_rows_and_columns_keep_their_formatting(tmp_path, monkeypatch):
     table = docx.Document().add_table(rows=4, cols=3)
     for i in range(4):
         for j in range(3):
-            run = table.cell(i, j).paragraphs[0].add_run(f'sample{i}{j}')
+            run = table.cell(i, j).paragraphs[0].add_run(f"sample{i}{j}")
             run.bold = True
 
     value.fill(DocTableElement(table))
 
     assert (len(table.rows), len(table.columns)) == (4, 3)
     assert [[cell.text for cell in row.cells] for row in table.rows] == [
-        ['A', 'B', ''],
-        ['1', '2', ''],
-        ['', '', ''],
-        ['', '', ''],
+        ["A", "B", ""],
+        ["1", "2", ""],
+        ["", "", ""],
+        ["", "", ""],
     ]
 
     for position in ((0, 2), (3, 0), (3, 2)):
         paragraph = table.cell(*position).paragraphs[0]
-        assert paragraph.runs, f'cell{position} lost its run'
-        assert paragraph.runs[0].bold is True, f'cell{position} lost its font'
+        assert paragraph.runs, f"cell{position} lost its run"
+        assert paragraph.runs[0].bold is True, f"cell{position} lost its font"
 
 
 def test_a_template_smaller_than_the_csv_still_grows(tmp_path, monkeypatch):
@@ -134,9 +134,9 @@ def test_a_template_smaller_than_the_csv_still_grows(tmp_path, monkeypatch):
     value = table_value(tmp_path, monkeypatch)
 
     table = docx.Document().add_table(rows=1, cols=1)
-    table.cell(0, 0).paragraphs[0].add_run('sample00')
+    table.cell(0, 0).paragraphs[0].add_run("sample00")
 
     value.fill(DocTableElement(table))
 
     assert [[cell.text for cell in row.cells] for row in table.rows] == [
-        ['A', 'B'], ['1', '2']]
+        ["A", "B"], ["1", "2"]]

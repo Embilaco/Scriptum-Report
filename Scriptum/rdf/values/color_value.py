@@ -244,9 +244,9 @@ class ColorValue:
 
         match = self.RGB_RE.match(candidate)
         if match:
-            channels = [int(match.group(name)) for name in ('r', 'g', 'b')]
+            channels = [int(match.group(name)) for name in ("r", "g", "b")]
             if all(0 <= channel <= 255 for channel in channels):
-                return '{:02X}{:02X}{:02X}'.format(*channels)
+                return "{:02X}{:02X}{:02X}".format(*channels)
             return None
 
         return None

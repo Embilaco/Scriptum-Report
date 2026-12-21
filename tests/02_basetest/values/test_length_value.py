@@ -38,7 +38,7 @@ def _document(tmp_path: Path, modifiers: str) -> Path:
         "  - section:mysection:",
         "      - subsection:foo:",
         f"          - image:generic: {{file: some.png, {modifiers}}}",
-    ]), encoding='utf-8')
+    ]), encoding="utf-8")
     return base
 
 
@@ -51,12 +51,12 @@ def test_lengths_reach_a_document_through_the_length_modifiers(tmp_path: Path):
     rdf = ReportDataFile(str(base))
     image = next(t for t in rdf.tasks if t.target == "image:generic")
 
-    lengths = {name: image.actions[name] for name in ('width', 'height', 'top', 'left')}
-    assert all(value.type == 'length' for value in lengths.values())
-    assert repr(lengths['width'].object) == "1.0 - unit: in"
-    assert repr(lengths['height'].object) == "12.3 - unit: cm"
-    assert repr(lengths['top'].object) == "15.0 - unit: pt"
-    assert repr(lengths['left'].object) == "123.56 - unit: mm"
+    lengths = {name: image.actions[name] for name in ("width", "height", "top", "left")}
+    assert all(value.type == "length" for value in lengths.values())
+    assert repr(lengths["width"].object) == "1.0 - unit: in"
+    assert repr(lengths["height"].object) == "12.3 - unit: cm"
+    assert repr(lengths["top"].object) == "15.0 - unit: pt"
+    assert repr(lengths["left"].object) == "123.56 - unit: mm"
 
 
 @pytest.mark.parametrize("written", ["12km", "123.3.4mm", "12"])

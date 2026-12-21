@@ -29,7 +29,7 @@ class Sections:
         is a namespace and the first when there is not -- sections are never
         cloned, so the instance is always 1 and is simply not looked at.
         """
-        parts = str(name).split(':')
+        parts = str(name).split(":")
         wanted = parts[1] if len(parts) >= 2 else parts[0]
         for s in self:
             if s.name == wanted:
@@ -42,7 +42,7 @@ class Sections:
         result = []
         # this is brute force we simply walk over everything but template section
         for sec in self:
-            if sec.name == 'template': continue
+            if sec.name == "template": continue
             result += sec.findGlobal(what)
         
         return result
@@ -84,21 +84,21 @@ class Sections:
             # paragraph rides along in the list.
             hits = [e for t, e in self.templates
                     if e.path and puretagOf(e.path[-1]) == wanted]
-            hits.sort(key=lambda e: puretagOf(e.path[0]) != 'section:template')
+            hits.sort(key=lambda e: puretagOf(e.path[0]) != "section:template")
             if len(hits) > 1:
                 print(f'WARNING: template {name!r} is ambiguous: '
                       f'{[".".join(e.path) for e in hits]} - taking the first')
             if hits:
                 return hits[0]
             if warn:
-                print(f'WARNING: No such template in document: {name!r}')
+                print(f"WARNING: No such template in document: {name!r}")
             return None
         wanted = [puretagOf(part) for part in name]
         for t,e in self.templates:
             if wanted == [puretagOf(part) for part in e.path]:
                 return e
         if warn:
-            print(f'WARNING: No such template in document: {name}')
+            print(f"WARNING: No such template in document: {name}")
     
     def delete(self, sectionname):
         """Remove a section by name. A name no section carries is warned about.
@@ -119,8 +119,8 @@ class Sections:
         """
         s = self.byName(sectionname)
         if s is None:
-            print(f'WARNING: no section {sectionname!r} in the template - '
-                  f'nothing can be added from it; blueprints flagged '
+            print(f"WARNING: no section {sectionname!r} in the template - "
+                  f"nothing can be added from it; blueprints flagged "
                   f"'template' elsewhere in the document are unaffected")
             return
         s.delete()

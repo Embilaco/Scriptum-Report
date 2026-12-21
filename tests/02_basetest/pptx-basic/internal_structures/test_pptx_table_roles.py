@@ -26,7 +26,7 @@ by dropping it from the file without a word.
 
 import pytest
 
-pytest.importorskip('pptx')
+pytest.importorskip("pptx")
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.text import PP_ALIGN
@@ -37,14 +37,14 @@ from pptx.util import Emu, Inches, Pt
 from Scriptum._pptx.tables.element import PptTableElement
 
 #: the four row looks of the probe deck: header, odd, even, total
-ROWS = [('1F4E79', 'FFFFFF', True, 'ctr', 11, 'Header'),
-        ('DDEBF7', '000000', False, 'r', 9, 'odd'),
-        ('FFFFFF', '000000', False, 'r', 9, 'even'),
-        ('BDD7EE', '1F4E79', True, 'r', 10, 'Total')]
+ROWS = [("1F4E79", "FFFFFF", True, "ctr", 11, "Header"),
+        ("DDEBF7", "000000", False, "r", 9, "odd"),
+        ("FFFFFF", "000000", False, "r", 9, "even"),
+        ("BDD7EE", "1F4E79", True, "r", 10, "Total")]
 
-ALIGN = {'ctr': PP_ALIGN.CENTER, 'r': PP_ALIGN.RIGHT, 'l': PP_ALIGN.LEFT}
+ALIGN = {"ctr": PP_ALIGN.CENTER, "r": PP_ALIGN.RIGHT, "l": PP_ALIGN.LEFT}
 
-LOOK = ('header', 'odd', 'even', 'total')
+LOOK = ("header", "odd", "even", "total")
 
 
 class Source:
@@ -59,8 +59,8 @@ class Source:
 
 
 def table_data(rows, cols):
-    return [[f'h{j}' for j in range(cols)]] + \
-           [[f'r{i}c{j}' for j in range(cols)] for i in range(1, rows)]
+    return [[f"h{j}" for j in range(cols)]] + \
+           [[f"r{i}c{j}" for j in range(cols)] for i in range(1, rows)]
 
 
 @pytest.fixture
@@ -74,8 +74,8 @@ def sample_table(slide, rows, cols, styled=False, **flags):
     shape = slide.shapes.add_table(rows, cols, 0, 0, Inches(4.5), Inches(1.6))
     table = shape.table
     if not styled:
-        properties = table._tbl.find(qn('a:tblPr'))
-        for name in ('a:tableStyleId',):
+        properties = table._tbl.find(qn("a:tblPr"))
+        for name in ("a:tableStyleId",):
             found = properties.find(qn(name))
             if found is not None:
                 properties.remove(found)
@@ -85,7 +85,7 @@ def sample_table(slide, rows, cols, styled=False, **flags):
         fill, colour, bold, align, size, label = ROWS[i % len(ROWS)]
         for j in range(cols):
             cell = table.cell(i, j)
-            cell.text = f'{label}{j}'
+            cell.text = f"{label}{j}"
             cell.fill.solid()
             cell.fill.fore_color.rgb = RGBColor.from_string(fill)
             paragraph = cell.text_frame.paragraphs[0]
@@ -111,22 +111,22 @@ def looks(cell):
     tc = cell._tc
     fill = tc.find(f'{qn("a:tcPr")}/{qn("a:solidFill")}/{qn("a:srgbClr")}')
     paragraph = tc.find(f'{qn("a:txBody")}/{qn("a:p")}')
-    pPr = paragraph.find(qn('a:pPr'))
-    run = paragraph.find(qn('a:r'))
-    rPr = None if run is None else run.find(qn('a:rPr'))
+    pPr = paragraph.find(qn("a:pPr"))
+    run = paragraph.find(qn("a:r"))
+    rPr = None if run is None else run.find(qn("a:rPr"))
     colour = None if rPr is None else rPr.find(
         f'{qn("a:solidFill")}/{qn("a:srgbClr")}')
-    return (None if fill is None else fill.get('val'),
-            None if colour is None else colour.get('val'),
-            None if rPr is None else rPr.get('b'),
-            None if rPr is None else rPr.get('sz'),
-            None if pPr is None else pPr.get('algn'))
+    return (None if fill is None else fill.get("val"),
+            None if colour is None else colour.get("val"),
+            None if rPr is None else rPr.get("b"),
+            None if rPr is None else rPr.get("sz"),
+            None if pPr is None else pPr.get("algn"))
 
 
 def look_of(index, column=0):
     """what a cell of the row playing *index* must look like"""
     fill, colour, bold, align, size, _ = ROWS[index]
-    return (fill, colour, '1' if (bold or column == 0) else '0',
+    return (fill, colour, "1" if (bold or column == 0) else "0",
             str(size * 100), align)
 
 
@@ -155,9 +155,9 @@ def test_a_table_built_beside_its_template_is_a_copy_of_it(slide):
     PptTableElement(filled._graphic_frame, [], sample=sample).fillTable(
         Source(table_data(6, 3)))
 
-    assert row_looks(filled) == ['header', 'odd', 'even', 'odd', 'even',
-                                 'total']
-    assert [cell.text for cell in filled.rows[0].cells] == ['h0', 'h1', 'h2']
+    assert row_looks(filled) == ["header", "odd", "even", "odd", "even",
+                                 "total"]
+    assert [cell.text for cell in filled.rows[0].cells] == ["h0", "h1", "h2"]
 
 
 def test_the_first_column_keeps_its_own_look(slide):
@@ -168,8 +168,8 @@ def test_the_first_column_keeps_its_own_look(slide):
         Source(table_data(4, 3)))
 
     for i in range(1, 4):
-        assert looks(filled.cell(i, 0)) == look_of(1, column=0), f'row {i}'
-        assert looks(filled.cell(i, 1)) == look_of(1, column=1), f'row {i}'
+        assert looks(filled.cell(i, 0)) == look_of(1, column=0), f"row {i}"
+        assert looks(filled.cell(i, 1)) == look_of(1, column=1), f"row {i}"
 
 
 def test_the_table_is_exactly_the_size_of_the_data(slide):
@@ -191,7 +191,7 @@ def test_the_style_id_and_the_six_options_come_from_the_sample(slide):
     filled = new_table(slide, 3, 3)
 
     assert filled._tbl.find(f'{qn("a:tblPr")}/{qn("a:tableStyleId")}') \
-        is not None, 'python-pptx starts with a style of its own'
+        is not None, "python-pptx starts with a style of its own"
 
     PptTableElement(filled._graphic_frame, [], sample=sample).fillTable(
         Source(table_data(3, 3)))
@@ -222,13 +222,13 @@ def test_the_column_proportions_are_the_samples(slide):
     sample.columns[2].width = Inches(1.0)
     filled = new_table(slide, 4, 3, width=Inches(9))
 
-    assert len(set(widths(filled))) == 1, 'even columns to start with'
+    assert len(set(widths(filled))) == 1, "even columns to start with"
 
     PptTableElement(filled._graphic_frame, [], sample=sample).fillTable(
         Source(table_data(4, 3)))
 
     found = widths(filled)
-    assert sum(found) == pytest.approx(Inches(9), rel=0.01), 'the box is kept'
+    assert sum(found) == pytest.approx(Inches(9), rel=0.01), "the box is kept"
     assert found[0] / found[1] == pytest.approx(2.5, rel=0.01)
     assert found[1] == found[2]
 
@@ -251,7 +251,7 @@ def test_an_empty_sample_cell_keeps_the_look_of_its_words(slide):
     sample = sample_table(slide, 2, 2)
     paragraph = sample.cell(1, 1)._tc.find(
         f'{qn("a:txBody")}/{qn("a:p")}')
-    for run in paragraph.findall(qn('a:r')):
+    for run in paragraph.findall(qn("a:r")):
         paragraph.remove(run)
     paragraph.append(parse_xml(
         f'<a:endParaRPr {nsdecls("a")} sz="900" b="1"/>'))
@@ -262,8 +262,8 @@ def test_an_empty_sample_cell_keeps_the_look_of_its_words(slide):
 
     for i in (1, 2):
         _, _, bold, size, _ = looks(filled.cell(i, 1))
-        assert (bold, size) == ('1', '900'), f'row {i} lost the empty look'
-        assert filled.cell(i, 1).text == f'r{i}c1'
+        assert (bold, size) == ("1", "900"), f"row {i} lost the empty look"
+        assert filled.cell(i, 1).text == f"r{i}c1"
 
 
 def test_an_empty_solid_fill_is_not_carried_out_of_the_template(slide):
@@ -271,7 +271,7 @@ def test_an_empty_solid_fill_is_not_carried_out_of_the_template(slide):
     sample = sample_table(slide, 2, 2)
     rPr = sample.cell(1, 1)._tc.find(
         f'{qn("a:txBody")}/{qn("a:p")}/{qn("a:r")}/{qn("a:rPr")}')
-    for fill in rPr.findall(qn('a:solidFill')):
+    for fill in rPr.findall(qn("a:solidFill")):
         rPr.remove(fill)
     rPr.append(parse_xml(f'<a:solidFill {nsdecls("a")}/>'))
     filled = new_table(slide, 3, 2)
@@ -279,15 +279,15 @@ def test_an_empty_solid_fill_is_not_carried_out_of_the_template(slide):
     PptTableElement(filled._graphic_frame, [], sample=sample).fillTable(
         Source(table_data(3, 2)))
 
-    for fill in filled._tbl.iter(qn('a:solidFill')):
-        assert len(fill), 'an empty solidFill reached the deck'
+    for fill in filled._tbl.iter(qn("a:solidFill")):
+        assert len(fill), "an empty solidFill reached the deck"
 
 
 def test_a_cloned_cell_drops_the_merge(slide):
     """A merge cannot survive being reshaped into another row."""
     sample = sample_table(slide, 2, 3)
-    sample.cell(1, 0)._tc.set('gridSpan', '2')
-    sample.cell(1, 1)._tc.set('hMerge', '1')
+    sample.cell(1, 0)._tc.set("gridSpan", "2")
+    sample.cell(1, 1)._tc.set("hMerge", "1")
     filled = new_table(slide, 4, 3)
 
     PptTableElement(filled._graphic_frame, [], sample=sample).fillTable(
@@ -295,7 +295,7 @@ def test_a_cloned_cell_drops_the_merge(slide):
 
     for row in filled.rows:
         for cell in row.cells:
-            assert not {'gridSpan', 'hMerge', 'rowSpan', 'vMerge'} \
+            assert not {"gridSpan", "hMerge", "rowSpan", "vMerge"} \
                 & set(cell._tc.attrib), cell._tc.attrib
 
 
@@ -309,9 +309,9 @@ def test_a_table_filled_where_it_stands_keeps_its_own_cells(slide):
         Source(table_data(5, 3)))
 
     assert (len(table.rows), len(table.columns)) == (5, 3)
-    assert row_looks(table) == ['header', 'odd', 'odd', 'odd', 'odd']
-    assert [cell.text for cell in table.rows[4].cells] == ['r4c0', 'r4c1',
-                                                           'r4c2']
+    assert row_looks(table) == ["header", "odd", "odd", "odd", "odd"]
+    assert [cell.text for cell in table.rows[4].cells] == ["r4c0", "r4c1",
+                                                           "r4c2"]
 
 
 def test_in_place_the_template_rows_stand_and_are_emptied(slide):
@@ -322,8 +322,8 @@ def test_in_place_the_template_rows_stand_and_are_emptied(slide):
         Source(table_data(2, 3)))
 
     assert len(table.rows) == 4
-    assert row_looks(table) == ['header', 'odd', 'even', 'total']
-    assert [cell.text for cell in table.rows[3].cells] == ['', '', '']
+    assert row_looks(table) == ["header", "odd", "even", "total"]
+    assert [cell.text for cell in table.rows[3].cells] == ["", "", ""]
 
 
 def test_the_words_land_in_the_run_that_carries_the_look(slide):
@@ -335,4 +335,4 @@ def test_the_words_land_in_the_run_that_carries_the_look(slide):
 
     assert looks(table.cell(0, 1)) == look_of(0, column=1)
     assert looks(table.cell(1, 1)) == look_of(1, column=1)
-    assert table.cell(1, 1).text == 'r1c1'
+    assert table.cell(1, 1).text == "r1c1"

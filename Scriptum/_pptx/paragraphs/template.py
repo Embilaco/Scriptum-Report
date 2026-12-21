@@ -15,7 +15,7 @@ from ...tag.tag import getReTag
 
 debug = True
 
-jumpingfox = 'The quick brown fox jumps over the lazy dog'
+jumpingfox = "The quick brown fox jumps over the lazy dog"
 foxre = re.compile(jumpingfox, flags=RECOMPILEFLAGS)
 
 
@@ -68,12 +68,12 @@ class TextTemplate:
         # the value classes answering with that note, and the run says it
         # too. What stood here was a `warning` string this function computed
         # and never used -- the fail action it was waiting for.
-        if value.type == 'parfile' and not value.object.exists:
-            print(f'WARNING: {value.object.missing()} -- said where the '
-                  f'value stood')
-        elif value.type == 'file' and not value.object.exists:
-            print(f'WARNING: text file {value.object.filename!r} is not '
-                  f'there -- said where the value stood')
+        if value.type == "parfile" and not value.object.exists:
+            print(f"WARNING: {value.object.missing()} -- said where the "
+                  f"value stood")
+        elif value.type == "file" and not value.object.exists:
+            print(f"WARNING: text file {value.object.filename!r} is not "
+                  f"there -- said where the value stood")
 
         for element in self.elements:
             attrs = element.attrs
@@ -106,7 +106,7 @@ class TextTemplate:
                 content = str(value.object.content)
                 if jumpingfox in element.thing.text_frame.text:
                     # this happens only in the first paragraph
-                    replaceTextInRuns(text_frame.paragraphs[0].runs, shape.text, foxre,'')
+                    replaceTextInRuns(text_frame.paragraphs[0].runs, shape.text, foxre,"")
                 #print('3', shape.text)
                 
 
@@ -114,7 +114,7 @@ class TextTemplate:
                 # words(), not str(): a child read from a file or a
                 # parameter file is '' to str()
                 modifier = actions.get(element.tags[0].child)
-                content = 'undefined' if modifier is None else modifier.words()
+                content = "undefined" if modifier is None else modifier.words()
 
             #print('4', shape.text, content)
             written = replaceTextInRuns(

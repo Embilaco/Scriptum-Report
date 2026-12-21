@@ -26,7 +26,7 @@ class DocElement(Element):
         # required later in paragraphs
         #self._elem = elem
         # it is yet not known, maybe later
-        self.type = 'other'
+        self.type = "other"
 
     def deleteIfEmpty(self):
         """Stay. Only a paragraph is dropped for standing empty.

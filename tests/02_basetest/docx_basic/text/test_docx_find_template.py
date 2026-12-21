@@ -32,7 +32,7 @@ import sys
 
 import pytest
 
-docx = pytest.importorskip('docx')
+docx = pytest.importorskip("docx")
 
 THIS_DIR = Path(__file__).resolve().parent
 CASE_ROOT = THIS_DIR.parent
@@ -41,22 +41,22 @@ if str(CASE_ROOT) not in sys.path:
 
 from _setup_docx_basic import *          # noqa: F401,F403
 
-HEADER = ('_scriptum_:\n'
-          '  version: 4\n'
-          '  documenttype: docx\n'
-          '  datadir: ./data\n'
-          '_content_:\n')
+HEADER = ("_scriptum_:\n"
+          "  version: 4\n"
+          "  documenttype: docx\n"
+          "  datadir: ./data\n"
+          "_content_:\n")
 
 #: Instance 1 in place, instance 2 added at the marker by bare name.
-BODY = ('  - section:mix:\n'
-        '      - table:dup: {file: mini1.csv}\n'
-        '      - marker:content:\n'
-        '          - table:dup: {file: mini2.csv}\n')
+BODY = ("  - section:mix:\n"
+        "      - table:dup: {file: mini1.csv}\n"
+        "      - marker:content:\n"
+        "          - table:dup: {file: mini2.csv}\n")
 
 #: The colliding name used ONLY through the marker: the add is instance ::1.
-ADD_ONLY_BODY = ('  - section:mix:\n'
-                 '      - marker:content:\n'
-                 '          - table:dup: {file: mini2.csv}\n')
+ADD_ONLY_BODY = ("  - section:mix:\n"
+                 "      - marker:content:\n"
+                 "          - table:dup: {file: mini2.csv}\n")
 
 
 def blueprint(document, fingerprint, *, flagged):
@@ -65,11 +65,11 @@ def blueprint(document, fingerprint, *, flagged):
     Two rows and two columns, like every shipped blueprint table, and a
     caption paragraph inside the block -- which is what travels with the
     clone and names it."""
-    flag = ' template' if flagged else ''
-    document.add_paragraph(f'<table:dup{flag}>')
+    flag = " template" if flagged else ""
+    document.add_paragraph(f"<table:dup{flag}>")
     document.add_table(rows=2, cols=2)
-    document.add_paragraph(f'Table: {fingerprint}')
-    document.add_paragraph('</table:dup>')
+    document.add_paragraph(f"Table: {fingerprint}")
+    document.add_paragraph("</table:dup>")
 
 
 def collision_template(*, in_template_section):
@@ -77,24 +77,24 @@ def collision_template(*, in_template_section):
     ``section:template`` (*FromTemplateSection*) or flagged in a second
     content section (*FromSecond*, with an empty template section after)."""
     document = docx.Document()
-    document.add_paragraph('<section:mix>MIX')
-    document.add_paragraph('<marker:content/>')
-    blueprint(document, 'FromContent', flagged=True)
+    document.add_paragraph("<section:mix>MIX")
+    document.add_paragraph("<marker:content/>")
+    blueprint(document, "FromContent", flagged=True)
     document.add_section()
     # A section ends with its break paragraph, and that paragraph must carry
     # the closing tag -- nothing may sit between the two.
-    document.paragraphs[-1].text = '</section:mix>'
+    document.paragraphs[-1].text = "</section:mix>"
     if in_template_section:
-        document.add_paragraph('<section:template>')
-        blueprint(document, 'FromTemplateSection', flagged=False)
-        document.add_paragraph('</section:template>')
+        document.add_paragraph("<section:template>")
+        blueprint(document, "FromTemplateSection", flagged=False)
+        document.add_paragraph("</section:template>")
     else:
-        document.add_paragraph('<section:extra>EXTRA')
-        blueprint(document, 'FromSecond', flagged=True)
+        document.add_paragraph("<section:extra>EXTRA")
+        blueprint(document, "FromSecond", flagged=True)
         document.add_section()
-        document.paragraphs[-1].text = '</section:extra>'
-        document.add_paragraph('<section:template>')
-        document.add_paragraph('</section:template>')
+        document.paragraphs[-1].text = "</section:extra>"
+        document.add_paragraph("<section:template>")
+        document.add_paragraph("</section:template>")
     return document
 
 
@@ -102,26 +102,26 @@ def generate(tmp_path, template, body=BODY):
     """Build the collision document and return it."""
     import Scriptum
 
-    template.save(tmp_path / 'built.docx')
-    (tmp_path / 'data').mkdir(exist_ok=True)
-    (tmp_path / 'data' / 'mini1.csv').write_text('ZZinplace\n', encoding='utf-8')
-    (tmp_path / 'data' / 'mini2.csv').write_text('ZZadded\n', encoding='utf-8')
-    (tmp_path / 'case.yaml').write_text(HEADER + body, encoding='utf-8')
+    template.save(tmp_path / "built.docx")
+    (tmp_path / "data").mkdir(exist_ok=True)
+    (tmp_path / "data" / "mini1.csv").write_text("ZZinplace\n", encoding="utf-8")
+    (tmp_path / "data" / "mini2.csv").write_text("ZZadded\n", encoding="utf-8")
+    (tmp_path / "case.yaml").write_text(HEADER + body, encoding="utf-8")
 
     os.chdir(tmp_path)
-    rdf = Scriptum.ReportDataFile('case.yaml')
-    document = Scriptum.ManagedDocx('built.docx', rdf)
+    rdf = Scriptum.ReportDataFile("case.yaml")
+    document = Scriptum.ManagedDocx("built.docx", rdf)
     document.typesetting(rdf)
-    document.save('out.docx')
+    document.save("out.docx")
 
-    return docx.Document('out.docx')
+    return docx.Document("out.docx")
 
 
 def fingerprints(document):
     """the caption of every block in the finished document, in its order"""
-    return [paragraph.text.removeprefix('Table: ')
+    return [paragraph.text.removeprefix("Table: ")
             for paragraph in document.paragraphs
-            if paragraph.text.startswith('Table: ')]
+            if paragraph.text.startswith("Table: ")]
 
 
 def cells(table):
@@ -135,13 +135,13 @@ def no_template_section():
     came to look required when nothing about it is.
     """
     document = docx.Document()
-    document.add_paragraph('<section:mix>MIX')
-    document.add_paragraph('<marker:content/>')
-    blueprint(document, 'FromContent', flagged=True)
+    document.add_paragraph("<section:mix>MIX")
+    document.add_paragraph("<marker:content/>")
+    blueprint(document, "FromContent", flagged=True)
     document.add_section()
     # A section ends with its break paragraph, and that paragraph must carry
     # the closing tag -- nothing may sit between the two.
-    document.paragraphs[-1].text = '</section:mix>'
+    document.paragraphs[-1].text = "</section:mix>"
     return document
 
 
@@ -163,15 +163,15 @@ def test_a_template_without_a_template_section_builds_and_says_so(tmp_path, caps
     document = generate(tmp_path, no_template_section())
     out = capsys.readouterr().out
 
-    assert fingerprints(document) == ['FromContent', 'FromContent'],         'the in-content blueprint still serves both the marker add and its own spot'
-    assert 'ZZadded' in cells(document.tables[0])
-    assert 'ZZinplace' in cells(document.tables[1])
+    assert fingerprints(document) == ["FromContent", "FromContent"],         "the in-content blueprint still serves both the marker add and its own spot"
+    assert "ZZadded" in cells(document.tables[0])
+    assert "ZZinplace" in cells(document.tables[1])
 
-    missing = [line for line in out.splitlines() if 'no section' in line]
+    missing = [line for line in out.splitlines() if "no section" in line]
     assert len(missing) == 1, out
-    assert "'template'" in missing[0], 'it names the section'
-    assert 'unaffected' in missing[0],         'and says the flagged blueprints elsewhere still work -- which they did above'
-    assert 'AttributeError' not in out and 'Traceback' not in out
+    assert "'template'" in missing[0], "it names the section"
+    assert "unaffected" in missing[0],         "and says the flagged blueprints elsewhere still work -- which they did above"
+    assert "AttributeError" not in out and "Traceback" not in out
 
 
 def test_the_template_section_wins_the_collision(tmp_path, capsys):
@@ -183,13 +183,13 @@ def test_the_template_section_wins_the_collision(tmp_path, capsys):
     document = generate(tmp_path, collision_template(in_template_section=True))
     out = capsys.readouterr().out
 
-    assert fingerprints(document) == ['FromTemplateSection', 'FromContent'], \
-        'the clone at the marker first, then the clone in the blueprint spot'
-    assert 'ZZadded' in cells(document.tables[0]), 'the marker add got its own CSV'
-    assert 'ZZinplace' in cells(document.tables[1]), 'instance 1 filled where the blueprint stood'
+    assert fingerprints(document) == ["FromTemplateSection", "FromContent"], \
+        "the clone at the marker first, then the clone in the blueprint spot"
+    assert "ZZadded" in cells(document.tables[0]), "the marker add got its own CSV"
+    assert "ZZinplace" in cells(document.tables[1]), "instance 1 filled where the blueprint stood"
     assert "template 'table:dup' is ambiguous" in out
-    assert 'section:template' in out.split('is ambiguous', 1)[1].splitlines()[0], \
-        'the warning lists the hits, the template section first'
+    assert "section:template" in out.split("is ambiguous", 1)[1].splitlines()[0], \
+        "the warning lists the hits, the template section first"
 
 
 def test_without_a_template_section_hit_the_first_flagged_block_wins(tmp_path, capsys):
@@ -199,10 +199,10 @@ def test_without_a_template_section_hit_the_first_flagged_block_wins(tmp_path, c
     document = generate(tmp_path, collision_template(in_template_section=False))
     out = capsys.readouterr().out
 
-    assert fingerprints(document) == ['FromContent', 'FromContent'], \
-        'the clone at the marker, the clone in the blueprint spot -- no loser'
-    assert 'ZZadded' in cells(document.tables[0])
-    assert 'ZZinplace' in cells(document.tables[1])
+    assert fingerprints(document) == ["FromContent", "FromContent"], \
+        "the clone at the marker, the clone in the blueprint spot -- no loser"
+    assert "ZZadded" in cells(document.tables[0])
+    assert "ZZinplace" in cells(document.tables[1])
     assert "template 'table:dup' is ambiguous" in out
 
 
@@ -217,10 +217,10 @@ def test_an_add_only_use_of_the_colliding_name_fills_the_clone(tmp_path, capsys)
                         body=ADD_ONLY_BODY)
     out = capsys.readouterr().out
 
-    assert fingerprints(document) == ['FromTemplateSection'], \
-        'one table: the clone at the marker; the unused blueprint is pruned'
-    assert 'ZZadded' in cells(document.tables[0]), 'the content lands in the clone'
-    assert 'the clone stays empty' not in out, \
-        'the split warning went with the split'
+    assert fingerprints(document) == ["FromTemplateSection"], \
+        "one table: the clone at the marker; the unused blueprint is pruned"
+    assert "ZZadded" in cells(document.tables[0]), "the content lands in the clone"
+    assert "the clone stays empty" not in out, \
+        "the split warning went with the split"
     assert "template 'table:dup' is ambiguous" in out, \
-        'the name collision itself is still worth a warning'
+        "the name collision itself is still worth a warning"

@@ -21,7 +21,7 @@ class NameValue:
     we are interested in the "value" to be extracted and used at position
     """
     def __init__(self, filename, exists, settings, parname, format=None):
-        self.subtype = 'parameterfile'
+        self.subtype = "parameterfile"
         self.filename = filename
         self.exists = exists
         self.parameter = str(parname)
@@ -49,14 +49,14 @@ class NameValue:
         # wrote nothing: load() asks hasattr(object, 'content') first, and a
         # raising property answers that with False.
         if not self.exists:
-            return f'file {self.filename!r} not found'
+            return f"file {self.filename!r} not found"
         if not self._parsed:
             self._raw_content = NameValueReader(self)
             self._parsed = True
         #print(self.parameter, str(self._raw_content))
-        key = self.parameter.lower().replace(' ', '')
+        key = self.parameter.lower().replace(" ", "")
         found = self._raw_content.parsed.get(
-            key, f'Not found: {self.parameter!r}')
+            key, f"Not found: {self.parameter!r}")
         if isinstance(found, (int, float)):
             # the reader types what it reads, so a format can be applied
             # to what came out a number
@@ -85,18 +85,18 @@ class NameValue:
         problem.
         """
         if not self.exists:
-            return 'nofile', None
+            return "nofile", None
         if not self._parsed:
             self._raw_content = NameValueReader(self)
             self._parsed = True
         reader = self._raw_content
-        key = self.parameter.lower().replace(' ', '')
+        key = self.parameter.lower().replace(" ", "")
         # the reader renames some keys (parseJobDiagnostics); `written` is
         # kept under the name the parsed value answers to
         key = reader.full_to_parsed.get(key, key)
         if key not in reader.written:
-            return 'noparameter', None
-        return 'found', reader.written[key]
+            return "noparameter", None
+        return "found", reader.written[key]
 
     def missing(self) -> str:
         """What the run says about a parameter file that is not there.
@@ -105,14 +105,14 @@ class NameValue:
         that wanted it, which is what points at the entry to correct. The
         back ends print it: nothing in ``rdf`` writes to the console.
         """
-        return (f'parameter {self.parameter!r} wants {self.filename!r}, '
-                f'which is not there')
+        return (f"parameter {self.parameter!r} wants {self.filename!r}, "
+                f"which is not there")
 
     def __repr__(self) -> str:
         if self.parameter:
             return (
                 f"{self.filename!r} exists: {self.exists} ({self.subtype}) - "
-                f'parameter to look for: {self.parameter!r}'
+                f"parameter to look for: {self.parameter!r}"
             )
 
     def __str__(self):
@@ -120,7 +120,7 @@ class NameValue:
         try:
             return str(self.content)
         except:
-            return f'no parameter requested from {self.filename!r}'
+            return f"no parameter requested from {self.filename!r}"
 
     # def getValue(self, name):
     #     if self.content:
@@ -140,8 +140,8 @@ class NameValueReader:
         if nvobject.exists:
             self.exists = True
             self.raw_content = _readRawNVfile(self.filename, nvobject.separator)
-            self.names = dict([ (name.replace(' ','').lower(), name) for name, value in self.raw_content ])
-            self.unparsed = dict([ (name.replace(' ','').lower(), value) for name, value in self.raw_content ])
+            self.names = dict([ (name.replace(" ","").lower(), name) for name, value in self.raw_content ])
+            self.unparsed = dict([ (name.replace(" ","").lower(), value) for name, value in self.raw_content ])
             self.parsed = {}
             self.full_to_parsed = dict([ (k,k) for k in self.unparsed.keys() ])
             
@@ -162,7 +162,7 @@ class NameValueReader:
             # that precision of.
             self.written = {
                 self.full_to_parsed.get(key, key): value
-                for key, value in ((name.replace(' ', '').lower(), value)
+                for key, value in ((name.replace(" ", "").lower(), value)
                                    for name, value in self.raw_content)}
         else:
             # Nothing is in a file that is not there -- but a whole reader
@@ -190,7 +190,7 @@ class NameValueReader:
     
     def parseCommon(self):
         """parse common identifiers"""
-        ids = ['title','name','createdfrom','revision','description']
+        ids = ["title","name","createdfrom","revision","description"]
         del_keys = []
         for key, value in self.unparsed.items():
             for element in ids:
@@ -206,10 +206,10 @@ class NameValueReader:
         however: we remove it here"""
         del_keys = []
         for key, value in self.unparsed.items():
-            nkey = key.replace('_jobdiagnosticsummary_1','')
-            if key.startswith('numberof'):
+            nkey = key.replace("_jobdiagnosticsummary_1","")
+            if key.startswith("numberof"):
                 cast = int
-            elif key.startswith('wallclocktime'):
+            elif key.startswith("wallclocktime"):
                 cast = float
             else:
                 continue
@@ -250,9 +250,9 @@ class NameValueReader:
     def __getitem__(self,key):
         
         if not self.exists:
-            return f'file does not exist {self.filename!r}'
+            return f"file does not exist {self.filename!r}"
         else:
-            lkey = key.replace(' ','').lower()
+            lkey = key.replace(" ","").lower()
             try:
                 nkey = self.full_to_parsed[lkey]
                 return self.parsed[nkey]
@@ -264,7 +264,7 @@ class NameValueReader:
                         return self.unparsed[lkey]
                     except:
                         # always return something meaningful, exceptions are hard to catch in a process
-                        return f'KeyError in file {self.filename!r} - {key}'
+                        return f"KeyError in file {self.filename!r} - {key}"
     
     def bracket(self,condensed=True, all=True):
         """put everything in brackets, keep condensed/lowered keys
@@ -275,12 +275,12 @@ class NameValueReader:
         for key, value in self.parsed.items():
             if not condensed:
                 key = self.names[key]
-            result[f'<{key}>'] = value
+            result[f"<{key}>"] = value
         if all: # add the rest as well
             for key, value in self.unparsed.items():
                 if not condensed:
                     key = self.names[key]
-                result[f'<{key}>'] = value
+                result[f"<{key}>"] = value
         return result
     
     def translate(self,how={}):
@@ -297,9 +297,9 @@ class NameValueReader:
         r = []
         for n,v in self.parsed.items():
             r += [f" {n} = {v} {type(v)}"]
-        return '\n'.join(r)      
+        return "\n".join(r)      
 
-def _readRawNVfile(filename, separator=':',ticks="'"):
+def _readRawNVfile(filename, separator=":",ticks="'"):
     """read and 'normalize' content, the file parser adapter is a...
     no empty lines or comments but in multiline strings!
     #par:1 
@@ -327,16 +327,16 @@ def _readRawNVfile(filename, separator=':',ticks="'"):
     multi[1,1]=2.0
     multi[1,2]=2.2
     """
-    lines = open(filename,'r',encoding='utf-8').readlines()
+    lines = open(filename,"r",encoding="utf-8").readlines()
     newlines = []
     openline = False
-    assembledvalue = '' 
+    assembledvalue = "" 
     for line in lines:
-        line = line.rstrip('\n')
+        line = line.rstrip("\n")
         #print(openline, separator in line)        
         if not openline and separator in line:
             # start of a value or...
-            if line.startswith('#') or '[' in line or not line.strip():
+            if line.startswith("#") or "[" in line or not line.strip():
                 # ignore for now comment lines and array values
                 continue
             k,v = line.split(separator,1)
@@ -348,12 +348,12 @@ def _readRawNVfile(filename, separator=':',ticks="'"):
                 assembledvalue = v
         elif openline:
             if line.endswith(ticks):
-                assembledvalue += '\n'+line
+                assembledvalue += "\n"+line
                 newlines.append((k,assembledvalue[1:-1]))
-                assembledvalue = ''
+                assembledvalue = ""
                 openline = False
             else:
-                assembledvalue += '\n'+line
+                assembledvalue += "\n"+line
     
     if not newlines:
         print(f"{filename} is empty or does not contain separator '{separator}'")

@@ -23,7 +23,7 @@ in its margins, so the new table can be asked which sample served it.
 
 import pytest
 
-pytest.importorskip('pptx')             # Scriptum._pptx needs the library
+pytest.importorskip("pptx")             # Scriptum._pptx needs the library
 from pptx import Presentation
 from pptx.oxml.ns import qn
 from pptx.util import Emu, Inches
@@ -33,8 +33,8 @@ from Scriptum._pptx.attrs import ShapeAttrs
 #: one EMU step per row/column index, so a margin names its sample
 STEP = 1000
 
-FLAGS = ('first_row', 'last_row', 'first_col', 'last_col',
-         'horz_banding', 'vert_banding')
+FLAGS = ("first_row", "last_row", "first_col", "last_col",
+         "horz_banding", "vert_banding")
 
 
 @pytest.fixture
@@ -50,7 +50,7 @@ def sample_table(slide, rows, cols, **flags):
     for i in range(rows):
         for j in range(cols):
             cell = table.cell(i, j)
-            cell.text = f'r{i}c{j}'         # a font to read, as a template has
+            cell.text = f"r{i}c{j}"         # a font to read, as a template has
             cell.margin_left = Emu(STEP * (i + 1))
             cell.margin_top = Emu(STEP * (j + 1))
     for name, value in flags.items():
@@ -68,7 +68,7 @@ def served_by(table):
              for cell in row.cells] for row in table.rows]
 
 
-@pytest.mark.parametrize('rows, cols', [(1, 1), (1, 5), (2, 1), (2, 2),
+@pytest.mark.parametrize("rows, cols", [(1, 1), (1, 5), (2, 1), (2, 2),
                                         (2, 4), (4, 2), (3, 3), (3, 5),
                                         (4, 4), (5, 5), (6, 6)])
 def test_a_template_of_any_size_has_a_role_table(rows, cols, slide):
@@ -81,7 +81,7 @@ def test_a_template_of_any_size_has_a_role_table(rows, cols, slide):
     for served in served_by(filled):
         for (i, j) in served:
             assert 0 <= i < rows and 0 <= j < cols, (
-                f'{rows}x{cols} template served a cell from {(i, j)}')
+                f"{rows}x{cols} template served a cell from {(i, j)}")
 
 
 def test_a_header_and_one_sample_row_serve_every_row(slide):
@@ -115,7 +115,7 @@ def test_a_full_sample_keeps_its_total_row_and_last_column(slide):
     served = served_by(filled)
     assert [cell[0] for cell in (served[0][0], served[1][0], served[2][0],
                                  served[3][0], served[4][0])] \
-        == [0, 1, 2, 1, 3], 'header, odd, even, odd, total'
+        == [0, 1, 2, 1, 3], "header, odd, even, odd, total"
     assert served[0] == [(0, 0), (0, 1), (0, 2), (0, 1), (0, 3)]
     assert served[4] == [(3, 0), (3, 1), (3, 2), (3, 1), (3, 3)]
 
@@ -128,7 +128,7 @@ def test_the_six_table_style_options_reach_the_new_table(slide):
     filled = new_table(slide)
 
     assert [getattr(filled, name) for name in FLAGS] \
-        == [True, False, False, False, True, False], 'python-pptx starts here'
+        == [True, False, False, False, True, False], "python-pptx starts here"
 
     ShapeAttrs(template).setTableAttrs(filled)
 
@@ -151,11 +151,11 @@ def test_reading_a_font_colour_does_not_write_one(slide):
     copies them into the result, which is how it surfaced.
     """
     shape = slide.shapes.add_textbox(0, 0, Inches(2), Inches(1))
-    shape.text_frame.paragraphs[0].add_run().text = 'no colour of its own'
+    shape.text_frame.paragraphs[0].add_run().text = "no colour of its own"
     run = shape.text_frame.paragraphs[0].runs[0]
 
     ShapeAttrs(shape)
 
-    properties = run._r.find(qn('a:rPr'))
-    fill = None if properties is None else properties.find(qn('a:solidFill'))
-    assert fill is None, 'reading the colour wrote an empty solidFill'
+    properties = run._r.find(qn("a:rPr"))
+    fill = None if properties is None else properties.find(qn("a:solidFill"))
+    assert fill is None, "reading the colour wrote an empty solidFill"

@@ -17,7 +17,7 @@ import sys
 
 import pytest
 
-pptx = pytest.importorskip('pptx')
+pptx = pytest.importorskip("pptx")
 from pptx.dml.color import RGBColor
 
 THIS_DIR = Path(__file__).resolve().parent
@@ -45,23 +45,23 @@ _content_:
 def test_a_color_modifier_paints_the_placeholder_text(tmp_path, monkeypatch):
     import Scriptum
 
-    shutil.copy(THIS_DIR / 'template.pptx', tmp_path)
-    (tmp_path / 'data').mkdir()
-    (tmp_path / 'case.yaml').write_text(DOCUMENT, encoding='utf-8')
+    shutil.copy(THIS_DIR / "template.pptx", tmp_path)
+    (tmp_path / "data").mkdir()
+    (tmp_path / "case.yaml").write_text(DOCUMENT, encoding="utf-8")
     monkeypatch.chdir(tmp_path)
 
-    rdf = Scriptum.ReportDataFile('case.yaml')
-    deck = Scriptum.ManagedPptx('template.pptx')
+    rdf = Scriptum.ReportDataFile("case.yaml")
+    deck = Scriptum.ManagedPptx("template.pptx")
     deck.artist(rdf, directfill=True, globalfill=True,
                 cleardust=True, setproperties=True)
     deck.remove_slide(0)
-    deck.save('out.pptx', finish=False, createpdf=False)
+    deck.save("out.pptx", finish=False, createpdf=False)
 
     colors = {run.text: run.font.color
-              for slide in pptx.Presentation('out.pptx').slides
+              for slide in pptx.Presentation("out.pptx").slides
               for shape in slide.shapes if shape.has_text_frame
               for paragraph in shape.text_frame.paragraphs
               for run in paragraph.runs}
 
-    assert colors['Corporate Report'].rgb == RGBColor(0x00, 0x55, 0x96)
-    assert colors['DRAFT'].rgb == RGBColor(0xDC, 0x14, 0x3C)   # crimson
+    assert colors["Corporate Report"].rgb == RGBColor(0x00, 0x55, 0x96)
+    assert colors["DRAFT"].rgb == RGBColor(0xDC, 0x14, 0x3C)   # crimson

@@ -69,7 +69,7 @@ class Document:
     to nothing -- an include that found no file, a fragment that is empty.
     """
 
-    __slots__ = ('tasks', 'settings', 'filename', 'warnings')
+    __slots__ = ("tasks", "settings", "filename", "warnings")
 
     def __init__(self, tasks, settings, filename, warnings=()):
         self.tasks = tasks
@@ -78,8 +78,8 @@ class Document:
         self.warnings = list(warnings)
 
     def __repr__(self):
-        return (f'Document({self.filename!r}, {len(self.tasks)} tasks, '
-                f'documenttype={self.settings.documenttype!r})')
+        return (f"Document({self.filename!r}, {len(self.tasks)} tasks, "
+                f"documenttype={self.settings.documenttype!r})")
 
 
 def load(path):
@@ -117,13 +117,13 @@ def load(path):
 
 
 __all__ = [
-    'Diagnostic', 'Diagnostics', 'DocumentError', 'Position',
-    'YamlSource', 'DocumentHeader', 'Document', 'load',
-    'read_root', 'read_fragment', 'read_settings',
-    'Address', 'Entry', 'Container', 'Marker', 'Fill',
-    'MAX_INCLUDE_DEPTH', 'emit', 'GLOBAL_ROOT',
-    'read_content', 'read_global', 'walk',
-    'MIN_REQUIRED_VERSION', 'RESERVED_TOP_LEVEL',
-    'SETTINGS_KEY', 'GLOBAL_KEY', 'CONTENT_KEY', 'INCLUDE_KEY',
-    'IF_KEY', 'TEST_KEY', 'THEN_KEY', 'ELSE_KEY',
+    "Diagnostic", "Diagnostics", "DocumentError", "Position",
+    "YamlSource", "DocumentHeader", "Document", "load",
+    "read_root", "read_fragment", "read_settings",
+    "Address", "Entry", "Container", "Marker", "Fill",
+    "MAX_INCLUDE_DEPTH", "emit", "GLOBAL_ROOT",
+    "read_content", "read_global", "walk",
+    "MIN_REQUIRED_VERSION", "RESERVED_TOP_LEVEL",
+    "SETTINGS_KEY", "GLOBAL_KEY", "CONTENT_KEY", "INCLUDE_KEY",
+    "IF_KEY", "TEST_KEY", "THEN_KEY", "ELSE_KEY",
 ]

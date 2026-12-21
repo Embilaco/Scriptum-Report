@@ -23,33 +23,33 @@ from pathlib import Path
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-TARGETS = ['Scriptum', 'scripts', 'tests']
+TARGETS = ["Scriptum", "scripts", "tests"]
 
 CLEANUP = pytest.mark.xfail(
-    reason='cleanup in progress: remove this marker when ruff is clean',
+    reason="cleanup in progress: remove this marker when ruff is clean",
     strict=False,
 )
 
 
 def _ruff(*args):
-    if importlib.util.find_spec('ruff') is None:
+    if importlib.util.find_spec("ruff") is None:
         pytest.skip('ruff is not installed (pip install -e ".[lint]")')
     return subprocess.run(
-        [sys.executable, '-m', 'ruff', *args, '--no-cache', *TARGETS],
+        [sys.executable, "-m", "ruff", *args, "--no-cache", *TARGETS],
         cwd=REPO_ROOT,
         capture_output=True,
         text=True,
-        encoding='utf-8',
+        encoding="utf-8",
     )
 
 
 @CLEANUP
 def test_ruff_check_is_clean():
-    done = _ruff('check')
+    done = _ruff("check")
     assert done.returncode == 0, done.stdout + done.stderr
 
 
 @CLEANUP
 def test_ruff_format_is_clean():
-    done = _ruff('format', '--check')
+    done = _ruff("format", "--check")
     assert done.returncode == 0, done.stdout + done.stderr

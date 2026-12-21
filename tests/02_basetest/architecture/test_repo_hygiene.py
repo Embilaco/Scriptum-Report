@@ -32,19 +32,19 @@ REPO_ROOT = THIS_FILE.parents[3]
 
 #: Extensions that are binary by construction; a zipped docx cannot leak a
 #: readable path, and scanning megabytes of media buys nothing.
-BINARY = {'.png', '.jpg', '.jpeg', '.gif', '.bmp', '.ico', '.docx', '.dotx',
-          '.pptx', '.potx', '.xlsx', '.pdf', '.mp4', '.avi', '.mov', '.zip',
-          '.gz', '.whl'}
+BINARY = {".png", ".jpg", ".jpeg", ".gif", ".bmp", ".ico", ".docx", ".dotx",
+          ".pptx", ".potx", ".xlsx", ".pdf", ".mp4", ".avi", ".mov", ".zip",
+          ".gz", ".whl"}
 
 #: A drive letter followed by a machine root, or a POSIX home. Built from
 #: parts so this file does not match itself.
-ROOTS = '|'.join(['users', 'home', 'temp', 'appdata', 'programdata',
-                  'program files'])
-MACHINE_PATH = re.compile(r'(?i)\b[a-z]:[\\/]+(?:%s)\b' % ROOTS)
+ROOTS = "|".join(["users", "home", "temp", "appdata", "programdata",
+                  "program files"])
+MACHINE_PATH = re.compile(r"(?i)\b[a-z]:[\\/]+(?:%s)\b" % ROOTS)
 POSIX_HOME = re.compile(r'(?:^|[\s\'"=(])/(?:home|Users)/\w')
 
 
-def tracked(pattern='*'):
+def tracked(pattern="*"):
     """Every tracked path matching *pattern* -- or a skip saying why not.
 
     ``git ls-files`` failing does not always mean *there is no checkout
@@ -59,10 +59,10 @@ def tracked(pattern='*'):
     at a glance. What keeps the skip safe either way is that the rules run on
     every Windows run and on every CI leg, where the checkout is ordinary.
     """
-    listed = subprocess.run(['git', 'ls-files', pattern], cwd=REPO_ROOT,
+    listed = subprocess.run(["git", "ls-files", pattern], cwd=REPO_ROOT,
                             capture_output=True, text=True)
     if listed.returncode != 0:
-        said = ' '.join(listed.stderr.split())
+        said = " ".join(listed.stderr.split())
         pytest.skip(f'git ls-files failed, nothing to enforce here: '
                     f'{said or f"exit {listed.returncode}, nothing on stderr"}')
     return [REPO_ROOT / line for line in listed.stdout.splitlines() if line]
@@ -73,27 +73,27 @@ def test_no_tracked_text_file_names_this_machines_directories():
     for path in tracked():
         if path.suffix.lower() in BINARY or path == THIS_FILE:
             continue
-        text = path.read_text(encoding='utf-8', errors='replace')
+        text = path.read_text(encoding="utf-8", errors="replace")
         for lineno, line in enumerate(text.splitlines(), start=1):
             if MACHINE_PATH.search(line) or POSIX_HOME.search(line):
                 offenders.append(
-                    f'{path.relative_to(REPO_ROOT)}:{lineno}: {line.strip()[:100]}')
+                    f"{path.relative_to(REPO_ROOT)}:{lineno}: {line.strip()[:100]}")
     assert not offenders, (
-        'absolute machine paths in tracked files:\n  ' + '\n  '.join(offenders)
-        + '\n\nFor a notebook, run scripts/strip_notebook_outputs.py; '
-          'for anything else, make the path relative or derive it at run time.')
+        "absolute machine paths in tracked files:\n  " + "\n  ".join(offenders)
+        + "\n\nFor a notebook, run scripts/strip_notebook_outputs.py; "
+          "for anything else, make the path relative or derive it at run time.")
 
 
 def test_tracked_notebooks_store_no_outputs():
     offenders = []
-    for path in tracked('*.ipynb'):
-        notebook = json.loads(path.read_text(encoding='utf-8'))
-        for index, cell in enumerate(notebook.get('cells', [])):
-            if cell.get('cell_type') != 'code':
+    for path in tracked("*.ipynb"):
+        notebook = json.loads(path.read_text(encoding="utf-8"))
+        for index, cell in enumerate(notebook.get("cells", [])):
+            if cell.get("cell_type") != "code":
                 continue
-            if cell.get('outputs') or cell.get('execution_count') is not None:
-                offenders.append(f'{path.relative_to(REPO_ROOT)} (cell {index})')
+            if cell.get("outputs") or cell.get("execution_count") is not None:
+                offenders.append(f"{path.relative_to(REPO_ROOT)} (cell {index})")
                 break
     assert not offenders, (
-        'tracked notebooks with stored outputs:\n  ' + '\n  '.join(offenders)
-        + '\n\nRun scripts/strip_notebook_outputs.py before committing.')
+        "tracked notebooks with stored outputs:\n  " + "\n  ".join(offenders)
+        + "\n\nRun scripts/strip_notebook_outputs.py before committing.")

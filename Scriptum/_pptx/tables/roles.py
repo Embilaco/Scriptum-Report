@@ -36,7 +36,7 @@ from pptx.oxml.ns import nsdecls, qn
 from ...element.table_roles import StyleOptions, widthRoles
 
 #: a cloned cell cannot keep a merge: the row it joins has the grid's cells
-MERGES = ('gridSpan', 'rowSpan', 'hMerge', 'vMerge')
+MERGES = ("gridSpan", "rowSpan", "hMerge", "vMerge")
 
 
 def styleOptions(table: Any) -> StyleOptions:
@@ -54,13 +54,13 @@ def styleOptions(table: Any) -> StyleOptions:
 
 def gridWidths(tbl: Any) -> List[Optional[int]]:
     """the ``a:tblGrid`` column widths, as far as they can be read"""
-    grid = tbl.find(qn('a:tblGrid'))
+    grid = tbl.find(qn("a:tblGrid"))
     if grid is None:
         return []
     found = []
-    for column in grid.findall(qn('a:gridCol')):
+    for column in grid.findall(qn("a:gridCol")):
         try:
-            found.append(int(column.get('w')))
+            found.append(int(column.get("w")))
         except (TypeError, ValueError):
             found.append(None)
     return found
@@ -73,10 +73,10 @@ def setGrid(tbl: Any, widths: List[Optional[int]]) -> None:
     carries the column id PowerPoint gave it, and there is no reason to take
     that away from a table whose columns are all the template's own.
     """
-    grid = tbl.find(qn('a:tblGrid'))
+    grid = tbl.find(qn("a:tblGrid"))
     if grid is None or None in widths or widths == gridWidths(tbl):
         return
-    for column in grid.findall(qn('a:gridCol')):
+    for column in grid.findall(qn("a:gridCol")):
         grid.remove(column)
     for width in widths:
         grid.append(parse_xml(f'<a:gridCol {nsdecls("a")} w="{int(width)}"/>'))
@@ -91,9 +91,9 @@ def putCells(row: Any, cells: List[Any]) -> None:
     The template's rows carry one, an ``a16:rowId``, so this is the order the
     cells go in by.
     """
-    for cell in row.findall(qn('a:tc')):
+    for cell in row.findall(qn("a:tc")):
         row.remove(cell)
-    tail = row.find(qn('a:extLst'))
+    tail = row.find(qn("a:extLst"))
     for cell in cells:
         if tail is None:
             row.append(cell)
@@ -130,14 +130,14 @@ def prepareRun(tc: Any) -> None:
     run by the fill and lose it, so the run is made here, out of what the
     paragraph already says about it.
     """
-    for paragraph in tc.iter(qn('a:p')):
-        if paragraph.find(qn('a:r')) is not None:
+    for paragraph in tc.iter(qn("a:p")):
+        if paragraph.find(qn("a:r")) is not None:
             return
-        end = paragraph.find(qn('a:endParaRPr'))
+        end = paragraph.find(qn("a:endParaRPr"))
         run = parse_xml(f'<a:r {nsdecls("a")}><a:t></a:t></a:r>')
         if end is not None:
             properties = deepcopy(end)
-            properties.tag = qn('a:rPr')
+            properties.tag = qn("a:rPr")
             run.insert(0, properties)
             end.addprevious(run)
         else:
@@ -154,7 +154,7 @@ def dropEmptyFills(tc: Any) -> None:
     python-pptx writes one first (see `_pptx/attrs.colorOf`), and a cell is
     copied here, not merely looked at.
     """
-    for fill in list(tc.iter(qn('a:solidFill'))):
+    for fill in list(tc.iter(qn("a:solidFill"))):
         if len(fill) == 0:
             fill.getparent().remove(fill)
 
@@ -183,22 +183,22 @@ def sizeByRole(table: Any, size, rowRoles: List[int], colRoles: List[int],
     fromSample = sample is not None
     source = sample if fromSample else deepcopy(tbl)
 
-    properties = source.find(qn('a:tblPr'))
+    properties = source.find(qn("a:tblPr"))
     if fromSample and properties is not None:
         # the style id and the six options, instead of python-pptx's default
-        mine = tbl.find(qn('a:tblPr'))
+        mine = tbl.find(qn("a:tblPr"))
         if mine is None:
             tbl.insert(0, deepcopy(properties))
         else:
             tbl.replace(mine, deepcopy(properties))
 
-    sampleRows = source.findall(qn('a:tr'))
-    sampleCells = [row.findall(qn('a:tc')) for row in sampleRows]
+    sampleRows = source.findall(qn("a:tr"))
+    sampleCells = [row.findall(qn("a:tc")) for row in sampleRows]
     if not sampleRows:
         return
 
     widths = columnWidths(tbl, source, colRoles)
-    live = tbl.findall(qn('a:tr'))
+    live = tbl.findall(qn("a:tr"))
 
     standing = []
     for i in range(rows):
@@ -210,12 +210,12 @@ def sizeByRole(table: Any, size, rowRoles: List[int], colRoles: List[int],
             row = deepcopy(sampleRows[role])
             # the row id in a:extLst names *that* row of the template; a
             # copy of it is a row of its own, and PowerPoint gives it one
-            for extension in row.findall(qn('a:extLst')):
+            for extension in row.findall(qn("a:extLst")):
                 row.remove(extension)
-            height = sampleRows[role].get('h')
+            height = sampleRows[role].get("h")
             if height is not None:
-                row.set('h', height)
-        there = row.findall(qn('a:tc'))
+                row.set("h", height)
+        there = row.findall(qn("a:tc"))
         pattern = sampleCells[role]
         cells = []
         for j in range(cols):

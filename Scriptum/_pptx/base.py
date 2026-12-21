@@ -42,13 +42,13 @@ def replaceById(text: str) -> str:
     @TODO: is that still required? cross check with function getSimpleTag!
     """
 
-    all = text.lower().replace(OPENING,'').replace(CLOSING,'').split()
+    all = text.lower().replace(OPENING,"").replace(CLOSING,"").split()
     # this is from above
     #tagId = [all[0]]
     #for arg in all[1:]:
     #    tagId += [arg]
     # thus
-    tagId = ':'.join(all)
+    tagId = ":".join(all)
     return tagId
 
 
@@ -61,13 +61,13 @@ def extractFontAndDecorators(paragraph: Any) -> Dict[str, Any]:
     """
     rPr = paragraph._p.r_lst[0].get_or_add_rPr()
 
-    fad = dict([ (name, val) for name, val in rPr.items() if name in ['sz','b','i','cap','u','strike']])
-    fad['typeface'] = rPr.latin.typeface
+    fad = dict([ (name, val) for name, val in rPr.items() if name in ["sz","b","i","cap","u","strike"]])
+    fad["typeface"] = rPr.latin.typeface
     #fad['_par'] = paragraph
-    fad['sz'] = int(fad['sz'])/100
-    fad['b'] = bool(int(fad.get('b',0)))
-    fad['i'] = bool(int(fad.get('i',0)))
-    fad['alignment'] = paragraph.alignment
+    fad["sz"] = int(fad["sz"])/100
+    fad["b"] = bool(int(fad.get("b",0)))
+    fad["i"] = bool(int(fad.get("i",0)))
+    fad["alignment"] = paragraph.alignment
     return fad
 
 def paintRun(run: Any, actions) -> None:
@@ -80,8 +80,8 @@ def paintRun(run: Any, actions) -> None:
     on a fill whose element cannot say where the text went is simply not
     painted rather than guessed at.
     """
-    colour = actions.get('color') if actions else None
-    if colour is None or colour.type != 'color' or not hasattr(run, 'font'):
+    colour = actions.get("color") if actions else None
+    if colour is None or colour.type != "color" or not hasattr(run, "font"):
         return
     run.font.color.rgb = RGBColor(*colour.object.for_pptx)
 
@@ -110,21 +110,21 @@ def genericFill(
     #print(value, str(value), 'x%sx'%value, target)
 
     # find the correct element for images
-    if value.type == 'file' and value.subtype == 'image':
+    if value.type == "file" and value.subtype == "image":
         # image handling is somewhat different in pptx and docx
         # so match is either a pptx or a docx element object
         if match := findTargetAndTagInElements(target, iterable):
             # returned an element and a tag
             match[0].fillImage(match[1], task)
 
-    elif value.type == 'file' and value.subtype == 'video':
+    elif value.type == "file" and value.subtype == "video":
         # video handling is somewhat different in pptx and docx
         # so match is either a pptx or a docx element object
         if match := findTargetAndTagInElements(target, iterable):
             # returned an element and a tag
             match[0].fillAnimation(match[1], task)
 
-    elif value.type == 'file' and value.subtype == 'text':
+    elif value.type == "file" and value.subtype == "text":
         value.load()
         text = value.content
         for element in iterable:
@@ -133,11 +133,11 @@ def genericFill(
             if found and onlyOne:
                 break
 
-    elif value.type == 'parfile':
+    elif value.type == "parfile":
         value.load()
         if not value.object.exists:
-            print(f'WARNING: {value.object.missing()} -- said where the '
-                  f'value stood')
+            print(f"WARNING: {value.object.missing()} -- said where the "
+                  f"value stood")
         # the reader types what it reads -- a count is an int, a mass a
         # float -- and a shape takes text only: python-pptx splits what it
         # is given on newlines, so a number ended the run. Word's fill and
@@ -149,7 +149,7 @@ def genericFill(
             if found and onlyOne:
                 break
 
-    elif value.type == 'float':
+    elif value.type == "float":
         val = str(value.object)
         for element in iterable:
             found = element.replaceTagInAll(target,val)
@@ -172,7 +172,7 @@ def genericFill(
         for ktag, action in actions.items():
             what = action.type
             val = action.object
-            if what in ['str','datetime','int','float']:
+            if what in ["str","datetime","int","float"]:
                 val = str(val)
                 if match := findTargetAndTagInElements(ktag, iterable):
                     # returned an element and a tag
@@ -196,7 +196,7 @@ def findTargetAndTagInElements(
         if match is not None:
             break
     else:
-        print(f'WARNING: Target not identified: {target}')
+        print(f"WARNING: Target not identified: {target}")
         return False
     return (match, tag)
 

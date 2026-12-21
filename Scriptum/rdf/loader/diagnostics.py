@@ -44,7 +44,7 @@ to remember to.
 class Position:
     """Where in a document something is. Line and column are 1-based."""
 
-    __slots__ = ('filename', 'line', 'column')
+    __slots__ = ("filename", "line", "column")
 
     def __init__(self, filename, line, column):
         self.filename = filename
@@ -61,16 +61,16 @@ class Position:
         # A missing filename must still render: __str__ returning None is a
         # TypeError, which would turn a diagnostic about someone's document
         # into a crash inside the error reporting.
-        name = self.filename or '<document>'
+        name = self.filename or "<document>"
         # Line 0 means "somewhere in this file" -- a document that would not
         # parse at all, say. Printing ':0:0' invites a reader to go looking for
         # a line that is not the one at fault.
         if not self.line:
             return name
-        return f'{name}:{self.line}:{self.column}'
+        return f"{name}:{self.line}:{self.column}"
 
     def __repr__(self):
-        return f'Position({self!s})'
+        return f"Position({self!s})"
 
     def __eq__(self, other):
         if not isinstance(other, Position):
@@ -85,9 +85,9 @@ class Position:
 class Diagnostic:
     """One problem, with where it is and what part of the document it is in."""
 
-    __slots__ = ('position', 'path', 'message', 'severity')
+    __slots__ = ("position", "path", "message", "severity")
 
-    def __init__(self, position, path, message, severity='error'):
+    def __init__(self, position, path, message, severity="error"):
         self.position = position
         self.path = tuple(path)
         self.message = message
@@ -100,11 +100,11 @@ class Diagnostic:
     def __str__(self):
         head = str(self.position)
         if self.path:
-            head += '  at ' + ' > '.join(self.path)
-        return f'{head}\n  {self.message}'
+            head += "  at " + " > ".join(self.path)
+        return f"{head}\n  {self.message}"
 
     def __repr__(self):
-        return f'Diagnostic({self.message!r} at {self.position!s})'
+        return f"Diagnostic({self.message!r} at {self.position!s})"
 
 
 class DocumentError(Exception):
@@ -124,8 +124,8 @@ class DocumentError(Exception):
         self.diagnostics = list(diagnostics)
         self.warnings = list(warnings)
         lines = [str(d) for d in self.diagnostics]
-        lines += [f'WARNING: {w}' for w in self.warnings]
-        super().__init__('\n'.join(lines))
+        lines += [f"WARNING: {w}" for w in self.warnings]
+        super().__init__("\n".join(lines))
 
 
 class Diagnostics:
@@ -151,7 +151,7 @@ class Diagnostics:
     def warning(self, message, node=None, filename=None, path=()):
         """Record something the author should know that refuses nothing."""
         self.warnings.append(
-            Diagnostic(_position(node, filename), path, message, 'warning'))
+            Diagnostic(_position(node, filename), path, message, "warning"))
         return self.warnings[-1]
 
     def extend(self, other):
@@ -191,10 +191,10 @@ class Diagnostics:
             raise DocumentError(self.ordered(), self.ordered_warnings())
 
     def report(self):
-        return '\n'.join(str(entry) for entry in self.ordered())
+        return "\n".join(str(entry) for entry in self.ordered())
 
     def warning_report(self):
-        return '\n'.join(str(entry) for entry in self.ordered_warnings())
+        return "\n".join(str(entry) for entry in self.ordered_warnings())
 
     def __bool__(self):
         return bool(self.entries)
@@ -206,8 +206,8 @@ class Diagnostics:
         return iter(self.entries)
 
     def __repr__(self):
-        return (f'Diagnostics({len(self.entries)} entries, '
-                f'{len(self.warnings)} warnings)')
+        return (f"Diagnostics({len(self.entries)} entries, "
+                f"{len(self.warnings)} warnings)")
 
 
 def _position(node, filename):
@@ -226,4 +226,4 @@ def _ordered(entries):
     )
 
 
-__all__ = ['Position', 'Diagnostic', 'Diagnostics', 'DocumentError']
+__all__ = ["Position", "Diagnostic", "Diagnostics", "DocumentError"]

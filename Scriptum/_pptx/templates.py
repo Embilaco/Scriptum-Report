@@ -8,7 +8,7 @@ from .images import ImageTemplate, AnimationTemplate
 from .tables import TableTemplate
 from .paragraphs import TextTemplate
 
-def makeTemplate(shapes: list, ttype='__undefined__') -> dict:
+def makeTemplate(shapes: list, ttype="__undefined__") -> dict:
     """create a template to be used further based on that shapes (non empty)
     return a dict such that we can enhance this further
     
@@ -42,28 +42,28 @@ def makeTemplate(shapes: list, ttype='__undefined__') -> dict:
 
     template = {}
 
-    if ttype == 'group':
+    if ttype == "group":
         # groupshape
         # follow the rules above
         
         _tagnames = { tag.ns: tag.puretag for subshape in shapes for tag in subshape.tags }
         #print('tag names', _tagnames)
-        if 'image' in _tagnames:
+        if "image" in _tagnames:
             # is an image template
-            template[_tagnames['image']] = ImageTemplate(shapes)
-        elif 'video' in _tagnames:
+            template[_tagnames["image"]] = ImageTemplate(shapes)
+        elif "video" in _tagnames:
             # is an image template
-            template[_tagnames['video']] = AnimationTemplate(shapes)
-        elif 'p' in _tagnames:
+            template[_tagnames["video"]] = AnimationTemplate(shapes)
+        elif "p" in _tagnames:
             # seems only paragraphs?
-            template[_tagnames['p']] = TextTemplate(shapes)  
-        elif 'text' in _tagnames:
+            template[_tagnames["p"]] = TextTemplate(shapes)  
+        elif "text" in _tagnames:
             # seems only texts?
-            template[_tagnames['text']] = TextTemplate(shapes) 
+            template[_tagnames["text"]] = TextTemplate(shapes) 
         else:
-            print(f'this looks like an unsupported template: {_tagnames!r}')
+            print(f"this looks like an unsupported template: {_tagnames!r}")
                 
-    elif ttype == 'table':
+    elif ttype == "table":
         # get the table in that ...
         for shape in shapes:
             if shape.thing.has_table:
@@ -72,15 +72,15 @@ def makeTemplate(shapes: list, ttype='__undefined__') -> dict:
         # but we transfer all shapes
         template[shape.tags[0].puretag] = TableTemplate(shapes) # need to deepcopy table
     
-    elif ttype in ('image', 'video'):
+    elif ttype in ("image", "video"):
         # get the image or video in that ...
         for shape in shapes:
-            if shape.type in ('image', 'video'):
+            if shape.type in ("image", "video"):
                 break
         # but we transfer all shapes
         template[shape.tags[0].puretag] = ImageTemplate(shapes) # need to deepcopy image
     
-    elif ttype in ('p', 'text'):
+    elif ttype in ("p", "text"):
 
         for shape in shapes:
             if shape.tags[0].child == None: 
@@ -90,12 +90,12 @@ def makeTemplate(shapes: list, ttype='__undefined__') -> dict:
         template[shape.tags[0].puretag] = TextTemplate(shapes)  # need to deepcopy text
 
     
-    elif ttype in ('size',):
+    elif ttype in ("size",):
         # yet not implemented but we stay quiet
         pass
 
     else: 
-        print(f'WARNING: Template type is unknown is yet not implemented: {ttype!r}')
+        print(f"WARNING: Template type is unknown is yet not implemented: {ttype!r}")
                 
     return template
 

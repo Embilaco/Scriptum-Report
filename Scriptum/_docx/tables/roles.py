@@ -28,26 +28,26 @@ from docx.oxml.ns import qn
 from ...element.table_roles import StyleOptions, widthRoles
 
 #: ``w:tblLook/@w:val``, the bitmask Word 2007 wrote instead of attributes
-BITS = {'firstRow': 0x0020, 'lastRow': 0x0040, 'firstColumn': 0x0080,
-        'lastColumn': 0x0100, 'noHBand': 0x0200, 'noVBand': 0x0400}
+BITS = {"firstRow": 0x0020, "lastRow": 0x0040, "firstColumn": 0x0080,
+        "lastColumn": 0x0100, "noHBand": 0x0200, "noVBand": 0x0400}
 
 #: what a table carries when nothing says otherwise -- Word's own 04A0:
 #: a header row, a first column, banded rows, and no banded columns
-DEFAULTS = {'firstRow': True, 'lastRow': False, 'firstColumn': True,
-            'lastColumn': False, 'noHBand': False, 'noVBand': True}
+DEFAULTS = {"firstRow": True, "lastRow": False, "firstColumn": True,
+            "lastColumn": False, "noHBand": False, "noVBand": True}
 
 #: a cloned cell cannot keep a merge: the new row has the grid's own cells
-MERGES = ('w:gridSpan', 'w:vMerge', 'w:hMerge')
+MERGES = ("w:gridSpan", "w:vMerge", "w:hMerge")
 
 
 def said(look: Any, name: str) -> bool:
     """one Table Style Option of a ``w:tblLook``, however it is written"""
     if look is None:
         return DEFAULTS[name]
-    written = look.get(qn('w:' + name))
+    written = look.get(qn("w:" + name))
     if written is not None:
-        return written not in ('0', 'false', 'off')
-    bitmask = look.get(qn('w:val'))
+        return written not in ("0", "false", "off")
+    bitmask = look.get(qn("w:val"))
     if bitmask:
         try:
             return bool(int(bitmask, 16) & BITS[name])
@@ -58,24 +58,24 @@ def said(look: Any, name: str) -> bool:
 
 def styleOptions(table: Any) -> StyleOptions:
     """the six Table Style Options of a Word table"""
-    properties = table._tbl.find(qn('w:tblPr'))
-    look = None if properties is None else properties.find(qn('w:tblLook'))
-    return StyleOptions(header=said(look, 'firstRow'),
-                        total=said(look, 'lastRow'),
-                        bandedRows=not said(look, 'noHBand'),
-                        firstCol=said(look, 'firstColumn'),
-                        lastCol=said(look, 'lastColumn'),
-                        bandedCols=not said(look, 'noVBand'))
+    properties = table._tbl.find(qn("w:tblPr"))
+    look = None if properties is None else properties.find(qn("w:tblLook"))
+    return StyleOptions(header=said(look, "firstRow"),
+                        total=said(look, "lastRow"),
+                        bandedRows=not said(look, "noHBand"),
+                        firstCol=said(look, "firstColumn"),
+                        lastCol=said(look, "lastColumn"),
+                        bandedCols=not said(look, "noVBand"))
 
 
 def gridWidths(tbl: Any) -> List[Optional[int]]:
     """the ``w:tblGrid`` column widths, as far as they can be read"""
-    grid = tbl.find(qn('w:tblGrid'))
+    grid = tbl.find(qn("w:tblGrid"))
     if grid is None:
         return []
     found = []
-    for column in grid.findall(qn('w:gridCol')):
-        written = column.get(qn('w:w'))
+    for column in grid.findall(qn("w:gridCol")):
+        written = column.get(qn("w:w"))
         try:
             found.append(int(written))
         except (TypeError, ValueError):
@@ -85,14 +85,14 @@ def gridWidths(tbl: Any) -> List[Optional[int]]:
 
 def setGrid(tbl: Any, widths: List[Optional[int]]) -> None:
     """write the column widths back, one ``w:gridCol`` each"""
-    grid = tbl.find(qn('w:tblGrid'))
+    grid = tbl.find(qn("w:tblGrid"))
     if grid is None or None in widths:
         return
-    for column in grid.findall(qn('w:gridCol')):
+    for column in grid.findall(qn("w:gridCol")):
         grid.remove(column)
     for width in widths:
-        column = OxmlElement('w:gridCol')
-        column.set(qn('w:w'), str(width))
+        column = OxmlElement("w:gridCol")
+        column.set(qn("w:w"), str(width))
         grid.append(column)
 
 
@@ -119,14 +119,14 @@ def setCellWidth(tc: Any, width: Optional[int]) -> None:
     if width is None:
         return
     tcW = tc.find(f'{qn("w:tcPr")}/{qn("w:tcW")}')
-    if tcW is not None and tcW.get(qn('w:type')) == 'dxa':
-        tcW.set(qn('w:w'), str(width))
+    if tcW is not None and tcW.get(qn("w:type")) == "dxa":
+        tcW.set(qn("w:w"), str(width))
 
 
 def cloneCell(tc: Any, width: Optional[int]) -> Any:
     """a copy of a sample cell, ready to stand in a row of its own"""
     copied = deepcopy(tc)
-    properties = copied.find(qn('w:tcPr'))
+    properties = copied.find(qn("w:tcPr"))
     if properties is not None:
         for name in MERGES:
             for merge in properties.findall(qn(name)):
@@ -148,10 +148,10 @@ def sizeByRole(table: Any, size, rowRoles: List[int],
     """
     rows, cols = size
     tbl = table._tbl
-    trs = tbl.findall(qn('w:tr'))
+    trs = tbl.findall(qn("w:tr"))
     if not trs:
         return
-    own = [tr.findall(qn('w:tc')) for tr in trs]
+    own = [tr.findall(qn("w:tc")) for tr in trs]
     sampleRow = [deepcopy(tr) for tr in trs]
     sampleCell = [[deepcopy(tc) for tc in cells] for cells in own]
 
@@ -166,7 +166,7 @@ def sizeByRole(table: Any, size, rowRoles: List[int],
         role = rowRoles[i]
         itsOwn = role == i and i < len(trs)
         tr = trs[i] if itsOwn else deepcopy(sampleRow[role])
-        there = tr.findall(qn('w:tc'))
+        there = tr.findall(qn("w:tc"))
         sample = sampleCell[role]
         cells = []
         for j in range(cols):

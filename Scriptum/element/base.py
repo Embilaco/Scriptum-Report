@@ -22,7 +22,7 @@ class Element(object):
         self.thing = None
         
     def __repr__(self) -> str:
-        return f'element of type {self.type!r} : {self.id!r}'
+        return f"element of type {self.type!r} : {self.id!r}"
         
     def hastag(self, tag: str) -> Union[bool,Tag]:
         """check if tag-string is in one of the tags of this element"""
@@ -103,7 +103,7 @@ def replaceTextInRuns(
             if runraster[ir] >= s and runraster[ir]+len(r.text) <= e:
                 # fully clean some runs
                 #print('case 1')
-                r.text = ''
+                r.text = ""
             elif runraster[ir] <= s and runraster[ir+1] >= e:
                 # fully inside
                 #print('case 2')
@@ -120,7 +120,7 @@ def replaceTextInRuns(
                 #print('case 4', r.text, e-runraster[ir], r.text[e-runraster[ir]:])
                 r.text = r.text[e-runraster[ir]:]
             else:
-                print('ERROR: uncaught situation, results might be unexpected')
+                print("ERROR: uncaught situation, results might be unexpected")
 
             if not injected and not r.text:
                 r.text = replace

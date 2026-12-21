@@ -29,7 +29,7 @@ def _write_document(path: Path, value: str) -> Path:
         "_content_:",
         "  - section:content:",
         f"      - text:description: {value}",
-    ]), encoding='utf-8')
+    ]), encoding="utf-8")
     return path
 
 
@@ -44,13 +44,13 @@ def test_text_value_temperatures_existing_file(monkeypatch: pytest.MonkeyPatch, 
 
     rdf = ReportDataFile(str(document))
     task = next(t for t in rdf.tasks if t.target == "text:description")
-    assert task.value.type == 'file' and task.value.subtype == 'text'
+    assert task.value.type == "file" and task.value.subtype == "text"
     task.value.load()
 
-    with Path(DATA_SOURCE / "dolor.txt").open(encoding='utf-8') as stream:
+    with Path(DATA_SOURCE / "dolor.txt").open(encoding="utf-8") as stream:
         expected = stream.read()
     assert task.value.content == expected
-    assert '\n\n' not in task.value.content, 'the readlines-join doubling is back'
+    assert "\n\n" not in task.value.content, "the readlines-join doubling is back"
 
 
 def test_text_value_missing_file_returns_placeholder(

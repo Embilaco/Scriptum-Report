@@ -51,7 +51,7 @@ class TableAttrs:
     def __init__(self, table: Any):
 
         try:
-            sid = table._tbl.find(qn('a:tblPr')).find(qn('a:tableStyleId')).text
+            sid = table._tbl.find(qn("a:tblPr")).find(qn("a:tableStyleId")).text
             quiet = True
         except:
             sid = None
@@ -101,23 +101,23 @@ class TableAttrs:
 
         self.tableDesign = {
             # per row role: first column, odd columns, even columns, last
-            'header_row': [sample(0, j) for j in range(4)],
-            'odd_row':    [sample(1, j) for j in range(4)],
-            'even_row':   [sample(2, j) for j in range(4)],
-            'total_row':  [sample(3, j) for j in range(4)],
+            "header_row": [sample(0, j) for j in range(4)],
+            "odd_row":    [sample(1, j) for j in range(4)],
+            "even_row":   [sample(2, j) for j in range(4)],
+            "total_row":  [sample(3, j) for j in range(4)],
         }
 
         if rows < 3 and cols < 3 and not quiet:
-            print('NOTE: the size of the table template is too small, not much formating extracted!')
+            print("NOTE: the size of the table template is too small, not much formating extracted!")
 
         if (rows > 4 or cols > 4) and not quiet:
-            print('NOTE: the size of the table template is bigger than required, not all formating used!')
+            print("NOTE: the size of the table template is bigger than required, not all formating used!")
 
     def setAttrs(self, newtable: Any) -> None:
         
         if self.tableStyle:
             try:
-                newtable._tbl.find(qn('a:tblPr')).find(qn('a:tableStyleId')).text = self.tableStyle
+                newtable._tbl.find(qn("a:tblPr")).find(qn("a:tableStyleId")).text = self.tableStyle
                 
             except:
                 pass
@@ -139,41 +139,41 @@ class TableAttrs:
             for j in range(len(newtable.columns)):
                 if i == 0 and self.first_row:
                     if j == 0 and self.first_col:
-                        attr = self.tableDesign['header_row'][0]
-                    elif j == last_col and self.last_col and self.tableDesign['header_row'][-1]:
-                        attr = self.tableDesign['header_row'][-1]
+                        attr = self.tableDesign["header_row"][0]
+                    elif j == last_col and self.last_col and self.tableDesign["header_row"][-1]:
+                        attr = self.tableDesign["header_row"][-1]
                     elif j % 2 == 0:
-                        attr = self.tableDesign['header_row'][2]
+                        attr = self.tableDesign["header_row"][2]
                     else:
-                        attr = self.tableDesign['header_row'][1]
-                elif i == last_row and self.last_row and self.tableDesign['total_row'][0]:
+                        attr = self.tableDesign["header_row"][1]
+                elif i == last_row and self.last_row and self.tableDesign["total_row"][0]:
                     if j == 0 and self.first_col:
-                        attr = self.tableDesign['total_row'][0]
-                    elif j == last_col and self.last_col and self.tableDesign['total_row'][-1]:
-                        attr = self.tableDesign['total_row'][-1]
+                        attr = self.tableDesign["total_row"][0]
+                    elif j == last_col and self.last_col and self.tableDesign["total_row"][-1]:
+                        attr = self.tableDesign["total_row"][-1]
                     elif j % 2 == 0:
-                        attr = self.tableDesign['total_row'][2]
+                        attr = self.tableDesign["total_row"][2]
                     else:
-                        attr = self.tableDesign['total_row'][1]
+                        attr = self.tableDesign["total_row"][1]
                 else:
                     if i % 2 == 0:
                         if j == 0 and self.first_col:
-                            attr = self.tableDesign['even_row'][0]
-                        elif j == last_col and self.last_col and self.tableDesign['even_row'][-1]:
-                            attr = self.tableDesign['even_row'][-1]
+                            attr = self.tableDesign["even_row"][0]
+                        elif j == last_col and self.last_col and self.tableDesign["even_row"][-1]:
+                            attr = self.tableDesign["even_row"][-1]
                         elif j % 2 == 0:
-                            attr = self.tableDesign['even_row'][2]
+                            attr = self.tableDesign["even_row"][2]
                         else:
-                            attr = self.tableDesign['even_row'][1]
+                            attr = self.tableDesign["even_row"][1]
                     else:
                         if j == 0 and self.first_col:
-                            attr = self.tableDesign['odd_row'][0]
-                        elif j == last_col and self.last_col and self.tableDesign['odd_row'][-1]:
-                            attr = self.tableDesign['odd_row'][-1]
+                            attr = self.tableDesign["odd_row"][0]
+                        elif j == last_col and self.last_col and self.tableDesign["odd_row"][-1]:
+                            attr = self.tableDesign["odd_row"][-1]
                         elif j % 2 == 0:
-                            attr = self.tableDesign['odd_row'][2]
+                            attr = self.tableDesign["odd_row"][2]
                         else:
-                            attr = self.tableDesign['odd_row'][1]
+                            attr = self.tableDesign["odd_row"][1]
 
                 attr.setAttrs(newtable.cell(i,j))
                     
@@ -285,8 +285,8 @@ def colorOf(run: Any) -> Any:
 
     So the fill is looked for first, and a run that has none keeps none.
     """
-    properties = run._r.find(qn('a:rPr'))
-    if properties is None or properties.find(qn('a:solidFill')) is None:
+    properties = run._r.find(qn("a:rPr"))
+    if properties is None or properties.find(qn("a:solidFill")) is None:
         return None
     return run.font.color
 
@@ -296,13 +296,13 @@ def getColorFromSolidFill(solidFill: Any) -> Tuple[str, Any]:
     tested for pptx only"""
     try:
         if solidFill.srgbClr is not None:
-            color = ('rgb',RGBColor.from_string(solidFill.srgbClr.values()[0]))
+            color = ("rgb",RGBColor.from_string(solidFill.srgbClr.values()[0]))
         elif solidFill.schemeClr is not None:
-            color = ('theme',_mapSchemeColor(solidFill.schemeClr.values()[0]))
+            color = ("theme",_mapSchemeColor(solidFill.schemeClr.values()[0]))
         else:
-            color = ('unknown','')
+            color = ("unknown","")
     except Exception as e:
-        color = ('failed', f'Reason: {e}')
+        color = ("failed", f"Reason: {e}")
 
     return color
     
@@ -315,17 +315,17 @@ def _mapSchemeColor(xml_color: str) -> Any:
             #return col.value
             return col
     else:
-        return MSO_THEME_COLOR['NOT_THEME_COLOR']
+        return MSO_THEME_COLOR["NOT_THEME_COLOR"]
         
 def setCellBackground(cell: Any, color: Tuple[str, Any]) -> None:
     """set a color given by a name for a cell
     tested for pptx only"""
     
     ctype, colorval = color
-    if ctype == 'rgb':
+    if ctype == "rgb":
         cell.fill.solid()
         cell.fill.fore_color.rgb = colorval
-    elif ctype == 'theme':
+    elif ctype == "theme":
         cell.fill.solid()
         cell.fill.fore_color.theme_color = colorval
     else:
@@ -339,9 +339,9 @@ def UNUSED_setFontColor(run: Any, color: Tuple[str, Any]) -> None:
     
     ctype, colorval = color
     #print(ctype,type(colorval))
-    if ctype == 'rgb':
+    if ctype == "rgb":
         run.font.color.rgb = colorval
-    elif ctype == 'theme':
+    elif ctype == "theme":
         run.font.color.theme_color = colorval
     else:
         pass # do nothing

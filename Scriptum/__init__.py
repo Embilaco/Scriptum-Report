@@ -45,7 +45,7 @@ from pathlib import Path
 # they stamp it into document properties and must not import this package.
 from .version import version, __version__
 
-licenses = [ 'SPDX-Identifier: PolyForm-Noncommercial-1.0.0', 'SPDX-Identifier: LicenseRef-SCRIPTUM-Commercial' ]
+licenses = [ "SPDX-Identifier: PolyForm-Noncommercial-1.0.0", "SPDX-Identifier: LicenseRef-SCRIPTUM-Commercial" ]
 
 _PACKAGE_ROOT = Path(__file__).resolve().parent
 _PROJECT_ROOT = _PACKAGE_ROOT.parent
@@ -56,8 +56,8 @@ if str(_PROJECT_ROOT) not in sys.path:
 # all the enduser requires is this:
 from .rdf.reportDataFile import ReportDataFile
 
-__all__ = ['ReportDataFile', 'ManagedDocx', 'ManagedPptx',
-           'version', '__version__', 'licenses']
+__all__ = ["ReportDataFile", "ManagedDocx", "ManagedPptx",
+           "version", "__version__", "licenses"]
 
 # The back ends load lazily (PEP 562): importing Scriptum touches neither
 # python-docx nor python-pptx, so the core -- reading report documents --
@@ -65,8 +65,8 @@ __all__ = ['ReportDataFile', 'ManagedDocx', 'ManagedPptx',
 # ManagedDocx/ManagedPptx imports its back end; with the library missing
 # that access raises a ModuleNotFoundError naming the package to install.
 _BACKENDS = {
-    'ManagedDocx': ('python-docx', '._docx.reportDocx'),
-    'ManagedPptx': ('python-pptx', '._pptx.reportPptx'),
+    "ManagedDocx": ("python-docx", "._docx.reportDocx"),
+    "ManagedPptx": ("python-pptx", "._pptx.reportPptx"),
 }
 
 
@@ -77,11 +77,11 @@ def __getattr__(name):
             attribute = getattr(import_module(source, __name__), name)
         except Exception as error:
             raise ModuleNotFoundError(
-                f'{name} needs {distribution}, which did not load '
-                f'(pip install {distribution}): {error}') from error
+                f"{name} needs {distribution}, which did not load "
+                f"(pip install {distribution}): {error}") from error
         globals()[name] = attribute
         return attribute
-    raise AttributeError(f'module {__name__!r} has no attribute {name!r}')
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 def __dir__():
@@ -99,10 +99,10 @@ def _importable(module):
         return False
 
 
-if not _importable('docx') and not _importable('pptx'):
-    print('WARNING: neither python-docx nor python-pptx is installed -- '
-          'Scriptum can read report documents but cannot generate anything. '
-          'Install python-docx and/or python-pptx.')
+if not _importable("docx") and not _importable("pptx"):
+    print("WARNING: neither python-docx nor python-pptx is installed -- "
+          "Scriptum can read report documents but cannot generate anything. "
+          "Install python-docx and/or python-pptx.")
 
 __path__ = [str(_PACKAGE_ROOT)]
 

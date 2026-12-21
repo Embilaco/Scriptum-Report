@@ -31,28 +31,28 @@ import pytest
 
 #: Package -> the Scriptum packages it may import from. Empty means leaf.
 LAYERS = {
-    'rdf': frozenset(),
-    'tag': frozenset(),
-    'element': frozenset({'tag'}),
+    "rdf": frozenset(),
+    "tag": frozenset(),
+    "element": frozenset({"tag"}),
     # The back ends are peers on top of the leaves: each may use rdf, tag,
     # element and the version leaf, never its sibling (a second back end
     # must stay addable without either Office library) and never the root
     # package, whose __init__ is what imports *them*.
-    '_docx': frozenset({'rdf', 'tag', 'element', 'version'}),
-    '_pptx': frozenset({'rdf', 'tag', 'element', 'version'}),
+    "_docx": frozenset({"rdf", "tag", "element", "version"}),
+    "_pptx": frozenset({"rdf", "tag", "element", "version"}),
 }
 
-SCRIPTUM_PACKAGES = {'rdf', 'tag', 'element', '_docx', '_pptx'}
+SCRIPTUM_PACKAGES = {"rdf", "tag", "element", "_docx", "_pptx"}
 
 #: Reaching the root package is a violation in itself: importing ``Scriptum``
 #: runs its ``__init__``, which pulls in the back ends.
-ROOT = 'Scriptum'
+ROOT = "Scriptum"
 
 
 def _find_source_root():
     for parent in Path(__file__).resolve().parents:
-        if (parent / 'Scriptum' / '__init__.py').is_file():
-            return parent / 'Scriptum'
+        if (parent / "Scriptum" / "__init__.py").is_file():
+            return parent / "Scriptum"
     return None
 
 
@@ -60,7 +60,7 @@ SOURCE_ROOT = _find_source_root()
 
 pytestmark = pytest.mark.skipif(
     SOURCE_ROOT is None,
-    reason='Scriptum sources are not next to the tests (installed package?)',
+    reason="Scriptum sources are not next to the tests (installed package?)",
 )
 
 
@@ -72,7 +72,7 @@ def _package_parts(py: Path) -> list:
     """
 
     rel = py.relative_to(SOURCE_ROOT.parent)
-    parts = list(rel.with_suffix('').parts)
+    parts = list(rel.with_suffix("").parts)
     return parts[:-1]
 
 
@@ -82,7 +82,7 @@ def _resolve_relative(package_parts: list, level: int, module) -> list:
     cut = len(package_parts) - (level - 1)
     base = list(package_parts[:cut]) if cut > 0 else []
     if module:
-        base = base + module.split('.')
+        base = base + module.split(".")
     return base
 
 
@@ -97,7 +97,7 @@ def _targets_of(node, package_parts: list) -> set:
 
     def _from_names(names):
         for alias in names:
-            head = alias.name.split('.')[0]
+            head = alias.name.split(".")[0]
             found.add(head if head in SCRIPTUM_PACKAGES else ROOT)
 
     if isinstance(node, ast.ImportFrom) and node.level:
@@ -111,7 +111,7 @@ def _targets_of(node, package_parts: list) -> set:
         return found
 
     if isinstance(node, ast.ImportFrom):      # level 0 -> absolute
-        parts = (node.module or '').split('.')
+        parts = (node.module or "").split(".")
         if parts[0] != ROOT:
             return found
         if len(parts) > 1:
@@ -122,7 +122,7 @@ def _targets_of(node, package_parts: list) -> set:
 
     if isinstance(node, ast.Import):
         for alias in node.names:
-            parts = alias.name.split('.')
+            parts = alias.name.split(".")
             if parts[0] == ROOT:
                 found.add(parts[1] if len(parts) > 1 else ROOT)
 
@@ -141,31 +141,31 @@ def escapes_in_source(source: str, package_parts: list, package: str) -> set:
 def _violations(package: str) -> list:
     allowed = LAYERS[package]
     problems = []
-    for py in sorted((SOURCE_ROOT / package).rglob('*.py')):
-        if '__pycache__' in py.parts:
+    for py in sorted((SOURCE_ROOT / package).rglob("*.py")):
+        if "__pycache__" in py.parts:
             continue
         package_parts = _package_parts(py)
-        for node in ast.walk(ast.parse(py.read_text(encoding='utf-8'))):
+        for node in ast.walk(ast.parse(py.read_text(encoding="utf-8"))):
             for target in _targets_of(node, package_parts):
                 if target == package or target in allowed:
                     continue
                 rel = py.relative_to(SOURCE_ROOT.parent)
-                problems.append(f'{rel}:{node.lineno} reaches {target!r}')
+                problems.append(f"{rel}:{node.lineno} reaches {target!r}")
     return problems
 
 
-@pytest.mark.parametrize('package', sorted(LAYERS))
+@pytest.mark.parametrize("package", sorted(LAYERS))
 def test_package_stays_within_its_layer(package):
     """A leaf package must not import a back end, directly or otherwise."""
 
     problems = _violations(package)
-    allowed = ', '.join(sorted(LAYERS[package])) or 'nothing'
+    allowed = ", ".join(sorted(LAYERS[package])) or "nothing"
     assert not problems, (
-        f'Scriptum/{package} may import from {allowed}, but:\n  '
-        + '\n  '.join(problems)
-        + f'\n\nIf {package} genuinely needs this, move what it needs into '
-          f'{package} and let the other package read it from there -- '
-          'rdf/namespaces.py is the precedent.'
+        f"Scriptum/{package} may import from {allowed}, but:\n  "
+        + "\n  ".join(problems)
+        + f"\n\nIf {package} genuinely needs this, move what it needs into "
+          f"{package} and let the other package read it from there -- "
+          "rdf/namespaces.py is the precedent."
     )
 
 
@@ -174,30 +174,30 @@ def test_package_stays_within_its_layer(package):
 # would keep passing while the rule it protects rots away.
 
 @pytest.mark.parametrize(
-    'source, package_parts, package, expected',
+    "source, package_parts, package, expected",
     [
         # the exact import that used to break graceful degradation
-        ('from .._docx import docx_sections', ['Scriptum', 'rdf'], 'rdf', {'_docx'}),
+        ("from .._docx import docx_sections", ["Scriptum", "rdf"], "rdf", {"_docx"}),
         # same dot count, deeper file: stays inside the package
-        ('from ..common import getCorrectFile', ['Scriptum', 'rdf', 'values'], 'rdf', set()),
+        ("from ..common import getCorrectFile", ["Scriptum", "rdf", "values"], "rdf", set()),
         # absolute forms -- the blind spot of a purely dot-counting check
-        ('from Scriptum._pptx import pptx_sections', ['Scriptum', 'rdf'], 'rdf', {'_pptx'}),
-        ('import Scriptum._docx', ['Scriptum', 'rdf'], 'rdf', {'_docx'}),
+        ("from Scriptum._pptx import pptx_sections", ["Scriptum", "rdf"], "rdf", {"_pptx"}),
+        ("import Scriptum._docx", ["Scriptum", "rdf"], "rdf", {"_docx"}),
         # `from .. import name`, where node.module is None
-        ('from .. import _docx', ['Scriptum', 'rdf'], 'rdf', {'_docx'}),
+        ("from .. import _docx", ["Scriptum", "rdf"], "rdf", {"_docx"}),
         # touching the root package runs its __init__ and pulls in everything
-        ('from .. import version', ['Scriptum', 'rdf'], 'rdf', {ROOT}),
+        ("from .. import version", ["Scriptum", "rdf"], "rdf", {ROOT}),
         # legitimate intra-package and cross-leaf imports
-        ('from .base import Element', ['Scriptum', 'element'], 'element', set()),
-        ('from ..tag.tag import Tag', ['Scriptum', 'element'], 'element', {'tag'}),
+        ("from .base import Element", ["Scriptum", "element"], "element", set()),
+        ("from ..tag.tag import Tag", ["Scriptum", "element"], "element", {"tag"}),
         # back ends are peers: one reaching its sibling must be visible
-        ('from .._pptx.base import genericFill', ['Scriptum', '_docx'], '_docx', {'_pptx'}),
+        ("from .._pptx.base import genericFill", ["Scriptum", "_docx"], "_docx", {"_pptx"}),
         # third-party imports are none of this test's business
-        ('from docx.oxml.ns import qn', ['Scriptum', '_docx'], '_docx', set()),
+        ("from docx.oxml.ns import qn", ["Scriptum", "_docx"], "_docx", set()),
         # nesting must not hide anything
-        ('def f():\n    from .._pptx import x', ['Scriptum', 'rdf'], 'rdf', {'_pptx'}),
-        ('if TYPE_CHECKING:\n    from ..rdf.values import Table',
-         ['Scriptum', 'element'], 'element', {'rdf'}),
+        ("def f():\n    from .._pptx import x", ["Scriptum", "rdf"], "rdf", {"_pptx"}),
+        ("if TYPE_CHECKING:\n    from ..rdf.values import Table",
+         ["Scriptum", "element"], "element", {"rdf"}),
     ],
 )
 def test_detector_finds_what_it_claims(source, package_parts, package, expected):

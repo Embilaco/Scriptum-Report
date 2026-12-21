@@ -6,10 +6,10 @@
 #
 import Scriptum
 
-base_rdf = 'powerpoint_input.yaml'
+base_rdf = "powerpoint_input.yaml"
 rdf = Scriptum.ReportDataFile(base_rdf)
 
-document = Scriptum.ManagedPptx('template.pptx')
+document = Scriptum.ManagedPptx("template.pptx")
 document.artist(
     rdf,
     directfill=True,
@@ -18,4 +18,4 @@ document.artist(
     setproperties=True,
 )
 
-document.save('final_report.pptx', finish=True, createpdf=True)
+document.save("final_report.pptx", finish=True, createpdf=True)

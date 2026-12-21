@@ -30,29 +30,29 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
 def tracked_notebooks():
-    listed = subprocess.run(['git', 'ls-files', '*.ipynb'], cwd=REPO_ROOT,
+    listed = subprocess.run(["git", "ls-files", "*.ipynb"], cwd=REPO_ROOT,
                             capture_output=True, text=True, check=True)
     return [REPO_ROOT / line for line in listed.stdout.splitlines() if line]
 
 
 def strip(path: Path) -> bool:
     """Empty every cell's outputs and execution_count. True if it changed."""
-    notebook = json.loads(path.read_text(encoding='utf-8'))
+    notebook = json.loads(path.read_text(encoding="utf-8"))
 
     changed = False
-    for cell in notebook.get('cells', []):
-        if cell.get('cell_type') != 'code':
+    for cell in notebook.get("cells", []):
+        if cell.get("cell_type") != "code":
             continue
-        if cell.get('outputs'):
-            cell['outputs'] = []
+        if cell.get("outputs"):
+            cell["outputs"] = []
             changed = True
-        if cell.get('execution_count') is not None:
-            cell['execution_count'] = None
+        if cell.get("execution_count") is not None:
+            cell["execution_count"] = None
             changed = True
 
     if changed:
         path.write_text(json.dumps(notebook, indent=1, ensure_ascii=False)
-                        + '\n', encoding='utf-8')
+                        + "\n", encoding="utf-8")
     return changed
 
 
@@ -61,13 +61,13 @@ def main(argv):
     stripped = [path for path in paths if strip(path)]
     for path in stripped:
         try:
-            print('stripped', path.relative_to(REPO_ROOT))
+            print("stripped", path.relative_to(REPO_ROOT))
         except ValueError:
-            print('stripped', path)
+            print("stripped", path)
     if not stripped:
-        print('nothing to strip')
+        print("nothing to strip")
     return 0
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))

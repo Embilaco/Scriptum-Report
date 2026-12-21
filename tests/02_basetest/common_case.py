@@ -109,7 +109,7 @@ class WorkspaceBuilder:
         for src in include_files:
             ensure_link(src, workdir / src.name)
 
-        print(f'WORKSPACE: {workdir}')
+        print(f"WORKSPACE: {workdir}")
 
         return workdir
 
@@ -209,18 +209,18 @@ def com_quiet():
 
 # ------------------------------------------------------------ reading back
 
-DIGITS = re.compile(r'\d+')
+DIGITS = re.compile(r"\d+")
 #: The default datetime format used to start with a weekday name, which no
 #: amount of digit-collapsing hides: a reference is captured on another day.
-WEEKDAY = re.compile(r'\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b')
+WEEKDAY = re.compile(r"\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b")
 #: And a month name, for the same reason one calendar page later. A
 #: reference captured in August read '#. Aug #'; a run on 1 September read
 #: '#. Sep #', and three deck comparisons broke overnight after being
 #: latent for as long as the references had existed.
-MONTH = re.compile(r'\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?'
-                   r'|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?'
-                   r'|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?'
-                   r'|Dec(?:ember)?)\b')
+MONTH = re.compile(r"\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?"
+                   r"|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?"
+                   r"|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?"
+                   r"|Dec(?:ember)?)\b")
 
 
 def said(path) -> list:
@@ -232,7 +232,7 @@ def said(path) -> list:
     a placeholder a run left blank does not count as something said.
     """
     path = Path(path)
-    lines = _slides(path) if path.suffix.lower() == '.pptx' else _paragraphs(path)
+    lines = _slides(path) if path.suffix.lower() == ".pptx" else _paragraphs(path)
     return [line for line in lines if line]
 
 
@@ -253,7 +253,7 @@ def _slides(path):
         for shape in slide.shapes:
             if shape.has_text_frame:
                 for paragraph in shape.text_frame.paragraphs:
-                    lines.append(''.join(run.text for run in paragraph.runs).strip())
+                    lines.append("".join(run.text for run in paragraph.runs).strip())
             if shape.has_table:
                 for row in shape.table.rows:
                     lines.extend(cell.text.strip() for cell in row.cells)
@@ -272,18 +272,18 @@ def portable(lines, workspace) -> list:
     the same on every platform. Apply :func:`fold` to the reference side too.
     """
     prefix = repr(str(workspace) + os.sep)[1:-1]
-    return [fold(line.replace(prefix, '')) for line in lines]
+    return [fold(line.replace(prefix, "")) for line in lines]
 
 
 def fold(line) -> str:
     """A repr'd Windows path reads like a POSIX one."""
-    return line.replace('\\\\', '/')
+    return line.replace("\\\\", "/")
 
 
 #: A field result of a list of tables / figures: ``caption<TAB>page``, after
 #: the digits have been collapsed. Only Word updates these, so a finished run
 #: and a plain run disagree on them by construction; see :func:`comparable`.
-FIELD_ENTRY = re.compile(r'\t#$')
+FIELD_ENTRY = re.compile(r"\t#$")
 
 
 def comparable(lines) -> list:
@@ -319,7 +319,7 @@ def normalise(lines) -> list:
     has to cover every such part rather than the digits alone. Three deck
     comparisons went red at midnight on a change nobody had made.
     """
-    return [MONTH.sub('#', WEEKDAY.sub('#', DIGITS.sub('#', line)))
+    return [MONTH.sub("#", WEEKDAY.sub("#", DIGITS.sub("#", line)))
             for line in lines]
 
 
@@ -338,7 +338,7 @@ def reference(path, normalised=True) -> list:
     passes the flag and skips :func:`normalise` on both sides. Every other
     case has a ``date:`` in it and must keep the collapsing.
     """
-    stored = json.loads(Path(path).read_text(encoding='utf-8'))
+    stored = json.loads(Path(path).read_text(encoding="utf-8"))
     return normalise(stored) if normalised else stored
 
 
@@ -346,16 +346,16 @@ def difference(expected, got) -> str:
     """A readable account of the first place the two diverge."""
     for index, (a, b) in enumerate(zip(expected, got)):
         if a != b:
-            return (f'first difference at line {index}:\n'
-                    f'  expected: {a[:120]!r}\n'
-                    f'  got     : {b[:120]!r}')
+            return (f"first difference at line {index}:\n"
+                    f"  expected: {a[:120]!r}\n"
+                    f"  got     : {b[:120]!r}")
     if len(expected) != len(got):
-        longer, name = ((expected, 'the reference') if len(expected) > len(got)
-                        else (got, 'this run'))
+        longer, name = ((expected, "the reference") if len(expected) > len(got)
+                        else (got, "this run"))
         extra = longer[min(len(expected), len(got)):][:4]
-        return (f'{name} says {abs(len(expected) - len(got))} more line(s): '
-                f'{[line[:60] for line in extra]}')
-    return 'no difference'
+        return (f"{name} says {abs(len(expected) - len(got))} more line(s): "
+                f"{[line[:60] for line in extra]}")
+    return "no difference"
 
 
 def checkreport_comparison(document, reference_path):
@@ -375,7 +375,7 @@ def checkreport_comparison(document, reference_path):
     document = Path(document)
     got = normalise(portable(said(document), document.parent))
     expected = [fold(line) for line in reference(reference_path)]
-    return '' if got == expected else difference(expected, got)
+    return "" if got == expected else difference(expected, got)
 
 
 # ----------------------------------------------------- what a document shows
@@ -387,9 +387,9 @@ EMU_PER_CM = 360000
 def drawings(paragraph) -> list:
     """(width, height) in cm of every inline picture in a Word *paragraph*."""
     from docx.oxml.ns import qn
-    return [(round(int(extent.get('cx')) / EMU_PER_CM, 2),
-             round(int(extent.get('cy')) / EMU_PER_CM, 2))
-            for extent in paragraph._p.iter(qn('wp:extent'))]
+    return [(round(int(extent.get("cx")) / EMU_PER_CM, 2),
+             round(int(extent.get("cy")) / EMU_PER_CM, 2))
+            for extent in paragraph._p.iter(qn("wp:extent"))]
 
 
 def shapes(slide, kind) -> list:
