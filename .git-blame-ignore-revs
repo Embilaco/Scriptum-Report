@@ -59,3 +59,5 @@ cdfb1d987a48a263555a9aaea80f219fb79e1570
 9217b61836fede5b33d03c37c79dd18c18eb7a7f
 # ERA001 part 1: commented-out debug prints removed
 437236dda383b570a116c96d8fda32a95935f723
+# ERA001: dead commented-out code deleted (and the ipdb hook)
+39d7158f5e66a11a15d61535fd6b3e3680cb7c63
