@@ -77,6 +77,7 @@ class Slide:
 
             for i, (lph_id, phtype, tags) in enumerate(layout_ph_tags):
                 if ph_id == lph_id:
+                    _elems = []  # unknown phtype: nothing to add
                     if phtype == "text":
                         _elems = [PptTextElement(ph, tags)]
                     elif phtype == "table":

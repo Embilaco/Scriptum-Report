@@ -222,7 +222,7 @@ class ManagedPptx:
         for layoutname in self.config_layouts.keys():
             if not layoutname.lower().startswith("defaults"):
                 continue
-
+            layout = self.config_layouts[layoutname]
             for shape in layout.shapes:
                 if not hasattr(shape, "text"):
                     continue

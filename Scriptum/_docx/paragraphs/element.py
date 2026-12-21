@@ -82,6 +82,7 @@ class DocParagraphElement(DocElement, ParagraphElement):
         )
 
         newElement.path = parent.path + [newname]
+        tag = newElement.tags[0]
         if newname:
             from ..template import numberTag
 

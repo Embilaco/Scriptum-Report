@@ -250,6 +250,7 @@ class Tag:
         if "invalid" in self.tagtype:
             error += [f"cannot rewrite tag, old tag was invalid: {self.ns}:{self.name}"]
 
+        ns = name = None
         ns_name = puretag.split(":")
         if len(ns_name) == 1:
             ns = ns_name[0]
@@ -262,7 +263,7 @@ class Tag:
                 f"--> {puretag}"
             ]
 
-        if ns != self.ns:
+        if ns is not None and ns != self.ns:
             error += [f"cannot rewrite tag with new namespace: {self.ns} --> {puretag}"]
 
         if not error:
