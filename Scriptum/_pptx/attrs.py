@@ -56,10 +56,7 @@ class TableAttrs:
             quiet = False
         self.tableStyle = sid
 
-        if sid:
-            skipColors = True
-        else:
-            skipColors = False
+        skipColors = bool(sid)
 
         # extract colors from table
         # experimental: alternate colors vertical and horizontal

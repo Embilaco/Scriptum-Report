@@ -39,11 +39,13 @@ def _win32com_import_lines(tree):
     lines = []
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
-            if any(alias.name.split(".")[0] == "win32com" for alias in node.names):
-                lines.append(node.lineno)
+            names = [alias.name for alias in node.names]
         elif isinstance(node, ast.ImportFrom):
-            if (node.module or "").split(".")[0] == "win32com":
-                lines.append(node.lineno)
+            names = [node.module or ""]
+        else:
+            continue
+        if any(name.split(".")[0] == "win32com" for name in names):
+            lines.append(node.lineno)
     return lines
 
 

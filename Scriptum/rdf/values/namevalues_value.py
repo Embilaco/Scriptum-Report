@@ -174,7 +174,7 @@ class NameValueReader:
                 name.replace(" ", "").lower(): value for name, value in self.raw_content
             }
             self.parsed = {}
-            self.full_to_parsed = {k: k for k in self.unparsed.keys()}
+            self.full_to_parsed = {k: k for k in self.unparsed}
 
             self.parseCommon()
 
@@ -362,7 +362,8 @@ def _readRawNVfile(filename, separator=":", ticks="'"):
     multi[1,1]=2.0
     multi[1,2]=2.2
     """
-    lines = open(filename, encoding="utf-8").readlines()
+    with open(filename, encoding="utf-8") as f:
+        lines = f.readlines()
     newlines = []
     openline = False
     assembledvalue = ""

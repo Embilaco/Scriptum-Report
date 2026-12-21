@@ -151,14 +151,13 @@ class Section(StructuredElement):
             else:
                 ignore_rest = False
                 for tag in obj.tags:
-                    if tag.ns == "ignore":  # do ignore if...
-                        if "all" in tag.args and "below" in tag.args:
-                            # usually used only for the documentation section to avoid
-                            # false warnings and errors
-                            # however, we may use that in any section - what was never
-                            # tested!
-                            ignore_rest = True
-                            break
+                    # do ignore if <ignore all below/>: usually used only for the
+                    # documentation section to avoid false warnings and errors;
+                    # however, we may use that in any section - what was never
+                    # tested!
+                    if tag.ns == "ignore" and "all" in tag.args and "below" in tag.args:
+                        ignore_rest = True
+                        break
                     if (
                         "template" in tag.args
                         and tag.tagtype == "simple"

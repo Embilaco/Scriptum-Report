@@ -160,12 +160,8 @@ def getSizeFrom(
 ) -> tuple[float, float]:
     """Extract the size from tag, actions, and image if possible."""
 
-    width = tag.getLength("width", units) or convertFromLength(
-        actions.get("width", None)
-    )
-    height = tag.getLength("height", units) or convertFromLength(
-        actions.get("height", None)
-    )
+    width = tag.getLength("width", units) or convertFromLength(actions.get("width"))
+    height = tag.getLength("height", units) or convertFromLength(actions.get("height"))
     scale = actions.get("scale")
     if scale:
         scale = scale.value

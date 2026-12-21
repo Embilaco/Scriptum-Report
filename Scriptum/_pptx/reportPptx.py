@@ -194,7 +194,7 @@ class ManagedPptx:
         # There is a single table on that layout to store all known colors
         # each cell contains a different color
         colors = {}
-        for layoutname in self.config_layouts.keys():
+        for layoutname in self.config_layouts:
             if not layoutname.lower().startswith("colors"):
                 continue
             layout = self.config_layouts[layoutname]
@@ -218,7 +218,7 @@ class ManagedPptx:
 
         pars = {}
         sizes = {}
-        for layoutname in self.config_layouts.keys():
+        for layoutname in self.config_layouts:
             if not layoutname.lower().startswith("defaults"):
                 continue
             layout = self.config_layouts[layoutname]
@@ -354,7 +354,7 @@ class ManagedPptx:
                     )
                     print(f"         will take the first only on {mpath!r}")
                 elem = elems[0]
-                if target in self.templates.keys():
+                if target in self.templates:
                     tmpl = self.templates[target]
                     tmpl.copyAndFill(
                         self.currentslide.slide, elem.thing, value, task.actions
