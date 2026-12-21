@@ -198,7 +198,7 @@ class ImageTemplate:
         width = min(width, max_width)
         height = min(height, max_height)
 
-        return int(round(width)), int(round(height))
+        return round(width), round(height)
 
 
 class AnimationTemplate(ImageTemplate):

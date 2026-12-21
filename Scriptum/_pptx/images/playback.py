@@ -248,7 +248,7 @@ def applyPlayback(slide: Any, movie: Any, options: Mapping[str, Any]) -> None:
                 f"and 100 -- taken as {min(max(volume, 0), 100):g}"
             )
             volume = min(max(volume, 0), 100)
-        node.set("vol", str(int(round(volume * 1000))))
+        node.set("vol", str(round(volume * 1000)))
 
     start, end = options["trimstart"], options["trimend"]
     if start or end:
@@ -261,9 +261,9 @@ def applyPlayback(slide: Any, movie: Any, options: Mapping[str, Any]) -> None:
         else:
             trim = parse_xml(f'<p14:trim xmlns:p14="{P14}"/>')
             if start:
-                trim.set("st", str(int(round(start * 1000))))
+                trim.set("st", str(round(start * 1000)))
             if end:
-                trim.set("end", str(int(round(end * 1000))))
+                trim.set("end", str(round(end * 1000)))
             media.append(trim)
 
     if options["autoplay"]:

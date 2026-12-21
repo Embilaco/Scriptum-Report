@@ -15,7 +15,7 @@ except (
     class _SimpleDateParser:
         """Lightweight fallback parser approximating :mod:`dateutil.parser`."""
 
-        _FORMATS = [
+        _FORMATS = (
             "%m/%d/%y %H:%M:%S",
             "%m/%d/%Y %H:%M:%S",
             "%Y-%m-%d %H:%M:%S",
@@ -26,7 +26,7 @@ except (
             "%a %b %d %H:%M:%S %Y",
             "%H:%M:%S",
             "%H:%M",
-        ]
+        )
 
         @staticmethod
         def parse(value: str) -> datetime:

@@ -26,7 +26,7 @@ class SETTINGS:
     documenttitle = "Autoreport"  # new in version 3
     documenttype = None  # new and important in version 3
     # allowed keys
-    allowed = [
+    allowed = (
         "version",
         "dateformat",
         "datetimeformat",
@@ -35,7 +35,7 @@ class SETTINGS:
         "csvseparator",
         "floatformat",
         "documenttitle",
-    ]
+    )
 
     def __init__(self, settings=None):
         if settings:

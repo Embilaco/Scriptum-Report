@@ -134,7 +134,7 @@ def scale_dimension(value: int, scale: float) -> int:
 
     if scale == 1.0:
         return int(value)
-    return int(round(float(value) * scale))
+    return round(float(value) * scale)
 
 
 def resolve_template_box(

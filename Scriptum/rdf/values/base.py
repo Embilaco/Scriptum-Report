@@ -31,9 +31,9 @@ class Value:
     the document.
     """
 
-    def __init__(self, type, object, tostring, subtype=None):
+    def __init__(self, type, obj, tostring, subtype=None):
         self.type = type
-        self.object = object
+        self.object = obj  # `obj`: a parameter named `object` hid the builtin
         self.subtype = subtype
         self.tostring = tostring
         self.content = None

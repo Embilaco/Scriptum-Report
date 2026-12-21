@@ -184,7 +184,7 @@ def test_path_is_the_template_address_and_myaddress_the_instance():
                   - head: two
     """)
 
-    clone = [t for t in tasks if t.what == "copy"][0]
+    clone = next(t for t in tasks if t.what == "copy")
     assert clone.path == ["section:a", "subsection:b"]
     assert clone.myAddress == ["section:a::1", "subsection:b::2"]
 
@@ -197,7 +197,7 @@ def test_a_fills_path_is_its_ancestors_as_template_names():
                   - head: x
     """)
 
-    fill = [t for t in tasks if t.target][0]
+    fill = next(t for t in tasks if t.target)
     assert fill.path == ["section:a", "subsection:b"]
     assert fill.myAddress == ["section:a::1", "subsection:b::1", ":head::1"]
 

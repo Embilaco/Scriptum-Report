@@ -109,8 +109,9 @@ line-ending = "auto"
 # The ruff defaults plus the line length, then the C4 families one at a time
 # (decided 2026-12-21): I (import order), UP (the spelling every supported
 # Python accepts -- target-version above, so `X | None` and `list[int]`),
-# RUF022/RUF023 (`__all__` and `__slots__` kept sorted), RUF100 (no noqa
-# that suppresses nothing), PIE790 (no needless `pass`), C4 (comprehensions
+# RUF (ruff's own: `__all__`/`__slots__` sorted, no noqa that suppresses
+# nothing, class-level mutables marked ClassVar, no cast of what already is
+# an int, `next(...)` for a first element, ...), PIE790 (no needless `pass`), C4 (comprehensions
 # written as what they build), SIM (the shorter form of the same logic), B
 # (bugbear: patterns that usually are a bug -- shared mutable defaults, zip
 # cutting a longer input short, an expression whose result is dropped),
@@ -121,14 +122,16 @@ line-ending = "auto"
 # in its noqa).
 select = [
   "E4", "E7", "E9", "F", "E501", "I", "UP",
-  "RUF022", "RUF023", "RUF100", "PIE790", "C4", "SIM", "B", "ERA001",
-  "BLE001",
+  "RUF", "PIE790", "C4", "SIM", "B", "ERA001", "BLE001",
 ]
 # SIM105: `try: ... except X: pass` is as clear as contextlib.suppress.
 # SIM108: its ternary is often longer than the if/else it replaces.
 # UP031: the `{%s}tag` XML-namespace strings read better with % than as an
 # f-string full of doubled braces.
-ignore = ["UP031", "SIM105", "SIM108"]
+# RUF001: the typographic quotes and dashes in strings are the point -- the
+# non-ASCII fill tests write exactly those.
+# RUF005: `a + [b]` builds a path as clearly as `[*a, b]`.
+ignore = ["UP031", "SIM105", "SIM108", "RUF001", "RUF005"]
 
 [tool.ruff.lint.isort]
 # The package is first party wherever ruff runs from; the tests' own helper
@@ -139,7 +142,9 @@ known-first-party = ["Scriptum"]
 [tool.ruff.lint.per-file-ignores]
 # The tests bring their per-directory helpers in with a star import and
 # put the directories on sys.path first -- see tests/conftest.py.
-"tests/**" = ["F403", "F405", "E402"]
+# RUF059: a test unpacks a whole result to name what it is, even the parts
+# it does not assert on.
+"tests/**" = ["F403", "F405", "E402", "RUF059"]
 
 [tool.pyright]
 include = ["Scriptum", "scripts"]

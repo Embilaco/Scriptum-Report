@@ -7,6 +7,7 @@
 """Helper class to normalize color values for different backends."""
 
 import re
+from typing import ClassVar
 
 
 class ColorValue:
@@ -16,7 +17,8 @@ class ColorValue:
     #: The entries are aligned with the built-in colors exposed by both
     #: python-docx and python-pptx.  The hex value is always returned without
     #: the leading ``#`` to match the expectation of the respective libraries.
-    COLOR_MAP = {
+    #: Shared by all instances and only read; ClassVar says so.
+    COLOR_MAP: ClassVar[dict[str, str]] = {
         "black": "000000",
         "white": "FFFFFF",
         "red": "FF0000",
