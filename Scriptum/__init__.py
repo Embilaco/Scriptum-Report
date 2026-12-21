@@ -96,7 +96,9 @@ def _importable(module):
     try:
         # find_spec is deleted at the end of this module, after the last call
         return find_spec(module) is not None  # noqa: F821
-    except Exception:
+    except (ImportError, ValueError):
+        # what find_spec raises for a top-level name: a broken spec
+        # (ValueError) or a finder that gives up (ImportError)
         return False
 
 

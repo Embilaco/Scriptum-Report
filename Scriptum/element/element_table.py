@@ -88,7 +88,7 @@ class TableElement(Element):
                     f" cols={len(self.thing.table.rows[0].cells)} "
                     f"rows={len(self.thing.table.rows)}"
                 ]
-            except Exception:
+            except (AttributeError, IndexError):
                 mystr += [f"this is a {self.thing!r} {self.thing.shape_type}"]
         return ":".join(mystr)
 

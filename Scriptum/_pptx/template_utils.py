@@ -86,7 +86,7 @@ def length_from_actions(
 
     try:
         return int(converter(value))
-    except Exception:
+    except (TypeError, ValueError, OverflowError):
         return default
 
 

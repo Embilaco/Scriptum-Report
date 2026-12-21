@@ -272,7 +272,9 @@ class Section(StructuredElement):
             if p.getparent() is not None:
                 p.getparent().remove(p)
                 p._p = p._element = None
-        except Exception:
+        except (AttributeError, ValueError):
+            # no paragraph before the sectPr (None), or lxml refusing the
+            # removal: the anchoring paragraph then stays, as it always did
             pass
 
     def markForDeletion(self, elem):

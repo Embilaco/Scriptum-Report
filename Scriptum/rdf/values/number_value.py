@@ -79,7 +79,7 @@ class NumberValue:
         else:
             try:
                 s = 1 if start is None else int(start)
-            except Exception:
+            except (TypeError, ValueError):
                 self.str = f"- failed to understand {value}"
                 values = []
                 err = True

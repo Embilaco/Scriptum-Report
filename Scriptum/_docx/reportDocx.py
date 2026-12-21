@@ -675,11 +675,8 @@ class ManagedDocx:
                 return None
             if n != "Table of Contents":
                 return None  # check for localization?
-            try:
-                toc = m.find(qn("w:sdtContent"))
-                return toc
-            except Exception:
-                return None
+            # lxml's find answers None for a missing child, it does not raise
+            return m.find(qn("w:sdtContent"))
         return None
 
     def cleanTableOfContent(self):

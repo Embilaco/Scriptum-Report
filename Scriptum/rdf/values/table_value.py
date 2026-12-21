@@ -109,7 +109,7 @@ class CSVTable:
                 with open(obj.filename, encoding="utf-8") as f:
                     for row in csv.reader(f, delimiter=obj.separator):
                         data += [[v.strip() for v in row]]  # clean it
-            except Exception:
+            except (OSError, UnicodeDecodeError, csv.Error):
                 data = [[f"Cannot read csv file {obj.filename!r}"]]
 
             desc = ""

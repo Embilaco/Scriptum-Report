@@ -288,7 +288,7 @@ class NameValueReader:
                 except KeyError:
                     try:
                         return self.unparsed[lkey]
-                    except Exception:
+                    except KeyError:
                         # always return something meaningful, exceptions are hard to
                         # catch in a process
                         return f"KeyError in file {self.filename!r} - {key}"

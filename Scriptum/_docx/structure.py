@@ -452,7 +452,9 @@ class StructuredElement:
                 tag = getTag(text)[0]
                 if "breakbefore" in tag.args:
                     add_page_break_before(anchor.thing)
-        except Exception as e:
+        except (IndexError, AttributeError) as e:
+            # a first element whose text carries no tag (IndexError), or an
+            # anchor python-docx cannot break before
             print(f"INFO: No page break due to {e}")
 
         for dc in self.deepcopy:

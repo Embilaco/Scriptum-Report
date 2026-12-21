@@ -17,7 +17,7 @@ class LengthValue:
 
         try:
             self.value = float(_value)
-        except Exception:
+        except ValueError:
             self.value = f"cannot evaluate length: {value}"
 
     @property

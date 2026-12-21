@@ -310,7 +310,9 @@ def getColorFromSolidFill(solidFill: Any) -> tuple[str, Any]:
             color = ("theme", _mapSchemeColor(solidFill.schemeClr.values()[0]))
         else:
             color = ("unknown", "")
-    except Exception as e:
+    except (AttributeError, IndexError, KeyError, ValueError) as e:
+        # a fill element without the expected child or value, or a value
+        # RGBColor / the scheme map does not know
         color = ("failed", f"Reason: {e}")
 
     return color
