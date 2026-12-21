@@ -65,6 +65,13 @@ def test_image_value_temperatures_dimensions(
         def __init__(self, size: tuple[int, int]):
             self.size = size
 
+        # ImageValue opens the image in a `with` block, to close it at once
+        def __enter__(self) -> "DummyImage":
+            return self
+
+        def __exit__(self, *exc) -> None:
+            return None
+
     def fake_open(filename: str) -> DummyImage:
         assert Path(filename).name == target_image.name
         return DummyImage((640, 480))
@@ -82,6 +89,33 @@ def test_image_value_temperatures_dimensions(
     assert task.value.content.size == (640, 480)
     assert task.value.object.width == 640
     assert task.value.object.height == 480
+
+
+def test_reading_an_image_leaves_its_file_free(workspace: Path) -> None:
+    """Reading an image's size closes the file again.
+
+    ``Image.open`` keeps the file open until the image is closed, and the
+    value kept that open image: on Windows the file could then not be
+    renamed, replaced or deleted while the report was being built (the
+    handle went only when the program ended). Now the image is opened for
+    its header and closed at once; its size, mode and format still answer.
+    """
+    pytest.importorskip("PIL.Image")
+    import shutil
+
+    source = workspace / "data" / "camera.png"
+    image = workspace / "camera.png"
+    shutil.copy(source, image)
+
+    value = ImageValue(str(image), True)
+    content = value.content
+
+    assert content.size == (value.width, value.height)
+    assert value.width > 0 and value.height > 0
+    assert getattr(content, "fp", None) is None  # no handle kept, on any OS
+    image.rename(workspace / "renamed.png")  # Windows: WinError 32 when open
+    (workspace / "renamed.png").unlink()
+    assert value.content is content  # read once, not opened again
 
 
 def test_image_value_missing_file_returns_placeholder(

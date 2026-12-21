@@ -30,7 +30,16 @@ class ImageValue:
                 # usable on its own.
                 from PIL import Image
 
-                self._parsed = content = Image.open(self.filename)
+                # Opened for its header only and closed at once: Image.open
+                # keeps the file open until the image is closed, and on
+                # Windows an open handle blocks renaming, replacing or
+                # deleting the file while the report is built. Nothing reads
+                # the pixels -- the back ends place a picture by its file
+                # name -- so the closed image still answers size, mode and
+                # format, which is all that is asked of it.
+                with Image.open(self.filename) as opened:
+                    pass
+                self._parsed = content = opened
             else:
                 content = self._parsed
             self.width, self.height = content.size
