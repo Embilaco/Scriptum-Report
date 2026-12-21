@@ -4,4 +4,4 @@
 
 from .tag import puretagOf, Tag, getReTag, getTag, createTag
 
-__all__ = ["Tag", "getTag", "getReTag", "createTag"]
+__all__ = ["Tag", "getTag", "getReTag", "createTag", "puretagOf"]

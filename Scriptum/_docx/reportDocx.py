@@ -686,14 +686,14 @@ class ManagedDocx:
                     .attrib[qn("w:val")]
                 )
                 # print('n',n)
-            except:
+            except (AttributeError, KeyError):
                 return None
             if n != "Table of Contents":
                 return None  # check for localization?
             try:
                 toc = m.find(qn("w:sdtContent"))
                 return toc
-            except:
+            except Exception:
                 return None
         return None
 
@@ -744,12 +744,12 @@ class ManagedDocx:
                     try:
                         word = win32com.client.GetActiveObject("Word.Application")
                         doquit = False
-                    except:
+                    except Exception:
                         word = win32com.client.Dispatch("Word.Application")
                         doquit = True
                     try:
                         word.Visible = False
-                    except:
+                    except Exception:
                         pass
                     doc = word.Documents.Open(in_file)
                     doc.Fields.Update()
@@ -757,13 +757,13 @@ class ManagedDocx:
                         for i in range(1, doc.TablesOfContents.Count + 1):
                             # print(i)
                             doc.TablesOfContents(i).Update()
-                    except:
+                    except Exception:
                         pass
                     try:
                         for i in range(1, doc.TablesOfFigures.Count + 1):
                             # print(i)
                             doc.TablesOfFigures(i).Update()
-                    except:
+                    except Exception:
                         pass
                     doc.Save()
                     if createpdf:

@@ -6,7 +6,7 @@
 #
 
 from re import Pattern
-from typing import Any, Callable, Mapping, MutableSequence, Optional, Sequence, Union
+from typing import Any, MutableSequence, Optional, Union
 
 from ..tag import Tag
 

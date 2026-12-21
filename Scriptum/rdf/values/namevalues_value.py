@@ -121,7 +121,7 @@ class NameValue:
         # return the requested parameter
         try:
             return str(self.content)
-        except:
+        except Exception:
             return f"no parameter requested from {self.filename!r}"
 
     # def getValue(self, name):
@@ -248,10 +248,10 @@ class NameValueReader:
         for key, value in self.unparsed.items():
             try:
                 value = int(value)
-            except:
+            except (ValueError, TypeError):
                 try:
                     value = float(value)
-                except:
+                except (ValueError, TypeError):
                     if v := strToTime(value):
                         value = v.strftime(self.timeformat)
                     else:
@@ -272,13 +272,13 @@ class NameValueReader:
             try:
                 nkey = self.full_to_parsed[lkey]
                 return self.parsed[nkey]
-            except:
+            except KeyError:
                 try:
                     return self.parsed[lkey]
-                except:
+                except KeyError:
                     try:
                         return self.unparsed[lkey]
-                    except:
+                    except Exception:
                         # always return something meaningful, exceptions are hard to catch in a process
                         return f"KeyError in file {self.filename!r} - {key}"
 

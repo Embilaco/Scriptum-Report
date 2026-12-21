@@ -8,7 +8,7 @@ from typing import Any, List, Optional, Tuple
 from docx.oxml.table import CT_Tbl
 
 from ...element import TableElement
-from ...tag import Tag, getTag
+from ...tag import Tag
 from ..base import DocElement
 from ..paragraphs import DocParagraphElement
 from ..structure import StructuredElement

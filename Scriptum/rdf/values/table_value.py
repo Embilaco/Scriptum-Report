@@ -4,7 +4,8 @@
 #   S C R I P T U M
 #
 
-import csv, types
+import csv
+import types
 
 from .number_format import as_text, auto_spec, is_auto
 
@@ -107,7 +108,7 @@ class CSVTable:
                 with open(obj.filename, "r", encoding="utf-8") as f:
                     for row in csv.reader(f, delimiter=obj.separator):
                         data += [[v.strip() for v in row]]  # clean it
-            except Exception as e:
+            except Exception:
                 data = [[f"Cannot read csv file {obj.filename!r}"]]
 
             desc = ""
@@ -122,7 +123,7 @@ class CSVTable:
                         try:
                             desc = data[i][0]
                             del data[i]
-                        except:
+                        except (IndexError, TypeError):
                             desc = f"cannot extract description from {v}"
                 else:
                     # whatever else carries words: a literal, a text file,

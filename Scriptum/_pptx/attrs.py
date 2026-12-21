@@ -7,7 +7,6 @@
 #
 from typing import Any, Tuple
 
-from pptx.util import Pt
 from pptx.enum.dml import MSO_COLOR_TYPE
 from pptx.oxml.ns import qn
 from pptx.dml.color import RGBColor
@@ -53,7 +52,7 @@ class TableAttrs:
         try:
             sid = table._tbl.find(qn("a:tblPr")).find(qn("a:tableStyleId")).text
             quiet = True
-        except:
+        except AttributeError:
             sid = None
             quiet = False
         self.tableStyle = sid
@@ -126,7 +125,7 @@ class TableAttrs:
                     qn("a:tableStyleId")
                 ).text = self.tableStyle
 
-            except:
+            except AttributeError:
                 pass
 
         # the six Table Style Options as the template was drawn with them:

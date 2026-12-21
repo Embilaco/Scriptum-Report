@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 
-from Scriptum.rdf.loader import DocumentError, load
+from Scriptum.rdf.loader import load
 
 TESTS_ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = TESTS_ROOT.parent / "scripts" / "rdf2yaml.py"

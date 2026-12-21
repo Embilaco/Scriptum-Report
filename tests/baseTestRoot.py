@@ -1,7 +1,8 @@
 # hold all generic info for all tests
 
 from pathlib import Path
-import sys, os
+import sys
+import os
 import types
 import shutil
 import pytest

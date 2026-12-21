@@ -5,9 +5,8 @@
 #   S C R I P T U M
 #
 
-from typing import Any, Optional
+from typing import Any
 
-from ..tag.tag import Tag
 from .base import Element
 from .protocols import TableSource
 from .table_roles import StyleOptions, roleTable, tableSize, wordsFor
@@ -89,7 +88,7 @@ class TableElement(Element):
                 mystr += [
                     f" cols={len(self.thing.table.rows[0].cells)} rows={len(self.thing.table.rows)}"
                 ]
-            except:
+            except Exception:
                 mystr += [f"this is a {self.thing!r} {self.thing.shape_type}"]
         return ":".join(mystr)
 

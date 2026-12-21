@@ -1,17 +1,5 @@
 """The Value wrapper: one flat surface over the concrete value classes."""
 
-from .date_value import DateValue
-from .file_value import FileValue
-from .number_value import FloatValue
-from .number_value import IntegerValue
-from .length_value import LengthValue
-from .number_value import NumberValue
-from .text_value import TextValue, StringValue
-from .table_value import TableValue
-from .color_value import ColorValue
-from .image_value import ImageValue, AnimationValue
-from .namevalues_value import NameValue
-
 
 class Value:
     """A typed value, as a back end sees it.

@@ -4,8 +4,7 @@ COVERAGE = "EXAMPLES"
 
 import importlib.util
 from pathlib import Path
-import sys, os
-import types
+import sys
 # import shutil
 
 # Define the full path of the module

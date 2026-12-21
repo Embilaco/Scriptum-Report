@@ -1,7 +1,5 @@
 """Value helpers for file-based inputs."""
 
-import os
-
 
 class FileValue:
     """Generic file-type objects."""

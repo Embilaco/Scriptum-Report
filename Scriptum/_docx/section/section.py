@@ -8,10 +8,8 @@
 from ..paragraphs import (
     DocParagraphElement,
     delete_paragraph,
-    delete_paragraph_if_empty,
 )
 from ..tables import DocTableElement, delete_table
-from ...tag.tag import Tag
 from ..structure import StructuredElement
 from docx.text.paragraph import Paragraph
 from docx.table import Table
@@ -256,7 +254,7 @@ class Section(StructuredElement):
             if p.getparent() is not None:
                 p.getparent().remove(p)
                 p._p = p._element = None
-        except:
+        except Exception:
             pass
 
     def markForDeletion(self, elem):

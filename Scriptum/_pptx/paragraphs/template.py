@@ -3,7 +3,6 @@
 from copy import deepcopy
 import re
 
-from .element import PptTextElement
 from ..base import paintRun
 from ..template_utils import (
     compute_template_bounds,

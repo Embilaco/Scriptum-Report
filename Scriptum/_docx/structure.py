@@ -19,7 +19,7 @@
 #         tag is a tag element
 #         lowlevel element is a docx Paragraph or Table
 
-from typing import Any, List, Tuple, Union, TYPE_CHECKING
+from typing import Any, List, Tuple, TYPE_CHECKING
 
 from .template import copy_table_before, copy_paragraph_before, add_page_break_before
 
@@ -29,9 +29,7 @@ from docx.oxml.table import CT_Tbl
 from copy import deepcopy
 
 if TYPE_CHECKING:
-    from .images.element import DocImageBlockElement
-    from .tables.element import DocTableBlockElement
-    from .paragraphs.element import DocTextBlockElement
+    pass
 
 
 class StructuredElement:

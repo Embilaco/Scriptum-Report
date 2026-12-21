@@ -195,7 +195,7 @@ class Tag:
             try:
                 value = float(l[:vi])
                 return units[unit](value)
-            except:
+            except (ValueError, KeyError):
                 return None
         else:
             return None
@@ -213,7 +213,7 @@ class Tag:
             try:
                 value = float(l) / d
                 return value
-            except:
+            except ValueError:
                 return None
         else:
             return None

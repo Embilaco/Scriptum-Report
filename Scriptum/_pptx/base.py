@@ -12,7 +12,7 @@ from .attrs import ShapeAttrs
 from ..element import Element
 from ..tag.tag import OPENING, CLOSING, Tag
 from ..rdf.tasks import ReportTask
-from typing import Any, Sequence, Union, Optional, Literal
+from typing import Sequence, Union, Optional, Literal
 
 
 class PptElement(Element):

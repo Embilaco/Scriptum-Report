@@ -13,12 +13,6 @@
 
 #
 from pptx import Presentation
-from pptx.enum.shapes import PP_PLACEHOLDER, MSO_SHAPE
-from pptx.dml.color import RGBColor
-from pptx.enum.dml import MSO_THEME_COLOR
-from .units import units
-from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
-from pptx.oxml.xmlchemy import OxmlElement
 
 import os
 
@@ -481,7 +475,7 @@ class ManagedPptx:
                             "PowerPoint.Application"
                         )
                         doquit = False
-                    except:
+                    except Exception:
                         powerp = win32com.client.Dispatch("PowerPoint.Application")
                         doquit = True
                     # PowerPoint refuses Visible = False on the application
