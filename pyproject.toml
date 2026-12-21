@@ -96,7 +96,9 @@ extend-exclude = [
 ]
 
 [tool.ruff.format]
-quote-style = "single"
+# Double quotes (the ruff default); decided 2026-12-21, see D16 in
+# Session_2026-12-21.md.
+quote-style = "double"
 # `auto` keeps whatever a file has. The repository stores LF; a Windows
 # checkout with core.autocrlf turns it into CRLF, and a fixed setting would
 # make `ruff format --check` fail there.
