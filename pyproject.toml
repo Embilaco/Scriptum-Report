@@ -75,7 +75,8 @@ include = ["Scriptum*"]
 exclude = ["tests**", "tests*", "*tests*"]
 
 # ---------------------------------------------------------------------------
-# Code checks. Decided 2026-12-21, see Session_2026-12-21.md.
+# Code checks. Decided 2026-12-21; the decisions are recorded on the
+# Scriptum Spatial board, "Ruff and pyright in the code checks".
 # ---------------------------------------------------------------------------
 [tool.ruff]
 target-version = "py310"
@@ -96,8 +97,8 @@ extend-exclude = [
 ]
 
 [tool.ruff.format]
-# Double quotes (the ruff default); decided 2026-12-21, see D16 in
-# Session_2026-12-21.md.
+# Double quotes (the ruff default); decided 2026-12-21 (D16 on the Scriptum
+# Spatial board, "Ruff and pyright in the code checks").
 quote-style = "double"
 # `auto` keeps whatever a file has. The repository stores LF; a Windows
 # checkout with core.autocrlf turns it into CRLF, and a fixed setting would

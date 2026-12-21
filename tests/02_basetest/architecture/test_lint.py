@@ -1,6 +1,7 @@
 """Ruff and pyright are part of the checks: lint-clean, formatted, type-clean.
 
-Decided 2026-12-21 (Session_2026-12-21.md): ruff runs in the gate, so both
+Decided 2026-12-21 (Scriptum Spatial board, "Ruff and pyright in the code
+checks" on the test-suite board): ruff runs in the gate, so both
 gate runs (the Windows venv and WSL) include it without a new habit. The
 configuration is in pyproject.toml (``tool.ruff``); the version is pinned
 there too (extra ``lint``), because a new release changes what is reported.
@@ -17,7 +18,7 @@ run that gets as far as a summary can fail the gate, and only on an error.
 With its cache warm it takes about 5 s. The CI ``lint`` job runs it too.
 
 Both tests are hard gates: the whole tree was formatted and made lint-clean on
-2026-12-21 (Session_2026-12-21.md), so a finding or an unformatted file fails
+2026-12-21 (same board node), so a finding or an unformatted file fails
 the gate from now on. After a ``ruff check --fix`` or a hand edit, run
 ``ruff format`` before the gate. Pyright reached 0 errors on the same day
 (``tool.pyright`` in pyproject.toml, mode "standard").
