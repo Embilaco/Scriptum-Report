@@ -186,7 +186,8 @@ def genericFill(
                 val = str(val)
                 if match := findTargetAndTagInElements(ktag, iterable):
                     # returned an element and a tag
-                    # replaceAndBurnTag exists on the matching back-end elements, not on Element
+                    # replaceAndBurnTag exists on the matching back-end elements,
+                    # not on Element
                     match[0].replaceAndBurnTag(match[1], val)  # pyright: ignore[reportAttributeAccessIssue]
 
 
@@ -195,8 +196,8 @@ def findTargetAndTagInElements(
     elements: Sequence[Element],
 ) -> Optional[tuple[Element, Tag]]:
     """find exactly one element and its tag that macthes the target
-    This prevents us at this point to find possible multiple occurences of tag in the
-    elements
+    This prevents us at this point to find possible multiple occurences
+    of tag in the elements
     Which restricts for instance the tags to be unique in the given context!
     """
     for el in elements:
