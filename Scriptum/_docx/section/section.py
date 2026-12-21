@@ -130,6 +130,7 @@ class Section(StructuredElement):
             )
 
         unfolded = []
+        anchor = None
         for elem in _elements:
             if type(elem) is Paragraph:
                 obj = DocParagraphElement(elem)

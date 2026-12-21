@@ -114,6 +114,8 @@ def getSizeFrom(
     height = tag.getLength("height", units)
     scale = tag.getFloat("scale")
     useshape = "shape" in tag.args
+    # read only when useshape is true, which is only so after they were set below
+    shapew = shapeh = shapet = shapel = 0
 
     if scale and (width or height):
         print(

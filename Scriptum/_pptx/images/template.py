@@ -232,6 +232,7 @@ class AnimationTemplate(ImageTemplate):
 
         value.load()
 
+        posterimage: Any = None  # set below whenever the video file exists
         if not value.object.exists:
             # need to define the fail action
             warning = f"non existing video file {value.object.filename!r}"

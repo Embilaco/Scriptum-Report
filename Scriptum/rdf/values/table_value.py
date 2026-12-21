@@ -5,7 +5,6 @@
 #
 
 import csv
-import types
 
 from .number_format import as_text, auto_spec, is_auto
 
@@ -66,11 +65,9 @@ class Table:
         if dataSource == "CSV":
             _raw_content = CSVTable(object, actions)
         else:
-            _raw_content = types.ClassType("UnknownTable")
-            _raw_content.caption = "unknown/not implemented TableType"
-            _raw_content.data = []
-            _raw_content.rows = 0
-            _raw_content.cols = 0
+            raise NotImplementedError(
+                f"table data source {dataSource!r} is not implemented"
+            )
 
         self.exists = object.exists
         self.filename = object.filename

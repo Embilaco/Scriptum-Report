@@ -349,6 +349,7 @@ def _readRawNVfile(filename, separator=":", ticks="'"):
     newlines = []
     openline = False
     assembledvalue = ""
+    k = ""
     for line in lines:
         line = line.rstrip("\n")
         # print(openline, separator in line)

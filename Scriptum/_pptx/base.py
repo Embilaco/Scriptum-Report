@@ -12,7 +12,7 @@ from .attrs import ShapeAttrs
 from ..element import Element
 from ..tag.tag import OPENING, CLOSING, Tag
 from ..rdf.tasks import ReportTask
-from typing import Sequence, Union, Optional, Literal
+from typing import Sequence, Union, Optional
 
 
 class PptElement(Element):
@@ -124,14 +124,16 @@ def genericFill(
         # so match is either a pptx or a docx element object
         if match := findTargetAndTagInElements(target, iterable):
             # returned an element and a tag
-            match[0].fillImage(match[1], task)
+            # fillImage exists on the matching back-end elements, not on Element
+            match[0].fillImage(match[1], task)  # pyright: ignore[reportAttributeAccessIssue]
 
     elif value.type == "file" and value.subtype == "video":
         # video handling is somewhat different in pptx and docx
         # so match is either a pptx or a docx element object
         if match := findTargetAndTagInElements(target, iterable):
             # returned an element and a tag
-            match[0].fillAnimation(match[1], task)
+            # fillAnimation exists on the matching back-end elements, not on Element
+            match[0].fillAnimation(match[1], task)  # pyright: ignore[reportAttributeAccessIssue]
 
     elif value.type == "file" and value.subtype == "text":
         value.load()
@@ -184,28 +186,22 @@ def genericFill(
                 val = str(val)
                 if match := findTargetAndTagInElements(ktag, iterable):
                     # returned an element and a tag
-                    match[0].replaceAndBurnTag(match[1], val)
+                    # replaceAndBurnTag exists on the matching back-end elements, not on Element
+                    match[0].replaceAndBurnTag(match[1], val)  # pyright: ignore[reportAttributeAccessIssue]
 
 
 def findTargetAndTagInElements(
     target: str,
     elements: Sequence[Element],
-) -> Union[tuple[Element, Tag], Literal[True]]:
+) -> Optional[tuple[Element, Tag]]:
     """find exactly one element and its tag that macthes the target
     This prevents us at this point to find possible multiple occurences of tag in the
     elements
     Which restricts for instance the tags to be unique in the given context!
     """
-    match: Optional[Element] = None
-    tag: Optional[Tag] = None
     for el in elements:
         for tag in el.tags:
             if tag.puretag == target:
-                match = el
-                break
-        if match is not None:
-            break
-    else:
-        print(f"WARNING: Target not identified: {target}")
-        return False
-    return (match, tag)
+                return el, tag
+    print(f"WARNING: Target not identified: {target}")
+    return None

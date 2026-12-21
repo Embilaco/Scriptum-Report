@@ -529,7 +529,11 @@ class StructuredElement:
         # but skip subAnchor creations
         _subs = [s for s in parent.subAnchors]
         mycopy = StructuredElement(
-            newElements[0].tags[0], newpath, parent, newUnfoldedElements, e
+            newElements[0].tags[0],
+            newpath,
+            parent,
+            newUnfoldedElements,
+            newElements[-1],
         )
         parent.subAnchors = _subs
         # a clone starts with no instances of its own placed yet: the copies

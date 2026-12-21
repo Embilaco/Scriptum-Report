@@ -71,8 +71,11 @@ class NumberValue:
         )
 
         err = False
+        values = []
+        labels = ""  # numbering "F": the ';' separated words
+        s = 1  # the number to start from
         if k == "F":
-            s = "" if start is None else str(start)
+            labels = "" if start is None else str(start)
         else:
             try:
                 s = 1 if start is None else int(start)
@@ -84,8 +87,7 @@ class NumberValue:
         if not err:
             values = []
             if k == "F":
-                values = [f % v for v in s.split(";")]
-                s = 1
+                values = [f % v for v in labels.split(";")]
             else:
                 for i in range(100):
                     if k == "1":

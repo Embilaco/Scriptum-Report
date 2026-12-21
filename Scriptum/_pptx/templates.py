@@ -74,10 +74,7 @@ def makeTemplate(shapes: list, ttype="__undefined__") -> dict:
 
     elif ttype == "table":
         # get the table in that ...
-        for shape in shapes:
-            if shape.thing.has_table:
-                # table = shape.thing.table
-                break
+        shape = next((sh for sh in shapes if sh.thing.has_table), shapes[-1])
         # but we transfer all shapes
         template[shape.tags[0].puretag] = TableTemplate(
             shapes
@@ -85,19 +82,15 @@ def makeTemplate(shapes: list, ttype="__undefined__") -> dict:
 
     elif ttype in ("image", "video"):
         # get the image or video in that ...
-        for shape in shapes:
-            if shape.type in ("image", "video"):
-                break
+        shape = next((sh for sh in shapes if sh.type in ("image", "video")), shapes[-1])
         # but we transfer all shapes
         template[shape.tags[0].puretag] = ImageTemplate(
             shapes
         )  # need to deepcopy image
 
     elif ttype in ("p", "text"):
-        for shape in shapes:
-            if shape.tags[0].child is None:
-                # is the master tag
-                break
+        # the master tag is the one without a child
+        shape = next((sh for sh in shapes if sh.tags[0].child is None), shapes[-1])
         # but we transfer all shapes
         template[shape.tags[0].puretag] = TextTemplate(shapes)  # need to deepcopy text
 

@@ -6,7 +6,7 @@
 #
 
 from re import Pattern
-from typing import Any, MutableSequence, Optional, Union
+from typing import Any, Literal, MutableSequence, Optional, Union
 
 from ..tag import Tag
 
@@ -26,7 +26,7 @@ class Element(object):
     def __repr__(self) -> str:
         return f"element of type {self.type!r} : {self.id!r}"
 
-    def hastag(self, tag: str) -> Union[bool, Tag]:
+    def hastag(self, tag: str) -> Union[Tag, Literal[False]]:
         """check if tag-string is in one of the tags of this element"""
         for t in self.tags:
             # print(' ---', tag,  t, t.puretag)
@@ -42,7 +42,8 @@ class Element(object):
 
         if (tag := self.hastag(tagname)) is not False:
             # print('   inside replaceTagInAll:', tag, tagname)
-            found = self.replaceTag(tag, replace)
+            # replaceTag is implemented by the back-end elements, not by Element
+            found = self.replaceTag(tag, replace)  # pyright: ignore[reportAttributeAccessIssue]
             if found:
                 tag.burn()
         if found is None:
@@ -94,6 +95,7 @@ def replaceTextInRuns(
     startrun: Optional[Any] = None
     for s, e in reversed(foundraster):
         # print('loop',s,e,text[s:e])
+        sir = 0  # runraster starts at 0, so the first run always qualifies
         eir = -1
         for ir, rr in enumerate(runraster):
             # print(s,e,rr,ir)
