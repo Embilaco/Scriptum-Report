@@ -37,7 +37,10 @@ def _load_managed_pptx() -> type[object] | None:
     module = importlib.import_module("Scriptum._pptx.reportPptx")
     managed_pptx = getattr(module, "ManagedPptx", None)
     if managed_pptx is None:
-        print("ERROR: ManagedPptx is not available from Scriptum._pptx.reportPptx.", file=sys.stderr)
+        print(
+            "ERROR: ManagedPptx is not available from Scriptum._pptx.reportPptx.",
+            file=sys.stderr,
+        )
         return None
 
     return managed_pptx

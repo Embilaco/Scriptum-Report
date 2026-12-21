@@ -76,9 +76,11 @@ def _validate(paths: Iterable[Path], debug: bool, strict: bool = False) -> int:
             if captured:
                 print(captured, end="")
 
-        print(f"{path}: valid Scriptum report document "
-              f"({len(document.tasks)} tasks, documenttype "
-              f"{document.settings.documenttype!r})")
+        print(
+            f"{path}: valid Scriptum report document "
+            f"({len(document.tasks)} tasks, documenttype "
+            f"{document.settings.documenttype!r})"
+        )
         for warning in warnings:
             for line in f"WARNING: {warning}".splitlines():
                 print(f"    {line}")
@@ -88,8 +90,10 @@ def _validate(paths: Iterable[Path], debug: bool, strict: bool = False) -> int:
         for line in files.getvalue().splitlines():
             print(f"    {line}")
         if warnings and strict:
-            print(f"{path}: {len(warnings)} warning(s), which --strict "
-                  "counts as a failure")
+            print(
+                f"{path}: {len(warnings)} warning(s), which --strict "
+                "counts as a failure"
+            )
             exit_code = max(exit_code, 1)
 
     return exit_code
@@ -114,7 +118,7 @@ def _parse_arguments(argv: Sequence[str]) -> argparse.Namespace:
         "--strict",
         action="store_true",
         help="Count warnings as failures: exit code 1 for a document that "
-             "loads with warnings.",
+        "loads with warnings.",
     )
     return parser.parse_args(argv)
 

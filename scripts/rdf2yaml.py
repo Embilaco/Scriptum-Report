@@ -64,15 +64,30 @@ import sys
 from pathlib import Path
 
 
-DOCX_LADDER = ["section", "subsection", "subsubsection", "sub3section",
-               "sub4section", "sub5section"]
+DOCX_LADDER = [
+    "section",
+    "subsection",
+    "subsubsection",
+    "sub3section",
+    "sub4section",
+    "sub5section",
+]
 
-KNOWN_SETTINGS = ("version", "documenttype", "datadir", "dateformat",
-                  "datetimeformat", "nvseparator", "csvseparator", "floatformat",
-                  "documenttitle")
+KNOWN_SETTINGS = (
+    "version",
+    "documenttype",
+    "datadir",
+    "dateformat",
+    "datetimeformat",
+    "nvseparator",
+    "csvseparator",
+    "floatformat",
+    "documenttitle",
+)
 
 
 # ---------------------------------------------------------------- the tree
+
 
 class Node:
     """One entry of the document being built.
@@ -86,9 +101,9 @@ class Node:
         self.kind = kind
         self.address = address
         self.value = value
-        self.note = note            # a CHECK comment printed above the entry
+        self.note = note  # a CHECK comment printed above the entry
         self.children = []
-        self.seeded = False         # part of an include site's scaffolding
+        self.seeded = False  # part of an include site's scaffolding
 
     def find_latest(self, address):
         """The most recent container with this address among the children --
@@ -99,8 +114,9 @@ class Node:
         return None
 
     def count(self, address):
-        return sum(1 for c in self.children
-                   if c.kind == "container" and c.address == address)
+        return sum(
+            1 for c in self.children if c.kind == "container" and c.address == address
+        )
 
     def last_marker(self, address):
         """The open marker's node if it is the last real entry, else None."""
@@ -120,8 +136,8 @@ class Document:
         self.source = Path(source)
         self.settings = {}
         self.setting_notes = []
-        self.head = []                 # comments before anything else
-        self.globals = []              # fills and comments under global
+        self.head = []  # comments before anything else
+        self.globals = []  # fills and comments under global
         self.content = Node("container", "_content_")
         self.warnings = []
         self.documenttype = None
@@ -133,8 +149,10 @@ class Document:
 # -------------------------------------------------------------- rendering
 
 _PLAIN_SAFE = re.compile(r"^(?:\./|/)?[A-Za-z_][A-Za-z0-9_ .()/%=+\-]*$")
-_NUMBERISH = re.compile(r"^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?$"
-                        r"|^0[xXoObB][0-9a-fA-F]+$")
+_NUMBERISH = re.compile(
+    r"^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?$"
+    r"|^0[xXoObB][0-9a-fA-F]+$"
+)
 _RESERVED_WORDS = {"true", "false", "null", "~", "yes", "no", "on", "off", "y", "n"}
 
 
@@ -146,14 +164,26 @@ def yaml_text(text):
     double quotes for a line break; YAML does the same)."""
     if text == "":
         return "''"
-    if (_PLAIN_SAFE.match(text) and not _NUMBERISH.match(text)
-            and text.lower() not in _RESERVED_WORDS
-            and not text.endswith((" ", ":")) and ": " not in text
-            and " #" not in text):
+    if (
+        _PLAIN_SAFE.match(text)
+        and not _NUMBERISH.match(text)
+        and text.lower() not in _RESERVED_WORDS
+        and not text.endswith((" ", ":"))
+        and ": " not in text
+        and " #" not in text
+    ):
         return text
     if "\n" in text or "\t" in text:
-        return '"' + (text.replace("\\", "\\\\").replace('"', '\\"')
-                      .replace("\n", "\\n").replace("\t", "\\t")) + '"'
+        return (
+            '"'
+            + (
+                text.replace("\\", "\\\\")
+                .replace('"', '\\"')
+                .replace("\n", "\\n")
+                .replace("\t", "\\t")
+            )
+            + '"'
+        )
     return "'" + text.replace("'", "''") + "'"
 
 
@@ -193,7 +223,7 @@ def split_date(spec):
     if spec[:1] in ('"', "'"):
         close = spec.find(spec[0], 1)
         if close > 0:
-            head, rest = spec[:close + 1], spec[close + 1:].strip()
+            head, rest = spec[: close + 1], spec[close + 1 :].strip()
             fmt = rest[1:].strip() if rest.startswith(":") else ""
             return unquote(head)[0], (unquote(fmt)[0] if fmt else None)
     head, sep, rest = spec.partition(":")
@@ -209,12 +239,19 @@ def render_value(raw, selector=""):
         return "{file: " + yaml_text(unquote(raw[5:])[0].replace("\\", "/")) + "}"
     if lowered.startswith("parfile:"):
         filename, _, parameter = raw[8:].rpartition(":")
-        return ("{parfile: " + yaml_text(unquote(filename)[0].replace("\\", "/")) +
-                ", parameter: " + yaml_text(unquote(parameter)[0]) + "}")
+        return (
+            "{parfile: "
+            + yaml_text(unquote(filename)[0].replace("\\", "/"))
+            + ", parameter: "
+            + yaml_text(unquote(parameter)[0])
+            + "}"
+        )
     if lowered.startswith("date:"):
         spec, fmt = split_date(raw[5:])
         spec_yaml = spec if _NUMBERISH.match(spec) else yaml_text(spec)
-        return "{date: " + spec_yaml + (", format: " + yaml_text(fmt) if fmt else "") + "}"
+        return (
+            "{date: " + spec_yaml + (", format: " + yaml_text(fmt) if fmt else "") + "}"
+        )
     if lowered.startswith("numbering:"):
         parts = raw[10:].split(":")
         kind = parts[0] if parts else ""
@@ -222,7 +259,9 @@ def render_value(raw, selector=""):
         out = "{numbering: " + yaml_text(kind) + ", format: " + yaml_text(fmt)
         if len(parts) > 2:
             start = parts[2]
-            out += ", start: " + (start if _NUMBERISH.match(start) else yaml_text(start))
+            out += ", start: " + (
+                start if _NUMBERISH.match(start) else yaml_text(start)
+            )
         return out + "}"
     if lowered.startswith("@"):
         return "{from: " + yaml_text(raw[1:]) + "}"
@@ -230,8 +269,8 @@ def render_value(raw, selector=""):
     if quoted:
         return yaml_text(text)
     if _NUMBERISH.match(raw):
-        return raw                          # a literal number stays a number
-    return yaml_text(raw)                   # unquoted text is text in YAML
+        return raw  # a literal number stays a number
+    return yaml_text(raw)  # unquoted text is text in YAML
 
 
 def render_fill_value(rawvalue, target):
@@ -252,6 +291,7 @@ def render_fill_value(rawvalue, target):
 
 # ----------------------------------------------------------------- reading
 
+
 class State:
     """Where the reader is in a file: the container new entries go into, its
     address path from the tree's top, and the open marker."""
@@ -263,11 +303,10 @@ class State:
         self.marker = marker
         self.marker_node = marker_node
         self.in_global = False
-        self.pending = []            # comments waiting for the next entry
+        self.pending = []  # comments waiting for the next entry
 
 
 class Converter:
-
     def __init__(self, follow=True, out_dir=None, force=False):
         self.follow = follow
         self.out_dir = Path(out_dir) if out_dir else None
@@ -335,8 +374,13 @@ class Converter:
             node.children.append(child)
             node = child
         site_node = node
-        state = State(top=fragment.content, node=site_node, path=site_path,
-                      marker=marker, marker_node=site_node if marker else None)
+        state = State(
+            top=fragment.content,
+            node=site_node,
+            path=site_path,
+            marker=marker,
+            marker_node=site_node if marker else None,
+        )
         self.visiting.append(rdf_path)
         try:
             self._read(rdf_path, fragment, state)
@@ -344,11 +388,15 @@ class Converter:
             self.visiting.pop()
 
         for key in fragment.settings:
-            fragment.warn(f"{rdf_path.name}: setting *{key} in an included file is "
-                          "dropped -- settings live in the root document only")
+            fragment.warn(
+                f"{rdf_path.name}: setting *{key} in an included file is "
+                "dropped -- settings live in the root document only"
+            )
         if any(n.kind == "fill" for n in fragment.globals):
-            fragment.warn(f"{rdf_path.name}: global fills in an included file are "
-                          "dropped -- put them in the root document")
+            fragment.warn(
+                f"{rdf_path.name}: global fills in an included file are "
+                "dropped -- put them in the root document"
+            )
 
         # What the fragment put under each node of the seeded chain, by the
         # path of that node. Entries at the site itself are the normal case;
@@ -384,12 +432,15 @@ class Converter:
             if parent_path != primary[0]:
                 for entry in entries:
                     entry.note = entry.note or (
-                        f'CHECK: this belongs under {".".join(parent_path) or "the document"}, '
-                        f'not under {".".join(primary[0]) or "the document"} where the rest '
-                        'of this fragment is included')
-                fragment_warning = (f'{rdf_path.name}: entries at two different levels '
-                                    f'({".".join(parent_path) or "top"} and '
-                                    f'{".".join(primary[0]) or "top"}); see the CHECK comments')
+                        f"CHECK: this belongs under {'.'.join(parent_path) or 'the document'}, "
+                        f"not under {'.'.join(primary[0]) or 'the document'} where the rest "
+                        "of this fragment is included"
+                    )
+                fragment_warning = (
+                    f"{rdf_path.name}: entries at two different levels "
+                    f"({'.'.join(parent_path) or 'top'} and "
+                    f"{'.'.join(primary[0]) or 'top'}); see the CHECK comments"
+                )
                 document.warn(fragment_warning)
             everything.extend(entries)
         self._write(rdf_path, self.render_fragment(everything, rdf_path.name))
@@ -442,8 +493,11 @@ class Converter:
                     continue
                 self._absolute(line, document, state, where)
             else:
-                self._note(state, document, Node(
-                    "comment", value=f"CHECK: line not understood: {line}"))
+                self._note(
+                    state,
+                    document,
+                    Node("comment", value=f"CHECK: line not understood: {line}"),
+                )
                 document.warn(f"{where}: first character {line[0]!r} not understood")
         self._flush(state, document)
 
@@ -458,12 +512,15 @@ class Converter:
         if key == "documenttype":
             document.documenttype = value.lower()
         if key not in KNOWN_SETTINGS:
-            document.setting_notes.append(f"CHECK: unknown setting dropped ({where}): *{key}={value}")
+            document.setting_notes.append(
+                f"CHECK: unknown setting dropped ({where}): *{key}={value}"
+            )
             document.warn(f"{where}: unknown setting *{key} kept as a comment")
             return
         if key in document.settings:
             document.setting_notes.append(
-                f"CHECK: *{key} was set again at {where} ({value}); only the first is kept")
+                f"CHECK: *{key} was set again at {where} ({value}); only the first is kept"
+            )
             document.warn(f"{where}: *{key} set twice; the first value is kept")
             return
         if key == "version":
@@ -479,15 +536,19 @@ class Converter:
         """Comments and blanks describe what follows: they wait until the next
         entry is placed and go where it goes."""
         if node.kind == "comment" and not node.value:
-            return                                   # a bare '#' separator
+            return  # a bare '#' separator
         state.pending.append(node)
 
     def _place(self, state, document, container, node):
         """Append *node* to *container*, with the comments that preceded it.
         Comments before anything at all go to the head of the file."""
         if state.pending:
-            if (container is document.content and not document.content.children
-                    and not document.globals and state.top is document.content):
+            if (
+                container is document.content
+                and not document.content.children
+                and not document.globals
+                and state.top is document.content
+            ):
                 document.head.extend(state.pending)
             else:
                 container.children.extend(state.pending)
@@ -506,8 +567,11 @@ class Converter:
     def _marker_node(self, state, document):
         if state.marker_node is not None:
             return state.marker_node
-        address = state.marker if state.marker.startswith("marker:") \
+        address = (
+            state.marker
+            if state.marker.startswith("marker:")
             else "marker:" + state.marker
+        )
         node = state.node.last_marker(address)
         if node is None:
             node = Node("marker", address)
@@ -537,7 +601,14 @@ class Converter:
             document.warn(f"{where}: + without a marker; written as a plain fill")
             self._fill(path, rawvalue, document, state, where)
             return
-        self._fill(path, rawvalue, document, state, where, into=self._marker_node(state, document))
+        self._fill(
+            path,
+            rawvalue,
+            document,
+            state,
+            where,
+            into=self._marker_node(state, document),
+        )
 
     def _relative(self, body, document, state, where):
         state.marker = None
@@ -559,9 +630,12 @@ class Converter:
             node = state.node
             ladder = self._ladder(document)
             for offset, address in enumerate(intermediate):
-                address = self._ladder_name(address, len(state.path) + offset, ladder,
-                                            document, where)
-                node = self._enter(node, address, document, where, create_new=False, state=state)
+                address = self._ladder_name(
+                    address, len(state.path) + offset, ladder, document, where
+                )
+                node = self._enter(
+                    node, address, document, where, create_new=False, state=state
+                )
             self._fill(target, rawvalue, document, state, where, into=node)
             return
         segments = [s for s in body.strip().lower().split(".") if s]
@@ -573,17 +647,29 @@ class Converter:
             if namespace in ladder:
                 depth = ladder.index(namespace)
                 if depth > len(state.path):
-                    document.warn(f"{where}: {segments[0]} skips a level of the ladder; "
-                                  "nested where it sits")
+                    document.warn(
+                        f"{where}: {segments[0]} skips a level of the ladder; "
+                        "nested where it sits"
+                    )
                     depth = len(state.path)
                 self._cut_back(state, depth)
             else:
-                document.warn(f"{where}: {segments[0]!r} is not a ladder namespace; "
-                              "nested where it sits")
+                document.warn(
+                    f"{where}: {segments[0]!r} is not a ladder namespace; "
+                    "nested where it sits"
+                )
         for index, address in enumerate(segments):
-            address = self._ladder_name(address, len(state.path), ladder, document, where)
-            child = self._enter(state.node, address, document, where,
-                                create_new=(index == len(segments) - 1), state=state)
+            address = self._ladder_name(
+                address, len(state.path), ladder, document, where
+            )
+            child = self._enter(
+                state.node,
+                address,
+                document,
+                where,
+                create_new=(index == len(segments) - 1),
+                state=state,
+            )
             state.node = child
             state.path.append(address)
 
@@ -597,7 +683,9 @@ class Converter:
             path, _, rawvalue = line.partition("=")
             segments = [s for s in path.strip().lower().split(".") if s]
             *intermediate, target = segments
-            node = self._navigate(intermediate, document, state, ladder, where, structural=False)
+            node = self._navigate(
+                intermediate, document, state, ladder, where, structural=False
+            )
             self._fill(target, rawvalue, document, state, where, into=node)
             return
         segments = [s for s in line.strip().lower().split(".") if s]
@@ -618,7 +706,9 @@ class Converter:
             else:
                 create_new = structural and last and index > 0
                 address = self._ladder_name(address, index, ladder, document, where)
-            node = self._enter(node, address, document, where, create_new=create_new, state=state)
+            node = self._enter(
+                node, address, document, where, create_new=create_new, state=state
+            )
         return node
 
     def _ladder_name(self, address, depth, ladder, document, where):
@@ -631,10 +721,14 @@ class Converter:
         if namespace in ladder or depth >= len(ladder):
             return address
         fixed = f"{ladder[depth]}:{name}"
-        document.warn(f"{where}: {namespace!r} is not on the ladder; written as {fixed} "
-                      "-- the template tag must be renamed to match (CHECK)")
-        self._pending_note = (f"CHECK: was {address}; {namespace!r} is not on the ladder, "
-                              f"{ladder[depth]!r} is its depth -- rename the template tag too")
+        document.warn(
+            f"{where}: {namespace!r} is not on the ladder; written as {fixed} "
+            "-- the template tag must be renamed to match (CHECK)"
+        )
+        self._pending_note = (
+            f"CHECK: was {address}; {namespace!r} is not on the ladder, "
+            f"{ladder[depth]!r} is its depth -- rename the template tag too"
+        )
         return fixed
 
     def _enter(self, parent, address, document, where, create_new, state=None):
@@ -642,11 +736,15 @@ class Converter:
         if existing is not None and not create_new:
             count = parent.count(address)
             if count > 1 and not existing.note:
-                existing.note = (f"CHECK: {where} re-enters {address}, which has {count} "
-                                 "instances here; the old parser bound it to the most "
-                                 "recent one, as done here")
-                document.warn(f"{where}: {address} has {count} instances; the absolute "
-                              "address was bound to the most recent one (CHECK)")
+                existing.note = (
+                    f"CHECK: {where} re-enters {address}, which has {count} "
+                    "instances here; the old parser bound it to the most "
+                    "recent one, as done here"
+                )
+                document.warn(
+                    f"{where}: {address} has {count} instances; the absolute "
+                    "address was bound to the most recent one (CHECK)"
+                )
             return existing
         child = Node("container", address)
         note = self._pending_note
@@ -661,6 +759,7 @@ class Converter:
 
     def _path_to(self, top, node):
         """The addresses from *top* down to *node* (containers only)."""
+
         def walk(current, trail):
             if current is node:
                 return trail
@@ -670,6 +769,7 @@ class Converter:
                     if found is not None:
                         return found
             return None
+
         return walk(top, []) or []
 
     def _cut_back(self, state, depth):
@@ -683,7 +783,9 @@ class Converter:
 
     def _include(self, line, document, state, rdf_path, where):
         if not line.lower().startswith("&include"):
-            document.warn(f"{where}: {line[:30]!r} is not an include; kept as a comment")
+            document.warn(
+                f"{where}: {line[:30]!r} is not an include; kept as a comment"
+            )
             self._note(state, document, Node("comment", value=f"CHECK: {line}"))
             return
         if state.in_global:
@@ -706,31 +808,44 @@ class Converter:
         include = Node("include", value=yaml_pattern)
         in_marker = state.marker is not None
         if not self.follow:
-            self._place(state, document, self._marker_node(state, document) if in_marker else state.node,
-                        include)
+            self._place(
+                state,
+                document,
+                self._marker_node(state, document) if in_marker else state.node,
+                include,
+            )
             return
 
         files = self._resolve(rdf_path.parent, pattern, is_glob, document, where)
         if files is None:
-            include.note = f"CHECK: {pattern} was not found next to {rdf_path.name}; not converted"
-            self._place(state, document, self._marker_node(state, document) if in_marker else state.node,
-                        include)
+            include.note = (
+                f"CHECK: {pattern} was not found next to {rdf_path.name}; not converted"
+            )
+            self._place(
+                state,
+                document,
+                self._marker_node(state, document) if in_marker else state.node,
+                include,
+            )
             return
 
         site_path = list(state.path)
         homes = []
         structural = False
         for candidate in files:
-            home, holds_structure = self.convert_fragment(candidate, document, site_path,
-                                                          state.marker)
+            home, holds_structure = self.convert_fragment(
+                candidate, document, site_path, state.marker
+            )
             structural = structural or holds_structure
             if home is not None and home not in homes:
                 homes.append(home)
         if not homes:
             homes = [site_path]
         if len(homes) > 1:
-            document.warn(f"{where}: the files of {pattern} belong at different levels; one "
-                          "_include_ per level is written (CHECK)")
+            document.warn(
+                f"{where}: the files of {pattern} belong at different levels; one "
+                "_include_ per level is written (CHECK)"
+            )
 
         for index, home in enumerate(homes):
             node = include if index == 0 else Node("include", value=yaml_pattern)
@@ -742,15 +857,21 @@ class Converter:
                 # landed there; it goes in the section, where the loader can
                 # read it.
                 if in_marker and not structural:
-                    self._place(state, document, self._marker_node(state, document), node)
+                    self._place(
+                        state, document, self._marker_node(state, document), node
+                    )
                 else:
                     if in_marker:
-                        node.note = (f"CHECK: the marker {state.marker!r} was open when this "
-                                     "was included, but the fragment is structure, which the "
-                                     "old parser read after clearing the marker; placed in "
-                                     "the section")
-                        document.warn(f"{where}: include moved out of marker {state.marker!r} "
-                                      "(the fragment is structure; CHECK)")
+                        node.note = (
+                            f"CHECK: the marker {state.marker!r} was open when this "
+                            "was included, but the fragment is structure, which the "
+                            "old parser read after clearing the marker; placed in "
+                            "the section"
+                        )
+                        document.warn(
+                            f"{where}: include moved out of marker {state.marker!r} "
+                            "(the fragment is structure; CHECK)"
+                        )
                     self._place(state, document, state.node, node)
                 continue
             # The fragment addressed a level above its include, or another
@@ -759,29 +880,41 @@ class Converter:
             parent = state.top
             for address in home:
                 parent = self._enter(parent, address, document, where, create_new=False)
-            node.note = (f'CHECK: {pattern} addresses {".".join(home) or "the document"} '
-                         f'rather than the including {".".join(site_path) or "document"}; '
-                         'the include was moved here')
+            node.note = (
+                f"CHECK: {pattern} addresses {'.'.join(home) or 'the document'} "
+                f"rather than the including {'.'.join(site_path) or 'document'}; "
+                "the include was moved here"
+            )
             self._place(state, document, parent, node)
-            document.warn(f'{where}: {pattern} addresses {".".join(home) or "the top level"}; '
-                          'include moved there (CHECK)')
+            document.warn(
+                f"{where}: {pattern} addresses {'.'.join(home) or 'the top level'}; "
+                "include moved there (CHECK)"
+            )
 
     def _resolve(self, base, pattern, is_glob, document, where):
         """The files an include names: beside the including document, else
         under its datadir (the old parser tried both)."""
+
         def found(at):
-            paths = sorted(glob.glob(str(at / pattern))) if is_glob else [str(at / pattern)]
+            paths = (
+                sorted(glob.glob(str(at / pattern))) if is_glob else [str(at / pattern)]
+            )
             return paths if paths and all(Path(p).exists() for p in paths) else None
+
         paths = found(base)
         if paths is None:
             datadir = document.settings.get("datadir", "'.'").strip("'\"")
             paths = found(base / datadir)
             if paths is not None:
-                document.warn(f"{where}: {pattern} found under datadir rather than beside "
-                              "the document; an _include_ path is relative to the document")
+                document.warn(
+                    f"{where}: {pattern} found under datadir rather than beside "
+                    "the document; an _include_ path is relative to the document"
+                )
         if paths is None:
-            document.warn(f"{where}: {pattern} not found; the _include_ is written, "
-                          "nothing is converted for it")
+            document.warn(
+                f"{where}: {pattern} not found; the _include_ is written, "
+                "nothing is converted for it"
+            )
         return paths
 
     # -- output
@@ -807,8 +940,10 @@ class Converter:
             for node in document.globals:
                 if node.kind == "fill":
                     if node.address in seen:
-                        out.append(f"  # CHECK: {node.address} repeated under global; "
-                                   f"a mapping holds it once -- dropped: {node.value}")
+                        out.append(
+                            f"  # CHECK: {node.address} repeated under global; "
+                            f"a mapping holds it once -- dropped: {node.value}"
+                        )
                         continue
                     seen.add(node.address)
                     out.append(f"  {yaml_key(node.address)}: {node.value}")
@@ -823,8 +958,10 @@ class Converter:
         return "\n".join(out).rstrip("\n") + "\n"
 
     def render_fragment(self, entries, name):
-        out = [f"# converted from {name}: a fragment, a bare sequence relative to "
-               "where it is included"]
+        out = [
+            f"# converted from {name}: a fragment, a bare sequence relative to "
+            "where it is included"
+        ]
         self._render(entries, 0, out)
         return "\n".join(out).rstrip("\n") + "\n"
 
@@ -848,6 +985,7 @@ class Converter:
 
 
 # ---------------------------------------------------------------- checking
+
 
 def check(document_path):
     """Load the result the way Scriptum will; return the diagnostics text."""
@@ -887,14 +1025,25 @@ def check_warnings(document_path):
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Convert .rdf report data files to .yaml report documents -- "
-                    "a starting point, to be finished by hand.")
+        "a starting point, to be finished by hand."
+    )
     parser.add_argument("paths", nargs="+", type=Path, help="root .rdf file(s)")
-    parser.add_argument("--out", type=Path, help="write the .yaml files into this directory")
-    parser.add_argument("--force", action="store_true", help="overwrite existing .yaml files")
-    parser.add_argument("--no-follow", action="store_true",
-                        help="do not convert the files an &include names")
-    parser.add_argument("--no-check", action="store_true",
-                        help="do not load the result through Scriptum afterwards")
+    parser.add_argument(
+        "--out", type=Path, help="write the .yaml files into this directory"
+    )
+    parser.add_argument(
+        "--force", action="store_true", help="overwrite existing .yaml files"
+    )
+    parser.add_argument(
+        "--no-follow",
+        action="store_true",
+        help="do not convert the files an &include names",
+    )
+    parser.add_argument(
+        "--no-check",
+        action="store_true",
+        help="do not load the result through Scriptum afterwards",
+    )
     args = parser.parse_args(argv)
 
     converter = Converter(follow=not args.no_follow, out_dir=args.out, force=args.force)

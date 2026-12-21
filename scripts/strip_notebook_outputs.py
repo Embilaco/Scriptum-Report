@@ -30,8 +30,13 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
 def tracked_notebooks():
-    listed = subprocess.run(["git", "ls-files", "*.ipynb"], cwd=REPO_ROOT,
-                            capture_output=True, text=True, check=True)
+    listed = subprocess.run(
+        ["git", "ls-files", "*.ipynb"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
     return [REPO_ROOT / line for line in listed.stdout.splitlines() if line]
 
 
@@ -51,8 +56,9 @@ def strip(path: Path) -> bool:
             changed = True
 
     if changed:
-        path.write_text(json.dumps(notebook, indent=1, ensure_ascii=False)
-                        + "\n", encoding="utf-8")
+        path.write_text(
+            json.dumps(notebook, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
     return changed
 
 

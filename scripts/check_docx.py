@@ -37,7 +37,10 @@ def _load_managed_docx() -> type[object] | None:
     module = importlib.import_module("Scriptum._docx.reportDocx")
     managed_docx = getattr(module, "ManagedDocx", None)
     if managed_docx is None:
-        print("ERROR: ManagedDocx is not available from Scriptum._docx.reportDocx.", file=sys.stderr)
+        print(
+            "ERROR: ManagedDocx is not available from Scriptum._docx.reportDocx.",
+            file=sys.stderr,
+        )
         return None
 
     return managed_docx
