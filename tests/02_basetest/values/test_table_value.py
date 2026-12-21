@@ -298,3 +298,51 @@ def test_a_cell_stands_as_the_csv_wrote_it(monkeypatch: MonkeyPatch, tmp_path: P
         ["c", "6.e-13", 3],
         ["d", "4.0386641E-03", 4],
     ]
+
+
+def test_reading_a_table_leaves_its_task_as_written(
+    monkeypatch: MonkeyPatch, tmp_path: Path
+):
+    """Working out the caption does not write into the task's modifiers.
+
+    The table value used to store the caption it had worked out back into
+    the task's ``actions`` dict, in place of the ``description`` Value the
+    document wrote: the task said a plain string from then on, and a second
+    table value read on the same modifiers failed on ``str.type``. The
+    caption is the table content's ``caption``; the modifiers stay as the
+    document wrote them, so every read says the same.
+    """
+
+    (tmp_path / "small.csv").write_text("A;B\n1;2\n", encoding="utf-8")
+    (tmp_path / "case.yaml").write_text(
+        "\n".join(
+            [
+                "_scriptum_:",
+                "  version: 4",
+                "  documenttype: docx",
+                "  datadir: .",
+                "_content_:",
+                "  - section:new:",
+                "      - table:generic: {file: small.csv, description: {from: row1}}",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.chdir(tmp_path)
+
+    rdf = ReportDataFile("case.yaml")
+    task = next(t for t in rdf.tasks if t.target == "table:generic")
+    written = task.actions["description"]
+
+    task.value.load()
+    first = task.value.content
+
+    assert task.actions["description"] is written
+    assert first.caption == "A"
+    assert first.rows == 1  # the caption row is not part of the data
+
+    from Scriptum.rdf.values.table_value import TableValue
+
+    again = TableValue(task.value.object.filename, True, rdf.settings)
+    again.applyActions(task.actions)
+    assert again.content.caption == "A"

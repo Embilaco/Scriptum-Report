@@ -165,11 +165,18 @@ class DocTableBlockElement(StructuredElement):
             value.object.fill(table)
 
             for key, val in actions.items():
+                # the caption is what the table value worked out (a row of
+                # the CSV, a file, a parameter, ...), not the modifier's str()
+                text = (
+                    value.object.content.caption or ""
+                    if key == "description"
+                    else str(val)
+                )
                 for t, element in self.structure:
                     if not t or t.burned:
                         continue
                     if key == t.puretag:
-                        element.replaceTag(t, str(val))
+                        element.replaceTag(t, text)
                         t.burn()
         else:
             leading_par = self.structure[0][1]

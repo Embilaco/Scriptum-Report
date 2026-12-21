@@ -126,7 +126,10 @@ class CSVTable:
                     # a parameter, a date. Only a literal was read here, and
                     # every other caption was written as nothing.
                     desc = v.words()
-                actions["description"] = desc
+                # The caption is kept here (`self.caption`), not written back
+                # into `actions`: that dict is the task's own, and storing the
+                # string over the `description` Value left the task saying a
+                # str from then on -- a second read failed on `str.type`.
             self.rows = len(data)
             self.cols = max([len(r) for r in data])
 
