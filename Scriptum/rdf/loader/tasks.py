@@ -146,4 +146,4 @@ def _global_task(fill):
     )
 
 
-__all__ = ["emit", "GLOBAL_ROOT"]
+__all__ = ["GLOBAL_ROOT", "emit"]

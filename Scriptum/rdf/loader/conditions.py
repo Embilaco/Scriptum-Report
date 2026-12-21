@@ -549,4 +549,4 @@ def _shown(text):
     return repr(text if len(text) <= 40 else text[:37] + "...")
 
 
-__all__ = ["evaluate", "number", "same", "OPERATORS", "SOURCES", "WEEKDAYS", "MONTHS"]
+__all__ = ["MONTHS", "OPERATORS", "SOURCES", "WEEKDAYS", "evaluate", "number", "same"]

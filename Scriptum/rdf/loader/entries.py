@@ -99,7 +99,7 @@ from .nodes import (
 class Entry:
     """Base: where it is, and which marker it sits in."""
 
-    __slots__ = ("address", "node", "path", "marker")
+    __slots__ = ("address", "marker", "node", "path")
 
     def __init__(self, address, node, path, marker=None):
         self.address = address
@@ -143,7 +143,7 @@ class Marker(Entry):
 class Fill(Entry):
     """A target and its value. An *add* when :attr:`marker` is set."""
 
-    __slots__ = ("value_node", "value", "actions")
+    __slots__ = ("actions", "value", "value_node")
 
     def __init__(self, address, node, path, value_node, value, actions, marker=None):
         super().__init__(address, node, path, marker)
@@ -168,13 +168,13 @@ class _Context:
     """
 
     __slots__ = (
-        "source",
-        "ladder",
-        "settings",
         "diagnostics",
-        "open_files",
-        "include_depth",
         "dry",
+        "include_depth",
+        "ladder",
+        "open_files",
+        "settings",
+        "source",
     )
 
     def __init__(
@@ -935,13 +935,13 @@ def walk(entries):
 
 
 __all__ = [
-    "Entry",
+    "MAX_INCLUDE_DEPTH",
+    "Address",
     "Container",
-    "Marker",
+    "Entry",
     "Fill",
+    "Marker",
     "read_content",
     "read_global",
     "walk",
-    "Address",
-    "MAX_INCLUDE_DEPTH",
 ]

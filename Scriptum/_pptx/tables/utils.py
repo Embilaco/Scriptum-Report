@@ -61,4 +61,4 @@ def get_cell_typeprops(cell):
     return extractFontAndDecorators(cell.text_frame.paragraphs[0])
 
 
-__all__ = ["setCellBorder", "get_cell_typeprops"]
+__all__ = ["get_cell_typeprops", "setCellBorder"]

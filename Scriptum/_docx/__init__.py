@@ -16,4 +16,4 @@ wordtags = {
     "w:sdtContent": qn("w:sdtContent"),
 }
 
-__all__ = ["wordtags", "docx_sections"]
+__all__ = ["docx_sections", "wordtags"]

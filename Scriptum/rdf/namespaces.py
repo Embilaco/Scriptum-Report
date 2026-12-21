@@ -121,12 +121,12 @@ def register_documenttype(
 
 
 __all__ = [
-    "docx_sections",
-    "pptx_sections",
-    "SECTION_NAMESPACES",
-    "register_documenttype",
     "DOCX_SECTION_NAMES",
     "DOCX_SECTION_ORDER",
     "PPTX_SECTION_NAMES",
     "PPTX_SECTION_ORDER",
+    "SECTION_NAMESPACES",
+    "docx_sections",
+    "pptx_sections",
+    "register_documenttype",
 ]

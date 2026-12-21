@@ -12,7 +12,7 @@ from .protocols import TableContent, TableSource
 __all__ = [
     "Element",
     "ParagraphElement",
-    "TableElement",
     "TableContent",
+    "TableElement",
     "TableSource",
 ]

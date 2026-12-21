@@ -103,7 +103,7 @@ REQUIRED_SETTINGS = ("version", "documenttype")
 class DocumentHeader:
     """What a root document declares, before any content is interpreted."""
 
-    __slots__ = ("settings", "global_node", "content_node", "source")
+    __slots__ = ("content_node", "global_node", "settings", "source")
 
     def __init__(self, settings, global_node, content_node, source):
         self.settings = settings
@@ -467,19 +467,19 @@ def _expect_mapping(node, key, source, diagnostics):
 
 
 __all__ = [
-    "DocumentHeader",
+    "CONTENT_KEY",
+    "ELSE_KEY",
+    "GLOBAL_KEY",
+    "IF_KEY",
+    "INCLUDE_KEY",
     "MIN_REQUIRED_VERSION",
+    "RESERVED_TOP_LEVEL",
     "SCHEMA",
     "SETTINGS_KEY",
-    "GLOBAL_KEY",
-    "CONTENT_KEY",
-    "INCLUDE_KEY",
-    "IF_KEY",
     "TEST_KEY",
     "THEN_KEY",
-    "ELSE_KEY",
-    "RESERVED_TOP_LEVEL",
-    "read_root",
+    "DocumentHeader",
     "read_fragment",
+    "read_root",
     "read_settings",
 ]

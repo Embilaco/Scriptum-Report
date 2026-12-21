@@ -10,9 +10,9 @@ from .values import Value
 # end consumes tasks and never reads the document text itself. rdf therefore
 # imports nothing from the rest of Scriptum.
 __all__ = [
+    "SECTION_NAMESPACES",
     "ReportDataFile",
     "ReportTask",
     "Value",
-    "SECTION_NAMESPACES",
     "register_documenttype",
 ]

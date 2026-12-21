@@ -638,10 +638,10 @@ def _length(name, node, source, settings, diagnostics, path):
 
 
 __all__ = [
-    "read",
-    "selector_for",
-    "SOURCE_KEYS",
     "COMPANIONS",
     "LENGTH_MODIFIERS",
+    "SOURCE_KEYS",
     "UNITS",
+    "read",
+    "selector_for",
 ]

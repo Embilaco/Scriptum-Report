@@ -87,7 +87,7 @@ class Address:
     entries in one section refer to the same tag.
     """
 
-    __slots__ = ("namespace", "name", "child", "id")
+    __slots__ = ("child", "id", "name", "namespace")
 
     def __init__(self, namespace, name, child="", id=None):
         self.namespace = namespace
@@ -207,4 +207,4 @@ def parse(text, node, source, diagnostics, path=()):
     return Address(segments[0], segments[1], segments[2])
 
 
-__all__ = ["Address", "parse", "SEGMENT", "MARKER_NAMESPACE", "MAX_SEGMENTS"]
+__all__ = ["MARKER_NAMESPACE", "MAX_SEGMENTS", "SEGMENT", "Address", "parse"]

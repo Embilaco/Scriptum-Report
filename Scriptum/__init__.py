@@ -58,12 +58,12 @@ from .rdf.reportDataFile import ReportDataFile  # noqa: E402 - needs sys.path ab
 # ManagedDocx and ManagedPptx load lazily (PEP 562, see __getattr__ below), so they
 # are not present in the module until first used, hence the two ignores.
 __all__ = [
-    "ReportDataFile",
     "ManagedDocx",  # pyright: ignore[reportUnsupportedDunderAll]
     "ManagedPptx",  # pyright: ignore[reportUnsupportedDunderAll]
-    "version",
+    "ReportDataFile",
     "__version__",
     "licenses",
+    "version",
 ]
 
 # The back ends load lazily (PEP 562): importing Scriptum touches neither

@@ -181,4 +181,4 @@ Core12Loader.add_constructor("tag:yaml.org,2002:int", _construct_int)
 Core12Loader.add_constructor("tag:yaml.org,2002:float", _construct_float)
 
 
-__all__ = ["Core12Loader", "BOOL_1_2", "INT_1_2", "FLOAT_1_2"]
+__all__ = ["BOOL_1_2", "FLOAT_1_2", "INT_1_2", "Core12Loader"]

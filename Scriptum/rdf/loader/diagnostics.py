@@ -43,7 +43,7 @@ to remember to.
 class Position:
     """Where in a document something is. Line and column are 1-based."""
 
-    __slots__ = ("filename", "line", "column")
+    __slots__ = ("column", "filename", "line")
 
     def __init__(self, filename, line, column):
         self.filename = filename
@@ -87,7 +87,7 @@ class Position:
 class Diagnostic:
     """One problem, with where it is and what part of the document it is in."""
 
-    __slots__ = ("position", "path", "message", "severity")
+    __slots__ = ("message", "path", "position", "severity")
 
     def __init__(self, position, path, message, severity="error"):
         self.position = position
@@ -227,4 +227,4 @@ def _ordered(entries):
     )
 
 
-__all__ = ["Position", "Diagnostic", "Diagnostics", "DocumentError"]
+__all__ = ["Diagnostic", "Diagnostics", "DocumentError", "Position"]

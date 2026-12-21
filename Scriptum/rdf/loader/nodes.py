@@ -410,12 +410,12 @@ def sequence(node):
 
 __all__ = [
     "YamlSource",
-    "is_mapping",
-    "is_sequence",
-    "is_scalar",
-    "is_null",
     "describe",
-    "pairs",
+    "is_mapping",
+    "is_null",
+    "is_scalar",
+    "is_sequence",
     "items",
+    "pairs",
     "sequence",
 ]

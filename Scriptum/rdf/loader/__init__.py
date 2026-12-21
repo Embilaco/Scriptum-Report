@@ -76,7 +76,7 @@ class Document:
     to nothing -- an include that found no file, a fragment that is empty.
     """
 
-    __slots__ = ("tasks", "settings", "filename", "warnings")
+    __slots__ = ("filename", "settings", "tasks", "warnings")
 
     def __init__(self, tasks, settings, filename, warnings=()):
         self.tasks = tasks
@@ -129,36 +129,36 @@ def load(path):
 
 
 __all__ = [
-    "Diagnostic",
-    "Diagnostics",
-    "DocumentError",
-    "Position",
-    "YamlSource",
-    "DocumentHeader",
-    "Document",
-    "load",
-    "read_root",
-    "read_fragment",
-    "read_settings",
-    "Address",
-    "Entry",
-    "Container",
-    "Marker",
-    "Fill",
-    "MAX_INCLUDE_DEPTH",
-    "emit",
+    "CONTENT_KEY",
+    "ELSE_KEY",
+    "GLOBAL_KEY",
     "GLOBAL_ROOT",
-    "read_content",
-    "read_global",
-    "walk",
+    "IF_KEY",
+    "INCLUDE_KEY",
+    "MAX_INCLUDE_DEPTH",
     "MIN_REQUIRED_VERSION",
     "RESERVED_TOP_LEVEL",
     "SETTINGS_KEY",
-    "GLOBAL_KEY",
-    "CONTENT_KEY",
-    "INCLUDE_KEY",
-    "IF_KEY",
     "TEST_KEY",
     "THEN_KEY",
-    "ELSE_KEY",
+    "Address",
+    "Container",
+    "Diagnostic",
+    "Diagnostics",
+    "Document",
+    "DocumentError",
+    "DocumentHeader",
+    "Entry",
+    "Fill",
+    "Marker",
+    "Position",
+    "YamlSource",
+    "emit",
+    "load",
+    "read_content",
+    "read_fragment",
+    "read_global",
+    "read_root",
+    "read_settings",
+    "walk",
 ]
