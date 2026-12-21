@@ -356,10 +356,13 @@ class ManagedPptx:
                 if getTag(shape.text)[0].name == target
             ]
             self.currentslide.multiply_placeholder("tocn", 6, templates)
+            # Draft, kept on purpose: the numbering branch is parked (Scriptum
+            # Spatial board, PPTX: "The numbering branch on a slide is a broken
+            # draft -- parked"). ERA001 is silenced line by line.
             # for element in elements:
             #    for tag in element.tags:
             #        self.allelements[tag.puretag] =
-            #            self.allelements.get(tag.puretag,[])+[element]
+            #            self.allelements.get(tag.puretag,[])+[element]  # noqa: ERA001
         elif value.type == "information only":
             pass  # is never used - just for infomation and debugging added
         else:

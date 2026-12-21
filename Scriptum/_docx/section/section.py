@@ -16,7 +16,8 @@ from ..paragraphs import (
 from ..structure import StructuredElement
 from ..tables import DocTableElement, delete_table
 
-# from ..template import copy_paragraph_before, copy_table_before
+# for the unfinished header/footer copy in delete() -- see there
+# from ..template import copy_paragraph_before, copy_table_before  # noqa: ERA001
 
 
 class Section(StructuredElement):
@@ -223,47 +224,51 @@ class Section(StructuredElement):
                 )
             self.section.footer.is_linked_to_previous = True
 
-        # hp = None
+        # Draft, kept on purpose (2026-12-21): carry the header/footer content
+        # over when a section is deleted. Unfinished; a todo on the Scriptum
+        # Spatial board (DOCX: "Deleting a section leaves its header/footer
+        # content behind -- unfinished"). ERA001 is silenced line by line.
+        # hp = None  # noqa: ERA001
         # for e in self.section.header.iter_inner_content():
         #     if type(e) == Paragraph:
         #         if not hp:
-        #             hp = e
-        #             e.text = ''
-        #         else:
-        #             delete_paragraph(e)
-        #     elif type(e) == Table:
-        #         delete_table(e)
-        #     else:
+        #             hp = e  # noqa: ERA001
+        #             e.text = ''  # noqa: ERA001
+        #         else:  # noqa: ERA001
+        #             delete_paragraph(e)  # noqa: ERA001
+        #     elif type(e) == Table:  # noqa: ERA001
+        #         delete_table(e)  # noqa: ERA001
+        #     else:  # noqa: ERA001
 
-        # fp = None
+        # fp = None  # noqa: ERA001
         # for e in self.section.footer.iter_inner_content():
         #     if type(e) == Paragraph:
         #         if not fp:
-        #             fp = e
-        #             e.text = ''
-        #         else:
-        #             delete_paragraph(e)
-        #     elif type(e) == Table:
-        #         delete_table(e)
-        #     else:
+        #             fp = e  # noqa: ERA001
+        #             e.text = ''  # noqa: ERA001
+        #         else:  # noqa: ERA001
+        #             delete_paragraph(e)  # noqa: ERA001
+        #     elif type(e) == Table:  # noqa: ERA001
+        #         delete_table(e)  # noqa: ERA001
+        #     else:  # noqa: ERA001
 
         # # fix header (and footer) as described above
         # for e in keepheader.section.header.iter_inner_content():
         #     if type(e) == Paragraph:
-        #         copy_paragraph_before(hp,deepcopy(e._p))
-        #     elif type(e) == Table:
-        #         copy_table_before(hp,deepcopy(e._tbl))
+        #         copy_paragraph_before(hp,deepcopy(e._p))  # noqa: ERA001
+        #     elif type(e) == Table:  # noqa: ERA001
+        #         copy_table_before(hp,deepcopy(e._tbl))  # noqa: ERA001
 
         # for e in keepheader.section.footer.iter_inner_content():
         #     if type(e) == Paragraph:
-        #         copy_paragraph_before(fp,e._p)
-        #     elif type(e) == Table:
-        #         copy_table_before(fp,e._tbl)
+        #         copy_paragraph_before(fp,e._p)  # noqa: ERA001
+        #     elif type(e) == Table:  # noqa: ERA001
+        #         copy_table_before(fp,e._tbl)  # noqa: ERA001
 
         # finally remove the paragraph at which the section is anchored
         try:
             p = self.section._sectPr.getprevious()
-            # delete_paragraph(last)
+            # delete_paragraph(last)  # noqa: ERA001
             if p.getparent() is not None:
                 p.getparent().remove(p)
                 p._p = p._element = None

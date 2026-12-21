@@ -612,7 +612,10 @@ class ManagedDocx:
                 for e in sec.markedForDeletion:
                     e.deleteIfEmpty()
 
-        # self.cleanTableOfContent()
+        # Switched off, kept on purpose (2026-12-21): the TOC cleaner is not
+        # used yet. Reminder on the Scriptum Spatial board (DOCX:
+        # "cleanTableOfContent is switched off -- reminder"); not urgent.
+        # self.cleanTableOfContent()  # noqa: ERA001
 
         if not setproperties:
             print("   SKIP: set properties...")
