@@ -47,3 +47,9 @@ d27492be97280e134fc9b48b70349405bfe69f72
 77b341d3c4783ca00a529a25fd6272f73af79ace
 # pyright: scripts
 c449e148c5c08aa35780850887939db4b4df685e
+# ruff I: imports sorted
+883bdae9c283f28bf7dd148979004bcd733996ab
+# ruff UP: Python 3.10 spellings, unused typing imports removed
+08b0694af8fd997b86428fd2c4a98d478de0affb
+# ruff RUF022/RUF023: __all__ and __slots__ sorted (and its CHANGELOG line)
+3f54ad6f6e86d86ade3da1e09370bd9ecbe05f29
