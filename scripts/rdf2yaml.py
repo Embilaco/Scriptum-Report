@@ -407,7 +407,9 @@ class Converter:
         placements = []
         chain = [fragment.content]
         for address in site_path:
-            chain.append(chain[-1].find_latest(address))
+            node = chain[-1].find_latest(address)
+            assert node is not None  # the chain was seeded, every level is there
+            chain.append(node)
         for depth, seeded in enumerate(chain):
             own = [c for c in seeded.children if not c.seeded]
             if depth == 0:

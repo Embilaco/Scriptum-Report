@@ -21,7 +21,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import Iterable, List, Sequence
+from typing import Any, Iterable, List, Sequence
 
 
 SUPPORTED_EXTENSIONS = {
@@ -191,7 +191,7 @@ def write_metadata(
 ) -> None:
     """Write a JSON metadata file mirroring the Bash implementation."""
 
-    data = {
+    data: dict[str, Any] = {
         "source": source.name,
         "video": video.name,
         "poster_frame": poster.name,

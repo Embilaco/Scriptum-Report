@@ -8,7 +8,7 @@ import io
 import sys
 from contextlib import redirect_stdout
 from pathlib import Path
-from typing import Iterable, Sequence
+from typing import Any, Iterable, Sequence
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -25,7 +25,7 @@ def _print_errors(path: Path, errors: Sequence[str], intro: str) -> None:
         print(f"    - {entry}")
 
 
-def _load_managed_docx() -> type[object] | None:
+def _load_managed_docx() -> type[Any] | None:
     spec = importlib.util.find_spec("Scriptum._docx.reportDocx")
     if spec is None:
         print(
