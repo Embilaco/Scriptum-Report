@@ -43,6 +43,7 @@ class ShapeAttrs:
             self.table.setAttrs(newtable)
 
     def setFontAttrs(self, newtext_frame: Any) -> None:
+        assert self.font is not None  # only called for shapes with a text frame
         self.font.setAttrs(newtext_frame)
 
 
@@ -201,7 +202,8 @@ class TableAttrs:
                         else:
                             attr = self.tableDesign["odd_row"][1]
 
-                attr.setAttrs(newtable.cell(i, j))
+                # a sample is None only where its role cannot occur
+                attr.setAttrs(newtable.cell(i, j))  # pyright: ignore[reportOptionalMemberAccess]
 
 
 class CellAttrs:

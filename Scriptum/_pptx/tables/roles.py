@@ -28,7 +28,7 @@ The roles themselves are ``Scriptum.element.table_roles``, shared with Word.
 """
 
 from copy import deepcopy
-from typing import Any, List, Optional
+from typing import Any, List, Optional, cast
 
 from pptx.oxml import parse_xml
 from pptx.oxml.ns import nsdecls, qn
@@ -82,7 +82,7 @@ def setGrid(tbl: Any, widths: List[Optional[int]]) -> None:
         return
     for column in grid.findall(qn("a:gridCol")):
         grid.remove(column)
-    for width in widths:
+    for width in cast(List[int], widths):  # no None: checked above
         grid.append(parse_xml(f'<a:gridCol {nsdecls("a")} w="{int(width)}"/>'))
 
 
@@ -116,8 +116,9 @@ def columnWidths(tbl: Any, sample: Any, colRoles: List[int]) -> List[Optional[in
     mine = gridWidths(tbl)
     if not theirs or None in theirs:
         return mine
-    total = sum(w for w in mine if w) or sum(theirs)
-    wanted = [theirs[role] for role in widthRoles(len(theirs), colRoles, len(colRoles))]
+    known = cast(List[int], theirs)  # no None: checked just above
+    total = sum(w for w in mine if w) or sum(known)
+    wanted = [known[role] for role in widthRoles(len(known), colRoles, len(colRoles))]
     if not sum(wanted):
         return mine
     factor = total / sum(wanted)

@@ -54,6 +54,7 @@ class PptImageElement(PptElement):
                     tag, f"video {value.object.filename!r} {problem}"
                 )
                 return
+            assert posterimage is not None  # posterProblem said it is usable
 
             tag.args["shape"] = True
 
@@ -174,7 +175,8 @@ def getSizeFrom(
     elif height and not width:
         width = height * ratio
 
-    return width, height, top, left
+    # the branches above leave neither width nor height None
+    return width, height, top, left  # pyright: ignore[reportReturnType]
 
 
 def delete_shape(shape: Any) -> None:

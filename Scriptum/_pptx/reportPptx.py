@@ -370,7 +370,8 @@ class ManagedPptx:
                 print(f"{shape.text} {getTag(shape.text)[0].name}")
 
             templates = [
-                self.makeTemplate(shape)
+                # no such method: this numbering branch is broken (reported)
+                self.makeTemplate(shape)  # pyright: ignore[reportAttributeAccessIssue]
                 for shape in self.currentslide.layout.placeholders
                 if getTag(shape.text)[0].name == target
             ]

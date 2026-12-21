@@ -107,7 +107,7 @@ def float_from_actions(actions: Mapping[str, object], key: str) -> Optional[floa
     if action is None:
         return None
 
-    obj = getattr(action, "object", action)
+    obj: Any = getattr(action, "object", action)
     value = getattr(obj, "value", None)
 
     if isinstance(value, (int, float)):
@@ -122,7 +122,8 @@ def float_from_actions(actions: Mapping[str, object], key: str) -> Optional[floa
     if not callable(said):
         return None
     try:
-        return float(said().strip())
+        words: Any = said()
+        return float(words.strip())
     except (TypeError, ValueError, AttributeError):
         return None
 

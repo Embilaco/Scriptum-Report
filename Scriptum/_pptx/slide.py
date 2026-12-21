@@ -173,8 +173,9 @@ class Slide:
         MSO_AUTO_SIZE.SHAPE_TO_FIT_TEXT. No matter what you use, it will first fit when
         you touch and change the shape interactively"""
 
+        # unused and broken: Slide has no _placeholders (reported)
         if name:
-            shape = self._placeholders[replaceById(name)]
-        tf = shape.text_frame
+            shape = self._placeholders[replaceById(name)]  # pyright: ignore[reportAttributeAccessIssue]
+        tf = shape.text_frame  # pyright: ignore[reportOptionalMemberAccess]
         tf.fit_text()  # experimental
         # tf.auto_size = MSO_AUTO_SIZE.TEXT_TO_FIT_SHAPE
