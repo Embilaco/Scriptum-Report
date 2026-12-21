@@ -1,0 +1,13 @@
+# Commits that only change layout or quotes. Skipped by `git blame` once
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+# is set (GitHub reads this file by its name on its own).
+# Do not add a commit that also changes behaviour.
+
+# quotes to double (ruff rule Q), on the way to the full ruff format
+81fff8eed4d917025e4d91ee0c199024e9f65b17
+# ruff format: scripts
+bff97dcd20a6e1c2e0f9c59bee4105cc78b45257
+# ruff format: tests
+831ba370e6cd97367fb9d57b470a399e7e2670c6
+# ruff format: package (a few manual edits went in with it)
+89673839a232c011de916b16dc0b6dd201c5b67e

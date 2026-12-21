@@ -10,9 +10,11 @@ test_repo_hygiene.py leaves git alone when there is none. Pyright is not
 run from here: it is a Node program that downloads itself on first use, so
 it is a separate command (see AGENTS.md).
 
-TEMPORARY: both tests are marked ``xfail`` while the cleanup of the tree is
-under way (formatting commit, then the lint stages). Remove ``CLEANUP`` as
-the last step, so that a lint finding fails the gate from then on.
+TEMPORARY: ``test_ruff_check_is_clean`` is marked ``xfail`` while the lint
+cleanup is under way (stages of 2026-12-21, see Session_2026-12-21.md).
+Remove ``CLEANUP`` as the last step, so that a lint finding fails the gate
+from then on. The format check has been a hard gate since the whole tree was
+formatted (2026-12-21).
 """
 
 import importlib.util
@@ -49,7 +51,6 @@ def test_ruff_check_is_clean():
     assert done.returncode == 0, done.stdout + done.stderr
 
 
-@CLEANUP
 def test_ruff_format_is_clean():
     done = _ruff("format", "--check")
     assert done.returncode == 0, done.stdout + done.stderr
