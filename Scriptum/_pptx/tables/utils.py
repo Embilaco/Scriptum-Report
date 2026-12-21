@@ -44,7 +44,7 @@ def setCellBorder(
         ("a:lnB", bcB, str(bwB)),
         ("a:lnT", bcT, str(bwT)),
     ):
-        if bw == 0:
+        if bw == "0":  # compared after str(): 0 and "0" both mean no border
             continue
         ln = _subElement(tcPr, bel, w=bw, cap="flat", cmpd="sng", algn="ctr")
         ln_solidFill = _subElement(ln, "a:solidFill")

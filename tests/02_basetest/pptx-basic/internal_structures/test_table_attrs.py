@@ -214,3 +214,25 @@ def test_reading_a_font_colour_does_not_write_one(slide):
     properties = run._r.find(qn("a:rPr"))
     fill = None if properties is None else properties.find(qn("a:solidFill"))
     assert fill is None, "reading the colour wrote an empty solidFill"
+
+
+# ------------------------------------------------------ setCellBorder widths
+
+
+@pytest.mark.parametrize("zero", [0, "0"])
+def test_a_zero_border_width_draws_no_border_on_that_side(slide, zero):
+    """``setCellBorder`` skips a side whose width is zero.
+
+    It compared the width with ``0`` *after* turning it into a string, so the
+    test never held and every side got a line, zero wide or not.
+    """
+    from Scriptum._pptx.tables import setCellBorder
+
+    cell = slide.shapes.add_table(1, 1, 0, 0, Inches(1), Inches(1)).table.cell(0, 0)
+    setCellBorder(cell, border_color="FF0000", border_width=(zero, 12700, zero, 12700))
+
+    tcPr = cell._tc.tcPr
+    assert tcPr.find(qn("a:lnL")) is None
+    assert tcPr.find(qn("a:lnB")) is None
+    assert tcPr.find(qn("a:lnR")).get("w") == "12700"
+    assert tcPr.find(qn("a:lnT")).get("w") == "12700"
