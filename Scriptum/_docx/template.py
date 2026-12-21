@@ -34,7 +34,7 @@ class Template:
             self.path = element.path
             _elements = []
             # we need only the elements from now on, tags are derived again below
-            for p, t, e in element:
+            for _p, _t, e in element:
                 if e not in _elements:
                     _elements.append(e)
             # and we need them only once

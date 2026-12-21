@@ -37,7 +37,7 @@ try:
     import Scriptum
 except ImportError:
     print("Cannot evaluate report document, package Scriptum not found!")
-    raise SystemExit(1)
+    raise SystemExit(1) from None
 
 
 def _validate(paths: Iterable[Path], debug: bool, strict: bool = False) -> int:

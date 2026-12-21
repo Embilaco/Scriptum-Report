@@ -316,8 +316,10 @@ class NameValueReader:
                 result[f"<{key}>"] = value
         return result
 
-    def translate(self, how={}):
+    def translate(self, how=None):
         """translate parsed parameters with the dictionary 'how'"""
+        if how is None:
+            how = {}
         result = {}
         # do that for all and for the condensed names only
         for key, nkey in how.items():

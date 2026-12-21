@@ -111,10 +111,12 @@ line-ending = "auto"
 # Python accepts -- target-version above, so `X | None` and `list[int]`),
 # RUF022/RUF023 (`__all__` and `__slots__` kept sorted), RUF100 (no noqa
 # that suppresses nothing), PIE790 (no needless `pass`), C4 (comprehensions
-# written as what they build), SIM (the shorter form of the same logic).
+# written as what they build), SIM (the shorter form of the same logic), B
+# (bugbear: patterns that usually are a bug -- shared mutable defaults, zip
+# cutting a longer input short, an expression whose result is dropped).
 select = [
   "E4", "E7", "E9", "F", "E501", "I", "UP",
-  "RUF022", "RUF023", "RUF100", "PIE790", "C4", "SIM",
+  "RUF022", "RUF023", "RUF100", "PIE790", "C4", "SIM", "B",
 ]
 # SIM105: `try: ... except X: pass` is as clear as contextlib.suppress.
 # SIM108: its ternary is often longer than the if/else it replaces.

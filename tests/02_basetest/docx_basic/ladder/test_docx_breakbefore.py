@@ -45,6 +45,7 @@ only the block classes inherit ``StructuredElement.copy()``. Unchanged by the
 above, and out of scope here.
 """
 
+import itertools
 import sys
 from pathlib import Path
 
@@ -291,7 +292,7 @@ def test_the_shipped_essay_keeps_its_manual_pair_and_nothing_more(tmp_path):
     lines = (essay / "essay.yaml").read_text(encoding="utf-8").splitlines()
     heads = [
         after.split("head:", 1)[1].strip().strip("'\"")
-        for line, after in zip(lines, lines[1:])
+        for line, after in itertools.pairwise(lines)
         if line.strip() == "- subsection:content:" and "head:" in after
     ]
     assert len(heads) > 3, f"expected the essay to repeat its content block: {heads}"

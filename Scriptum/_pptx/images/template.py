@@ -176,7 +176,8 @@ class ImageTemplate:
         """extract the final size of the image
         max_width, max_height are the dimensions of the target region"""
 
-        image.content
+        # reading `content` opens the image (Pillow) and sets its width/height
+        _ = image.content
         natural_width = units["pt"](image.width)
         natural_height = units["pt"](image.height)
 

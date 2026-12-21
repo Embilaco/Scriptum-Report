@@ -587,7 +587,7 @@ def _numbering(written, entries, scalar):
 
 def _read_modifiers(entries, consumed, source, settings, diagnostics, path, report):
     actions = {}
-    for name, (written, key_node, value_node) in entries.items():
+    for name, (written, _key_node, value_node) in entries.items():
         if name in consumed:
             continue
 

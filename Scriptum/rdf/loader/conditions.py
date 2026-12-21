@@ -467,7 +467,8 @@ def _operand(name, node, key, source, settings, report):
             return _WRONG
         if key == "date":
             values = [
-                _date_name(v, item, report) for v, item in zip(values, node.value)
+                _date_name(v, item, report)
+                for v, item in zip(values, node.value, strict=True)
             ]
             if any(v is _WRONG for v in values):
                 return _WRONG

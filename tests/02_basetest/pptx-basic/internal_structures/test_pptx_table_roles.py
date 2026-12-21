@@ -100,7 +100,11 @@ def sample_table(slide, rows, cols, styled=False, **flags):
     return table
 
 
-def new_table(slide, rows, cols, width=Inches(4.5)):
+#: the width of a table new_table adds when the test names none
+TABLE_WIDTH = Inches(4.5)
+
+
+def new_table(slide, rows, cols, width=TABLE_WIDTH):
     return slide.shapes.add_table(rows, cols, 0, Inches(2), width, Inches(1.6)).table
 
 

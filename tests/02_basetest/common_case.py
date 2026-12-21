@@ -352,7 +352,7 @@ def reference(path, normalised=True) -> list:
 
 def difference(expected, got) -> str:
     """A readable account of the first place the two diverge."""
-    for index, (a, b) in enumerate(zip(expected, got)):
+    for index, (a, b) in enumerate(zip(expected, got, strict=False)):
         if a != b:
             return (
                 f"first difference at line {index}:\n"

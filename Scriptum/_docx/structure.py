@@ -444,12 +444,14 @@ class StructuredElement:
                 self.deepcopy += [deepcopy(elem.thing._p)]
         return self.deepcopy
 
-    def copy(self, anchor, parent, newpath=[], newname="", section=None):
+    def copy(self, anchor, parent, newpath=None, newname="", section=None):
         """redfined in the subclasses, however here used to copy the structure allowever
 
         copy all elements just before the anchor,
         in case of self.type == 'struct', rename the first and last element if newname
         is set"""
+        if newpath is None:
+            newpath = []
 
         from .paragraphs import DocParagraphElement
         from .tables import DocTableElement

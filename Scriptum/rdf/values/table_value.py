@@ -61,7 +61,11 @@ class TableValue:
 class Table:
     """wrapper for all the table types below but used as a type elsewhere"""
 
-    def __init__(self, object: TableValue, actions: dict = {}, dataSource: str = "CSV"):
+    def __init__(
+        self, object: TableValue, actions: dict | None = None, dataSource: str = "CSV"
+    ):
+        if actions is None:
+            actions = {}
         if dataSource == "CSV":
             _raw_content = CSVTable(object, actions)
         else:
@@ -167,7 +171,7 @@ class CSVTable:
             specs = _columnSpecs(typed, self.cols, obj.floatformat)
             self.data = [
                 [_cellText(v, src[i], specs[i]) for i, v in enumerate(row)]
-                for row, src in zip(typed, data)
+                for row, src in zip(typed, data, strict=True)
             ]
             if desc:
                 self.caption = desc

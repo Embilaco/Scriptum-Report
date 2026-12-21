@@ -202,7 +202,7 @@ _QUOTING_HINTS = (
 
 def _quoting_hint(message, line):
     """What the author most likely did, from PyYAML's message and the line."""
-    for fingerprint, explanation in _QUOTING_HINTS:
+    for fingerprint, explanation in _QUOTING_HINTS:  # noqa: B007 - read after break
         if fingerprint in message:
             break
     else:

@@ -171,7 +171,8 @@ def getSizeFrom(
         )
         scale = None
 
-    image.content
+    # reading `content` opens the image (Pillow) and sets its width/height
+    _ = image.content
     imagew, imageh = image.width, image.height
     imagew = units["pt"](imagew)
     imageh = units["pt"](imageh)

@@ -16,13 +16,14 @@ from ..template import copy_paragraph_before
 class DocParagraphElement(DocElement, ParagraphElement):
     """paragraphs only, the base element beside tables"""
 
-    def __init__(self, elem, path=[]):
+    def __init__(self, elem, path=None):
         # init
         ParagraphElement.__init__(self)
         DocElement.__init__(self, elem)
         self.type = "paragraph"
         self.thing = elem
-        self.path = path  # for almost all paragraphs is this empty FIX?
+        # for almost all paragraphs is this empty FIX?; a list of its own each
+        self.path = [] if path is None else path
         self.anchor = False
 
         # tags
@@ -57,7 +58,7 @@ class DocParagraphElement(DocElement, ParagraphElement):
     def deleteIfEmpty(self):
         if not self.thing.text:
             for r in self.thing.iter_inner_content():
-                for d in r.iter_inner_content():
+                for _d in r.iter_inner_content():
                     return  # something is in, usually a drawing?
             else:
                 self.delete()
@@ -67,7 +68,7 @@ class DocParagraphElement(DocElement, ParagraphElement):
         self.deepcopy = [deepcopy(self.thing._p)]
         return self.deepcopy
 
-    def copy(self, anchor, parent, newpath=[], newname="", section=None):
+    def copy(self, anchor, parent, newpath=None, newname="", section=None):
         """copy all elements just before the anchor,
         in case of self.type == 'struct', rename the first and last element if newname
         is set

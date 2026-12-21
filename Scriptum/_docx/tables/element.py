@@ -158,7 +158,7 @@ class DocTableBlockElement(StructuredElement):
 
         if value.object.exists:
             table = None
-            for t, table in self.structure:
+            for _t, table in self.structure:
                 if isinstance(table, DocTableElement):
                     break
 

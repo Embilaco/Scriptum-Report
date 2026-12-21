@@ -101,7 +101,7 @@ class Sections:
                 print(f"WARNING: No such template in document: {name!r}")
             return None
         wanted = [puretagOf(part) for part in name]
-        for t, e in self.templates:
+        for _t, e in self.templates:
             if wanted == [puretagOf(part) for part in e.path]:
                 return e
         if warn:

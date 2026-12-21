@@ -124,7 +124,7 @@ class ManagedDocx:
         # do something special for tables and images when they are standalone
         if value.subtype in ["table", "image"]:
             # DocImageBlockElement or DocTableBlockElement
-            for t, e in found:
+            for _t, e in found:
                 e.fill(task)
 
         else:

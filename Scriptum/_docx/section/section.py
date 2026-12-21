@@ -82,7 +82,7 @@ class Section(StructuredElement):
                     # obj.delete()
 
                 # go to the last
-                for last in iterator:
+                for last in iterator:  # noqa: B007 - `last` is read after the loop
                     pass
 
                 obj = DocParagraphElement(last)

@@ -103,11 +103,11 @@ class TableElement(Element):
         hascols = len(table.columns)
 
         if nrows > hasrows:
-            for i in range(nrows - hasrows):
+            for _i in range(nrows - hasrows):
                 table.add_row()
         if ncols > hascols:
             width = table.columns[-1].width
-            for i in range(ncols - hascols):
+            for _i in range(ncols - hascols):
                 table.add_column(width)
         # can we delete as well? should we?
         # yet not possible, need to create a low level function
