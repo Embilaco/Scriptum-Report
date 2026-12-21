@@ -784,9 +784,19 @@ knows how long it is: a trim that overshoots is PowerPoint's business.
 
 Reads one parameter out of a `name:value` file (`nvseparator` sets the
 separator). Lookup keys are lowercased and stripped of spaces on both sides,
-so `Wall Clock Time` and `wallclocktime` are the same key. A missing
+so `Wall Clock Time` and `wallclocktime` are the same key. The blanks
+around a value are taken off: `Title: Hello` is `Hello`, as `Title:Hello` is. A missing
 parameter or file puts a message into the document instead of stopping the
 run.
+
+**Empty is not missing.** Four cases, none of which stops the run:
+
+| Written | What the fill writes | `exists` in a test |
+|---|---|---|
+| `Comment:` in the file — the parameter is there, its value empty | nothing (`''`); a value of only blanks is empty too | yes |
+| a `parameter` the file does not hold | `Not found: 'Name'` | no |
+| `parameter: ''` or only blanks — a name that is empty once spaces are taken out | `Not found: ''`, even if the file has a line without a name | no |
+| a `parfile` that is not there | `file '...' not found` | no |
 
 **How a value is read.** The file is read once and every value in it is
 given a type, in this order:

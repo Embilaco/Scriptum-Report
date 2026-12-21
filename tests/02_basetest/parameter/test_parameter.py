@@ -121,3 +121,90 @@ _content_:
         "one situation, one sentence, whichever route writes it"
     )
     assert "parameter 'Title'" in task.value.object.missing()
+
+
+# ------------------------------------------------- what "empty" means
+
+
+EMPTY_CASES = """_scriptum_:
+  version: 4
+  documenttype: docx
+_content_:
+  - section:parameters:
+      - empty: {parfile: run.nv, parameter: Comment}
+      - blanks: {parfile: run.nv, parameter: Padding}
+      - missing: {parfile: run.nv, parameter: Nowhere}
+      - noname: {parfile: run.nv, parameter: ''}
+      - blankname: {parfile: run.nv, parameter: '   '}
+      - nofile: {parfile: gone.nv, parameter: Title}
+"""
+
+#: the file holds an empty value, a value of blanks, and a line without a name
+EMPTY_FILE = "Title:Hello\nComment:\nPadding:   \n:nameless\n"
+
+
+@pytest.fixture
+def empty_cases(tmp_path):
+    write(tmp_path, "empty.yaml", EMPTY_CASES)
+    write(tmp_path, "run.nv", EMPTY_FILE)
+    os.chdir(tmp_path)
+    rdf = ReportDataFile("empty.yaml")
+    return rdf, {t.target: t for t in rdf.tasks if t.target}
+
+
+@pytest.mark.parametrize(
+    "target, written, state",
+    [
+        # (i) there, and empty: written as empty, and there to a condition
+        ("empty", "", "found"),
+        ("blanks", "", "found"),  # the blanks around a value are not content
+        # (ii) a name the file does not hold
+        ("missing", "Not found: 'Nowhere'", "noparameter"),
+        # (iii) an empty name names nothing -- not the nameless line
+        ("noname", "Not found: ''", "noparameter"),
+        ("blankname", "Not found: '   '", "noparameter"),
+        # (iv) no file
+        ("nofile", "file 'gone.nv' not found", "nofile"),
+    ],
+)
+def test_empty_is_not_missing(empty_cases, target, written, state) -> None:
+    """The four cases of docs/rdf.md, *Parameter files*: an empty value is a
+    value, an empty name is no name, and none of it stops the run."""
+    _, tasks = empty_cases
+    value = tasks[target].value
+    value.load()
+
+    assert value.content == written
+    assert value.words() == value.content
+    assert value.object.lookup()[0] == state
+
+
+def test_no_view_of_a_parameter_raises(empty_cases) -> None:
+    """``NameValue.__repr__`` returned None for an empty ``parameter``, so
+    printing the task or ``ReportDataFile.inspect()`` -- the debug view the
+    notebooks print -- raised ``TypeError: __repr__ returned non-string``."""
+    rdf, tasks = empty_cases
+
+    for task in tasks.values():
+        assert "parameter to look for:" in repr(task.value.object)
+        assert isinstance(repr(task), str)
+        assert str(task.value) == ""  # a file-backed value never leaks a name
+    assert "parameter to look for: ''" in str(rdf.inspect())
+
+
+def test_the_blanks_around_a_value_are_not_part_of_it(tmp_path) -> None:
+    """``Title: Hello`` is ``Hello``, like ``Title:Hello``. The reader kept
+    everything after the separator, so a fill wrote a leading blank and a
+    condition compared ``' Hello'`` with ``'Hello'``. And a blank before a
+    quote, ``A: 'abc'``, failed the quote test and opened a multi-line
+    value that took every following line of the file into it."""
+    from Scriptum.rdf.values.namevalues_value import _readRawNVfile
+
+    write(tmp_path, "run.nv", "Title: Hello  \nA: 'abc'\nB:next\nC: 'x\ny'\n")
+
+    assert _readRawNVfile(str(tmp_path / "run.nv")) == [
+        ("Title", "Hello"),
+        ("A", "'abc'"),
+        ("B", "next"),
+        ("C", "x\ny"),
+    ]

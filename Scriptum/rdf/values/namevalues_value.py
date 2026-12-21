@@ -20,6 +20,18 @@ class NameValue:
     parameter to look for:value
 
     we are interested in the "value" to be extracted and used at position
+
+    What "empty" means here -- four cases, none of which stops the run:
+
+    - a parameter the file holds with nothing after the separator
+      (``Comment:``) is **found, and empty**: the fill writes ``''`` and a
+      condition sees it as there (``exists: yes``). The blanks around a
+      value are taken off, so a value of blanks is empty too;
+    - a parameter name the file does not hold writes ``Not found: 'Name'``;
+    - a ``parameter:`` that is empty or only blanks names nothing -- names
+      are compared lowercased and without spaces, so it is ``''`` -- and is
+      not found either, even if the file has a line without a name;
+    - a file that is not there writes ``file '...' not found``.
     """
 
     def __init__(self, filename, exists, settings, parname, format=None):
@@ -56,8 +68,10 @@ class NameValue:
             self._raw_content = NameValueReader(self)
             self._parsed = True
         # print(self.parameter, str(self._raw_content))
-        key = self.parameter.lower().replace(" ", "")
-        found = self._raw_content.parsed.get(key, f"Not found: {self.parameter!r}")
+        key = self._key
+        notfound = f"Not found: {self.parameter!r}"
+        # an empty name names nothing, not a nameless line of the file
+        found = self._raw_content.parsed.get(key, notfound) if key else notfound
         if isinstance(found, (int, float)):
             # the reader types what it reads, so a format can be applied
             # to what came out a number
@@ -91,13 +105,20 @@ class NameValue:
             self._raw_content = NameValueReader(self)
             self._parsed = True
         reader = self._raw_content
-        key = self.parameter.lower().replace(" ", "")
+        key = self._key
+        if not key:  # an empty name names nothing (see the class docstring)
+            return "noparameter", None
         # the reader renames some keys (parseJobDiagnostics); `written` is
         # kept under the name the parsed value answers to
         key = reader.full_to_parsed.get(key, key)
         if key not in reader.written:
             return "noparameter", None
         return "found", reader.written[key]
+
+    @property
+    def _key(self) -> str:
+        """The name as the file's keys are compared: lowercased, no spaces."""
+        return self.parameter.lower().replace(" ", "")
 
     def missing(self) -> str:
         """What the run says about a parameter file that is not there.
@@ -110,13 +131,14 @@ class NameValue:
             f"parameter {self.parameter!r} wants {self.filename!r}, which is not there"
         )
 
-    # returns None without a parameter, so repr() raises TypeError (reported)
-    def __repr__(self) -> str:  # pyright: ignore[reportReturnType]
-        if self.parameter:
-            return (
-                f"{self.filename!r} exists: {self.exists} ({self.subtype}) - "
-                f"parameter to look for: {self.parameter!r}"
-            )
+    def __repr__(self) -> str:
+        # a debug view (task repr, ReportDataFile.inspect()): one line, the
+        # same for every parameter, an empty one included -- it returned
+        # None for that, and repr() raised TypeError
+        return (
+            f"{self.filename!r} exists: {self.exists} ({self.subtype}) - "
+            f"parameter to look for: {self.parameter!r}"
+        )
 
     def __str__(self):
         # return the requested parameter
@@ -360,6 +382,11 @@ def _readRawNVfile(filename, separator=":", ticks="'"):
                 # ignore for now comment lines and array values
                 continue
             k, v = line.split(separator, 1)
+            # the blanks around a value are layout, not content: `Title: Hello`
+            # is 'Hello'. Stripped before the quote test, so `Name: 'abc'` is
+            # a quoted value and not the opening of a multi-line one, which
+            # took every following line of the file into it
+            v = v.strip()
             if v.count(ticks) == 0 or (v.startswith(ticks) and v.endswith(ticks)):
                 # normal string behavior or in any other case (hopefully)
                 newlines.append((k, v))
