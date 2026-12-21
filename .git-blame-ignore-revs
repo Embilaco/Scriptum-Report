@@ -53,3 +53,9 @@ c449e148c5c08aa35780850887939db4b4df685e
 08b0694af8fd997b86428fd2c4a98d478de0affb
 # ruff RUF022/RUF023: __all__ and __slots__ sorted (and its CHANGELOG line)
 3f54ad6f6e86d86ade3da1e09370bd9ecbe05f29
+# ruff RUF100/PIE790/C4: unused noqa, needless pass, comprehensions
+cdfb1d987a48a263555a9aaea80f219fb79e1570
+# ruff SIM: shorter forms; also SIM115, the .nv reader now closes its file through `with`
+9217b61836fede5b33d03c37c79dd18c18eb7a7f
+# ERA001 part 1: commented-out debug prints removed
+437236dda383b570a116c96d8fda32a95935f723
