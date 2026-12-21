@@ -32,8 +32,8 @@ class Template:
             self.type = "struct"
             self.path = element.path
             _elements = []
-              # we need only the elements from now on, tags are derived again below
-            for ( p, t, e ) in element:
+            # we need only the elements from now on, tags are derived again below
+            for p, t, e in element:
                 if e not in _elements:
                     _elements.append(e)
             # and we need them only once
