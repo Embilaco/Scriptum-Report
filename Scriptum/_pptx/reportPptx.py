@@ -13,22 +13,21 @@
 
 
 #
-from pptx import Presentation
-
 import os
 
-# from .pptElement import PptElement
-from .base import genericFill
-from .base import extractFontAndDecorators
-from .attrs import getColorFromSolidFill
-from .templates import makeTemplate
-from ..tag.tag import getTag, puretagOf
-from .shapes import getShapes
-from .slide import Slide
-from .textfit import FitCheck
-from ..version import version
+from pptx import Presentation
 
 from ..rdf.tasks.report_task import GLOBAL_ROOT, ReportTask
+from ..tag.tag import getTag, puretagOf
+from ..version import version
+from .attrs import getColorFromSolidFill
+
+# from .pptElement import PptElement
+from .base import extractFontAndDecorators, genericFill
+from .shapes import getShapes
+from .slide import Slide
+from .templates import makeTemplate
+from .textfit import FitCheck
 
 # and what not
 # _NOT_ALLOWED = '\\,:;~+*#&%$' # by default OPENING and CLOSING will be added to this

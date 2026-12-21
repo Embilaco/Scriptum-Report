@@ -12,10 +12,10 @@ problem, its fill writes ``str(value.content)``, and so does the marker
 route; both are the behaviour pinned here for the placeholder.
 """
 
-from datetime import datetime
-from pathlib import Path
 import shutil
 import sys
+from datetime import datetime
+from pathlib import Path
 
 import pytest
 

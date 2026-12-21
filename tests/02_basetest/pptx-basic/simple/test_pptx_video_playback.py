@@ -14,9 +14,9 @@ modifier on the fill overrides them for one video.  ``yes``/``no`` rather than
 *Scalars*), and a tag argument may be bare as well -- ``<video:general loop/>``.
 """
 
-from pathlib import Path
 import shutil
 import sys
+from pathlib import Path
 
 import pytest
 

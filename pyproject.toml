@@ -106,9 +106,15 @@ quote-style = "double"
 line-ending = "auto"
 
 [tool.ruff.lint]
-# Stage 1 only: the ruff defaults plus the line length. The later stages
-# (imports, modern syntax, bugbear, ...) are added one family at a time.
-select = ["E4", "E7", "E9", "F", "E501"]
+# The ruff defaults plus the line length, then the C4 families one at a time
+# (decided 2026-12-21): I (import order).
+select = ["E4", "E7", "E9", "F", "E501", "I"]
+
+[tool.ruff.lint.isort]
+# The package is first party wherever ruff runs from; the tests' own helper
+# modules (common_case, _setup_*) sort as third party, which keeps a
+# `from _setup_x import *` ahead of `from Scriptum...`.
+known-first-party = ["Scriptum"]
 
 [tool.ruff.lint.per-file-ignores]
 # The tests bring their per-directory helpers in with a star import and

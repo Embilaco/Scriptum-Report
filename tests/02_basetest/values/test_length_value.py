@@ -3,7 +3,6 @@
 from pathlib import Path
 
 import pytest
-
 from _setup_values import *
 
 from Scriptum.rdf.loader import DocumentError

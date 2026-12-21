@@ -63,7 +63,6 @@ import re
 import sys
 from pathlib import Path
 
-
 DOCX_LADDER = [
     "section",
     "subsection",

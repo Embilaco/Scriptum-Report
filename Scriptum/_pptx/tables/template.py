@@ -2,16 +2,16 @@
 
 from copy import deepcopy
 
-from .element import PptTableElement
-from .roles import styleOptions
+from ...element.base import replaceTextInRuns
+from ...element.table_roles import tableSize
+from ...tag.tag import createTag, getReTag
 from ..paragraphs import PptTextElement
 from ..template_utils import (
     compute_template_bounds,
     resolve_template_box,
 )
-from ...tag.tag import getReTag, createTag
-from ...element.base import replaceTextInRuns
-from ...element.table_roles import tableSize
+from .element import PptTableElement
+from .roles import styleOptions
 
 debug = True
 

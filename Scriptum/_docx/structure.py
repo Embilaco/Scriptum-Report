@@ -19,14 +19,14 @@
 #         tag is a tag element
 #         lowlevel element is a docx Paragraph or Table
 
-from typing import Any, List, Tuple, TYPE_CHECKING
-
-from .template import copy_table_before, copy_paragraph_before, add_page_break_before
-
-from ..tag.tag import Tag, getTag, puretagOf
-from ..rdf.namespaces import docx_sections
-from docx.oxml.table import CT_Tbl
 from copy import deepcopy
+from typing import TYPE_CHECKING, Any, List, Tuple
+
+from docx.oxml.table import CT_Tbl
+
+from ..rdf.namespaces import docx_sections
+from ..tag.tag import Tag, getTag, puretagOf
+from .template import add_page_break_before, copy_paragraph_before, copy_table_before
 
 if TYPE_CHECKING:
     pass

@@ -29,9 +29,9 @@ proves none of that, so this module reads the document back:
   ``test_docx_clone_order.py`` beside this file.
 """
 
-from pathlib import Path
 import shutil
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -43,9 +43,18 @@ if str(CASE_ROOT) not in sys.path:
     sys.path.append(str(CASE_ROOT))
 
 from _setup_docx_basic import *
-from common_case import CaseConfig, run_docx_case
-from common_case import said, normalise, reference, difference, portable, fold, drawings
-from common_case import checkreport_comparison
+from common_case import (
+    CaseConfig,
+    checkreport_comparison,
+    difference,
+    drawings,
+    fold,
+    normalise,
+    portable,
+    reference,
+    run_docx_case,
+    said,
+)
 
 REFERENCE = THIS_DIR / "expected" / "word_text.json"
 

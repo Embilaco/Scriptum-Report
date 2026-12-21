@@ -3,17 +3,16 @@
 from copy import deepcopy
 from typing import Any
 
+from ...element.base import replaceTextInRuns
+from ...tag.tag import createTag, getReTag
 from ..paragraphs import PptTextElement
-from ..units import units
 from ..template_utils import (
     compute_template_bounds,
     float_from_actions,
     resolve_template_box,
     scale_dimension,
 )
-
-from ...tag.tag import getReTag, createTag
-from ...element.base import replaceTextInRuns
+from ..units import units
 from .element import posterProblem
 from .playback import applyPlayback, playbackFrom
 

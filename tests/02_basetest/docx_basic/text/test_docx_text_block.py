@@ -36,8 +36,8 @@ namespaced form end to end, one placeholder plain and one from a file; the
 templates built here cover what it cannot express.
 """
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import pytest
 

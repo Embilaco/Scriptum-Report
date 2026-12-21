@@ -1,10 +1,9 @@
 # part of:
 #   S C R I P T U M
 
-from pptx.presentation import Presentation
-
+from pptx.enum.shapes import MSO_SHAPE_TYPE, PP_PLACEHOLDER_TYPE
 from pptx.oxml.slide import CT_SlideLayout
-from pptx.enum.shapes import PP_PLACEHOLDER_TYPE, MSO_SHAPE_TYPE
+from pptx.presentation import Presentation
 
 # The slide namespace table now lives in `rdf`, which must not depend on
 # this package -- see rdf/namespaces.py. Re-exported here so existing

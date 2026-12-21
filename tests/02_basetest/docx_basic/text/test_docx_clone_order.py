@@ -32,9 +32,9 @@ this module puts in arrives *inside* a paragraph rather than as one; see
 an ordinary sibling, gets a template built here.
 """
 
-from pathlib import Path
 import shutil
 import sys
+from pathlib import Path
 
 import pytest
 

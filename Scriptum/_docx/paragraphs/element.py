@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 from typing import Any, List, Tuple
 
 from ...element import ParagraphElement
 from ...tag import Tag, getTag
-from ..base import DocElement
 from .. import wordtags
-from copy import deepcopy
-from ..template import copy_paragraph_before
+from ..base import DocElement
 from ..structure import StructuredElement
+from ..template import copy_paragraph_before
 
 
 class DocParagraphElement(DocElement, ParagraphElement):

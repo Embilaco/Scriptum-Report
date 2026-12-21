@@ -11,9 +11,9 @@ only, and for anything else -- a file, a parameter, a date, an empty
 string -- handed the clone ``None`` to write, which raised ``TypeError``.
 """
 
-from pathlib import Path
 import shutil
 import sys
+from pathlib import Path
 
 import pytest
 

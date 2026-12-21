@@ -5,13 +5,14 @@ from __future__ import annotations
 from copy import deepcopy
 from typing import Any, List, Mapping, Tuple
 
+from docx.image.exceptions import UnrecognizedImageError
+
 from ...rdf.values import ImageValue
 from ...tag import Tag
 from ..paragraphs import DocParagraphElement
 from ..structure import StructuredElement
 from ..template import copy_paragraph_before
-from ..units import units, convertFromLength
-from docx.image.exceptions import UnrecognizedImageError
+from ..units import convertFromLength, units
 
 
 class DocImageBlockElement(StructuredElement):

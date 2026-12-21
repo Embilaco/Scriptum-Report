@@ -30,7 +30,6 @@ import pytest
 
 from Scriptum.tag.tag import Tag, createTag, getTag
 
-
 # --------------------------------------------------------------- the fix
 
 

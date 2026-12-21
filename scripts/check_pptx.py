@@ -10,7 +10,6 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from typing import Any, Iterable, Sequence
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 REPO_PARENT = PROJECT_ROOT.parent
 for candidate in (REPO_PARENT, PROJECT_ROOT):

@@ -1,5 +1,6 @@
-from docx.shared import Inches, Pt, Cm, Mm
 from typing import Any, Optional, Union
+
+from docx.shared import Cm, Inches, Mm, Pt
 
 units = {"cm": Cm, "mm": Mm, "pt": Pt, "in": Inches, "inch": Inches}
 

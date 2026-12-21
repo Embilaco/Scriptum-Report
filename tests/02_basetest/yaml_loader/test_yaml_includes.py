@@ -24,9 +24,9 @@ import textwrap
 import pytest
 
 from Scriptum.rdf.loader import (
+    MAX_INCLUDE_DEPTH,
     Diagnostics,
     Fill,
-    MAX_INCLUDE_DEPTH,
     YamlSource,
     read_content,
     read_root,

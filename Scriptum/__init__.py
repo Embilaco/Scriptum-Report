@@ -31,19 +31,16 @@ from importlib.util import find_spec
 from pathlib import Path
 
 # import os, ipdb
-
 # def debug_hook(exc_type, exc_value, traceback):
 #     if exc_type is KeyboardInterrupt:
 #         sys.__excepthook__(exc_type, exc_value, traceback)
 #         return
 #     print(f"Uncaught exception: {exc_type.__name__}: {exc_value}")
 #     ipdb.post_mortem(traceback)
-
 # if True or os.environ.get('DEBUG'): sys.excepthook = debug_hook
-
 # The number itself lives in version.py, a leaf the back ends may read --
 # they stamp it into document properties and must not import this package.
-from .version import version, __version__
+from .version import __version__, version
 
 licenses = [
     "SPDX-Identifier: PolyForm-Noncommercial-1.0.0",

@@ -23,7 +23,6 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from typing import Iterable, Sequence
 
-
 # either Scriptum is installed or we take the one that is hopefully relative to this
 # file
 

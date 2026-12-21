@@ -8,9 +8,9 @@ a file-backed value. ``description: {file: caption.txt}`` and
 is ``pptx-basic/simple/test_pptx_modifier_words.py``.
 """
 
-from pathlib import Path
 import shutil
 import sys
+from pathlib import Path
 
 import pytest
 

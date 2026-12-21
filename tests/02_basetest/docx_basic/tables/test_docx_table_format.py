@@ -18,8 +18,8 @@ attributes and in the old ``04A0`` bitmask alike -- see
 ``Scriptum/element/table_roles.py``.
 """
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import pytest
 

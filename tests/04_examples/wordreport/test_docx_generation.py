@@ -17,9 +17,9 @@ there proves none of that, so this module reads the document back:
   headers, the captions, the outline, the globals in every section header.
 """
 
-from pathlib import Path
 import importlib.util
 import sys
+from pathlib import Path
 
 import pytest
 

@@ -23,9 +23,9 @@ and parameter modules here all walked it on every run, with nobody reading
 the line they printed.
 """
 
-from pathlib import Path
 import shutil
 import sys
+from pathlib import Path
 
 import pytest
 

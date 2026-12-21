@@ -25,8 +25,8 @@ pairs in document order, repeats included, and the caller decides.
 
 import yaml
 
-from .dialect import Core12Loader
 from .diagnostics import Position
+from .dialect import Core12Loader
 
 _NULL_TAG = "tag:yaml.org,2002:null"
 

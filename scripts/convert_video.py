@@ -23,7 +23,6 @@ import sys
 from pathlib import Path
 from typing import Any, Iterable, List, Sequence
 
-
 SUPPORTED_EXTENSIONS = {
     "avi",
     "mkv",

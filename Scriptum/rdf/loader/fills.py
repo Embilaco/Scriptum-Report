@@ -75,7 +75,9 @@ through to ``invalid``.
 
 import re
 
+from ..common import getCorrectFile
 from ..values import (
+    AUTO,
     AnimationValue,
     ColorValue,
     DateValue,
@@ -90,11 +92,9 @@ from ..values import (
     TableValue,
     TextValue,
     Value,
-    AUTO,
     is_auto,
     spec_problem,
 )
-from ..common import getCorrectFile
 from .nodes import describe, is_mapping, is_null, is_scalar, is_sequence, items
 
 #: In the order they are listed to an author who used none of them.

@@ -18,9 +18,9 @@ import pytest
 
 from Scriptum.rdf.loader import (
     CONTENT_KEY,
-    Diagnostics,
     GLOBAL_KEY,
     SETTINGS_KEY,
+    Diagnostics,
     YamlSource,
     read_fragment,
     read_global,

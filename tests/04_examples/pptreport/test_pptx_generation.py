@@ -17,9 +17,9 @@ that, so this module reads the deck back:
   two pictures that could only be announced as missing.
 """
 
-from pathlib import Path
 import importlib.util
 import sys
+from pathlib import Path
 
 import pytest
 

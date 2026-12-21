@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import textwrap
 
-
 from Scriptum.rdf.loader import (
     Container,
     Diagnostics,

@@ -4,15 +4,14 @@
 #   S C R I P T U M
 #
 
-from typing import Any, Dict
+from typing import Any, Dict, Optional, Sequence, Union
 
 from pptx.dml.color import RGBColor
 
-from .attrs import ShapeAttrs
 from ..element import Element
-from ..tag.tag import OPENING, CLOSING, Tag
 from ..rdf.tasks import ReportTask
-from typing import Sequence, Union, Optional
+from ..tag.tag import CLOSING, OPENING, Tag
+from .attrs import ShapeAttrs
 
 
 class PptElement(Element):

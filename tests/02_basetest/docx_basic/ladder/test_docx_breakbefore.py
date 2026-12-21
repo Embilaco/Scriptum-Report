@@ -45,8 +45,8 @@ only the block classes inherit ``StructuredElement.copy()``. Unchanged by the
 above, and out of scope here.
 """
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import pytest
 

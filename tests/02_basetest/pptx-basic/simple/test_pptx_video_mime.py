@@ -9,10 +9,10 @@ has nothing to go on.  The type now comes from the file extension through
 ``AnimationValue.mime_type``, so both call sites read the same answer.
 """
 
-from pathlib import Path
 import shutil
 import sys
 import zipfile
+from pathlib import Path
 
 import pytest
 

@@ -17,7 +17,6 @@ from pathlib import Path
 
 from _setup_values import *  # noqa: F401,F403 - ensure package import setup
 
-
 # Marker: if the expression ran, os.environ would carry it afterwards.
 PAYLOAD = '__import__("os").environ.setdefault("SCRIPTUM_RDF_EXECUTED", "yes")'
 

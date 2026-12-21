@@ -1,6 +1,6 @@
 from typing import Union
 
-from pptx.util import Pt, Cm, Mm, Inches
+from pptx.util import Cm, Inches, Mm, Pt
 
 units = {
     "cm": Cm,

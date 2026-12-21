@@ -26,9 +26,9 @@ cell kept its sample text -- it is emptied now, and a caption is where a
 block says what it is anyway.
 """
 
-from pathlib import Path
 import os
 import sys
+from pathlib import Path
 
 import pytest
 

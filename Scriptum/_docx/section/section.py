@@ -5,15 +5,18 @@
 #   S C R I P T U M
 #
 
+from itertools import chain
+
+from docx.table import Table
+from docx.text.paragraph import Paragraph
+
 from ..paragraphs import (
     DocParagraphElement,
     delete_paragraph,
 )
-from ..tables import DocTableElement, delete_table
 from ..structure import StructuredElement
-from docx.text.paragraph import Paragraph
-from docx.table import Table
-from itertools import chain
+from ..tables import DocTableElement, delete_table
+
 # from ..template import copy_paragraph_before, copy_table_before
 
 

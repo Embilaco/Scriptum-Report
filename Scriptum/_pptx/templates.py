@@ -4,9 +4,9 @@
 #   S C R I P T U M
 #
 
-from .images import ImageTemplate, AnimationTemplate
-from .tables import TableTemplate
+from .images import AnimationTemplate, ImageTemplate
 from .paragraphs import TextTemplate
+from .tables import TableTemplate
 
 
 def makeTemplate(shapes: list, ttype="__undefined__") -> dict:

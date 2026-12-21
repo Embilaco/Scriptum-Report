@@ -9,8 +9,8 @@ from ..tag.tag import getTag
 from . import PPTXTypes
 from .images import PptImageElement
 from .paragraphs import PptTextElement
-from .tables import PptTableElement
 from .shapes import extract_placeholder_type
+from .tables import PptTableElement
 
 
 class Slide:

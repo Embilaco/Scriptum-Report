@@ -74,9 +74,9 @@ together into seven, so a clone landing in the wrong level's slot would
 compare equal. See ``common_case.reference``.
 """
 
-from pathlib import Path
 import shutil
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -88,7 +88,7 @@ if str(CASE_ROOT) not in sys.path:
     sys.path.append(str(CASE_ROOT))
 
 from _setup_docx_basic import *  # noqa: F401,F403  (brings reset_state, os)
-from common_case import said, reference, difference, portable, fold
+from common_case import difference, fold, portable, reference, said
 
 TEMPLATE = "template.docx"
 DOCUMENT = "ladder.yaml"

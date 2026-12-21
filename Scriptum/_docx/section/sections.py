@@ -5,8 +5,8 @@
 #   S C R I P T U M
 #
 
-from .section import Section
 from ...tag.tag import puretagOf
+from .section import Section
 
 
 class Sections:

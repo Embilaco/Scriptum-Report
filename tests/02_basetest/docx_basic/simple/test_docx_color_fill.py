@@ -12,9 +12,9 @@ Three routes, one colour notation each: a direct fill (named colour), a
 ``_global_`` fill (corporate hex), and a text-file fill (``rgb(...)``).
 """
 
-from pathlib import Path
 import shutil
 import sys
+from pathlib import Path
 
 import pytest
 

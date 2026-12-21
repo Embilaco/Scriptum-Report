@@ -7,10 +7,9 @@
 #
 from typing import Any, Tuple
 
-from pptx.enum.dml import MSO_COLOR_TYPE
-from pptx.oxml.ns import qn
 from pptx.dml.color import RGBColor
-from pptx.enum.dml import MSO_THEME_COLOR
+from pptx.enum.dml import MSO_COLOR_TYPE, MSO_THEME_COLOR
+from pptx.oxml.ns import qn
 
 
 class ShapeAttrs:

@@ -19,9 +19,9 @@ import textwrap
 import pytest
 
 from Scriptum.rdf.loader import (
+    GLOBAL_ROOT,
     Diagnostics,
     DocumentError,
-    GLOBAL_ROOT,
     YamlSource,
     emit,
     load,

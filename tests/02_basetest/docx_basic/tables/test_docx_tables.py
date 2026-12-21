@@ -21,8 +21,8 @@ proves none of that, so this module reads the document back:
 """
 
 import re
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -34,9 +34,17 @@ if str(CASE_ROOT) not in sys.path:
     sys.path.append(str(CASE_ROOT))
 
 from _setup_docx_basic import *
-from common_case import CaseConfig, run_docx_case
-from common_case import said, normalise, reference, difference, portable, fold
-from common_case import checkreport_comparison
+from common_case import (
+    CaseConfig,
+    checkreport_comparison,
+    difference,
+    fold,
+    normalise,
+    portable,
+    reference,
+    run_docx_case,
+    said,
+)
 
 REFERENCE = THIS_DIR / "expected" / "word_tables.json"
 

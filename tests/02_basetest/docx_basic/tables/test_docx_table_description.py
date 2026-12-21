@@ -7,9 +7,9 @@ with nothing behind it. The pptx twin, where the same gap raised, is
 ``pptx-basic/simple/test_pptx_modifier_words.py``.
 """
 
-from pathlib import Path
 import shutil
 import sys
+from pathlib import Path
 
 import pytest
 

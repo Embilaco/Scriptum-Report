@@ -11,10 +11,10 @@ the video, the tag and the reason in one ERROR line, leave that text where
 the video would have stood, and carry on.
 """
 
-from pathlib import Path
 import re
 import shutil
 import sys
+from pathlib import Path
 
 import pytest
 

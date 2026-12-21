@@ -24,10 +24,10 @@ Word only: ``ManagedPptx`` has no counterpart, since a slide is created
 inside the fill pass, so switching the fill off there gives an empty deck.
 """
 
-from pathlib import Path
 import re
 import shutil
 import sys
+from pathlib import Path
 
 import pytest
 

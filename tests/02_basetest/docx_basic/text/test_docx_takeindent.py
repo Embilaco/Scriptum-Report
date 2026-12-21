@@ -27,8 +27,8 @@ Two things this pins that no shipped fixture can see
   defaults.
 """
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -254,9 +254,10 @@ def test_a_table_moves_with_its_own_caption(tmp_path):
     fix. A table indents through ``w:tblInd``, which python-docx does not
     expose, so this is the one place the back end writes the XML itself.
     """
-    import Scriptum
     from docx.oxml.ns import qn
     from docx.shared import Twips
+
+    import Scriptum
 
     document = docx.Document()
     document.add_paragraph("<section:main>MAIN")

@@ -14,18 +14,18 @@
 
 #
 
+import os
+
 from docx import Document
 from docx.oxml.ns import qn
 from docx.shared import RGBColor
+
+from ..rdf.tasks.report_task import GLOBAL_ROOT, ReportTask
+from ..tag import Tag, puretagOf
+from ..version import version
 from .paragraphs.element import renderedText
 from .section import Sections
 from .template import nodesAddedBefore, takeIndentFrom
-from ..rdf.tasks.report_task import GLOBAL_ROOT, ReportTask
-from ..tag import Tag, puretagOf
-
-import os
-
-from ..version import version
 
 
 class ManagedDocx:

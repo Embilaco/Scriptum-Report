@@ -6,8 +6,8 @@ None, so a direct ``text:`` file fill on a slide would have raised
 the branch is exercised here with a recording element rather than a deck.
 """
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import pytest
 

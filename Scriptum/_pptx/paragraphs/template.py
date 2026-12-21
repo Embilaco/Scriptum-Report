@@ -1,16 +1,15 @@
 """Paragraph template helpers."""
 
-from copy import deepcopy
 import re
+from copy import deepcopy
 
+from ...element.base import replaceTextInRuns
+from ...tag.tag import RECOMPILEFLAGS, getReTag
 from ..base import paintRun
 from ..template_utils import (
     compute_template_bounds,
     resolve_template_box,
 )
-from ...tag.tag import RECOMPILEFLAGS
-from ...element.base import replaceTextInRuns
-from ...tag.tag import getReTag
 
 debug = True
 

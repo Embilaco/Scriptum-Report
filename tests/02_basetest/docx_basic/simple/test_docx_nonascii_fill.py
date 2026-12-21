@@ -12,9 +12,9 @@ now guards the decided fix -- the file is read as UTF-8, like every other
 file-backed value.
 """
 
-from pathlib import Path
 import shutil
 import sys
+from pathlib import Path
 
 import pytest
 

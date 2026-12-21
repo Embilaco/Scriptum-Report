@@ -57,11 +57,11 @@ from .document import (
     read_settings,
 )
 from .entries import (
+    MAX_INCLUDE_DEPTH,
     Container,
     Entry,
     Fill,
     Marker,
-    MAX_INCLUDE_DEPTH,
     read_content,
     read_global,
     walk,

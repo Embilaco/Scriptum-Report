@@ -11,9 +11,9 @@ example, whose fixture has said ``color: green`` all along without anything
 reading it.
 """
 
-from pathlib import Path
 import shutil
 import sys
+from pathlib import Path
 
 import pytest
 

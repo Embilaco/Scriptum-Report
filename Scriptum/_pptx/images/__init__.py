@@ -1,7 +1,7 @@
 """Image feature package."""
 
 from .element import PptImageElement, delete_shape, getSizeFrom
-from .template import ImageTemplate, AnimationTemplate
+from .template import AnimationTemplate, ImageTemplate
 
 __all__ = [
     "PptImageElement",

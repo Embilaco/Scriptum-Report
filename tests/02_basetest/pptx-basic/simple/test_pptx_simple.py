@@ -16,8 +16,8 @@ deck back:
   produced.
 """
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -30,18 +30,20 @@ if str(CASE_ROOT) not in sys.path:
     sys.path.append(str(CASE_ROOT))
 
 from _setup_pptx_basic import *
-from common_case import CaseConfig, run_pptx_case
 from common_case import (
-    said,
-    normalise,
-    reference,
+    CaseConfig,
+    checkreport_comparison,
+    com_quiet,
     difference,
-    portable,
     fold,
+    normalise,
+    portable,
+    reference,
+    run_pptx_case,
+    said,
     shapes,
     size_cm,
 )
-from common_case import checkreport_comparison, com_quiet
 
 REFERENCE = THIS_DIR / "expected" / "powerpoint_simple.json"
 

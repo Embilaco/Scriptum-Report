@@ -6,9 +6,9 @@ where the parameter belonged. The case tests never saw it: they assert that a
 file was written, not what it says. This one reads the paragraph back.
 """
 
-from pathlib import Path
 import shutil
 import sys
+from pathlib import Path
 
 import pytest
 

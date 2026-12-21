@@ -1,9 +1,9 @@
 # part of:
 #   S C R I P T U M
 
+from .base import Element
 from .element_paragraph import ParagraphElement
 from .element_table import TableElement
-from .base import Element
 from .protocols import TableContent, TableSource
 
 # element/ shares code between the back ends and imports nothing from rdf:

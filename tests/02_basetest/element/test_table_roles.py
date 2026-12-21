@@ -23,8 +23,8 @@ import pytest
 from Scriptum.element.table_roles import (
     StyleOptions,
     colRoles,
-    roleTable,
     roles,
+    roleTable,
     rowRoles,
     tableSize,
     widthRoles,

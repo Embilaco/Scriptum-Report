@@ -53,9 +53,18 @@ TESTS_ROOT = Path(__file__).resolve().parents[2]
 if str(TESTS_ROOT / "02_basetest") not in sys.path:
     sys.path.append(str(TESTS_ROOT / "02_basetest"))
 
-from common_case import CaseConfig, run_docx_case, DATA_SOURCE  # noqa: E402
-from common_case import said, normalise, reference, difference  # noqa: E402
-from common_case import portable, comparable, FIELD_ENTRY  # noqa: E402
+from common_case import (  # noqa: E402 - needs the sys.path entry above
+    DATA_SOURCE,
+    FIELD_ENTRY,
+    CaseConfig,
+    comparable,
+    difference,
+    normalise,
+    portable,
+    reference,
+    run_docx_case,
+    said,
+)
 
 #: (case directory relative to tests/, fixture stem, the test file that
 #: builds the document and compares it with ``<case>/expected/<stem>.json``)

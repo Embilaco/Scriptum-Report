@@ -10,9 +10,9 @@ marker (the template-clone path, where the file is read as UTF-8 on every
 platform).
 """
 
-from pathlib import Path
 import shutil
 import sys
+from pathlib import Path
 
 import pytest
 

@@ -13,8 +13,7 @@ from __future__ import annotations
 
 import pytest
 
-from Scriptum.rdf.loader import Address, Diagnostics, YamlSource
-from Scriptum.rdf.loader import addresses
+from Scriptum.rdf.loader import Address, Diagnostics, YamlSource, addresses
 
 
 def parse(text):

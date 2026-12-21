@@ -6,7 +6,7 @@
 
 #
 from copy import deepcopy
-from docx.text.paragraph import Paragraph
+
 from docx.enum.text import WD_BREAK
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
@@ -14,6 +14,7 @@ from docx.oxml.table import CT_Tbl
 from docx.oxml.text.paragraph import CT_P
 from docx.shared import Emu, Twips
 from docx.table import Table
+from docx.text.paragraph import Paragraph
 
 from ..tag.tag import getReTag, getTag
 
