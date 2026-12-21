@@ -26,6 +26,7 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[3]
 TARGETS = ["Scriptum", "scripts", "tests"]
 
+
 def _ruff(*args):
     if importlib.util.find_spec("ruff") is None:
         pytest.skip('ruff is not installed (pip install -e ".[lint]")')
