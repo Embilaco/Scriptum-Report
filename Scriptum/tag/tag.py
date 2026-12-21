@@ -236,7 +236,7 @@ class Tag:
         # self.rawtag even if different
         # self.burned
         # self.tagtype
-        # self.args = []
+        # self.args
 
         # keep but check
         # self.ns
@@ -300,11 +300,7 @@ def getTag(text):
     expression
     """
 
-    # denied = [ c for c in _NOT_ALLOWED+opening+closing if c in innertext ]
-    # if denied:
-    # #print(text,innertext,'denied')
-    # return None, denied, 1
-    # # complete the pattern
+    # complete the pattern
     pattern = OPENING + GENERIC_PATTERN + CLOSING
 
     tag = re.compile(pattern, flags=RECOMPILEFLAGS)

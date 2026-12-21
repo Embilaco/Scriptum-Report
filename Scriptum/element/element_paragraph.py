@@ -23,12 +23,6 @@ class ParagraphElement(Element):
         extra = f"--> {self.thing.text.encode('utf8')[:VISIBLE_CHARS]}..."
         return f"element of type paragraph : {self.id!r} {extra}"
 
-    # def burntag(self,tag):
-    #    """burn all tags named tag in that element"""
-    #    for t in self.tags:
-    #        if tag == t.puretag:
-    #            t.burned = True
-
     #
     # replace tags
     #
@@ -56,7 +50,6 @@ class ParagraphElement(Element):
 
         # full text
         text = self.thing.text
-        # ltext = len(text)
         tagre = getReTag(tag)
 
         return replaceTextInRuns(self.thing.runs, text, tagre, replace)

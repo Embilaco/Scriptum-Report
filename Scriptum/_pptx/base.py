@@ -28,7 +28,6 @@ class PptElement(Element):
 
     def __init__(self, shape: Any):
         super().__init__()
-        # Element.__init__(self)
         self.id = shape.shape_id
         self.thing = shape
         self.isplaceholder = shape.is_placeholder
@@ -46,11 +45,6 @@ def replaceById(text: str) -> str:
     """
 
     all = text.lower().replace(OPENING, "").replace(CLOSING, "").split()
-    # this is from above
-    # tagId = [all[0]]
-    # for arg in all[1:]:
-    #    tagId += [arg]
-    # thus
     tagId = ":".join(all)
     return tagId
 
@@ -69,7 +63,6 @@ def extractFontAndDecorators(paragraph: Any) -> dict[str, Any]:
         if name in ["sz", "b", "i", "cap", "u", "strike"]
     }
     fad["typeface"] = rPr.latin.typeface
-    # fad['_par'] = paragraph
     fad["sz"] = int(fad["sz"]) / 100
     fad["b"] = bool(int(fad.get("b", 0)))
     fad["i"] = bool(int(fad.get("i", 0)))

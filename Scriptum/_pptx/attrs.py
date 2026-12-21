@@ -241,7 +241,6 @@ class FontAttrs:
         # some attrs are stored in the runs not in the paragraphs...
         if len(p0.runs) >= 1:
             r0 = p0.runs[0]
-            # p0.font.color.theme_color = MSO_THEME_COLOR.ACCENT_1
             self.alignment = p0.alignment
             self.font_size = r0.font.size
             self.font_italic = r0.font.italic
@@ -258,14 +257,6 @@ class FontAttrs:
             self.font_name = None  # inherit
             self.font_color = None
 
-        # #defaults
-        # self.margin_left = Pt(5)
-        # self.margin_top = Pt(8)
-        # self.margin_right = Pt(5)
-        # self.margin_bottom = Pt(5)
-        # self.vertical_anchor = None
-        # #p0.font.color.theme_color = MSO_THEME_COLOR.ACCENT_1
-
     def setAttrs(self, newtext_frame: Any) -> None:
         """set attrs to a new shape"""
         newtext_frame.margin_left = self.margin_left
@@ -274,7 +265,6 @@ class FontAttrs:
         newtext_frame.margin_bottom = self.margin_bottom
         newtext_frame.vertical_anchor = self.vertical_anchor
         p0 = newtext_frame.paragraphs[0]
-        # p0.font.color.theme_color = MSO_THEME_COLOR.ACCENT_1
         p0.alignment = self.alignment
         if self.font_size is not None:
             p0.font.size = self.font_size
@@ -331,7 +321,6 @@ def _mapSchemeColor(xml_color: str) -> Any:
     tested for pptx only"""
     for col in MSO_THEME_COLOR:
         if col.xml_value == xml_color:
-            # return col.value
             return col
     else:
         return MSO_THEME_COLOR["NOT_THEME_COLOR"]

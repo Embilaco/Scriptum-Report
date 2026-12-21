@@ -79,7 +79,6 @@ class Section(StructuredElement):
                     self.name = self.tag.name
                     # now we don't need that tag anymore
                     self.markForDeletion(obj)
-                    # obj.delete()
 
                 # go to the last
                 for last in iterator:  # noqa: B007 - `last` is read after the loop
@@ -96,10 +95,6 @@ class Section(StructuredElement):
                             f"Section {self.tag.name!r} doesn't end with the same name "
                             "- check your document"
                         ]
-                    # now we don't need that tag anymore
-                    # self.markForDeletion(obj)
-                    # anchor = obj
-                    # self.last = last
 
         if _error:
             self.error = _error

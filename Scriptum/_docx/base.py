@@ -26,7 +26,6 @@ class DocElement(Element):
         # DOCX elements have no known id, thus create one
         self.id = str(elem)
         # required later in paragraphs
-        # self._elem = elem
         # it is yet not known, maybe later
         self.type = "other"
 

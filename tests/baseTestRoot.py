@@ -15,9 +15,6 @@ DATA_SOURCE = TEST_ROOT / "data_source"
 
 # install folder of Scriptum
 SCRIPTUM_BASE = TEST_ROOT.parent
-# SCRIPTUM_ROOT = TEST_ROOT.parent.parent
-# if str(SCRIPTUM_ROOT) not in sys.path:
-#    sys.path.append(str(SCRIPTUM_ROOT)) # allow us to import SCRIPTUM
 
 # in order to test RDF we need to import from inside SCRIPTUM
 if str(SCRIPTUM_BASE) not in sys.path:

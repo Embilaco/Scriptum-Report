@@ -35,7 +35,6 @@ class ManagedDocx:
         self._debug = debug
 
         ## evaluate structure of document and store it
-        # self.elements = []
 
         # in that simple command all work is done to read and organize the document!
         self.sections = Sections(self.document.sections)
@@ -251,7 +250,6 @@ class ManagedDocx:
 
     def fillGeneric(self, target: str, tag: Tag, elem, value, actions=None):
         """always do that loop for paragraph type elements and text value types"""
-        # obj = determineElement(elem)
         value.load()
         # What the value says beyond str(value) -- shared with the
         # placeholders of a text block, so a file renders the same wherever it
@@ -353,7 +351,6 @@ class ManagedDocx:
         else:
             print("   add and copy new paragraphs and more ...")
 
-            # lasttask = None
             for t in rdf.tasks:
                 if t.path[0] == GLOBAL_ROOT:
                     continue  # apply the global tasks at the end
@@ -598,12 +595,6 @@ class ManagedDocx:
                         continue
                     e.replaceTagInAll(t.puretag, "")
                     t.burn()
-
-            # for t,e in self.sections.copies:
-            #     if not t or e.anchor or t.burned: continue
-            #     #obj = determineElement(e)
-            #     e.replaceTagInAll(t.puretag,'')
-            #     t.burn()
 
         if not removetemplate:
             print("   SKIP: remove template section and blueprints...")

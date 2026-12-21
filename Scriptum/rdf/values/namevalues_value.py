@@ -146,12 +146,6 @@ class NameValue:
         except Exception:
             return f"no parameter requested from {self.filename!r}"
 
-    # def getValue(self, name):
-    #     if self.content:
-    #         return self.content[name]
-    #     else:
-    #         return 'not parsed: %r'%self.filename
-
 
 class NameValueReader:
     """store and handle full file content

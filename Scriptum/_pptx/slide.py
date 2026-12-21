@@ -43,7 +43,6 @@ class Slide:
         # final slide shapes
         self.tag_in_ph = {}  # one tag might be in different/many placeholders
         self.ph = []  # series of placeholders (elements)
-        # self.sph = {}
 
         # now we marry layoutplaceholders with slideplaceholders
         layout_ph_tags = []

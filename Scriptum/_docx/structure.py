@@ -202,7 +202,6 @@ class StructuredElement:
                         _newStructure = DocImageBlockElement(
                             etag, self.path, self, [(etag, elem)], None
                         )
-                        # _newStructure.explore()
                         _newStructure.structure = [(etag, elem)]
                         self.structure += [("image", _newStructure)]
                     elif self.type == "section" and self.name == "template":
@@ -229,27 +228,14 @@ class StructuredElement:
                 self.structure += [(etag, elem)]
                 if etag.ns in ["table"]:
                     self.markForDeletion(elem)
-                # if etag.ns not in ['table']:
-                #     # the opening or closing of that structure is part of the
-                #         structure
-                #     self.structure += [(etag,elem)]
-                # else:
-                #     self.error += [
-                #       'you cannot open or close that structure in a table: %s: %s, %s'
-                #       %(self.path, etag.rawtag, tag.rawtag)]
             elif etag.tagtype == "open":
                 # a new open tag
                 # why does this belong to the structure itself?
-                # self.structure += [(etag,elem)]
-                # self.markForDeletion(DocParagraphElement(elem))
                 self.markForDeletion(elem)
                 if not substructure:
                     # store the last opened tag to avoid mixtures
                     subtag = etag
 
-                # if etag.ns in ['table']:
-                #     #self.markForDeletion(DocParagraphElement(elem))
-                #     self.markForDeletion(elem)
                 # collect a new substructure
                 substructure += [(etag, elem)]
             elif etag.tagtype == "close":
@@ -295,7 +281,6 @@ class StructuredElement:
                         _newStructure.explore()
                         self.structure += [("struct", _newStructure)]
 
-                    # self.structure += [(etag,elem)]
                     substructure = []
                     subtag = None
                 elif subtag:
@@ -303,7 +288,6 @@ class StructuredElement:
                 else:
                     self.structure += [(etag, elem)]
                     if etag.ns == "marker":
-                        # self.markForDeletion(DocParagraphElement(elem))
                         self.markForDeletion(elem)
         if subtag:
             # there is some unclosed tag...
@@ -311,7 +295,6 @@ class StructuredElement:
                 f"There is an open, but never closed tag, probably a typo: {self.path} "
                 f"- {subtag.rawtag}"
             ]
-        # self.generateTemplates()
 
     def iterOnStructures(self):
         newiter = []
@@ -357,10 +340,6 @@ class StructuredElement:
                 # at least the thing and the element e have the same root?
                 result += [(t, e)]
                 break
-            # elif e.path == path:
-            #     # maybe we find and mean that very structure itself?
-            #     result += [(t,e)]
-            #     break
             else:
                 # nothing matched
                 if 0:
@@ -534,7 +513,6 @@ class StructuredElement:
         # images and tables
         assert section is not None  # every caller passes section=root
         section.buildAddressbook()
-        # section.addressbook['.'.join(mycopy.path)] = mycopy
         return mycopy
 
     def clean(self):

@@ -38,7 +38,6 @@ class Template:
                 if e not in _elements:
                     _elements.append(e)
             # and we need them only once
-            # self.elements = [ determineElement(e) for e in _elements ]
             self.elements = _elements
 
         else:
@@ -79,7 +78,6 @@ def numberTag(element, tag, canonical, selfclosing=False):
 
 def copy_table_before(anchor_paragraph, source_table):
     """Return copy of `source_table`, inserted directly before `anchor_paragraph`."""
-    # new_tbl = deepcopy(source_table._tbl)
     new_tbl = deepcopy(source_table)
     anchor_paragraph._p.addprevious(new_tbl)
     return Table(new_tbl, anchor_paragraph._parent)
@@ -88,7 +86,6 @@ def copy_table_before(anchor_paragraph, source_table):
 def copy_paragraph_before(anchor_paragraph, source_paragraph):
     """Return copy of `source_paragraph`, inserted directly before
     `anchor_paragraph`."""
-    # new_p = deepcopy(source_paragraph._p)
     new_p = deepcopy(source_paragraph)
     anchor_paragraph._p.addprevious(new_p)
     return Paragraph(new_p, anchor_paragraph._parent)
