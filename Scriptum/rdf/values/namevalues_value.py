@@ -110,7 +110,8 @@ class NameValue:
             f"parameter {self.parameter!r} wants {self.filename!r}, which is not there"
         )
 
-    def __repr__(self) -> str:
+    # returns None without a parameter, so repr() raises TypeError (reported)
+    def __repr__(self) -> str:  # pyright: ignore[reportReturnType]
         if self.parameter:
             return (
                 f"{self.filename!r} exists: {self.exists} ({self.subtype}) - "

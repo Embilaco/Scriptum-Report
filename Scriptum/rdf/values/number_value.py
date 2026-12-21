@@ -145,6 +145,7 @@ class NumberValue:
         return next(self)
 
 
+# a ModuleType used as an attribute bag
 ZeroValue = types.ModuleType("ZeroFloat")
-ZeroValue.object = FloatValue(0.0)
-ZeroValue.type = "float"
+ZeroValue.object = FloatValue(0.0)  # pyright: ignore[reportAttributeAccessIssue]
+ZeroValue.type = "float"  # pyright: ignore[reportAttributeAccessIssue]

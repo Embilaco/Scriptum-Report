@@ -31,6 +31,7 @@ class LengthValue:
         return str(self.value)
 
 
+# a ModuleType used as an attribute bag
 ZeroLengthValue = types.ModuleType("ZeroLength")
-ZeroLengthValue.object = LengthValue("0cm")
-ZeroLengthValue.type = "length"
+ZeroLengthValue.object = LengthValue("0cm")  # pyright: ignore[reportAttributeAccessIssue]
+ZeroLengthValue.type = "length"  # pyright: ignore[reportAttributeAccessIssue]

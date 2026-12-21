@@ -19,6 +19,7 @@ reads both: the YAML format supersedes it outright, so a path that is not a
 """
 
 import os
+from typing import Any
 
 from .loader import Diagnostics, DocumentError, load
 from .tasks import ReportTask
@@ -49,7 +50,8 @@ class ReportDataFile:
         self.errors = []
         self.warnings = []
         self.tasks = []
-        self.settings = None
+        # the loaded document's settings; None only until load() succeeded
+        self.settings: Any = None
         self.source = os.path.abspath(filename)
 
         ReportTask.set_debug(debug)

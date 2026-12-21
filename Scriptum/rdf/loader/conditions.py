@@ -258,7 +258,7 @@ def evaluate(node, source, settings, diagnostics, path, warn):
     else:
         key = found[0]
 
-    companions = COMPANIONS.get(key, ())
+    companions = COMPANIONS.get(key, ()) if key is not None else ()
 
     # ------------------------------------------------- what else is written
     operators = [name for name in entries if name in OPERATORS]
@@ -325,6 +325,7 @@ def evaluate(node, source, settings, diagnostics, path, warn):
 
     if not ok:
         return None
+    assert value is not None  # every path to a None value set ok = False
 
     present, text, absent = _subject(key, value, entries)
 

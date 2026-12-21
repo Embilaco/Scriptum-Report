@@ -109,10 +109,12 @@ def load(path):
     source = YamlSource.from_path(path, diagnostics)
     if source is None:
         diagnostics.raise_if_any()
+    assert source is not None  # a missing source is always a diagnostic
 
     header = read_root(source, diagnostics)
     if header is None:
         diagnostics.raise_if_any()
+    assert header is not None  # a missing header is always a diagnostic
 
     globals_ = read_global(header.global_node, source, header.settings, diagnostics)
     entries = read_content(header.content_node, source, header.settings, diagnostics)

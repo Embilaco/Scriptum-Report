@@ -191,11 +191,10 @@ class ColorValue:
 
     def __init__(self, color):
         self._raw = color
-        self._normalized = self._normalize(color)
+        normalized = self._normalize(color)
         #: False when the input was not understood and FALLBACK is in use.
-        self.valid = self._normalized is not None
-        if not self.valid:
-            self._normalized = self.FALLBACK
+        self.valid = normalized is not None
+        self._normalized: str = self.FALLBACK if normalized is None else normalized
 
     # ------------------------------------------------------------------
     # exposed helpers

@@ -446,6 +446,7 @@ def _build(key, entries, selector, source, settings, diagnostics, path, report):
         parameter = scalar("parameter")
         if parameter is None:
             return None
+        assert isinstance(written, str)  # only date and numbering take numbers
         ok, spec = _number_spec(entries, scalar, report)
         if not ok:
             return None
@@ -459,6 +460,7 @@ def _build(key, entries, selector, source, settings, diagnostics, path, report):
     if key == "from":
         # Meaningful as a table modifier: the caption is read out of the table
         # itself. The name is lowercased, as it was when written '@row1'.
+        assert isinstance(written, str)  # only date and numbering take numbers
         return Value("readfrom", written.lower(), tostring=False)
 
     if key == "date":
