@@ -22,7 +22,9 @@ option and run on demand, not on every change (decided 2026-12-06).
     `tables`; plus `ladder` — a clean template down every rung of the ladder
     (`section` to `sub5section`) with prose in every gap, which is what makes
     the placement of a repeated block observable, and one block named where
-    the template does not hold it, whose warnings are pinned in full
+    the template does not hold it, whose warnings are pinned in full;
+    and `internal_structures` — unit tests of the docx wrappers that need
+    no case (e.g. `Section.delete`)
   - `pptx-basic` — the PowerPoint side: `simple` is the case, and
     `internal_structures` pins the shipped template's layout/tag inventory
     and the placement math, beside `inspect-*.ipynb` exploration notebooks

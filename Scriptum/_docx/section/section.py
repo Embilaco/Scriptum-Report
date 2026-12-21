@@ -185,9 +185,13 @@ class Section(StructuredElement):
         self.addressbook = {}
         self.buildAddressbook()
 
-    # no `verbose` as on StructuredElement.delete: nothing calls it on a section
-    def delete(self):  # pyright: ignore[reportIncompatibleMethodOverride]
+    def delete(self, verbose=True):
         """remove the whole section
+
+        ``verbose`` as in ``StructuredElement.delete``: it says whether the run
+        reports what it does (here the header/footer corrections). A section
+        has no wrapped children to pass it on to, and an element it cannot
+        delete is reported either way.
 
         we link this header to the previous
 
@@ -209,17 +213,19 @@ class Section(StructuredElement):
                 print(f"how to delete this? {e}")
 
         if not self.section.header.is_linked_to_previous:
-            print(
-                "INFO: Correcting header to be linked to previous to save previous "
-                "header"
-            )
+            if verbose:
+                print(
+                    "INFO: Correcting header to be linked to previous to save "
+                    "previous header"
+                )
             self.section.header.is_linked_to_previous = True
 
         if not self.section.footer.is_linked_to_previous:
-            print(
-                "INFO: Correcting footer to be linked to previous to save previous "
-                "footer"
-            )
+            if verbose:
+                print(
+                    "INFO: Correcting footer to be linked to previous to save "
+                    "previous footer"
+                )
             self.section.footer.is_linked_to_previous = True
 
         # hp = None
