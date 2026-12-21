@@ -9,7 +9,7 @@ from Scriptum.rdf.values import AnimationValue, ImageValue
 # ``ImageValue`` depends on Pillow. Provide a light-weight stub when Pillow is not
 # installed so the module can be imported in isolation.
 try:  # pragma: no cover - optional dependency guard
-    import PIL  # type: ignore  # noqa: F401
+    import PIL  # type: ignore
     import PIL.Image  # type: ignore  # noqa: F401
 except ModuleNotFoundError:  # pragma: no cover - executed only when Pillow missing
     pil_module = types.ModuleType("PIL")

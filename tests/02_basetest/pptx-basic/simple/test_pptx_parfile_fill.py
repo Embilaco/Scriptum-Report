@@ -26,7 +26,7 @@ CASE_ROOT = THIS_DIR.parent
 if str(CASE_ROOT) not in sys.path:
     sys.path.append(str(CASE_ROOT))
 
-from _setup_pptx_basic import *  # noqa: F401,F403
+from _setup_pptx_basic import *
 
 #: The ``Modified`` stamp below is rendered in local time with the default
 #: ``datetimeformat``, so what it reads as is asked of the machine.

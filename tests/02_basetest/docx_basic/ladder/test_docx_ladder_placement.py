@@ -87,7 +87,7 @@ CASE_ROOT = THIS_DIR.parent
 if str(CASE_ROOT) not in sys.path:
     sys.path.append(str(CASE_ROOT))
 
-from _setup_docx_basic import *  # noqa: F401,F403  (brings reset_state, os)
+from _setup_docx_basic import *  # brings reset_state, os
 from common_case import difference, fold, portable, reference, said
 
 TEMPLATE = "template.docx"

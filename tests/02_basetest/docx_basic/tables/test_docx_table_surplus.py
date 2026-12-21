@@ -28,7 +28,7 @@ CASE_ROOT = THIS_DIR.parent
 if str(CASE_ROOT) not in sys.path:
     sys.path.append(str(CASE_ROOT))
 
-from _setup_docx_basic import *  # noqa: F401,F403
+from _setup_docx_basic import *
 
 #: two rows, two columns -- narrower than every table template in the fixture
 SMALL_CSV = "A;B\n1;2\n"

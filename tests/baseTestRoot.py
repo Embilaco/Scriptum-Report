@@ -43,7 +43,7 @@ def ensure_link(src: Path, dest: Path) -> None:
 # Some modules expect Pillow to be present; provide a simple stub when it is not
 # available in the execution environment.
 try:  # pragma: no cover - depends on optional dependency
-    import PIL  # type: ignore  # noqa: F401
+    import PIL  # type: ignore
     import PIL.Image  # type: ignore  # noqa: F401
 except ModuleNotFoundError:  # pragma: no cover - executed only when Pillow missing
     pil_module = types.ModuleType("PIL")

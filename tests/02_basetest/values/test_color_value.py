@@ -1,7 +1,7 @@
 """Tests for :mod:`rdf.values.color_value`."""
 
 import pytest
-from _setup_values import *  # noqa: F401,F403 - ensure package import setup
+from _setup_values import *  # ensures the package import setup
 
 from Scriptum.rdf.values.color_value import ColorValue
 

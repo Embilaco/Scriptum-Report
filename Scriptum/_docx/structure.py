@@ -379,7 +379,6 @@ class StructuredElement:
                         print(f"exact nothing {t.puretag} {e.path} <?> {path}")
                     else:
                         print(f"exact nothing {t} {e.path} <?> {path}")
-                pass
 
         if not result and warn:
             print(f"WARNING: No exact match: {path}")
@@ -526,7 +525,7 @@ class StructuredElement:
 
         # the last one is again the new anchor...
         # but skip subAnchor creations
-        _subs = [s for s in parent.subAnchors]
+        _subs = list(parent.subAnchors)
         mycopy = StructuredElement(
             newElements[0].tags[0],
             newpath,
@@ -561,7 +560,6 @@ class StructuredElement:
 
     def clean(self):
         print("clean() TO BE IMPLEMENTED IN SUBCLASSES")
-        pass
 
     def delete(self, verbose=True):
         """Remove the whole structure from the document.

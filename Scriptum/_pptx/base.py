@@ -63,13 +63,11 @@ def extractFontAndDecorators(paragraph: Any) -> dict[str, Any]:
     """
     rPr = paragraph._p.r_lst[0].get_or_add_rPr()
 
-    fad = dict(
-        [
-            (name, val)
-            for name, val in rPr.items()
-            if name in ["sz", "b", "i", "cap", "u", "strike"]
-        ]
-    )
+    fad = {
+        name: val
+        for name, val in rPr.items()
+        if name in ["sz", "b", "i", "cap", "u", "strike"]
+    }
     fad["typeface"] = rPr.latin.typeface
     # fad['_par'] = paragraph
     fad["sz"] = int(fad["sz"]) / 100

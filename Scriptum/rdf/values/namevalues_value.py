@@ -167,20 +167,14 @@ class NameValueReader:
         if nvobject.exists:
             self.exists = True
             self.raw_content = _readRawNVfile(self.filename, nvobject.separator)
-            self.names = dict(
-                [
-                    (name.replace(" ", "").lower(), name)
-                    for name, value in self.raw_content
-                ]
-            )
-            self.unparsed = dict(
-                [
-                    (name.replace(" ", "").lower(), value)
-                    for name, value in self.raw_content
-                ]
-            )
+            self.names = {
+                name.replace(" ", "").lower(): name for name, value in self.raw_content
+            }
+            self.unparsed = {
+                name.replace(" ", "").lower(): value for name, value in self.raw_content
+            }
             self.parsed = {}
-            self.full_to_parsed = dict([(k, k) for k in self.unparsed.keys()])
+            self.full_to_parsed = {k: k for k in self.unparsed.keys()}
 
             self.parseCommon()
 

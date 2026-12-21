@@ -53,7 +53,7 @@ TESTS_ROOT = Path(__file__).resolve().parents[2]
 if str(TESTS_ROOT / "02_basetest") not in sys.path:
     sys.path.append(str(TESTS_ROOT / "02_basetest"))
 
-from common_case import (  # noqa: E402 - needs the sys.path entry above
+from common_case import (
     DATA_SOURCE,
     FIELD_ENTRY,
     CaseConfig,

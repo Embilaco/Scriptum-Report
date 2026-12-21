@@ -116,18 +116,17 @@ class Section(StructuredElement):
         # for a section we take the footers/headers as well and inject them into the
         # section elements
 
-        _elements = [elem for elem in section.iter_inner_content()]
+        _elements = list(section.iter_inner_content())
         _lastelement = _elements[-1]
         if self.name != "template":  # ignore footer/header in template section
             _elements = (
                 _elements[:-1]
-                + [
-                    elem
-                    for elem in chain(
+                + list(
+                    chain(
                         section.header.iter_inner_content(),
                         section.footer.iter_inner_content(),
                     )
-                ]
+                )
                 + [_lastelement]
             )
 

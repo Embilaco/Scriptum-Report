@@ -29,7 +29,7 @@ CASE_ROOT = THIS_DIR.parent
 if str(CASE_ROOT) not in sys.path:
     sys.path.append(str(CASE_ROOT))
 
-from _setup_pptx_basic import *  # noqa: F401,F403
+from _setup_pptx_basic import *
 
 from Scriptum._pptx.images.playback import P14_MEDIA, P14_TRIM
 

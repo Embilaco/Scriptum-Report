@@ -51,15 +51,15 @@ from pathlib import Path
 import pytest
 
 docx = pytest.importorskip("docx")
-from docx.oxml.ns import qn  # noqa: E402
+from docx.oxml.ns import qn
 
 THIS_DIR = Path(__file__).resolve().parent
 CASE_ROOT = THIS_DIR.parent
 if str(CASE_ROOT) not in sys.path:
     sys.path.append(str(CASE_ROOT))
 
-from _setup_docx_basic import *  # noqa: F401,F403  (brings reset_state, os)
-from common_case import CaseConfig, run_docx_case  # noqa: E402
+from _setup_docx_basic import *  # brings reset_state, os
+from common_case import CaseConfig, run_docx_case
 
 #: `04_examples/essay`, reached from here because what it demonstrates is a
 #: property of *this* rule, not of that case: the essay test would have no

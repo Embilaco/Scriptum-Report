@@ -34,7 +34,7 @@ CASE_ROOT = THIS_DIR.parent
 if str(CASE_ROOT) not in sys.path:
     sys.path.append(str(CASE_ROOT))
 
-from _setup_docx_basic import *  # noqa: F401,F403
+from _setup_docx_basic import *
 
 from Scriptum._docx.tables import DocTableElement
 

@@ -98,9 +98,9 @@ def test_null_and_the_empty_string_are_different():
     """``- BackCover:`` is an empty container; ``- rf2: ''`` is a fill whose
     value is the empty string. The format leans on YAML telling them apart."""
     source, diagnostics = source_of(b"empty:\nblank: ''\n")
-    walked = dict(
-        (key, value) for key, _, value in nodes.items(source.root, source, diagnostics)
-    )
+    walked = {
+        key: value for key, _, value in nodes.items(source.root, source, diagnostics)
+    }
 
     assert nodes.is_null(walked["empty"])
     assert not nodes.is_null(walked["blank"])
