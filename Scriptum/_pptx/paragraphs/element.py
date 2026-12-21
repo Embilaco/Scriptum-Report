@@ -1,7 +1,5 @@
 """Paragraph-related element implementations for PowerPoint rendering."""
 
-from typing import List
-
 from ...element import ParagraphElement
 from ...tag import Tag, getTag
 from ..base import PptElement
@@ -13,7 +11,7 @@ class PptTextElement(PptElement):
     def __init__(self, elem, tags):
         super().__init__(elem)
         self.tags = tags
-        self.paragraphs: List[PptParagraphElement] = []
+        self.paragraphs: list[PptParagraphElement] = []
         self.type = "text"
 
         if elem.text_frame.paragraphs:

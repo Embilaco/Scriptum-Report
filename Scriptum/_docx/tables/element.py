@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
-from typing import Any, List, Optional, Tuple
+from typing import Any
 
 from docx.oxml.table import CT_Tbl
 
@@ -71,7 +71,7 @@ class DocTableElement(DocElement, TableElement):
     #
     # replace tags
     #
-    def replaceTag(self, tag: Tag, replace: str) -> Optional[Any]:
+    def replaceTag(self, tag: Tag, replace: str) -> Any | None:
         table = self.thing
         for row in table.rows:
             for cell in row.cells:
@@ -100,9 +100,9 @@ class DocTableBlockElement(StructuredElement):
     def __init__(
         self,
         tag: Tag,
-        path: List,
+        path: list,
         parent: Any,
-        content: List[Tuple[Tag, Any]],
+        content: list[tuple[Tag, Any]],
         anchor: None,
     ) -> None:
         super().__init__(tag, path, parent, content, None)

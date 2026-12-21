@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# coding: utf-8
 #
 # part of:
 #   S C R I P T U M
@@ -20,7 +19,7 @@ alone -- both are read here, the attributes first. The roles themselves are
 """
 
 from copy import deepcopy
-from typing import Any, List, Optional, cast
+from typing import Any, cast
 
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
@@ -82,7 +81,7 @@ def styleOptions(table: Any) -> StyleOptions:
     )
 
 
-def gridWidths(tbl: Any) -> List[Optional[int]]:
+def gridWidths(tbl: Any) -> list[int | None]:
     """the ``w:tblGrid`` column widths, as far as they can be read"""
     grid = tbl.find(qn("w:tblGrid"))
     if grid is None:
@@ -97,7 +96,7 @@ def gridWidths(tbl: Any) -> List[Optional[int]]:
     return found
 
 
-def setGrid(tbl: Any, widths: List[Optional[int]]) -> None:
+def setGrid(tbl: Any, widths: list[int | None]) -> None:
     """write the column widths back, one ``w:gridCol`` each"""
     grid = tbl.find(qn("w:tblGrid"))
     if grid is None or None in widths:
@@ -111,8 +110,8 @@ def setGrid(tbl: Any, widths: List[Optional[int]]) -> None:
 
 
 def keepTotalWidth(
-    widths: List[Optional[int]], wanted: List[Optional[int]]
-) -> List[Optional[int]]:
+    widths: list[int | None], wanted: list[int | None]
+) -> list[int | None]:
     """scale *wanted* so that the table is as wide as it was
 
     A table that gains a column would otherwise grow past its margin, and
@@ -121,15 +120,15 @@ def keepTotalWidth(
     """
     if None in widths or None in wanted:
         return wanted
-    have = cast(List[int], widths)  # no None: checked just above
-    want = cast(List[int], wanted)
+    have = cast(list[int], widths)  # no None: checked just above
+    want = cast(list[int], wanted)
     if not sum(want):
         return wanted
     factor = sum(have) / sum(want)
     return [int(width * factor) for width in want]
 
 
-def setCellWidth(tc: Any, width: Optional[int]) -> None:
+def setCellWidth(tc: Any, width: int | None) -> None:
     """follow the grid, but only where the cell measures in twentieths
 
     A cell whose ``w:tcW`` is a percentage or ``auto`` means something else
@@ -142,7 +141,7 @@ def setCellWidth(tc: Any, width: Optional[int]) -> None:
         tcW.set(qn("w:w"), str(width))
 
 
-def cloneCell(tc: Any, width: Optional[int]) -> Any:
+def cloneCell(tc: Any, width: int | None) -> Any:
     """a copy of a sample cell, ready to stand in a row of its own"""
     copied = deepcopy(tc)
     properties = copied.find(qn("w:tcPr"))
@@ -154,7 +153,7 @@ def cloneCell(tc: Any, width: Optional[int]) -> Any:
     return copied
 
 
-def sizeByRole(table: Any, size, rowRoles: List[int], colRoles: List[int]) -> None:
+def sizeByRole(table: Any, size, rowRoles: list[int], colRoles: list[int]) -> None:
     """make the table *size*, every place it did not have a copy of its role
 
     A row the template drew keeps itself, cells and all -- it is its own

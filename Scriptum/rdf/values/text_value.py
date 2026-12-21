@@ -40,7 +40,7 @@ class TextValue:
             # keeps each line's newline), so a multi-line file rendered with
             # a blank line after every line. Unnoticed while every text
             # fixture was a single line.
-            with open(self.filename, "r", encoding="utf-8") as f:
+            with open(self.filename, encoding="utf-8") as f:
                 content = f.read()
         else:
             content = str(self)

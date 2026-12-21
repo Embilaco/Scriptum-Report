@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-# coding: utf-8
 #
 # part of:
 #   S C R I P T U M
 #
 
+from collections.abc import MutableSequence
 from re import Pattern
-from typing import Any, Literal, MutableSequence, Optional, Union
+from typing import Any, Literal
 
 from ..tag import Tag
 
 
-class Element(object):
+class Element:
     """Base Element class"""
 
     def __init__(self):
@@ -27,7 +27,7 @@ class Element(object):
     def __repr__(self) -> str:
         return f"element of type {self.type!r} : {self.id!r}"
 
-    def hastag(self, tag: str) -> Union[Tag, Literal[False]]:
+    def hastag(self, tag: str) -> Tag | Literal[False]:
         """check if tag-string is in one of the tags of this element"""
         for t in self.tags:
             # print(' ---', tag,  t, t.puretag)
@@ -57,7 +57,7 @@ def replaceTextInRuns(
     text: str,
     regex: Pattern[str],
     replace: str,
-) -> Optional[Any]:
+) -> Any | None:
     """there is one issue with that routine:
 
     it looks that non-printable characters like newlines, at least in PPT, will fail
@@ -93,7 +93,7 @@ def replaceTextInRuns(
     # colours exactly the written text) and to overwrite whole (a file-backed
     # fill sets .text on it later). It used to be whatever run a match
     # touched last -- usually an emptied tail run, so painting showed nothing.
-    startrun: Optional[Any] = None
+    startrun: Any | None = None
     for s, e in reversed(foundraster):
         # print('loop',s,e,text[s:e])
         sir = 0  # runraster starts at 0, so the first run always qualifies

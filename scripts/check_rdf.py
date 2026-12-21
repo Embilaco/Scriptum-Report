@@ -19,9 +19,9 @@ warnings), 2 a path does not exist.
 import argparse
 import io
 import sys
+from collections.abc import Iterable, Sequence
 from contextlib import redirect_stdout
 from pathlib import Path
-from typing import Iterable, Sequence
 
 # either Scriptum is installed or we take the one that is hopefully relative to this
 # file

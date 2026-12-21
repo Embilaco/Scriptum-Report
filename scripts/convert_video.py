@@ -20,8 +20,9 @@ import json
 import shutil
 import subprocess
 import sys
+from collections.abc import Iterable, Sequence
 from pathlib import Path
-from typing import Any, Iterable, List, Sequence
+from typing import Any
 
 SUPPORTED_EXTENSIONS = {
     "avi",
@@ -80,10 +81,10 @@ def ensure_dependency(command: str, url: str) -> None:
         )
 
 
-def find_supported_files(inputs: Iterable[Path]) -> List[Path]:
+def find_supported_files(inputs: Iterable[Path]) -> list[Path]:
     """Return a sorted list of supported files discovered from *inputs*."""
 
-    files: List[Path] = []
+    files: list[Path] = []
     seen: set[Path] = set()
 
     for path in inputs:

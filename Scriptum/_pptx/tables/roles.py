@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# coding: utf-8
 #
 # part of:
 #   S C R I P T U M
@@ -28,7 +27,7 @@ The roles themselves are ``Scriptum.element.table_roles``, shared with Word.
 """
 
 from copy import deepcopy
-from typing import Any, List, Optional, cast
+from typing import Any, cast
 
 from pptx.oxml import parse_xml
 from pptx.oxml.ns import nsdecls, qn
@@ -56,7 +55,7 @@ def styleOptions(table: Any) -> StyleOptions:
     )
 
 
-def gridWidths(tbl: Any) -> List[Optional[int]]:
+def gridWidths(tbl: Any) -> list[int | None]:
     """the ``a:tblGrid`` column widths, as far as they can be read"""
     grid = tbl.find(qn("a:tblGrid"))
     if grid is None:
@@ -70,7 +69,7 @@ def gridWidths(tbl: Any) -> List[Optional[int]]:
     return found
 
 
-def setGrid(tbl: Any, widths: List[Optional[int]]) -> None:
+def setGrid(tbl: Any, widths: list[int | None]) -> None:
     """write *widths* back as that many ``a:gridCol``
 
     Untouched where it would say what it already says: a ``a:gridCol`` also
@@ -82,11 +81,11 @@ def setGrid(tbl: Any, widths: List[Optional[int]]) -> None:
         return
     for column in grid.findall(qn("a:gridCol")):
         grid.remove(column)
-    for width in cast(List[int], widths):  # no None: checked above
+    for width in cast(list[int], widths):  # no None: checked above
         grid.append(parse_xml(f'<a:gridCol {nsdecls("a")} w="{int(width)}"/>'))
 
 
-def putCells(row: Any, cells: List[Any]) -> None:
+def putCells(row: Any, cells: list[Any]) -> None:
     """give a row these cells, and nothing of the cells it had
 
     ``a:tr`` is ``a:tc``* and *then* ``a:extLst``, and a cell appended behind
@@ -105,7 +104,7 @@ def putCells(row: Any, cells: List[Any]) -> None:
             tail.addprevious(cell)
 
 
-def columnWidths(tbl: Any, sample: Any, colRoles: List[int]) -> List[Optional[int]]:
+def columnWidths(tbl: Any, sample: Any, colRoles: list[int]) -> list[int | None]:
     """the sample's proportions, scaled to the width the table has now
 
     ``add_table`` splits its box into even columns, which is how a template
@@ -116,7 +115,7 @@ def columnWidths(tbl: Any, sample: Any, colRoles: List[int]) -> List[Optional[in
     mine = gridWidths(tbl)
     if not theirs or None in theirs:
         return mine
-    known = cast(List[int], theirs)  # no None: checked just above
+    known = cast(list[int], theirs)  # no None: checked just above
     total = sum(w for w in mine if w) or sum(known)
     wanted = [known[role] for role in widthRoles(len(known), colRoles, len(colRoles))]
     if not sum(wanted):
@@ -174,7 +173,7 @@ def cloneCell(tc: Any) -> Any:
 
 
 def sizeByRole(
-    table: Any, size, rowRoles: List[int], colRoles: List[int], sample: Any = None
+    table: Any, size, rowRoles: list[int], colRoles: list[int], sample: Any = None
 ) -> None:
     """make the table *size* (rows, columns), every new place by role
 

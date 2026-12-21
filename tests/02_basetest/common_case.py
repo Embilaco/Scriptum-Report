@@ -34,10 +34,10 @@ import json
 import os
 import re
 import sys
+from collections.abc import Iterable, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Iterable, Sequence
 
 # No module-level docx/pptx import here, deliberately: this module serves
 # every back-end case, and a docx case must not need python-pptx (nor the

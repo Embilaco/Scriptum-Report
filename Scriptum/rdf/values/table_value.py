@@ -5,7 +5,6 @@
 #
 
 import csv
-from typing import Optional
 
 from .number_format import as_text, auto_spec, is_auto
 
@@ -31,7 +30,7 @@ class TableValue:
         # `floatformat` setting used to land here, which is how every
         # table that said nothing wrote 0.3 as ' 0.3000' and a mass of
         # 4.0386641E-03 as ' 0.0040'.
-        self.floatformat: Optional[str] = None
+        self.floatformat: str | None = None
         self.filename = filename
         self.exists = exists
         # add later:
@@ -103,7 +102,7 @@ class CSVTable:
         if obj.exists:
             data = []
             try:
-                with open(obj.filename, "r", encoding="utf-8") as f:
+                with open(obj.filename, encoding="utf-8") as f:
                     for row in csv.reader(f, delimiter=obj.separator):
                         data += [[v.strip() for v in row]]  # clean it
             except Exception:

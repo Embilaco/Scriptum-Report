@@ -1,6 +1,6 @@
 """Utilities for working with PowerPoint table shapes."""
 
-from typing import Sequence, Union
+from collections.abc import Sequence
 
 from pptx.oxml.xmlchemy import OxmlElement
 
@@ -20,8 +20,8 @@ def _subElement(parent, tagname, **kwargs):
 
 def setCellBorder(
     cell,
-    border_color: Union[str, Sequence[str]] = "FFFFFF",
-    border_width: Union[str, int, Sequence[Union[str, int]]] = "12700",
+    border_color: str | Sequence[str] = "FFFFFF",
+    border_width: str | int | Sequence[str | int] = "12700",
 ):
     """Set the border color and width for all cell borders."""
 

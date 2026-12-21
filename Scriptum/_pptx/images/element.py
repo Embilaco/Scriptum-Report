@@ -1,6 +1,7 @@
 """Image element helpers for PowerPoint rendering."""
 
-from typing import Any, Mapping, Optional, Sequence, Tuple
+from collections.abc import Mapping, Sequence
+from typing import Any
 
 from ...rdf import ReportTask
 from ...rdf.values import ImageValue
@@ -82,7 +83,7 @@ class PptImageElement(PptElement):
         tag.burn()
 
 
-def posterProblem(posterimage: Optional[Any]) -> Optional[str]:
+def posterProblem(posterimage: Any | None) -> str | None:
     """Why a video's poster image cannot be used, or None when it can.
 
     python-pptx needs a poster frame for every movie, so a video without a
@@ -103,9 +104,9 @@ def posterProblem(posterimage: Optional[Any]) -> Optional[str]:
 def getSizeFrom(
     tag: Tag,
     image: ImageValue,
-    shape: Optional[PptImageElement],
+    shape: PptImageElement | None,
     units: Mapping[str, Any],
-) -> Tuple[float, float, float, float]:
+) -> tuple[float, float, float, float]:
     """Extract the size from tag, shape or/and image if possible."""
 
     top = 0

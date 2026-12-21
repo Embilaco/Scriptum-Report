@@ -1,5 +1,3 @@
-from typing import Union
-
 from pptx.util import Cm, Inches, Mm, Pt
 
 units = {
@@ -11,5 +9,5 @@ units = {
 }
 
 
-def InCm(value: Union[int, float]) -> float:
+def InCm(value: int | float) -> float:
     return float(value) / Cm(1)

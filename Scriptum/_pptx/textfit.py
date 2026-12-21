@@ -17,20 +17,21 @@ there is nothing to measure with, and the check is skipped with a single NOTE
 per report.
 """
 
-from typing import Any, Dict, Iterable, List, Optional, Tuple
+from collections.abc import Iterable
+from typing import Any
 
 from ..tag import getTag
 
 #: what a size, family, bold and italic of a text are measured with
-Style = Tuple[float, str, bool, bool]
+Style = tuple[float, str, bool, bool]
 
 #: python-pptx's default family, for runs that name none
 DEFAULT_FAMILY = "Calibri"
 
 
 def measuredSize(
-    text: str, extents: Tuple[int, int], max_size: int, font_file: str
-) -> Optional[int]:
+    text: str, extents: tuple[int, int], max_size: int, font_file: str
+) -> int | None:
     """The largest whole point size up to *max_size* at which *text* fits
     *extents* (EMU, margins taken off), or None if it fits at none.
 
@@ -68,7 +69,7 @@ def measuredSize(
     return best
 
 
-def findFontFile(family: str, bold: bool, italic: bool) -> Optional[str]:
+def findFontFile(family: str, bold: bool, italic: bool) -> str | None:
     """The TrueType file of a family on this system, or None.
 
     python-pptx raises OSError where it does not know the font directories
@@ -82,7 +83,7 @@ def findFontFile(family: str, bold: bool, italic: bool) -> Optional[str]:
         return None
 
 
-def _runStyles(text_frame: Any) -> List[Style]:
+def _runStyles(text_frame: Any) -> list[Style]:
     """size, family, bold, italic of every run that states its size"""
     styles = []
     for paragraph in text_frame.paragraphs:
@@ -100,7 +101,7 @@ def _runStyles(text_frame: Any) -> List[Style]:
     return styles
 
 
-def _listStyle(text_frame: Any) -> Optional[Style]:
+def _listStyle(text_frame: Any) -> Style | None:
     """the level-1 default size of the text body's own list style"""
     txBody = text_frame._txBody
     for lstStyle in txBody.findall(
@@ -115,7 +116,7 @@ def _listStyle(text_frame: Any) -> Optional[Style]:
     return None
 
 
-def textStyle(shape: Any) -> Optional[Style]:
+def textStyle(shape: Any) -> Style | None:
     """The style the text of *shape* is measured with, or None if unknown.
 
     With runs of different sizes the largest counts. A run that states no
@@ -146,10 +147,10 @@ class FitCheck:
 
     def __init__(self) -> None:
         self.noted = False
-        self.fonts: Dict[Tuple[str, bool, bool], Optional[str]] = {}
-        self.warnings: List[str] = []
+        self.fonts: dict[tuple[str, bool, bool], str | None] = {}
+        self.warnings: list[str] = []
 
-    def check(self, shape: Any, where: str) -> Optional[str]:
+    def check(self, shape: Any, where: str) -> str | None:
         """The warning for *shape* filled at tag *where*, printed, or None."""
         if not getattr(shape, "has_text_frame", False):
             return None
@@ -194,7 +195,7 @@ class FitCheck:
         self.warnings.append(warning)
         return warning
 
-    def checkAll(self, filled: Iterable[Tuple[Any, str]]) -> List[str]:
+    def checkAll(self, filled: Iterable[tuple[Any, str]]) -> list[str]:
         """Check every (shape, tag) once; a shape left holding a tag was not
         filled and is not checked."""
         seen = set()

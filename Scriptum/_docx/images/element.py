@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from copy import deepcopy
-from typing import Any, List, Mapping, Tuple
+from typing import Any
 
 from docx.image.exceptions import UnrecognizedImageError
 
@@ -23,9 +24,9 @@ class DocImageBlockElement(StructuredElement):
     def __init__(
         self,
         tag: Tag,
-        path: List,
+        path: list,
         parent: Any,
-        content: List[Tuple[Tag, Any]],
+        content: list[tuple[Tag, Any]],
         anchor: None,
     ) -> None:
         super().__init__(tag, path, parent, content, None)
@@ -156,7 +157,7 @@ def getSizeFrom(
     image: ImageValue,
     actions: dict,
     units: Mapping[str, Any],
-) -> Tuple[float, float]:
+) -> tuple[float, float]:
     """Extract the size from tag, actions, and image if possible."""
 
     width = tag.getLength("width", units) or convertFromLength(

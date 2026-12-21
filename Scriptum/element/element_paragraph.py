@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-# coding: utf-8
 #
 # part of:
 #   S C R I P T U M
 #
 
-from typing import Any, Optional
+from typing import Any
 
 from ..tag.tag import Tag, getReTag
 from .base import Element, replaceTextInRuns
@@ -35,7 +34,7 @@ class ParagraphElement(Element):
     #
     def replaceTag(
         self, tag: Tag, replace: str
-    ) -> Optional[Any]:  # Optional[thing], but what is thing?
+    ) -> Any | None:  # Optional[thing], but what is thing?
         """replace <tag>, </tag>, <tag/>
         in a paragraph object with multiple runs, every run stays as it is.
         only the tag is replaced

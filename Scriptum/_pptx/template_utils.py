@@ -1,7 +1,8 @@
 """Helper utilities shared by the PowerPoint templates."""
 
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
-from typing import Any, Iterable, Mapping, Optional
+from typing import Any
 
 from .units import units
 
@@ -64,8 +65,8 @@ def compute_template_bounds(shapes: Iterable[Any]) -> BoundingBox:
 
 
 def length_from_actions(
-    actions: Mapping[str, object], key: str, default: Optional[int] = None
-) -> Optional[int]:
+    actions: Mapping[str, object], key: str, default: int | None = None
+) -> int | None:
     """Extract a length action and return it converted to EMUs."""
 
     action = actions.get(key)
@@ -89,7 +90,7 @@ def length_from_actions(
         return default
 
 
-def float_from_actions(actions: Mapping[str, object], key: str) -> Optional[float]:
+def float_from_actions(actions: Mapping[str, object], key: str) -> float | None:
     """Extract a float based action (e.g. scale, volume, a trim).
 
     The value object's own scalar first -- that is what ``scale: 1.5`` and
@@ -182,7 +183,7 @@ def resolve_template_box(
 
 
 def _pick_dimension(
-    override: Optional[int], available: int, template: int, mode: str
+    override: int | None, available: int, template: int, mode: str
 ) -> int:
     if override is not None:
         base = override

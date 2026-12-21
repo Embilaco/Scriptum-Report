@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# coding: utf-8
 #
 # part of:
 #   S C R I P T U M
@@ -20,7 +19,7 @@
 #         lowlevel element is a docx Paragraph or Table
 
 from copy import deepcopy
-from typing import TYPE_CHECKING, Any, List, Tuple
+from typing import TYPE_CHECKING, Any
 
 from docx.oxml.table import CT_Tbl
 
@@ -38,9 +37,9 @@ class StructuredElement:
     def __init__(
         self,
         tag: Tag,  # the very first tag found that opens the structure
-        path: List,  # kind of address
+        path: list,  # kind of address
         parent: Any,  # until we unterstand a Union here: Union[StructuredElement,],
-        content: List[Tuple[Tag, Any]],  # actually Any is an element for python-docx
+        content: list[tuple[Tag, Any]],  # actually Any is an element for python-docx
         anchor=None,  # Union[DocParagraphElement,None]
     ):
         """

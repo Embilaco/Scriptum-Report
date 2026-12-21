@@ -6,9 +6,10 @@ import importlib
 import importlib.util
 import io
 import sys
+from collections.abc import Iterable, Sequence
 from contextlib import redirect_stdout
 from pathlib import Path
-from typing import Any, Iterable, Sequence
+from typing import Any
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 REPO_PARENT = PROJECT_ROOT.parent

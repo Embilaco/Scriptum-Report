@@ -124,7 +124,7 @@ def test_scalars_are_still_constructible_after_the_parser_is_disposed():
 
 
 def test_a_utf8_document_round_trips():
-    source, diagnostics = source_of("k: Grüße\n".encode("utf-8"))
+    source, diagnostics = source_of("k: Grüße\n".encode())
     assert not diagnostics
     _, value_node = nodes.pairs(source.root)[0]
     assert source.value(value_node) == "Grüße"
@@ -187,7 +187,7 @@ def test_a_scanner_error_says_what_the_author_most_likely_did(line, says, quoted
     that character does -- and the value itself, quoted, so the fix is in
     the message."""
     source, diagnostics = source_of(
-        f"_content_:\n  - section:a:\n      {line}\n".encode("utf-8")
+        f"_content_:\n  - section:a:\n      {line}\n".encode()
     )
 
     assert source is None

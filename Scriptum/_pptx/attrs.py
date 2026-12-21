@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-# coding: utf-8
 #
 # part of:
 #   S C R I P T U M
 
 #
-from typing import Any, Tuple
+from typing import Any
 
 from pptx.dml.color import RGBColor
 from pptx.enum.dml import MSO_COLOR_TYPE, MSO_THEME_COLOR
@@ -316,7 +315,7 @@ def colorOf(run: Any) -> Any:
     return run.font.color
 
 
-def getColorFromSolidFill(solidFill: Any) -> Tuple[str, Any]:
+def getColorFromSolidFill(solidFill: Any) -> tuple[str, Any]:
     """
     tested for pptx only"""
     try:
@@ -344,7 +343,7 @@ def _mapSchemeColor(xml_color: str) -> Any:
         return MSO_THEME_COLOR["NOT_THEME_COLOR"]
 
 
-def setCellBackground(cell: Any, color: Tuple[str, Any]) -> None:
+def setCellBackground(cell: Any, color: tuple[str, Any]) -> None:
     """set a color given by a name for a cell
     tested for pptx only"""
 
@@ -359,7 +358,7 @@ def setCellBackground(cell: Any, color: Tuple[str, Any]) -> None:
         cell.fill.background()  # replace by no color
 
 
-def UNUSED_setFontColor(run: Any, color: Tuple[str, Any]) -> None:
+def UNUSED_setFontColor(run: Any, color: tuple[str, Any]) -> None:
     """set a color given by a name for a given run
     tested for pptx only"""
 

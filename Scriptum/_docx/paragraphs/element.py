@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
-from typing import Any, List, Tuple
+from typing import Any
 
 from ...element import ParagraphElement
 from ...tag import Tag, getTag
@@ -189,9 +189,9 @@ class DocTextBlockElement(StructuredElement):
     def __init__(
         self,
         tag: Tag,
-        path: List,
+        path: list,
         parent: Any,
-        content: List[Tuple[Tag, Any]],
+        content: list[tuple[Tag, Any]],
         anchor: None,
     ) -> None:
         super().__init__(tag, path, parent, content, None)

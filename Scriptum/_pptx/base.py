@@ -4,7 +4,8 @@
 #   S C R I P T U M
 #
 
-from typing import Any, Dict, Optional, Sequence, Union
+from collections.abc import Sequence
+from typing import Any
 
 from pptx.dml.color import RGBColor
 
@@ -26,7 +27,7 @@ class PptElement(Element):
     """
 
     def __init__(self, shape: Any):
-        super(PptElement, self).__init__()
+        super().__init__()
         # Element.__init__(self)
         self.id = shape.shape_id
         self.thing = shape
@@ -54,7 +55,7 @@ def replaceById(text: str) -> str:
     return tagId
 
 
-def extractFontAndDecorators(paragraph: Any) -> Dict[str, Any]:
+def extractFontAndDecorators(paragraph: Any) -> dict[str, Any]:
     """extract everything required...
     tested for pptx only
 
@@ -95,7 +96,7 @@ def paintRun(run: Any, actions) -> None:
 
 
 def genericFill(
-    elements: Union[Element, Sequence[Element]],
+    elements: Element | Sequence[Element],
     task: ReportTask,
     onlyOne: bool = False,
 ) -> None:
@@ -193,7 +194,7 @@ def genericFill(
 def findTargetAndTagInElements(
     target: str,
     elements: Sequence[Element],
-) -> Optional[tuple[Element, Tag]]:
+) -> tuple[Element, Tag] | None:
     """find exactly one element and its tag that macthes the target
     This prevents us at this point to find possible multiple occurences
     of tag in the elements

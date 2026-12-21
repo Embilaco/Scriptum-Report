@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# coding: utf-8
 #
 # part of:
 #   S C R I P T U M
@@ -42,7 +41,8 @@ This module knows nothing of either library; the copying itself is each back
 end's own, over ``w:tc`` or ``a:tc``.
 """
 
-from typing import Any, List, Optional, Sequence, Tuple
+from collections.abc import Sequence
+from typing import Any
 
 
 class StyleOptions:
@@ -87,7 +87,7 @@ class StyleOptions:
 
 def roles(
     sample: int, count: int, first: bool, last: bool, banded: bool, keepOwn: bool = True
-) -> List[int]:
+) -> list[int]:
     """which sample place plays each of *count* places, by index
 
     One axis of the role table, used for rows and for columns alike.
@@ -123,7 +123,7 @@ def roles(
 
 def rowRoles(
     sample: int, count: int, options: StyleOptions, keepOwn: bool = True
-) -> List[int]:
+) -> list[int]:
     """the sample row behind each of *count* rows"""
     return roles(
         sample, count, options.header, options.total, options.bandedRows, keepOwn
@@ -132,7 +132,7 @@ def rowRoles(
 
 def colRoles(
     sample: int, count: int, options: StyleOptions, keepOwn: bool = True
-) -> List[int]:
+) -> list[int]:
     """the sample column behind each of *count* columns"""
     return roles(
         sample, count, options.firstCol, options.lastCol, options.bandedCols, keepOwn
@@ -140,8 +140,8 @@ def colRoles(
 
 
 def roleTable(
-    sample: Tuple[int, int], size: Tuple[int, int], options: StyleOptions
-) -> Tuple[List[int], List[int]]:
+    sample: tuple[int, int], size: tuple[int, int], options: StyleOptions
+) -> tuple[list[int], list[int]]:
     """the two role lists of a table of *size*: (rows, columns)
 
     The one entry both back ends use, so that the rule about rebuilding is
@@ -164,11 +164,11 @@ def roleTable(
 
 
 def tableSize(
-    sample: Tuple[int, int],
-    data: Tuple[int, int],
+    sample: tuple[int, int],
+    data: tuple[int, int],
     options: StyleOptions,
     keepSurplus: bool = True,
-) -> Tuple[int, int]:
+) -> tuple[int, int]:
     """how big the filled table is: (rows, columns)
 
     It grows to the data, always. Whether it also *shrinks* to it is what
@@ -188,7 +188,7 @@ def tableSize(
     return max(rows, 1), max(cols, 1)
 
 
-def widthRoles(sample: int, colRoles: List[int], cols: int) -> List[int]:
+def widthRoles(sample: int, colRoles: list[int], cols: int) -> list[int]:
     """which sample column each column takes its width from
 
     A width is not a look. A column the sample holds keeps the width it was
@@ -211,7 +211,7 @@ def widthRoles(sample: int, colRoles: List[int], cols: int) -> List[int]:
     return found
 
 
-def wordsFor(data: Sequence[Sequence[Any]], i: int, j: int) -> Optional[str]:
+def wordsFor(data: Sequence[Sequence[Any]], i: int, j: int) -> str | None:
     """what goes into the cell at (*i*, *j*), or None where the data ends
 
     None is not the empty string: a cell the data does not reach keeps its

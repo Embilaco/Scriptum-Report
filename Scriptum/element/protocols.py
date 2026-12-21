@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# coding: utf-8
 #
 # part of:
 #   S C R I P T U M
@@ -22,7 +21,8 @@ These are typing constructs only. Nothing here is enforced at runtime, and
 importing this module costs nothing.
 """
 
-from typing import Any, Protocol, Sequence
+from collections.abc import Sequence
+from typing import Any, Protocol
 
 
 class TableContent(Protocol):

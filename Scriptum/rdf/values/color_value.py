@@ -7,7 +7,6 @@
 """Helper class to normalize color values for different backends."""
 
 import re
-from typing import Tuple
 
 
 class ColorValue:
@@ -216,7 +215,7 @@ class ColorValue:
         return self._normalized
 
     @property
-    def for_pptx(self) -> Tuple[int, int, int]:
+    def for_pptx(self) -> tuple[int, int, int]:
         """Return an ``(r, g, b)`` tuple suitable for ``pptx.RGBColor``."""
 
         r = int(self._normalized[0:2], 16)

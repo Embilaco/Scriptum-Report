@@ -30,7 +30,8 @@ is created when the slide has none -- as the XML literals below, which are
 what PowerPoint writes for the same click in its own interface.
 """
 
-from typing import Any, Mapping, Optional
+from collections.abc import Mapping
+from typing import Any
 
 from pptx.oxml import parse_xml
 from pptx.oxml.ns import nsdecls, qn
@@ -85,7 +86,7 @@ AUTOPLAY_EFFECT = (
 )
 
 
-def _said(written: Any, where: str) -> Optional[bool]:
+def _said(written: Any, where: str) -> bool | None:
     """Read one yes-or-no answer, or name what cannot be read and ignore it."""
     text = str(written).strip().lower()
     if text in YES:
@@ -98,7 +99,7 @@ def _said(written: Any, where: str) -> Optional[bool]:
     return None
 
 
-def _number(written: Any, where: str) -> Optional[float]:
+def _number(written: Any, where: str) -> float | None:
     try:
         return float(str(written).strip())
     except (TypeError, ValueError):
@@ -159,7 +160,7 @@ def playbackFrom(tag: Any, actions: Mapping[str, Any]) -> dict:
     return options
 
 
-def _mediaNode(timing: Any, spid: int) -> Optional[Any]:
+def _mediaNode(timing: Any, spid: int) -> Any | None:
     """The ``p:cMediaNode`` of the movie with that shape id."""
     if timing is None:
         return None
