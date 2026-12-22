@@ -1,0 +1,9 @@
+- subsection:group:
+    - head: 'TRUE - from fragments/docx_then.yaml'
+    - marker:content:
+        - _if_:                            # a fragment may ask, and include
+            _test_: {parfile: run.nv, parameter: Iterations, atleast: 10}
+            _then_:
+              - _include_: docx_line_a.yaml
+            _else_:
+              - text:false: 'WRONG - fewer than 10 iterations'

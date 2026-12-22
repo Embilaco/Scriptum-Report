@@ -76,6 +76,8 @@ def tracked(pattern):
 
 #: Root documents: a ``_scriptum_`` mapping, loadable on their own.
 ROOT_DOCUMENTS = [
+    "02_basetest/conditions/conditions_docx.yaml",
+    "02_basetest/conditions/conditions_pptx.yaml",
     "02_basetest/docx_basic/images/word_images.yaml",
     "02_basetest/docx_basic/ladder/ladder.yaml",
     "02_basetest/docx_basic/simple/word_simple.yaml",
@@ -97,6 +99,14 @@ ROOT_DOCUMENTS = [
 #: Fragments: bare sequences, reached through an include. Loading one as a root
 #: document is an error, and the shape is what says so.
 FRAGMENTS = [
+    "02_basetest/conditions/fragments/docx_else.yaml",
+    "02_basetest/conditions/fragments/docx_line_a.yaml",
+    "02_basetest/conditions/fragments/docx_line_b.yaml",
+    "02_basetest/conditions/fragments/docx_then.yaml",
+    "02_basetest/conditions/fragments/pptx_else.yaml",
+    "02_basetest/conditions/fragments/pptx_line_a.yaml",
+    "02_basetest/conditions/fragments/pptx_line_b.yaml",
+    "02_basetest/conditions/fragments/pptx_then.yaml",
     "02_basetest/docx_basic/text/textinclude1.yaml",
     "02_basetest/rdf/rdf_big_instructions01.yaml",
     "02_basetest/rdf/rdf_big_instructions02.yaml",
@@ -121,6 +131,9 @@ def prepare(relative, tmp_path):
     document = TESTS_ROOT / relative
     for sibling in document.parent.glob("*.yaml"):
         shutil.copy(sibling, tmp_path / sibling.name)
+    fragments = document.parent / "fragments"
+    if fragments.is_dir():
+        shutil.copytree(fragments, tmp_path / "fragments")
 
     own_data = document.parent / "data"
     source = own_data if own_data.is_dir() else DATA_SOURCE

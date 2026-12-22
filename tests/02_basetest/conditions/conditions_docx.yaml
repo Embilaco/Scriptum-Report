@@ -1,0 +1,416 @@
+# Every operator a `_test_` knows, on every source it may be asked of, once
+# holding and once not. Each `_if_` writes a green TRUE line from `_then_` or a
+# red FALSE line from `_else_`, so a line of the wrong colour in a group is a
+# test that took the wrong branch.
+_scriptum_:
+  version: 4
+  documenttype: docx
+  datadir: ./data
+  documenttitle: Conditions in a Word document
+
+_content_:
+  - section:operators:
+      - subsection:group:
+          - head: 'A parameter - every test holds'
+          - text:description: 'Only TRUE lines belong here.'
+          - marker:content:
+              - _if_:
+                  _test_: {parfile: run.nv, parameter: Status, exists: yes}
+                  _then_:
+                    - text:true: 'TRUE - parfile - Status exists: yes'
+                  _else_:
+                    - text:false: 'FALSE - parfile - Status exists: yes'
+              - _if_:
+                  _test_: {parfile: run.nv, parameter: Errors, exists: no}
+                  _then_:
+                    - text:true: 'TRUE - parfile - Errors exists: no'
+                  _else_:
+                    - text:false: 'FALSE - parfile - Errors exists: no'
+              - _if_:
+                  _test_: {parfile: run.nv, parameter: Comment, exists: yes}
+                  _then_:
+                    - text:true: 'TRUE - parfile - Comment exists: yes'
+                  _else_:
+                    - text:false: 'FALSE - parfile - Comment exists: yes'
+              - _if_:
+                  _test_: {parfile: run.nv, parameter: Status, is: completed}
+                  _then_:
+                    - text:true: 'TRUE - parfile - Status is: completed'
+                  _else_:
+                    - text:false: 'FALSE - parfile - Status is: completed'
+              - _if_:
+                  _test_: {parfile: run.nv, parameter: Status, isnot: failed}
+                  _then_:
+                    - text:true: 'TRUE - parfile - Status isnot: failed'
+                  _else_:
+                    - text:false: 'FALSE - parfile - Status isnot: failed'
+              - _if_:
+                  _test_: {parfile: run.nv, parameter: Status, in: [done, completed]}
+                  _then_:
+                    - text:true: 'TRUE - parfile - Status in: [done, completed]'
+                  _else_:
+                    - text:false: 'FALSE - parfile - Status in: [done, completed]'
+              - _if_:
+                  _test_: {parfile: run.nv, parameter: Iterations, greaterthan: 11}
+                  _then_:
+                    - text:true: 'TRUE - parfile - Iterations greaterthan: 11'
+                  _else_:
+                    - text:false: 'FALSE - parfile - Iterations greaterthan: 11'
+              - _if_:
+                  _test_: {parfile: run.nv, parameter: Residual, lessthan: 0.005}
+                  _then_:
+                    - text:true: 'TRUE - parfile - Residual lessthan: 0.005'
+                  _else_:
+                    - text:false: 'FALSE - parfile - Residual lessthan: 0.005'
+              - _if_:
+                  _test_: {parfile: run.nv, parameter: Iterations, atleast: 12}
+                  _then_:
+                    - text:true: 'TRUE - parfile - Iterations atleast: 12'
+                  _else_:
+                    - text:false: 'FALSE - parfile - Iterations atleast: 12'
+              - _if_:
+                  _test_: {parfile: run.nv, parameter: Iterations, atmost: 12}
+                  _then_:
+                    - text:true: 'TRUE - parfile - Iterations atmost: 12'
+                  _else_:
+                    - text:false: 'FALSE - parfile - Iterations atmost: 12'
+              - _if_:
+                  _test_: {parfile: run.nv, parameter: Residual, atleast: 0.004, lessthan: 0.005}
+                  _then_:
+                    - text:true: 'TRUE - parfile - Residual atleast: 0.004, lessthan: 0.005'
+                  _else_:
+                    - text:false: 'FALSE - parfile - Residual atleast: 0.004, lessthan: 0.005'
+
+      - subsection:group:
+          - head: 'A parameter - no test holds'
+          - text:description: 'Only FALSE lines belong here.'
+          - marker:content:
+              - _if_:
+                  _test_: {parfile: run.nv, parameter: Errors, exists: yes}
+                  _then_:
+                    - text:true: 'TRUE - parfile - Errors exists: yes'
+                  _else_:
+                    - text:false: 'FALSE - parfile - Errors exists: yes'
+              - _if_:
+                  _test_: {parfile: run.nv, parameter: Status, exists: no}
+                  _then_:
+                    - text:true: 'TRUE - parfile - Status exists: no'
+                  _else_:
+                    - text:false: 'FALSE - parfile - Status exists: no'
+              - _if_:
+                  _test_: {parfile: run.nv, parameter: Status, is: failed}
+                  _then_:
+                    - text:true: 'TRUE - parfile - Status is: failed'
+                  _else_:
+                    - text:false: 'FALSE - parfile - Status is: failed'
+              - _if_:
+                  _test_: {parfile: run.nv, parameter: Status, isnot: completed}
+                  _then_:
+                    - text:true: 'TRUE - parfile - Status isnot: completed'
+                  _else_:
+                    - text:false: 'FALSE - parfile - Status isnot: completed'
+              - _if_:
+                  _test_: {parfile: run.nv, parameter: Status, in: [done, finished]}
+                  _then_:
+                    - text:true: 'TRUE - parfile - Status in: [done, finished]'
+                  _else_:
+                    - text:false: 'FALSE - parfile - Status in: [done, finished]'
+              - _if_:
+                  _test_: {parfile: run.nv, parameter: Iterations, greaterthan: 12}
+                  _then_:
+                    - text:true: 'TRUE - parfile - Iterations greaterthan: 12'
+                  _else_:
+                    - text:false: 'FALSE - parfile - Iterations greaterthan: 12'
+              - _if_:
+                  _test_: {parfile: run.nv, parameter: Residual, lessthan: 0.0045}
+                  _then_:
+                    - text:true: 'TRUE - parfile - Residual lessthan: 0.0045'
+                  _else_:
+                    - text:false: 'FALSE - parfile - Residual lessthan: 0.0045'
+              - _if_:
+                  _test_: {parfile: run.nv, parameter: Iterations, atleast: 13}
+                  _then_:
+                    - text:true: 'TRUE - parfile - Iterations atleast: 13'
+                  _else_:
+                    - text:false: 'FALSE - parfile - Iterations atleast: 13'
+              - _if_:
+                  _test_: {parfile: run.nv, parameter: Iterations, atmost: 11}
+                  _then_:
+                    - text:true: 'TRUE - parfile - Iterations atmost: 11'
+                  _else_:
+                    - text:false: 'FALSE - parfile - Iterations atmost: 11'
+              - _if_:
+                  _test_: {parfile: run.nv, parameter: Iterations, atleast: 1, lessthan: 10}
+                  _then_:
+                    - text:true: 'TRUE - parfile - Iterations atleast: 1, lessthan: 10'
+                  _else_:
+                    - text:false: 'FALSE - parfile - Iterations atleast: 1, lessthan: 10'
+
+      - subsection:group:
+          - head: 'A date - every test holds'
+          - text:description: 'Only TRUE lines belong here. 2022-12-15 was a Thursday.'
+          - marker:content:
+              - _if_:
+                  _test_: {date: 2022-12-15, is: Thursday}
+                  _then_:
+                    - text:true: 'TRUE - date - 2022-12-15 is: Thursday'
+                  _else_:
+                    - text:false: 'FALSE - date - 2022-12-15 is: Thursday'
+              - _if_:
+                  _test_: {date: 2022-12-15, is: December}
+                  _then_:
+                    - text:true: 'TRUE - date - 2022-12-15 is: December'
+                  _else_:
+                    - text:false: 'FALSE - date - 2022-12-15 is: December'
+              - _if_:
+                  _test_: {date: 2022-12-15, isnot: Friday}
+                  _then_:
+                    - text:true: 'TRUE - date - 2022-12-15 isnot: Friday'
+                  _else_:
+                    - text:false: 'FALSE - date - 2022-12-15 isnot: Friday'
+              - _if_:
+                  _test_: {date: 2022-12-15, in: [Wednesday, Thursday]}
+                  _then_:
+                    - text:true: 'TRUE - date - 2022-12-15 in: [Wednesday, Thursday]'
+                  _else_:
+                    - text:false: 'FALSE - date - 2022-12-15 in: [Wednesday, Thursday]'
+              - _if_:
+                  _test_: {date: 2022-12-15, greaterthan: 2022-12-14}
+                  _then_:
+                    - text:true: 'TRUE - date - 2022-12-15 greaterthan: 2022-12-14'
+                  _else_:
+                    - text:false: 'FALSE - date - 2022-12-15 greaterthan: 2022-12-14'
+              - _if_:
+                  _test_: {date: 2022-12-15, lessthan: today}
+                  _then_:
+                    - text:true: 'TRUE - date - 2022-12-15 lessthan: today'
+                  _else_:
+                    - text:false: 'FALSE - date - 2022-12-15 lessthan: today'
+              - _if_:
+                  _test_: {date: 2022-12-15, atleast: 2022-12-15}
+                  _then_:
+                    - text:true: 'TRUE - date - 2022-12-15 atleast: 2022-12-15'
+                  _else_:
+                    - text:false: 'FALSE - date - 2022-12-15 atleast: 2022-12-15'
+              - _if_:
+                  _test_: {date: 2022-12-15, atmost: 2022-12-15}
+                  _then_:
+                    - text:true: 'TRUE - date - 2022-12-15 atmost: 2022-12-15'
+                  _else_:
+                    - text:false: 'FALSE - date - 2022-12-15 atmost: 2022-12-15'
+              - _if_:
+                  _test_: {date: today, atleast: today, atmost: today}
+                  _then_:
+                    - text:true: 'TRUE - date - today atleast: today, atmost: today'
+                  _else_:
+                    - text:false: 'FALSE - date - today atleast: today, atmost: today'
+
+      - subsection:group:
+          - head: 'A date - no test holds'
+          - text:description: 'Only FALSE lines belong here.'
+          - marker:content:
+              - _if_:
+                  _test_: {date: 2022-12-15, is: Friday}
+                  _then_:
+                    - text:true: 'TRUE - date - 2022-12-15 is: Friday'
+                  _else_:
+                    - text:false: 'FALSE - date - 2022-12-15 is: Friday'
+              - _if_:
+                  _test_: {date: 2022-12-15, is: January}
+                  _then_:
+                    - text:true: 'TRUE - date - 2022-12-15 is: January'
+                  _else_:
+                    - text:false: 'FALSE - date - 2022-12-15 is: January'
+              - _if_:
+                  _test_: {date: 2022-12-15, isnot: Thursday}
+                  _then_:
+                    - text:true: 'TRUE - date - 2022-12-15 isnot: Thursday'
+                  _else_:
+                    - text:false: 'FALSE - date - 2022-12-15 isnot: Thursday'
+              - _if_:
+                  _test_: {date: 2022-12-15, in: [Saturday, Sunday]}
+                  _then_:
+                    - text:true: 'TRUE - date - 2022-12-15 in: [Saturday, Sunday]'
+                  _else_:
+                    - text:false: 'FALSE - date - 2022-12-15 in: [Saturday, Sunday]'
+              - _if_:
+                  _test_: {date: 2022-12-15, greaterthan: 2022-12-15}
+                  _then_:
+                    - text:true: 'TRUE - date - 2022-12-15 greaterthan: 2022-12-15'
+                  _else_:
+                    - text:false: 'FALSE - date - 2022-12-15 greaterthan: 2022-12-15'
+              - _if_:
+                  _test_: {date: 2022-12-15, lessthan: 2022-12-15}
+                  _then_:
+                    - text:true: 'TRUE - date - 2022-12-15 lessthan: 2022-12-15'
+                  _else_:
+                    - text:false: 'FALSE - date - 2022-12-15 lessthan: 2022-12-15'
+              - _if_:
+                  _test_: {date: 2022-12-15, atleast: today}
+                  _then_:
+                    - text:true: 'TRUE - date - 2022-12-15 atleast: today'
+                  _else_:
+                    - text:false: 'FALSE - date - 2022-12-15 atleast: today'
+              - _if_:
+                  _test_: {date: 2022-12-15, atmost: 2022-12-14}
+                  _then_:
+                    - text:true: 'TRUE - date - 2022-12-15 atmost: 2022-12-14'
+                  _else_:
+                    - text:false: 'FALSE - date - 2022-12-15 atmost: 2022-12-14'
+              - _if_:
+                  _test_: {date: 2022-12-15, atleast: 2023-01-01, lessthan: 2024-01-01}
+                  _then_:
+                    - text:true: 'TRUE - date - 2022-12-15 atleast: 2023-01-01, lessthan: 2024-01-01'
+                  _else_:
+                    - text:false: 'FALSE - date - 2022-12-15 atleast: 2023-01-01, lessthan: 2024-01-01'
+
+      - subsection:group:
+          - head: 'A file - every test holds'
+          - text:description: 'Only TRUE lines belong here.'
+          - marker:content:
+              - _if_:
+                  _test_: {file: run.nv, exists: yes}
+                  _then_:
+                    - text:true: 'TRUE - file - run.nv exists: yes'
+                  _else_:
+                    - text:false: 'FALSE - file - run.nv exists: yes'
+              - _if_:
+                  _test_: {file: absent.nv, exists: no}
+                  _then_:
+                    - text:true: 'TRUE - file - absent.nv exists: no'
+                  _else_:
+                    - text:false: 'FALSE - file - absent.nv exists: no'
+
+      - subsection:group:
+          - head: 'A file - no test holds'
+          - text:description: 'Only FALSE lines belong here.'
+          - marker:content:
+              - _if_:
+                  _test_: {file: absent.nv, exists: yes}
+                  _then_:
+                    - text:true: 'TRUE - file - absent.nv exists: yes'
+                  _else_:
+                    - text:false: 'FALSE - file - absent.nv exists: yes'
+              - _if_:
+                  _test_: {file: run.nv, exists: no}
+                  _then_:
+                    - text:true: 'TRUE - file - run.nv exists: no'
+                  _else_:
+                    - text:false: 'FALSE - file - run.nv exists: no'
+
+      - subsection:group:
+          - head: 'Nothing to compare - false + warning'
+          - text:description: 'Only FALSE lines belong here, and the reader prints a WARNING for each.'
+          - marker:content:
+              - _if_:
+                  _test_: {parfile: run.nv, parameter: Errors, isnot: 1}
+                  _then_:
+                    - text:true: 'TRUE - parfile - Errors isnot: 1'
+                  _else_:
+                    - text:false: 'FALSE - parfile - Errors isnot: 1'
+              - _if_:
+                  _test_: {parfile: absent.nv, parameter: Status, is: completed}
+                  _then_:
+                    - text:true: 'TRUE - parfile - absent.nv: Status is: completed'
+                  _else_:
+                    - text:false: 'FALSE - parfile - absent.nv: Status is: completed'
+              - _if_:
+                  _test_: {parfile: run.nv, parameter: Status, lessthan: 3}
+                  _then_:
+                    - text:true: 'TRUE - parfile - Status lessthan: 3'
+                  _else_:
+                    - text:false: 'FALSE - parfile - Status lessthan: 3'
+
+  # what a branch may hold: a fill, whole subsections, another _if_, nothing
+  - section:structure:
+      - _if_:
+          _test_: {parfile: run.nv, parameter: Status, is: completed}
+          _then_:
+            - text:description: 'TRUE - the description comes from _then_'
+          _else_:
+            - text:description: 'FALSE - the description comes from _else_'
+
+      - _if_:                              # two subsections or one
+          _test_: {parfile: run.nv, parameter: Status, is: completed}
+          _then_:
+            - subsection:group:
+                - head: 'TRUE - first subsection of the branch'
+            - subsection:group:
+                - head: 'TRUE - second subsection of the branch'
+          _else_:
+            - subsection:group:
+                - head: 'FALSE - the only subsection of the branch'
+
+      - _if_:                              # does not hold, no _else_: nothing
+          _test_: {parfile: run.nv, parameter: Status, is: failed}
+          _then_:
+            - subsection:group:
+                - head: 'WRONG - this subsection must not be there'
+
+      - _if_:                              # only _else_ reads as "unless"
+          _test_: {parfile: run.nv, parameter: Status, is: failed}
+          _else_:
+            - subsection:group:
+                - head: 'FALSE - only _else_, unless Status is failed'
+
+      - _if_:                              # an _if_ inside a branch
+          _test_: {parfile: run.nv, parameter: Status, is: completed}
+          _then_:
+            - _if_:
+                _test_: {parfile: run.nv, parameter: Iterations, greaterthan: 100}
+                _then_:
+                  - subsection:group:
+                      - head: 'WRONG - completed, more than 100 iterations'
+                _else_:
+                  - subsection:group:
+                      - head: 'FALSE - completed, but not over 100 iterations'
+          _else_:
+            - subsection:group:
+                - head: 'WRONG - not completed'
+
+  - section:includes:
+      - _if_:                              # the fragment of _then_
+          _test_: {parfile: run.nv, parameter: Status, is: completed}
+          _then_:
+            - _include_: fragments/docx_then.yaml
+          _else_:
+            - _include_: fragments/docx_else.yaml
+
+      - _if_:                              # the fragment of _else_
+          _test_: {parfile: run.nv, parameter: Status, is: failed}
+          _then_:
+            - _include_: fragments/docx_then.yaml
+          _else_:
+            - _include_: fragments/docx_else.yaml
+
+      - _if_:                              # not taken, so not looked for
+          _test_: {file: absent.nv, exists: yes}
+          _then_:
+            - _include_: fragments/there_is_no_such_file.yaml
+          _else_:
+            - subsection:group:
+                - head: 'FALSE - a missing _include_ was not followed'
+
+      - subsection:group:                  # inside a marker, through a glob
+          - head: 'An _include_ inside a marker'
+          - marker:content:
+              - _if_:
+                  _test_: {parfile: run.nv, parameter: Status, is: completed}
+                  _then_:
+                    - _include_: 'fragments/docx_line_*.yaml'
+                  _else_:
+                    - text:false: 'WRONG - the lines were not included'
+
+  # A branch at the top level holds whole sections. Both fill the same one: a
+  # Word section stands in the template, and one the document does not name
+  # stays in the finished document (docs/rdf.md, Conditional content).
+  - _if_:
+      _test_: {parfile: run.nv, parameter: Status, is: completed}
+      _then_:
+        - section:result:
+            - head: 'TRUE - the run is completed'
+            - text:description: 'TRUE - the section as _then_ fills it'
+      _else_:
+        - section:result:
+            - head: 'WRONG - the run has failed'
+            - text:description: 'WRONG - the section as _else_ fills it'

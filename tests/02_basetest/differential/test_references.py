@@ -78,6 +78,8 @@ CASES = [
     ("04_examples/essay", "essay", "test_essay_docx_generation.py"),
     ("02_basetest/pptx-basic/simple", "powerpoint_simple", "test_pptx_simple.py"),
     ("04_examples/pptreport", "powerpoint_input", "test_pptx_generation.py"),
+    ("02_basetest/conditions", "conditions_docx", "test_conditions_docx.py"),
+    ("02_basetest/conditions", "conditions_pptx", "test_conditions_pptx.py"),
 ]
 
 

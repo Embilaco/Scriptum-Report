@@ -1,0 +1,393 @@
+# Every operator a `_test_` knows, on every source it may be asked of, once
+# holding and once not. Each `_if_` writes a green TRUE line from `_then_` or a
+# red FALSE line from `_else_`, so a line of the wrong colour in a group is a
+# test that took the wrong branch.
+_scriptum_:
+  version: 4
+  documenttype: pptx
+  datadir: ./data
+  documenttitle: Conditions in a deck
+
+_content_:
+  - TitleContent:
+      - title: 'A parameter - every test holds'
+      - marker:content:
+          - _if_:
+              _test_: {parfile: run.nv, parameter: Status, exists: yes}
+              _then_:
+                - p:default: {text: 'TRUE - parfile - Status exists: yes', color: '2E7D32', top: 0.0cm}
+              _else_:
+                - p:default: {text: 'FALSE - parfile - Status exists: yes', color: 'C62828', top: 0.0cm}
+          - _if_:
+              _test_: {parfile: run.nv, parameter: Errors, exists: no}
+              _then_:
+                - p:default: {text: 'TRUE - parfile - Errors exists: no', color: '2E7D32', top: 0.9cm}
+              _else_:
+                - p:default: {text: 'FALSE - parfile - Errors exists: no', color: 'C62828', top: 0.9cm}
+          - _if_:
+              _test_: {parfile: run.nv, parameter: Comment, exists: yes}
+              _then_:
+                - p:default: {text: 'TRUE - parfile - Comment exists: yes', color: '2E7D32', top: 1.8cm}
+              _else_:
+                - p:default: {text: 'FALSE - parfile - Comment exists: yes', color: 'C62828', top: 1.8cm}
+          - _if_:
+              _test_: {parfile: run.nv, parameter: Status, is: completed}
+              _then_:
+                - p:default: {text: 'TRUE - parfile - Status is: completed', color: '2E7D32', top: 2.7cm}
+              _else_:
+                - p:default: {text: 'FALSE - parfile - Status is: completed', color: 'C62828', top: 2.7cm}
+          - _if_:
+              _test_: {parfile: run.nv, parameter: Status, isnot: failed}
+              _then_:
+                - p:default: {text: 'TRUE - parfile - Status isnot: failed', color: '2E7D32', top: 3.6cm}
+              _else_:
+                - p:default: {text: 'FALSE - parfile - Status isnot: failed', color: 'C62828', top: 3.6cm}
+          - _if_:
+              _test_: {parfile: run.nv, parameter: Status, in: [done, completed]}
+              _then_:
+                - p:default: {text: 'TRUE - parfile - Status in: [done, completed]', color: '2E7D32', top: 4.5cm}
+              _else_:
+                - p:default: {text: 'FALSE - parfile - Status in: [done, completed]', color: 'C62828', top: 4.5cm}
+          - _if_:
+              _test_: {parfile: run.nv, parameter: Iterations, greaterthan: 11}
+              _then_:
+                - p:default: {text: 'TRUE - parfile - Iterations greaterthan: 11', color: '2E7D32', top: 5.4cm}
+              _else_:
+                - p:default: {text: 'FALSE - parfile - Iterations greaterthan: 11', color: 'C62828', top: 5.4cm}
+          - _if_:
+              _test_: {parfile: run.nv, parameter: Residual, lessthan: 0.005}
+              _then_:
+                - p:default: {text: 'TRUE - parfile - Residual lessthan: 0.005', color: '2E7D32', top: 6.3cm}
+              _else_:
+                - p:default: {text: 'FALSE - parfile - Residual lessthan: 0.005', color: 'C62828', top: 6.3cm}
+          - _if_:
+              _test_: {parfile: run.nv, parameter: Iterations, atleast: 12}
+              _then_:
+                - p:default: {text: 'TRUE - parfile - Iterations atleast: 12', color: '2E7D32', top: 7.2cm}
+              _else_:
+                - p:default: {text: 'FALSE - parfile - Iterations atleast: 12', color: 'C62828', top: 7.2cm}
+          - _if_:
+              _test_: {parfile: run.nv, parameter: Iterations, atmost: 12}
+              _then_:
+                - p:default: {text: 'TRUE - parfile - Iterations atmost: 12', color: '2E7D32', top: 8.1cm}
+              _else_:
+                - p:default: {text: 'FALSE - parfile - Iterations atmost: 12', color: 'C62828', top: 8.1cm}
+          - _if_:
+              _test_: {parfile: run.nv, parameter: Residual, atleast: 0.004, lessthan: 0.005}
+              _then_:
+                - p:default: {text: 'TRUE - parfile - Residual atleast: 0.004, lessthan: 0.005', color: '2E7D32', top: 9.0cm}
+              _else_:
+                - p:default: {text: 'FALSE - parfile - Residual atleast: 0.004, lessthan: 0.005', color: 'C62828', top: 9.0cm}
+
+  - TitleContent:
+      - title: 'A parameter - no test holds'
+      - marker:content:
+          - _if_:
+              _test_: {parfile: run.nv, parameter: Errors, exists: yes}
+              _then_:
+                - p:default: {text: 'TRUE - parfile - Errors exists: yes', color: '2E7D32', top: 0.0cm}
+              _else_:
+                - p:default: {text: 'FALSE - parfile - Errors exists: yes', color: 'C62828', top: 0.0cm}
+          - _if_:
+              _test_: {parfile: run.nv, parameter: Status, exists: no}
+              _then_:
+                - p:default: {text: 'TRUE - parfile - Status exists: no', color: '2E7D32', top: 0.9cm}
+              _else_:
+                - p:default: {text: 'FALSE - parfile - Status exists: no', color: 'C62828', top: 0.9cm}
+          - _if_:
+              _test_: {parfile: run.nv, parameter: Status, is: failed}
+              _then_:
+                - p:default: {text: 'TRUE - parfile - Status is: failed', color: '2E7D32', top: 1.8cm}
+              _else_:
+                - p:default: {text: 'FALSE - parfile - Status is: failed', color: 'C62828', top: 1.8cm}
+          - _if_:
+              _test_: {parfile: run.nv, parameter: Status, isnot: completed}
+              _then_:
+                - p:default: {text: 'TRUE - parfile - Status isnot: completed', color: '2E7D32', top: 2.7cm}
+              _else_:
+                - p:default: {text: 'FALSE - parfile - Status isnot: completed', color: 'C62828', top: 2.7cm}
+          - _if_:
+              _test_: {parfile: run.nv, parameter: Status, in: [done, finished]}
+              _then_:
+                - p:default: {text: 'TRUE - parfile - Status in: [done, finished]', color: '2E7D32', top: 3.6cm}
+              _else_:
+                - p:default: {text: 'FALSE - parfile - Status in: [done, finished]', color: 'C62828', top: 3.6cm}
+          - _if_:
+              _test_: {parfile: run.nv, parameter: Iterations, greaterthan: 12}
+              _then_:
+                - p:default: {text: 'TRUE - parfile - Iterations greaterthan: 12', color: '2E7D32', top: 4.5cm}
+              _else_:
+                - p:default: {text: 'FALSE - parfile - Iterations greaterthan: 12', color: 'C62828', top: 4.5cm}
+          - _if_:
+              _test_: {parfile: run.nv, parameter: Residual, lessthan: 0.0045}
+              _then_:
+                - p:default: {text: 'TRUE - parfile - Residual lessthan: 0.0045', color: '2E7D32', top: 5.4cm}
+              _else_:
+                - p:default: {text: 'FALSE - parfile - Residual lessthan: 0.0045', color: 'C62828', top: 5.4cm}
+          - _if_:
+              _test_: {parfile: run.nv, parameter: Iterations, atleast: 13}
+              _then_:
+                - p:default: {text: 'TRUE - parfile - Iterations atleast: 13', color: '2E7D32', top: 6.3cm}
+              _else_:
+                - p:default: {text: 'FALSE - parfile - Iterations atleast: 13', color: 'C62828', top: 6.3cm}
+          - _if_:
+              _test_: {parfile: run.nv, parameter: Iterations, atmost: 11}
+              _then_:
+                - p:default: {text: 'TRUE - parfile - Iterations atmost: 11', color: '2E7D32', top: 7.2cm}
+              _else_:
+                - p:default: {text: 'FALSE - parfile - Iterations atmost: 11', color: 'C62828', top: 7.2cm}
+          - _if_:
+              _test_: {parfile: run.nv, parameter: Iterations, atleast: 1, lessthan: 10}
+              _then_:
+                - p:default: {text: 'TRUE - parfile - Iterations atleast: 1, lessthan: 10', color: '2E7D32', top: 8.1cm}
+              _else_:
+                - p:default: {text: 'FALSE - parfile - Iterations atleast: 1, lessthan: 10', color: 'C62828', top: 8.1cm}
+
+  - TitleContent:
+      - title: 'A date - every test holds'
+      - marker:content:
+          - _if_:
+              _test_: {date: 2022-12-15, is: Thursday}
+              _then_:
+                - p:default: {text: 'TRUE - date - 2022-12-15 is: Thursday', color: '2E7D32', top: 0.0cm}
+              _else_:
+                - p:default: {text: 'FALSE - date - 2022-12-15 is: Thursday', color: 'C62828', top: 0.0cm}
+          - _if_:
+              _test_: {date: 2022-12-15, is: December}
+              _then_:
+                - p:default: {text: 'TRUE - date - 2022-12-15 is: December', color: '2E7D32', top: 0.9cm}
+              _else_:
+                - p:default: {text: 'FALSE - date - 2022-12-15 is: December', color: 'C62828', top: 0.9cm}
+          - _if_:
+              _test_: {date: 2022-12-15, isnot: Friday}
+              _then_:
+                - p:default: {text: 'TRUE - date - 2022-12-15 isnot: Friday', color: '2E7D32', top: 1.8cm}
+              _else_:
+                - p:default: {text: 'FALSE - date - 2022-12-15 isnot: Friday', color: 'C62828', top: 1.8cm}
+          - _if_:
+              _test_: {date: 2022-12-15, in: [Wednesday, Thursday]}
+              _then_:
+                - p:default: {text: 'TRUE - date - 2022-12-15 in: [Wednesday, Thursday]', color: '2E7D32', top: 2.7cm}
+              _else_:
+                - p:default: {text: 'FALSE - date - 2022-12-15 in: [Wednesday, Thursday]', color: 'C62828', top: 2.7cm}
+          - _if_:
+              _test_: {date: 2022-12-15, greaterthan: 2022-12-14}
+              _then_:
+                - p:default: {text: 'TRUE - date - 2022-12-15 greaterthan: 2022-12-14', color: '2E7D32', top: 3.6cm}
+              _else_:
+                - p:default: {text: 'FALSE - date - 2022-12-15 greaterthan: 2022-12-14', color: 'C62828', top: 3.6cm}
+          - _if_:
+              _test_: {date: 2022-12-15, lessthan: today}
+              _then_:
+                - p:default: {text: 'TRUE - date - 2022-12-15 lessthan: today', color: '2E7D32', top: 4.5cm}
+              _else_:
+                - p:default: {text: 'FALSE - date - 2022-12-15 lessthan: today', color: 'C62828', top: 4.5cm}
+          - _if_:
+              _test_: {date: 2022-12-15, atleast: 2022-12-15}
+              _then_:
+                - p:default: {text: 'TRUE - date - 2022-12-15 atleast: 2022-12-15', color: '2E7D32', top: 5.4cm}
+              _else_:
+                - p:default: {text: 'FALSE - date - 2022-12-15 atleast: 2022-12-15', color: 'C62828', top: 5.4cm}
+          - _if_:
+              _test_: {date: 2022-12-15, atmost: 2022-12-15}
+              _then_:
+                - p:default: {text: 'TRUE - date - 2022-12-15 atmost: 2022-12-15', color: '2E7D32', top: 6.3cm}
+              _else_:
+                - p:default: {text: 'FALSE - date - 2022-12-15 atmost: 2022-12-15', color: 'C62828', top: 6.3cm}
+          - _if_:
+              _test_: {date: today, atleast: today, atmost: today}
+              _then_:
+                - p:default: {text: 'TRUE - date - today atleast: today, atmost: today', color: '2E7D32', top: 7.2cm}
+              _else_:
+                - p:default: {text: 'FALSE - date - today atleast: today, atmost: today', color: 'C62828', top: 7.2cm}
+
+  - TitleContent:
+      - title: 'A date - no test holds'
+      - marker:content:
+          - _if_:
+              _test_: {date: 2022-12-15, is: Friday}
+              _then_:
+                - p:default: {text: 'TRUE - date - 2022-12-15 is: Friday', color: '2E7D32', top: 0.0cm}
+              _else_:
+                - p:default: {text: 'FALSE - date - 2022-12-15 is: Friday', color: 'C62828', top: 0.0cm}
+          - _if_:
+              _test_: {date: 2022-12-15, is: January}
+              _then_:
+                - p:default: {text: 'TRUE - date - 2022-12-15 is: January', color: '2E7D32', top: 0.9cm}
+              _else_:
+                - p:default: {text: 'FALSE - date - 2022-12-15 is: January', color: 'C62828', top: 0.9cm}
+          - _if_:
+              _test_: {date: 2022-12-15, isnot: Thursday}
+              _then_:
+                - p:default: {text: 'TRUE - date - 2022-12-15 isnot: Thursday', color: '2E7D32', top: 1.8cm}
+              _else_:
+                - p:default: {text: 'FALSE - date - 2022-12-15 isnot: Thursday', color: 'C62828', top: 1.8cm}
+          - _if_:
+              _test_: {date: 2022-12-15, in: [Saturday, Sunday]}
+              _then_:
+                - p:default: {text: 'TRUE - date - 2022-12-15 in: [Saturday, Sunday]', color: '2E7D32', top: 2.7cm}
+              _else_:
+                - p:default: {text: 'FALSE - date - 2022-12-15 in: [Saturday, Sunday]', color: 'C62828', top: 2.7cm}
+          - _if_:
+              _test_: {date: 2022-12-15, greaterthan: 2022-12-15}
+              _then_:
+                - p:default: {text: 'TRUE - date - 2022-12-15 greaterthan: 2022-12-15', color: '2E7D32', top: 3.6cm}
+              _else_:
+                - p:default: {text: 'FALSE - date - 2022-12-15 greaterthan: 2022-12-15', color: 'C62828', top: 3.6cm}
+          - _if_:
+              _test_: {date: 2022-12-15, lessthan: 2022-12-15}
+              _then_:
+                - p:default: {text: 'TRUE - date - 2022-12-15 lessthan: 2022-12-15', color: '2E7D32', top: 4.5cm}
+              _else_:
+                - p:default: {text: 'FALSE - date - 2022-12-15 lessthan: 2022-12-15', color: 'C62828', top: 4.5cm}
+          - _if_:
+              _test_: {date: 2022-12-15, atleast: today}
+              _then_:
+                - p:default: {text: 'TRUE - date - 2022-12-15 atleast: today', color: '2E7D32', top: 5.4cm}
+              _else_:
+                - p:default: {text: 'FALSE - date - 2022-12-15 atleast: today', color: 'C62828', top: 5.4cm}
+          - _if_:
+              _test_: {date: 2022-12-15, atmost: 2022-12-14}
+              _then_:
+                - p:default: {text: 'TRUE - date - 2022-12-15 atmost: 2022-12-14', color: '2E7D32', top: 6.3cm}
+              _else_:
+                - p:default: {text: 'FALSE - date - 2022-12-15 atmost: 2022-12-14', color: 'C62828', top: 6.3cm}
+          - _if_:
+              _test_: {date: 2022-12-15, atleast: 2023-01-01, lessthan: 2024-01-01}
+              _then_:
+                - p:default: {text: 'TRUE - date - 2022-12-15 atleast: 2023-01-01, lessthan: 2024-01-01', color: '2E7D32', top: 7.2cm}
+              _else_:
+                - p:default: {text: 'FALSE - date - 2022-12-15 atleast: 2023-01-01, lessthan: 2024-01-01', color: 'C62828', top: 7.2cm}
+
+  - TitleContent:
+      - title: 'A file - every test holds'
+      - marker:content:
+          - _if_:
+              _test_: {file: run.nv, exists: yes}
+              _then_:
+                - p:default: {text: 'TRUE - file - run.nv exists: yes', color: '2E7D32', top: 0.0cm}
+              _else_:
+                - p:default: {text: 'FALSE - file - run.nv exists: yes', color: 'C62828', top: 0.0cm}
+          - _if_:
+              _test_: {file: absent.nv, exists: no}
+              _then_:
+                - p:default: {text: 'TRUE - file - absent.nv exists: no', color: '2E7D32', top: 0.9cm}
+              _else_:
+                - p:default: {text: 'FALSE - file - absent.nv exists: no', color: 'C62828', top: 0.9cm}
+
+  - TitleContent:
+      - title: 'A file - no test holds'
+      - marker:content:
+          - _if_:
+              _test_: {file: absent.nv, exists: yes}
+              _then_:
+                - p:default: {text: 'TRUE - file - absent.nv exists: yes', color: '2E7D32', top: 0.0cm}
+              _else_:
+                - p:default: {text: 'FALSE - file - absent.nv exists: yes', color: 'C62828', top: 0.0cm}
+          - _if_:
+              _test_: {file: run.nv, exists: no}
+              _then_:
+                - p:default: {text: 'TRUE - file - run.nv exists: no', color: '2E7D32', top: 0.9cm}
+              _else_:
+                - p:default: {text: 'FALSE - file - run.nv exists: no', color: 'C62828', top: 0.9cm}
+
+  - TitleContent:
+      - title: 'Nothing to compare - false + warning'
+      - marker:content:
+          - _if_:
+              _test_: {parfile: run.nv, parameter: Errors, isnot: 1}
+              _then_:
+                - p:default: {text: 'TRUE - parfile - Errors isnot: 1', color: '2E7D32', top: 0.0cm}
+              _else_:
+                - p:default: {text: 'FALSE - parfile - Errors isnot: 1', color: 'C62828', top: 0.0cm}
+          - _if_:
+              _test_: {parfile: absent.nv, parameter: Status, is: completed}
+              _then_:
+                - p:default: {text: 'TRUE - parfile - absent.nv: Status is: completed', color: '2E7D32', top: 0.9cm}
+              _else_:
+                - p:default: {text: 'FALSE - parfile - absent.nv: Status is: completed', color: 'C62828', top: 0.9cm}
+          - _if_:
+              _test_: {parfile: run.nv, parameter: Status, lessthan: 3}
+              _then_:
+                - p:default: {text: 'TRUE - parfile - Status lessthan: 3', color: '2E7D32', top: 1.8cm}
+              _else_:
+                - p:default: {text: 'FALSE - parfile - Status lessthan: 3', color: 'C62828', top: 1.8cm}
+
+  # what a branch may hold: a fill, whole slides, another _if_, nothing
+  - TitleContent:
+      - _if_:
+          _test_: {parfile: run.nv, parameter: Status, is: completed}
+          _then_:
+            - title: 'TRUE - the title comes from _then_'
+          _else_:
+            - title: 'FALSE - the title comes from _else_'
+
+  - _if_:                                  # two slides or one
+      _test_: {parfile: run.nv, parameter: Status, is: completed}
+      _then_:
+        - TitleContent:
+            - title: 'TRUE - first slide of the branch'
+        - TitleContent:
+            - title: 'TRUE - second slide of the branch'
+      _else_:
+        - TitleContent:
+            - title: 'FALSE - the only slide of the branch'
+
+  - _if_:                                  # does not hold, no _else_: nothing
+      _test_: {parfile: run.nv, parameter: Status, is: failed}
+      _then_:
+        - TitleContent:
+            - title: 'WRONG - this slide must not be there'
+
+  - _if_:                                  # only _else_ reads as "unless"
+      _test_: {parfile: run.nv, parameter: Status, is: failed}
+      _else_:
+        - TitleContent:
+            - title: 'FALSE - only _else_, unless Status is failed'
+
+  - _if_:                                  # an _if_ inside a branch
+      _test_: {parfile: run.nv, parameter: Status, is: completed}
+      _then_:
+        - _if_:
+            _test_: {parfile: run.nv, parameter: Iterations, greaterthan: 100}
+            _then_:
+              - TitleContent:
+                  - title: 'WRONG - completed, more than 100 iterations'
+            _else_:
+              - TitleContent:
+                  - title: 'FALSE - completed, but not over 100 iterations'
+      _else_:
+        - TitleContent:
+            - title: 'WRONG - not completed'
+
+  - _if_:                                  # the fragment of _then_
+      _test_: {parfile: run.nv, parameter: Status, is: completed}
+      _then_:
+        - _include_: fragments/pptx_then.yaml
+      _else_:
+        - _include_: fragments/pptx_else.yaml
+
+  - _if_:                                  # the fragment of _else_
+      _test_: {parfile: run.nv, parameter: Status, is: failed}
+      _then_:
+        - _include_: fragments/pptx_then.yaml
+      _else_:
+        - _include_: fragments/pptx_else.yaml
+
+  - _if_:                                  # not taken, so not looked for
+      _test_: {file: absent.nv, exists: yes}
+      _then_:
+        - _include_: fragments/there_is_no_such_file.yaml
+      _else_:
+        - TitleContent:
+            - title: 'FALSE - a missing _include_ was not followed'
+
+  - TitleContent:                          # inside a marker, through a glob
+      - title: 'An _include_ inside a marker'
+      - marker:content:
+          - _if_:
+              _test_: {parfile: run.nv, parameter: Status, is: completed}
+              _then_:
+                - _include_: 'fragments/pptx_line_*.yaml'
+              _else_:
+                - p:default: {text: 'WRONG - the lines were not included', color: 'C62828'}

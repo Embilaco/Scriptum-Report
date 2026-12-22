@@ -31,6 +31,9 @@ pyright inside the suite where they are installed and skips them elsewhere.
   - `pptx-basic` — the PowerPoint side: `simple` is the case, and
     `internal_structures` pins the shipped template's layout/tag inventory
     and the placement math, beside `inspect-*.ipynb` exploration notebooks
+  - `conditions` — `_if_` end to end, one document per back end in one
+    directory: every `_test_` operator on every source, once holding and once
+    not, and `_include_` inside the branches; one `CheckReport.ipynb` for both
   - `differential` — `test_references.py`, the registry of all cases plus
     cross-case checks
   - `convert` — `scripts/rdf2yaml.py`, the `.rdf` → `.yaml` converter
