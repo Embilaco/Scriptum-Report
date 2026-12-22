@@ -22,7 +22,7 @@ if str(CASE_ROOT) not in sys.path:
 from _setup_docx_basic import *
 
 DOCUMENT = """_scriptum_:
-  version: 4
+  version: 5
   documenttype: docx
   datadir: ./data
 _content_:
@@ -59,7 +59,7 @@ def test_a_parfile_value_renders_the_parameter_not_none(tmp_path, monkeypatch):
 
 
 MISSING = """_scriptum_:
-  version: 4
+  version: 5
   documenttype: docx
   datadir: ./data
 _content_:

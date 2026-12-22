@@ -82,7 +82,7 @@ def test_settings_become_the_scriptum_block_with_the_yaml_floor(tmp_path):
     """,
     )
     text = out.read_text(encoding="utf-8")
-    assert "version: 4" in text
+    assert "version: 5" in text
     assert "datadir: ./data" in text, "backslashes become slashes"
     assert "dateformat: '%d. %b %Y'" in text
     assert "documenttitle: A title" in text
@@ -306,7 +306,6 @@ def test_the_value_grammar_is_mapped_form_by_form(tmp_path):
         .seven=date:today
         .eight=date:1231231230:'%Y'
         .nine=date:'12/15/22 14:24:59':'%H:%M'
-        .ten=numbering:1:%s):2
         .eleven=42
         .twelve=1.5
         .thirteen=Serving
@@ -324,10 +323,6 @@ def test_the_value_grammar_is_mapped_form_by_form(tmp_path):
     assert got["seven"][0] == "datetime"
     assert got["eight"] == ("datetime", "2009")
     assert got["nine"] == ("datetime", "14:24")
-    assert (
-        got["ten"] == ("numbering", "[ '2)', '3)', '4)', ... ]")
-        or got["ten"][0] == "numbering"
-    )
     assert got["eleven"] == ("int", "42")
     assert got["twelve"][0] == "float"
     assert got["thirteen"] == ("str", "Serving"), (
@@ -337,6 +332,36 @@ def test_the_value_grammar_is_mapped_form_by_form(tmp_path):
         "quoted in the .rdf, so a string: stays quoted"
     )
     assert got["fifteen"] == ("str", "2024-01-01")
+
+
+def test_numbering_has_no_yaml_form_and_is_kept_as_a_comment(tmp_path):
+    out, warnings = convert(
+        tmp_path,
+        HEAD
+        + """
+        global
+        .no=numbering:1:%s
+        section:a
+        .fig=numbering:1:Figure %s:2
+        .head='Serving'+info=numbering:a:%s+more='x'
+        @marker:content
+        +number:one=numbering:1:%s
+    """,
+    )
+    text = out.read_text(encoding="utf-8")
+    for dropped in (
+        "no=numbering:1:%s",
+        "fig=numbering:1:Figure %s:2",
+        "head+info=numbering:a:%s",
+        "number:one=numbering:1:%s",
+    ):
+        assert (
+            f"# CHECK: 'numbering' is not in the YAML format; dropped: {dropped}"
+            in (text)
+        )
+    assert values(out) == {"head": ("str", "Serving")}
+    assert "more: x" in text, "the other modifiers stay"
+    assert len(warnings) == 4
 
 
 def test_modifiers_become_keys_of_the_value_mapping(tmp_path):

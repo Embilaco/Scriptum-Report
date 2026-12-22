@@ -22,7 +22,7 @@ def test_tables(monkeypatch: MonkeyPatch, tmp_path: Path):
         "\n".join(
             [
                 "_scriptum_:",
-                "  version: 4",
+                "  version: 5",
                 "  documenttype: docx",
                 "  datadir: ./data",
                 "_content_:",
@@ -89,7 +89,7 @@ def test_an_empty_csv_cell_reads_as_a_blank(monkeypatch: MonkeyPatch, tmp_path: 
         "\n".join(
             [
                 "_scriptum_:",
-                "  version: 4",
+                "  version: 5",
                 "  documenttype: docx",
                 "  datadir: ./data",
                 "_content_:",
@@ -136,7 +136,7 @@ def test_a_table_is_written_the_way_the_document_asks(
         "\n".join(
             [
                 "_scriptum_:",
-                "  version: 4",
+                "  version: 5",
                 "  documenttype: docx",
                 "  datadir: ./data",
                 "  floatformat: '.3f'",
@@ -199,7 +199,7 @@ def test_auto_gives_every_column_the_format_it_asks_for(
         "\n".join(
             [
                 "_scriptum_:",
-                "  version: 4",
+                "  version: 5",
                 "  documenttype: docx",
                 "  datadir: .",
                 "_content_:",
@@ -271,7 +271,7 @@ def test_a_cell_stands_as_the_csv_wrote_it(monkeypatch: MonkeyPatch, tmp_path: P
         "\n".join(
             [
                 "_scriptum_:",
-                "  version: 4",
+                "  version: 5",
                 "  documenttype: docx",
                 "  datadir: .",
                 "_content_:",
@@ -318,7 +318,7 @@ def test_reading_a_table_leaves_its_task_as_written(
         "\n".join(
             [
                 "_scriptum_:",
-                "  version: 4",
+                "  version: 5",
                 "  documenttype: docx",
                 "  datadir: .",
                 "_content_:",

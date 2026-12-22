@@ -1,5 +1,5 @@
 _scriptum_:
-  version: 4
+  version: 5
   documenttype: pptx
   dateformat: '%d. %b %Y'
   datetimeformat: '%d. %b %Y -- %H:%M:%S'

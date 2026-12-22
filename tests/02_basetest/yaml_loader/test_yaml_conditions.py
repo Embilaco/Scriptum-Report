@@ -41,7 +41,7 @@ from Scriptum.rdf.loader import (
     walk,
 )
 
-SETTINGS = "_scriptum_:\n  version: 4\n  documenttype: docx\n  datadir: ./data\n"
+SETTINGS = "_scriptum_:\n  version: 5\n  documenttype: docx\n  datadir: ./data\n"
 
 PARAMETERS = """
 ValueX:1
@@ -607,7 +607,7 @@ def test_a_wrong_test_still_has_both_branches_checked(tmp_path):
         ("{}", "needs a source and an operator"),
         ("{is: 1}", "a test needs one source key"),
         ("{date: today, file: b.txt, exists: yes}", "one source key, not 2"),
-        ("{numbering: 1, format: '%s', is: 1}", "'numbering' cannot be tested"),
+        ("{numbering: 1, format: '%s', is: 1}", "'numbering' was removed"),
         ("{from: row1, is: 1}", "'from' cannot be tested"),
         ("{parfile: run.nv, parameter: ValueX}", "a test needs an operator"),
         ("{parfile: run.nv, is: 1}", "'parfile' needs 'parameter'"),

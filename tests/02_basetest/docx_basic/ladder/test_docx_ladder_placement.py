@@ -94,7 +94,7 @@ TEMPLATE = "template.docx"
 DOCUMENT = "ladder.yaml"
 REFERENCE = THIS_DIR / "expected" / "ladder.json"
 
-HEADER = "_scriptum_:\n  version: 4\n  documenttype: docx\n  datadir: .\n_content_:\n"
+HEADER = "_scriptum_:\n  version: 5\n  documenttype: docx\n  datadir: .\n_content_:\n"
 
 #: The tag each ladder level writes for its heading. The three deepest rungs
 #: all write ``<subitem/>`` in this template.

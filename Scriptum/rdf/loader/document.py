@@ -69,10 +69,13 @@ from ..settings import SETTINGS
 from ..values.number_format import AUTO, is_auto, spec_problem
 from .nodes import describe, is_mapping, is_sequence, items
 
-#: The YAML format is version 4. The text format required 3, and giving the
-#: replacement its own floor means a document can be identified as one or the
-#: other without guessing from its extension.
-MIN_REQUIRED_VERSION = 4
+#: The version of the YAML *syntax*, which is not the version of the package:
+#: it goes up when a document that used to be read no longer is, and stays
+#: where it is through every release in between. The text format required 3,
+#: the first YAML format was 4, and 5 is 4 without the source key
+#: ``numbering``. Exactly this one is read (decided 2026-12-22): changing the
+#: number in a document is a small step, and two syntaxes side by side are not.
+FORMAT_VERSION = 5
 
 SETTINGS_KEY = "_scriptum_"
 GLOBAL_KEY = "_global_"
@@ -229,8 +232,19 @@ def _version(key, value, report, base):
     number = _integer(key, value, report, base)
     if number is None:
         return None
-    if number < MIN_REQUIRED_VERSION:
-        report(f"{key} is {number}; this format needs at least {MIN_REQUIRED_VERSION}")
+    if number != FORMAT_VERSION:
+        hint = ""
+        if number == 4:
+            hint = (
+                f" Write {key}: {FORMAT_VERSION}, and remove 'numbering' if the "
+                "document uses it: that is all that changed."
+            )
+        elif number > FORMAT_VERSION:
+            hint = " The document was written for a newer Scriptum."
+        report(
+            f"{key} is {number}, and only {FORMAT_VERSION} is read. It is the "
+            "version of the YAML syntax, not of Scriptum." + hint
+        )
         return None
     return number
 
@@ -469,10 +483,10 @@ def _expect_mapping(node, key, source, diagnostics):
 __all__ = [
     "CONTENT_KEY",
     "ELSE_KEY",
+    "FORMAT_VERSION",
     "GLOBAL_KEY",
     "IF_KEY",
     "INCLUDE_KEY",
-    "MIN_REQUIRED_VERSION",
     "RESERVED_TOP_LEVEL",
     "SCHEMA",
     "SETTINGS_KEY",

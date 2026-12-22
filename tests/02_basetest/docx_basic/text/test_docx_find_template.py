@@ -42,7 +42,7 @@ if str(CASE_ROOT) not in sys.path:
 from _setup_docx_basic import *
 
 HEADER = (
-    "_scriptum_:\n  version: 4\n  documenttype: docx\n  datadir: ./data\n_content_:\n"
+    "_scriptum_:\n  version: 5\n  documenttype: docx\n  datadir: ./data\n_content_:\n"
 )
 
 #: Instance 1 in place, instance 2 added at the marker by bare name.

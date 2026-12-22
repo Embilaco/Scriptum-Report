@@ -33,7 +33,7 @@ from Scriptum.rdf.loader import (
     walk,
 )
 
-SETTINGS = "_scriptum_:\n  version: 4\n  documenttype: docx\n"
+SETTINGS = "_scriptum_:\n  version: 5\n  documenttype: docx\n"
 
 
 def write(tmp_path, name, text):

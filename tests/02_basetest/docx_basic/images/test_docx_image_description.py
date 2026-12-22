@@ -24,7 +24,7 @@ if str(CASE_ROOT) not in sys.path:
 from _setup_docx_basic import *
 
 DOCUMENT = """_scriptum_:
-  version: 4
+  version: 5
   documenttype: docx
   datadir: ./data
 _content_:

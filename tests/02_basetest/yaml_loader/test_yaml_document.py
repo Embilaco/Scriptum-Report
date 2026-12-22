@@ -18,6 +18,7 @@ import pytest
 
 from Scriptum.rdf.loader import (
     CONTENT_KEY,
+    FORMAT_VERSION,
     GLOBAL_KEY,
     SETTINGS_KEY,
     Diagnostics,
@@ -29,7 +30,7 @@ from Scriptum.rdf.loader import (
 
 MINIMAL = """
 _scriptum_:
-  version: 4
+  version: 5
   documenttype: docx
 """
 
@@ -50,7 +51,7 @@ def test_a_root_document_is_a_mapping_of_the_three_reserved_keys(tmp_path, monke
 
     header, diagnostics = read("""
 _scriptum_:
-  version: 4
+  version: 5
   documenttype: docx
   datadir: ./data
   documenttitle: 'A pudding'
@@ -64,7 +65,7 @@ _content_:
 """)
 
     assert not diagnostics, diagnostics.report()
-    assert header.settings.version == 4
+    assert header.settings.version == 5
     assert header.settings.documenttype == "docx"
     assert header.settings.datadir == Path("data")
     assert header.settings.documenttitle == "A pudding"
@@ -208,7 +209,7 @@ def test_a_missing_settings_block_is_reported():
 
 
 def test_the_settings_block_must_be_a_mapping():
-    _, diagnostics = read("_scriptum_:\n  - version: 4\n")
+    _, diagnostics = read("_scriptum_:\n  - version: 5\n")
 
     assert f"{SETTINGS_KEY} must be a mapping" in diagnostics.report()
 
@@ -232,7 +233,7 @@ def test_a_setting_name_is_lowercased_like_every_other_key():
     capitalised one fell through to 'unknown' and vanished."""
     header, diagnostics = read("""
 _scriptum_:
-  Version: 4
+  Version: 5
   DocumentType: docx
   DocumentTitle: 'A pudding'
 """)
@@ -253,12 +254,26 @@ def test_required_settings_are_required(name):
     assert f"{name} is required" in diagnostics.report()
 
 
-def test_the_version_floor_is_four():
-    """The text format required 3. A separate floor means a document can be
-    identified as one format or the other without guessing from its name."""
-    _, diagnostics = read("_scriptum_:\n  version: 3\n  documenttype: docx\n")
+def test_a_version_4_document_is_told_what_to_change():
+    """Only the current syntax is read (decided 2026-12-22): changing the
+    number is a small step, two syntaxes side by side are not."""
+    _, diagnostics = read("_scriptum_:\n  version: 4\n  documenttype: docx\n")
 
-    assert "needs at least 4" in diagnostics.report()
+    report = diagnostics.report()
+    assert "version is 4, and only 5 is read" in report
+    assert "not of Scriptum" in report
+    assert "Write version: 5, and remove 'numbering'" in report
+
+
+@pytest.mark.parametrize(
+    "written, newer", [(3, False), (FORMAT_VERSION + 1, True), (40, True)]
+)
+def test_any_other_version_is_refused(written, newer):
+    _, diagnostics = read(f"_scriptum_:\n  version: {written}\n  documenttype: docx\n")
+
+    report = diagnostics.report()
+    assert f"version is {written}, and only 5 is read" in report
+    assert ("newer Scriptum" in report) is newer
 
 
 @pytest.mark.parametrize("written", ["four", "true", "4.0"])
@@ -276,7 +291,7 @@ def test_a_boolean_version_is_rejected_although_bool_is_an_int():
 
 
 def test_an_unknown_documenttype_lists_the_known_ones():
-    _, diagnostics = read("_scriptum_:\n  version: 4\n  documenttype: pdf\n")
+    _, diagnostics = read("_scriptum_:\n  version: 5\n  documenttype: pdf\n")
 
     report = diagnostics.report()
     assert "not a known document type" in report
@@ -284,7 +299,7 @@ def test_an_unknown_documenttype_lists_the_known_ones():
 
 
 def test_documenttype_is_lowercased():
-    header, diagnostics = read("_scriptum_:\n  version: 4\n  documenttype: DOCX\n")
+    header, diagnostics = read("_scriptum_:\n  version: 5\n  documenttype: DOCX\n")
 
     assert not diagnostics, diagnostics.report()
     assert header.settings.documenttype == "docx"
@@ -423,13 +438,13 @@ def test_a_duplicate_setting_is_reported_and_the_first_one_stands():
     shaped to avoid, and it must not come back through the header."""
     header, diagnostics = read("""
 _scriptum_:
-  version: 4
-  documenttype: docx
   version: 5
+  documenttype: docx
+  version: 6
 """)
 
     assert "duplicate key 'version'" in diagnostics.report()
-    assert header.settings.version == 4
+    assert header.settings.version == 5
 
 
 def test_every_problem_is_reported_not_just_the_first():
@@ -448,7 +463,7 @@ _contnet_:
     assert len(diagnostics) >= 6
     report = diagnostics.report()
     for expected in [
-        "needs at least 4",
+        "only 5 is read",
         "unknown setting 'documentype'",
         "csvseparator must be",
         "does not exist",

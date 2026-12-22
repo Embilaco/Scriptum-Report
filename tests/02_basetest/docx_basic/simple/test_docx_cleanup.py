@@ -42,7 +42,7 @@ from _setup_docx_basic import *
 #: template carries -- the picture in the title table among them -- is left
 #: to the cleanup pass.
 DOCUMENT = """_scriptum_:
-  version: 4
+  version: 5
   documenttype: docx
   datadir: ./data
 _content_:

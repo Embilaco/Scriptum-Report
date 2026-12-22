@@ -40,7 +40,7 @@ def test_a_text_file_fill_writes_the_files_content(tmp_path, monkeypatch):
     (tmp_path / "data").mkdir()
     (tmp_path / "data" / "words.txt").write_text("lorem ipsum\n", encoding="utf-8")
     (tmp_path / "case.yaml").write_text(
-        "_scriptum_:\n  version: 4\n  documenttype: pptx\n  datadir: ./data\n"
+        "_scriptum_:\n  version: 5\n  documenttype: pptx\n  datadir: ./data\n"
         "_content_:\n  - Material:\n      - text:body: {file: words.txt}\n",
         encoding="utf-8",
     )

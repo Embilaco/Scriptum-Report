@@ -67,7 +67,7 @@ from common_case import CaseConfig, run_docx_case
 #: reason to explain the number it sees.
 EXAMPLES = CASE_ROOT.parent.parent / "04_examples"
 
-HEADER = "_scriptum_:\n  version: 4\n  documenttype: docx\n  datadir: .\n_content_:\n"
+HEADER = "_scriptum_:\n  version: 5\n  documenttype: docx\n  datadir: .\n_content_:\n"
 
 
 def template(*, flag=" breakbefore", nested_flag=" breakbefore"):

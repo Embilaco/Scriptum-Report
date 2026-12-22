@@ -36,7 +36,7 @@ def _write_document(path: Path, image: str) -> Path:
         "\n".join(
             [
                 "_scriptum_:",
-                "  version: 4",
+                "  version: 5",
                 "  documenttype: docx",
                 "  datadir: ./data",
                 "_content_:",
@@ -164,7 +164,7 @@ def test_image_value_propagates_open_errors(
 
 #: a document whose one fill is a video, read from ``data``
 VIDEO_DOCUMENT = """_scriptum_:
-  version: 4
+  version: 5
   documenttype: pptx
   datadir: ./data
 _content_:

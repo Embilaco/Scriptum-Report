@@ -21,7 +21,7 @@ def _write_document(path: Path, settings: list[str], fills: list[str]) -> Path:
     """A document with ``section:parameters`` holding the given fills."""
     path.write_text(
         "\n".join(
-            ["_scriptum_:", "  version: 4", "  documenttype: docx", "  datadir: ."]
+            ["_scriptum_:", "  version: 5", "  documenttype: docx", "  datadir: ."]
             + [f"  {line}" for line in settings]
             + ["_content_:", "  - section:parameters:"]
             + [f"      - {line}" for line in fills]

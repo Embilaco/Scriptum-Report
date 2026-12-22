@@ -39,7 +39,6 @@ source key    replaces                      companions
 ``file``      ``file:path``                 --
 ``parfile``   ``parfile:path:name``         ``parameter`` (required)
 ``date``      ``date:spec[:format]``        ``format``
-``numbering`` ``numbering:kind:fmt[:start]``  ``format`` (required), ``start``
 ``from``      ``@row1``                     --
 ``text``      an explicit string            --
 ``rows``      *reserved, not implemented*   --
@@ -50,11 +49,13 @@ A colour takes ``parfile`` and ``text`` only, and is resolved while loading.
 More than one source key in an entry is an error. Everything that is not the
 source key or one of its companions is a modifier.
 
-``file``, ``parfile``, ``text`` and ``from`` take text. ``date`` and
-``numbering`` also take a number -- a timestamp, or the counter kind ``1`` --
-because that is how an author naturally writes them and the value classes
-take the parts as they are; the parts are never composed back into the text
-format's ``date:spec:'fmt'`` / ``numbering:kind:fmt:start`` and re-split.
+``numbering``, a counter, was a source key until version 5 of the format. It
+is refused by name wherever a value is read, rather than taken for a modifier.
+
+``file``, ``parfile``, ``text`` and ``from`` take text. ``date`` also takes a
+number, a timestamp, because that is how an author naturally writes one and
+the value class takes the parts as they are; the parts are never composed back
+into the text format's ``date:spec:'fmt'`` and re-split.
 
 Lengths are recognised by modifier name
 ---------------------------------------
@@ -88,7 +89,6 @@ from ..values import (
     IntegerValue,
     LengthValue,
     NameValue,
-    NumberValue,
     StringValue,
     TableValue,
     TextValue,
@@ -99,7 +99,14 @@ from ..values import (
 from .nodes import describe, is_mapping, is_null, is_scalar, is_sequence, items
 
 #: In the order they are listed to an author who used none of them.
-SOURCE_KEYS = ("file", "parfile", "text", "date", "numbering", "from", "rows")
+SOURCE_KEYS = ("file", "parfile", "text", "date", "from", "rows")
+
+#: What is said about ``numbering``, here and in the test of an ``_if_``.
+NUMBERING_REMOVED = (
+    "'numbering' was removed from the format with version 5. Let the Word "
+    "template number its own paragraphs and captions; for a list of chapters "
+    "in PowerPoint see docs/rdf.md, Section slides"
+)
 
 #: The source keys that can hold a colour, which is a word or two of text.
 COLOUR_SOURCES = ("parfile", "text")
@@ -112,19 +119,17 @@ _COLOUR_FORMS = (
 
 #: source key -> keys that belong to it rather than being modifiers.
 #:
-#: ``format`` belongs to four of them and means the same thing every time:
+#: ``format`` belongs to three of them and means the same thing every time:
 #: how *this one value* is written. A strftime pattern beside a ``date``, a
-#: ``%``-pattern beside a ``numbering``, a number format beside a ``parfile``
-#: or beside the ``file`` of a table -- and for those two it is the only
-#: thing that formats at all: a number read out of a file is written as the
-#: file wrote it unless this says otherwise. ``floatformat`` says how a
-#: float the document itself carries is written, one spec being unable to
-#: suit a mass and a count at once.
+#: number format beside a ``parfile`` or beside the ``file`` of a table -- and
+#: for those two it is the only thing that formats at all: a number read out of
+#: a file is written as the file wrote it unless this says otherwise.
+#: ``floatformat`` says how a float the document itself carries is written, one
+#: spec being unable to suit a mass and a count at once.
 COMPANIONS = {
     "file": ("format",),
     "parfile": ("parameter", "format"),
     "date": ("format",),
-    "numbering": ("format", "start"),
 }
 
 #: Modifier names whose value is a length. A closed set, which is the whole
@@ -308,6 +313,10 @@ def _from_mapping(node, selector, source, settings, diagnostics, path, modifiers
             continue
         entries[name] = (key, key_node, value_node)
 
+    if "numbering" in entries:
+        report(NUMBERING_REMOVED, at=entries["numbering"][1])
+        return None, {}
+
     found = [key for key in entries if key in SOURCE_KEYS]
     if not found:
         if len(pairs) == 1 and is_null(pairs[0][2]):
@@ -363,8 +372,8 @@ def _from_mapping(node, selector, source, settings, diagnostics, path, modifiers
     # A companion of a source that is not the one used says so plainly,
     # rather than being silently treated as a modifier and ignored. Once per
     # key the author wrote, naming every source it could have belonged to:
-    # `format` belongs to four of them, and one report per owner said the
-    # same thing four times over.
+    # `format` belongs to three of them, and one report per owner said the
+    # same thing three times over.
     for name in dict.fromkeys(n for names in COMPANIONS.values() for n in names):
         if name not in entries or name in companions:
             continue
@@ -396,19 +405,6 @@ def _from_mapping(node, selector, source, settings, diagnostics, path, modifiers
         )
         if value is None:
             return None, {}
-        if value.type == "numbering" and settings.documenttype == "pptx":
-            # Never finished on a slide, and not going to be (decided
-            # 2026-12-22): the raw list of counter values is no use there.
-            value = Value("str", StringValue(""), tostring=True)
-            if not dry:
-                diagnostics.warning(
-                    "'numbering' is deprecated in a pptx document and writes "
-                    "nothing. A list of chapters is what section slides are "
-                    "for (docs/rdf.md, Section slides)",
-                    node=entries[key][1],
-                    filename=source.filename,
-                    path=path,
-                )
 
     consumed = {key, *companions}
 
@@ -560,9 +556,9 @@ def _build(key, entries, selector, source, settings, diagnostics, path, report):
     written = source.value(value_node)
     if isinstance(written, str):
         written = written.strip()
-    # A timestamp or the counter kind 1 is a number to an author and to the
-    # value class alike; everything else takes text.
-    takes_numbers = key in ("date", "numbering") and not isinstance(written, bool)
+    # A timestamp is a number to an author and to the value class alike;
+    # everything else takes text.
+    takes_numbers = key == "date" and not isinstance(written, bool)
     if not (isinstance(written, str) and written) and not (
         takes_numbers and isinstance(written, (int, float))
     ):
@@ -593,7 +589,7 @@ def _build(key, entries, selector, source, settings, diagnostics, path, report):
         parameter = scalar("parameter")
         if parameter is None:
             return None
-        assert isinstance(written, str)  # only date and numbering take numbers
+        assert isinstance(written, str)  # only date takes numbers
         ok, spec = _number_spec(entries, scalar, report)
         if not ok:
             return None
@@ -607,13 +603,10 @@ def _build(key, entries, selector, source, settings, diagnostics, path, report):
     if key == "from":
         # Meaningful as a table modifier: the caption is read out of the table
         # itself. The name is lowercased, as it was when written '@row1'.
-        assert isinstance(written, str)  # only date and numbering take numbers
+        assert isinstance(written, str)  # only date takes numbers
         return Value("readfrom", written.lower(), tostring=False)
 
-    if key == "date":
-        return _date(written, entries, scalar, settings, report, value_node)
-
-    return _numbering(written, entries, scalar)
+    return _date(written, entries, scalar, settings, report, value_node)
 
 
 def _file(written, selector, settings):
@@ -711,25 +704,6 @@ def _date(written, entries, scalar, settings, report, value_node):
     return Value("datetime", date, tostring=True)
 
 
-def _numbering(written, entries, scalar):
-    """A :class:`NumberValue` from its parts: kind, format and start.
-
-    Nothing is composed, so a ``:`` in the format is just a character --
-    the text format's ``numbering:kind:format[:start]`` could not say that.
-    """
-    pattern = scalar("format")
-    if pattern is None:
-        return None
-
-    start = None
-    if "start" in entries:
-        start = scalar("start", required=False)
-        if start is None:
-            return None
-
-    return Value("numbering", NumberValue(written, str(pattern), start), tostring=True)
-
-
 # --------------------------------------------------------------- modifiers
 
 
@@ -792,6 +766,7 @@ __all__ = [
     "COLOUR_SOURCES",
     "COMPANIONS",
     "LENGTH_MODIFIERS",
+    "NUMBERING_REMOVED",
     "SOURCE_KEYS",
     "UNITS",
     "read",

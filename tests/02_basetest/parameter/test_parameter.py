@@ -24,7 +24,7 @@ def test_parameter_case1(tmp_path) -> None:
         tmp_path,
         "namevalue.yaml",
         """_scriptum_:
-  version: 4
+  version: 5
   documenttype: docx
 _content_:
   - section:parameters:
@@ -103,7 +103,7 @@ def test_a_parameter_from_a_file_that_is_not_there_says_so(tmp_path) -> None:
         tmp_path,
         "missing.yaml",
         """_scriptum_:
-  version: 4
+  version: 5
   documenttype: docx
 _content_:
   - section:parameters:
@@ -127,7 +127,7 @@ _content_:
 
 
 EMPTY_CASES = """_scriptum_:
-  version: 4
+  version: 5
   documenttype: docx
 _content_:
   - section:parameters:
@@ -246,7 +246,7 @@ def test_a_quoted_parameter_reads_like_an_unquoted_one(tmp_path) -> None:
         tmp_path,
         "quoted.yaml",
         """_scriptum_:
-  version: 4
+  version: 5
   documenttype: docx
 _content_:
   - section:parameters:
@@ -282,7 +282,7 @@ def test_a_value_over_several_lines_starts_and_ends_with_a_quote(
 
 
 UNCLOSED = """_scriptum_:
-  version: 4
+  version: 5
   documenttype: docx
 _content_:
   - section:parameters:

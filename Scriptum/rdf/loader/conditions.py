@@ -26,7 +26,7 @@ The source
 ----------
 ``parfile`` with ``parameter`` -- a parameter out of a file, the case the
 construct exists for; ``file`` -- whether a file is there, and nothing
-else; and ``date``. ``numbering``, ``from`` and ``rows`` name nothing a
+else; and ``date``. ``from`` and ``rows`` name nothing a
 test could ask about and are refused, and so is ``text``: a text the
 document itself carries is known when the document is written, so a test
 of it decides nothing (decided 2026-12-18, 19:57).
@@ -229,7 +229,10 @@ def evaluate(node, source, settings, diagnostics, path, warn):
     # ---------------------------------------------------------- the source
     found = [key for key in entries if key in fills.SOURCE_KEYS]
     key = None
-    if not found:
+    if "numbering" in entries:
+        report(fills.NUMBERING_REMOVED, at=entries["numbering"][1])
+        ok = False
+    elif not found:
         report(
             f"a test needs one source key: {', '.join(SOURCES)}. "
             f"Found {', '.join(sorted(entries))}."
@@ -264,6 +267,8 @@ def evaluate(node, source, settings, diagnostics, path, warn):
     for name, (written, key_node, _) in entries.items():
         if name in fills.SOURCE_KEYS or name in OPERATORS or name in companions:
             continue
+        if "numbering" in entries:
+            continue  # said above; what stood beside it is not looked at
         if name == "format" and key in ("file", "parfile"):
             report(
                 "'format' says how a number is written, and a test "

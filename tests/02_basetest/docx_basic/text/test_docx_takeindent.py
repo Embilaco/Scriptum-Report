@@ -43,7 +43,7 @@ if str(CASE_ROOT) not in sys.path:
 
 from _setup_docx_basic import *  # brings reset_state, os
 
-HEADER = "_scriptum_:\n  version: 4\n  documenttype: docx\n  datadir: .\n_content_:\n"
+HEADER = "_scriptum_:\n  version: 5\n  documenttype: docx\n  datadir: .\n_content_:\n"
 
 
 def template(markers, blockLines, indentedStyle=None):

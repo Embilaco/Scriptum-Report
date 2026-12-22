@@ -36,7 +36,7 @@ from Scriptum.rdf.values import (
     TextValue,
 )
 
-SETTINGS = "_scriptum_:\n  version: 4\n  documenttype: docx\n"
+SETTINGS = "_scriptum_:\n  version: 5\n  documenttype: docx\n"
 
 
 def read(body, settings=SETTINGS):
@@ -459,33 +459,23 @@ def test_a_date_without_a_format_uses_the_setting():
     assert fill.value.type == "datetime"
 
 
-def test_numbering_takes_kind_format_and_start():
-    fill = one("- number:fig: {numbering: '1', format: 'Figure %s', start: 1}")
+@pytest.mark.parametrize(
+    "value",
+    [
+        "{numbering: 1, format: 'Figure %s', start: 1}",
+        "{Numbering: 1}",
+        "{text: T, numbering: 1}",
+        "{text: T, info: {numbering: 1, format: '%s'}}",
+        "{text: T, color: {numbering: 1}}",
+    ],
+)
+def test_numbering_is_refused_by_name(value):
+    """A source key until version 5. Left to the general rule it would be a
+    modifier, looked for as a tag and lost without a word."""
+    report = failing(f"- head: {value}")
 
-    assert fill.value.type == "numbering"
-    assert next(fill.value.object) == "Figure 1"
-
-
-def test_the_counter_kind_1_may_be_a_number():
-    """Unquoted, YAML types it as an int; the loader used to refuse that with
-    "'numbering' needs text"."""
-    fill = one("- number:fig: {numbering: 1, format: '%s)', start: 3}")
-
-    assert [next(fill.value.object) for _ in range(2)] == ["3)", "4)"]
-
-
-def test_numbering_needs_a_format():
-    assert "needs 'format'" in failing("- number:fig: {numbering: '1'}")
-
-
-def test_a_numbering_format_may_contain_a_colon():
-    """NumberValue takes kind, format and start as three arguments, so a
-    colon in the format is just a character. The text format's
-    ``numbering:kind:format[:start]`` could not say that, and for a while the
-    loader refused the colon rather than compose something misread."""
-    fill = one("- number:fig: {numbering: '1', format: 'a:%s'}")
-
-    assert next(fill.value.object) == "a:1"
+    assert "'numbering' was removed from the format with version 5" in report
+    assert report.count("was removed") == 1
 
 
 def test_inline_rows_are_reserved_and_say_so():
@@ -538,7 +528,7 @@ def test_a_companion_of_another_source_is_named():
 
 # `format` is the companion several sources claim, and it means one thing in
 # each: how THIS value is written, in place of the setting that would
-# otherwise decide. The date and numbering halves are above; these are the
+# otherwise decide. The date half is above; these are the
 # number half -- a table's cells and a parameter.
 
 
@@ -619,11 +609,11 @@ def test_an_unquoted_number_written_as_a_format_says_to_quote_it():
 
 
 def test_a_format_on_a_source_that_claims_none_names_them_all_at_once():
-    """Four sources claim `format`, and reporting it per owner said the same
-    thing four times over for one key the author wrote."""
+    """Three sources claim `format`, and reporting it per owner said the same
+    thing three times over for one key the author wrote."""
     report = failing("- head: {text: hello, format: '5.2f'}")
 
-    assert "'format' belongs to 'file', 'parfile', 'date' or 'numbering'" in report
+    assert "'format' belongs to 'file', 'parfile' or 'date'" in report
     assert report.count("'format' belongs") == 1
 
 
@@ -941,7 +931,6 @@ def test_a_colour_that_is_not_there_warns_and_paints_nothing(
     [
         "file: c.nv",
         "date: today",
-        "numbering: 1, format: '%d'",
         "from: row1",
         "rows: 1",
     ],

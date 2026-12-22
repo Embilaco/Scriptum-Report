@@ -25,7 +25,7 @@ from _setup_pptx_basic import *
 from common_case import EMU_PER_CM, size_cm
 
 HEAD = """_scriptum_:
-  version: 4
+  version: 5
   documenttype: pptx
   datadir: ./data
 _content_:

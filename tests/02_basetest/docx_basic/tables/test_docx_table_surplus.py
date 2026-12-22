@@ -36,7 +36,7 @@ SMALL_CSV = "A;B\n1;2\n"
 #: the shipped template's ``table:orange`` is 2x3 and carries sample text in
 #: its first row, which is what makes a surplus column observable
 DOCUMENT = """_scriptum_:
-  version: 4
+  version: 5
   documenttype: docx
   datadir: ./data
 _content_:
@@ -46,7 +46,7 @@ _content_:
 
 #: the same CSV as a value, for a table built in the test
 VALUE_ONLY = """_scriptum_:
-  version: 4
+  version: 5
   documenttype: docx
   datadir: ./data
 _content_:

@@ -30,7 +30,7 @@ from Scriptum.rdf.loader import (
     read_root,
 )
 
-SETTINGS = "_scriptum_:\n  version: 4\n  documenttype: docx\n"
+SETTINGS = "_scriptum_:\n  version: 5\n  documenttype: docx\n"
 
 
 def tasks_of(document, documenttype="docx"):
@@ -360,7 +360,7 @@ def test_load_raises_with_every_diagnostic_not_the_first(tmp_path):
         load(document)
 
     report = str(caught.value)
-    assert "needs at least 4" in report
+    assert "only 5 is read" in report
     assert "unknown setting 'documentype'" in report
     assert len(caught.value.diagnostics) >= 3
 

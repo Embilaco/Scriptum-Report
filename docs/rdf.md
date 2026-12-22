@@ -20,7 +20,7 @@ the template, `head` is `<head/>`.
 
 ```yaml
 _scriptum_:
-  version: 4
+  version: 5
   documenttype: docx
   datadir: ./data
 
@@ -94,7 +94,7 @@ A mapping in the root document, and only there. Unknown keys are an error.
 
 | Key | Value | Notes |
 |---|---|---|
-| `version` | integer | `4` for this format; lower is refused |
+| `version` | integer | required; `5`, and no other number is read. The version of the YAML syntax, not of Scriptum (*The format version* below) |
 | `documenttype` | `docx` or `pptx` | required; it selects the section ladder below |
 | `datadir` | path | where `file:` values are looked up; must exist; **relative to the document** |
 | `dateformat` | strftime pattern | default `'%Y-%m-%d'`, used by `{date: today}` |
@@ -111,6 +111,22 @@ spec, or one it cannot use, is refused where it is written rather than ending
 the run on the first number of the render. There is
 deliberately no `timeformat`: times come from `datetimeformat` or from a
 `format` on the value.
+
+**The format version.** `version` says which *syntax* the document is written
+in: which keys there are and what they mean. It is not the version of Scriptum
+and does not follow it. A release of Scriptum that leaves the syntax alone
+leaves this number alone, so it stays the same over many releases; it goes up
+only when documents have to be changed. Scriptum reads exactly one version,
+`5`, and refuses every other number with a message.
+
+| `version` | Syntax |
+|---|---|
+| 3 | the retired `.rdf` line format; `scripts/rdf2yaml.py` converts it |
+| 4 | the first YAML format |
+| 5 | version 4 without the source key `numbering` |
+
+To bring a version 4 document up to date, write `version: 5` and remove
+`numbering` where it is used. Nothing else changed.
 
 **What `floatformat` reaches.** A float the document itself carries — a
 scalar such as `- ratio: 0.8713` — and nothing else. A number read out of a
@@ -539,12 +555,11 @@ Exactly **one source key**, its companions, and any number of modifiers:
 | `parfile` | one parameter from a `name:value` file | `parameter` (required), `format` |
 | `text` | an explicit string | — |
 | `date` | a date or time | `format` (a strftime pattern) |
-| `numbering` | a counter | `format` (required), `start` |
 | `from` | a value read out of the table itself, e.g. `row1` | — |
 
 **`format` means one thing wherever it stands**: how *this* value is written,
 in place of the setting that would otherwise decide it. A strftime pattern
-beside a `date`, a `%`-pattern beside a `numbering`, and a Python number
+beside a `date`, and a Python number
 format — `'5.2f'`, `'.3e'`, `'.4g'`, `'.1%'` — beside a `parfile` or the
 `file` of a table, which is the only thing that formats a number a file
 holds: without it the number stands as the file wrote it. It is checked where
@@ -639,8 +654,9 @@ block is prose and a half-filled one is still prose; a visible
 
 Naming is free — `<placeholder:one/>` and a bare `<subtitle/>` are matched
 the same way — but a bare name shares its space with the source keys and the
-lengths (`file`, `text`, `date`, `parfile`, `numbering`, `from`, `rows`,
-`width`, `height`, `top`, `left`, `bottom`, `right`). A template that calls a
+lengths (`file`, `text`, `date`, `parfile`, `from`, `rows`, `width`,
+`height`, `top`, `left`, `bottom`, `right`), and with `numbering`, which was a
+source key until version 5 and is refused by name. A template that calls a
 slot `<text/>` or `<width/>` will be read as saying something else. Prefer
 the namespaced form; see [tags.md](./tags.md).
 
@@ -965,19 +981,6 @@ there). Timestamps before 1970 are not portable either — Windows refuses them.
 A target *named* in the `date` namespace is not special: `date:published: 01.
 August 2020` is the text you wrote, verbatim. Only the source key `date`
 evaluates anything.
-
-### Numbering
-
-```yaml
-- number:fig: {numbering: 1, format: 'Figure %s', start: 1}
-```
-
-A counter walked one value per use. `numbering` is the kind — `1` (arabic),
-`a`/`A` (letters), `i`/`I` (roman) or `F` (free, `start` being the
-`;`-separated values themselves) — `format` a pattern with one `%s`, `start`
-the first value. Numbering is only partially wired into the Word back end. In a
-PowerPoint document it is deprecated: it writes nothing, and a `WARNING:` says so.
-For a list of chapters see *Section slides*.
 
 ### Modifiers
 

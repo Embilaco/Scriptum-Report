@@ -22,7 +22,7 @@ _spec.loader.exec_module(check_rdf)
 
 CLEAN = """
 _scriptum_:
-  version: 4
+  version: 5
   documenttype: docx
 _content_:
   - section:a:

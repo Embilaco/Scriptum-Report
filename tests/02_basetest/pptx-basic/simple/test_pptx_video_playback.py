@@ -34,7 +34,7 @@ from _setup_pptx_basic import *
 from Scriptum._pptx.images.playback import P14_MEDIA, P14_TRIM
 
 HEAD = """_scriptum_:
-  version: 4
+  version: 5
   documenttype: pptx
   datadir: ./data
 _content_:

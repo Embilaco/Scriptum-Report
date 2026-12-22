@@ -13,7 +13,7 @@ says, one layer below the back ends that write it.
 from _setup_values import *
 
 HEAD = """_scriptum_:
-  version: 4
+  version: 5
   documenttype: pptx
   datadir: ./data
 _content_:

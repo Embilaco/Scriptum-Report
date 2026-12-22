@@ -23,7 +23,7 @@ class Value:
 
     ``type`` is the dispatch result a back end branches on: ``file``,
     ``parfile``, ``str``, ``datetime``, ``int``, ``float``, ``length``,
-    ``color``, ``numbering``, ``readfrom``, ``newsection``. ``subtype`` is the
+    ``color``, ``readfrom``, ``newsection``. ``subtype`` is the
     file flavour -- ``image``, ``video``, ``text``, ``table``, ``parameterfile``,
     ``unclear`` -- and ``None`` for anything that is not a file. ``tostring``
     says whether ``str(value)`` may be used as the replacement text; when it is

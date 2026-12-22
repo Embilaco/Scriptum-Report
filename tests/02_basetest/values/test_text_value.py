@@ -24,7 +24,7 @@ def _write_document(path: Path, value: str) -> Path:
         "\n".join(
             [
                 "_scriptum_:",
-                "  version: 4",
+                "  version: 5",
                 "  documenttype: docx",
                 "  datadir: ./data",
                 "_content_:",

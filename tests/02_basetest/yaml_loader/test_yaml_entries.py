@@ -29,7 +29,7 @@ def read(content, documenttype="docx"):
     """Wrap *content* as the ``_content_`` of a document and walk it."""
     body = textwrap.indent(textwrap.dedent(content).strip("\n"), "  ")
     document = (
-        f"_scriptum_:\n  version: 4\n  documenttype: {documenttype}\n"
+        f"_scriptum_:\n  version: 5\n  documenttype: {documenttype}\n"
         f"_content_:\n{body}\n"
     )
 
@@ -528,7 +528,7 @@ def test_an_unknown_documenttype_walks_to_nothing_rather_than_guessing():
     bury that one diagnostic under a page of consequences."""
     diagnostics = Diagnostics()
     document = (
-        "_scriptum_:\n  version: 4\n  documenttype: pdf\n"
+        "_scriptum_:\n  version: 5\n  documenttype: pdf\n"
         "_content_:\n  - section:a:\n      - head: x\n"
     )
     source = YamlSource.from_text(document.encode("utf-8"), "doc.yaml", diagnostics)

@@ -29,7 +29,7 @@ if str(CASE_ROOT) not in sys.path:
 from _setup_docx_basic import *
 
 DOCUMENT = """_scriptum_:
-  version: 4
+  version: 5
   documenttype: docx
   datadir: ./data
 _global_:
@@ -53,7 +53,7 @@ NOTE = "A blue corporate note"
 PARAMETERS = "Brand:#005596\nZero:012345\n"
 
 FROM_A_FILE = """_scriptum_:
-  version: 4
+  version: 5
   documenttype: docx
   datadir: ./data
 _global_:

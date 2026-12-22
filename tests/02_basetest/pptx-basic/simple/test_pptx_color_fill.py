@@ -28,7 +28,7 @@ if str(CASE_ROOT) not in sys.path:
 from _setup_pptx_basic import *
 
 DOCUMENT = """_scriptum_:
-  version: 4
+  version: 5
   documenttype: pptx
   datadir: ./data
 _content_:
@@ -46,7 +46,7 @@ _content_:
 PARAMETERS = "Brand:#005596\nZero:012345\n"
 
 FROM_A_FILE = """_scriptum_:
-  version: 4
+  version: 5
   documenttype: pptx
   datadir: ./data
 _global_:

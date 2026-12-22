@@ -29,7 +29,7 @@ if str(CASE_ROOT) not in sys.path:
 from _setup_pptx_basic import *
 
 HEAD = """_scriptum_:
-  version: 4
+  version: 5
   documenttype: pptx
   datadir: ./data
 _content_:

@@ -24,7 +24,7 @@ TESTS_ROOT = Path(__file__).resolve().parents[2]
 
 DOCUMENT = """
 _scriptum_:
-  version: 4
+  version: 5
   documenttype: docx
 _global_:
   report:status: Draft
@@ -118,7 +118,7 @@ def test_errors_are_filled_and_the_exception_still_carries_them(tmp_path):
 
     assert rdf is None  # the constructor did not return
     assert len(caught.value.diagnostics) >= 3
-    assert "needs at least 4" in str(caught.value)
+    assert "only 5 is read" in str(caught.value)
 
 
 def test_a_missing_file_is_reported_rather_than_silently_empty(tmp_path):
@@ -180,7 +180,7 @@ def test_two_documents_in_one_interpreter_do_not_see_each_other(tmp_path):
 
 WITH_AN_EMPTY_GLOB = """
 _scriptum_:
-  version: 4
+  version: 5
   documenttype: docx
 _content_:
   - section:a:

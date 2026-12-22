@@ -200,7 +200,7 @@ def test_detector_finds_what_it_claims(source, expected):
 # Behaviour, demonstrated where a library really refuses to load.
 
 DOCUMENT = """_scriptum_:
-  version: 4
+  version: 5
   documenttype: docx
 _content_:
   - section:title:

@@ -27,7 +27,7 @@ def _document(tmp_path: Path, fills: list[str]) -> Path:
         "\n".join(
             [
                 "_scriptum_:",
-                "  version: 4",
+                "  version: 5",
                 "  documenttype: docx",
                 "_content_:",
                 "  - section:a:",

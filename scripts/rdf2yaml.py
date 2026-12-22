@@ -27,9 +27,9 @@ where the include sits -- and the include becomes ``- _include_: name.yaml``
 
 What is translated
 ------------------
-* ``*key=value`` -> the ``_scriptum_`` mapping. ``version`` becomes 4, the
-  YAML format's floor; ``datadir`` backslashes become slashes; an unknown key,
-  or a key set a second time, is kept as a comment.
+* ``*key=value`` -> the ``_scriptum_`` mapping. ``version`` becomes 5, the
+  version of the YAML format; ``datadir`` backslashes become slashes; an
+  unknown key, or a key set a second time, is kept as a comment.
 * the ``global`` root -> the ``_global_`` mapping (a repeated address there
   is kept as a comment: a mapping holds each once).
 * ``section:a`` / ``section:a.subsection:b`` / ``.subsection:b`` structural
@@ -40,9 +40,10 @@ What is translated
 * ``.target=value`` and ``path.target=value`` -> fills under the right
   container. Value grammar: ``file:x`` -> ``{file: x}``; ``parfile:f:p`` ->
   ``{parfile: f, parameter: p}``; ``date:now:'fmt'`` -> ``{date: now, format:
-  'fmt'}``; ``numbering:k:f:s`` -> ``{numbering: k, format: f, start: s}``;
-  ``@row1`` -> ``{from: row1}``; quoted text -> text; a bare number -> a
-  number; ``+name=value`` modifiers -> further keys of the mapping.
+  'fmt'}``; ``@row1`` -> ``{from: row1}``; quoted text -> text; a bare
+  number -> a number; ``+name=value`` modifiers -> further keys of the mapping.
+* ``numbering:`` -> a CHECK comment with the line as it was written: the YAML
+  format has no counter.
 * ``@marker:name`` then ``+address=value`` lines -> a ``marker:name:`` entry
   holding the adds, interleaved with fills as written.
 * ``&include[+]=file:x.rdf`` / ``loopfiles:pat*.rdf`` -> ``- _include_: …``
@@ -71,6 +72,10 @@ DOCX_LADDER = [
     "sub4section",
     "sub5section",
 ]
+
+#: What the loader reads (``FORMAT_VERSION`` there); not imported, because the
+#: converter runs without the package.
+FORMAT_VERSION = "5"
 
 KNOWN_SETTINGS = (
     "version",
@@ -251,17 +256,6 @@ def render_value(raw, selector=""):
         return (
             "{date: " + spec_yaml + (", format: " + yaml_text(fmt) if fmt else "") + "}"
         )
-    if lowered.startswith("numbering:"):
-        parts = raw[10:].split(":")
-        kind = parts[0] if parts else ""
-        fmt = parts[1] if len(parts) > 1 else ""
-        out = "{numbering: " + yaml_text(kind) + ", format: " + yaml_text(fmt)
-        if len(parts) > 2:
-            start = parts[2]
-            out += ", start: " + (
-                start if _NUMBERISH.match(start) else yaml_text(start)
-            )
-        return out + "}"
     if lowered.startswith("@"):
         return "{from: " + yaml_text(raw[1:]) + "}"
     text, quoted = unquote(raw)
@@ -272,9 +266,13 @@ def render_value(raw, selector=""):
     return yaml_text(raw)  # unquoted text is text in YAML
 
 
-def render_fill_value(rawvalue, target):
+def is_numbering(raw):
+    """A counter, ``numbering:kind:format[:start]``, which YAML has no form for."""
+    return raw.strip().lower().startswith("numbering:")
+
+
+def render_fill_value(main, modifiers, target):
     """Main value plus its modifiers as one YAML value."""
-    main, modifiers = split_modifiers(rawvalue)
     main_yaml = render_value(main, target.split(":")[0])
     if not modifiers:
         return main_yaml
@@ -528,7 +526,7 @@ class Converter:
             document.warn(f"{where}: *{key} set twice; the first value is kept")
             return
         if key == "version":
-            document.settings[key] = "4"
+            document.settings[key] = FORMAT_VERSION
         elif key == "documenttype":
             document.settings[key] = value.lower()
         elif key == "datadir":
@@ -588,13 +586,31 @@ class Converter:
         if not address:
             document.warn(f"{where}: a value without a target; dropped")
             return
-        node = Node("fill", address, render_fill_value(rawvalue, address))
+        main, modifiers = split_modifiers(rawvalue)
+        kept = [m for m in modifiers if not is_numbering(m[1])]
+        if is_numbering(main):
+            node = Node("comment", value=self._numbering(address, rawvalue))
+        else:
+            for name, value in modifiers:
+                if is_numbering(value):
+                    note = self._numbering(f"{address}+{name}", value)
+                    state.pending.append(Node("comment", value=note))
+            node = Node("fill", address, render_fill_value(main, kept, address))
+        if is_numbering(main) or len(kept) < len(modifiers):
+            document.warn(f"{where}: numbering is not in the YAML format; dropped")
         if state.in_global:
             document.globals.extend(state.pending)
             state.pending.clear()
             document.globals.append(node)
         else:
             self._place(state, document, into if into is not None else state.node, node)
+
+    @staticmethod
+    def _numbering(address, rawvalue):
+        return (
+            "CHECK: 'numbering' is not in the YAML format; dropped: "
+            f"{address}={rawvalue.strip()}"
+        )
 
     def _add(self, body, document, state, where):
         if state.in_global:
@@ -931,7 +947,7 @@ class Converter:
         if out:
             out.append("")
         out.append("_scriptum_:")
-        document.settings.setdefault("version", "4")
+        document.settings.setdefault("version", FORMAT_VERSION)
         for key in KNOWN_SETTINGS:
             if key in document.settings:
                 out.append(f"  {key}: {document.settings[key]}")
@@ -939,7 +955,9 @@ class Converter:
             out.append(f"  # {note}")
         out.append("")
         if document.globals:
-            out.append("_global_:")
+            # comments alone would leave the key empty, which is refused
+            if any(node.kind == "fill" for node in document.globals):
+                out.append("_global_:")
             seen = set()
             for node in document.globals:
                 if node.kind == "fill":

@@ -12,7 +12,7 @@ from .image_value import AnimationValue, ImageValue
 from .length_value import LengthValue
 from .namevalues_value import NameValue
 from .number_format import AUTO, as_text, auto_spec, is_auto, spec_problem
-from .number_value import FloatValue, IntegerValue, NumberValue
+from .number_value import FloatValue, IntegerValue
 from .table_value import Table, TableValue
 from .text_value import StringValue, TextValue
 
@@ -27,7 +27,6 @@ __all__ = [
     "IntegerValue",
     "LengthValue",
     "NameValue",
-    "NumberValue",
     "StringValue",
     "Table",
     "TableValue",

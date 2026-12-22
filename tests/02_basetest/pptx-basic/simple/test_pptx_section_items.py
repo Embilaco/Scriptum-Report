@@ -33,7 +33,7 @@ if str(CASE_ROOT) not in sys.path:
 from _setup_pptx_basic import *
 
 HEAD = """_scriptum_:
-  version: 4
+  version: 5
   documenttype: pptx
   datadir: ./data
 _content_:
@@ -371,16 +371,6 @@ def test_an_item_tag_without_a_number_stays_a_plain_one(tmp_path, monkeypatch):
     slides = build(tmp_path, monkeypatch, body, boxes=2, edit=edit)
 
     assert [texts(slide, boxes=2) for slide in slides] == [["one", " "], ["two", " "]]
-
-
-def test_a_numbering_value_warns_and_writes_nothing(tmp_path, monkeypatch, capsys):
-    """Deprecated on a slide; the unfinished numbering branch raised here."""
-    body = """  - AgendaSlide:
-      - title: {numbering: 1, format: 'Part %s'}
-"""
-    (slide,) = build(tmp_path, monkeypatch, body)
-    assert slide.shapes.title.text_frame.text.strip() == ""
-    assert "'numbering' is deprecated in a pptx document" in capsys.readouterr().out
 
 
 def test_a_slide_written_with_its_namespace_is_built(tmp_path, monkeypatch):

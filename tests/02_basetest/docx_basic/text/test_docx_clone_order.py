@@ -51,7 +51,7 @@ TEMPLATE = "template.docx"
 MARKS = ("ZZintro", "ZZsibling", "ZZfirst", "ZZsecond")
 
 HEADER = (
-    "_scriptum_:\n  version: 4\n  documenttype: docx\n  datadir: ./data\n_content_:\n"
+    "_scriptum_:\n  version: 5\n  documenttype: docx\n  datadir: ./data\n_content_:\n"
 )
 
 

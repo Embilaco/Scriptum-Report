@@ -39,7 +39,7 @@ Modified:{MODIFIED}000
 """
 
 HEAD = """_scriptum_:
-  version: 4
+  version: 5
   documenttype: pptx
   datadir: ./data
 """
