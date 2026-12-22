@@ -5,7 +5,6 @@ from typing import Any
 
 from ...element.base import replaceTextInRuns
 from ...tag.tag import createTag, getReTag
-from ..paragraphs import PptTextElement
 from ..template_utils import (
     compute_template_bounds,
     float_from_actions,
@@ -164,10 +163,7 @@ class ImageTemplate:
                     replaceTextInRuns(
                         text_frame.paragraphs[0].runs, shape.text, oldre, replacestring
                     )
-                    copiedtags[0] = newtag
 
-                # built but not kept: nothing registers the new text box yet
-                new_element = PptTextElement(shape, copiedtags)  # noqa: F841
                 attrs.setFontAttrs(text_frame)
 
     def _resolve_image_geometry(
@@ -301,8 +297,5 @@ class AnimationTemplate(ImageTemplate):
                     replaceTextInRuns(
                         text_frame.paragraphs[0].runs, shape.text, oldre, replacestring
                     )
-                    copiedtags[0] = newtag
 
-                # built but not kept: nothing registers the new text box yet
-                new_element = PptTextElement(shape, copiedtags)  # noqa: F841
                 attrs.setFontAttrs(text_frame)
