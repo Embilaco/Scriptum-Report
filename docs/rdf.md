@@ -522,6 +522,14 @@ A colour paints the text it stands beside, as a modifier:
 `title: {text: Draft, color: B00020}`. As an entry of its own, `- color: B00020`,
 it paints nothing, and the run says so in a WARNING.
 
+A colour may also come from a parameter file:
+`title: {text: Draft, color: {parfile: brand.nv, parameter: Main}}`. The value
+is read as the file wrote it, in any of the forms above, so `Main:012345` keeps
+its zero. A value that is not a colour is an error; a file or a parameter that
+is not there is a WARNING, and the text keeps the template's colour. Besides
+`parfile`, only `text` can hold a colour (`color: {text: red}`); any other source
+key is an error, and so is a `format` beside it.
+
 ### Mappings: where the bytes come from, and how
 
 Exactly **one source key**, its companions, and any number of modifiers:

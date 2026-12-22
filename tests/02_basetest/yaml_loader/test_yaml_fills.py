@@ -807,6 +807,235 @@ def test_an_unrecognised_colour_modifier_is_reported():
     assert "is not a colour" in report
 
 
+# ------------------------------------------ colours read from somewhere
+
+
+COLOURS = """Direct:B00020
+Digits:123456
+Zero:012345
+Exponent:00e100
+Rgb: rgb(0, 85, 150)
+Name:steelblue
+Hash:#ff0000
+Quoted:'ff0000'
+Date:123456789
+Wrong:Serving
+Empty:
+Open:'ff0000
+"""
+
+
+@pytest.fixture
+def colours(tmp_path):
+    """Settings whose ``datadir`` holds the parameter file ``c.nv``."""
+    (tmp_path / "c.nv").write_text(COLOURS, encoding="utf-8")
+    return f"{SETTINGS}  datadir: '{tmp_path.as_posix()}'\n"
+
+
+@pytest.mark.parametrize(
+    "parameter, expected",
+    [
+        ("Direct", "B00020"),
+        ("Digits", "123456"),
+        ("Zero", "012345"),  # the reader makes this the int 12345
+        ("Exponent", "00E100"),  # and this the float 0.0
+        ("Rgb", "005596"),
+        ("Name", "4682B4"),
+        ("Hash", "FF0000"),
+        ("Quoted", "FF0000"),
+        ("di gits", "123456"),  # names are compared as everywhere
+    ],
+)
+def test_a_colour_from_a_parameter_file_is_a_colour(colours, parameter, expected):
+    """Resolved in the loader, from what the file wrote and not from what the
+    parameter reader typed: the back ends paint nothing but a ColorValue."""
+    children, diagnostics = read(
+        f"- head: {{text: T, color: {{parfile: c.nv, parameter: {parameter}}}}}",
+        colours,
+    )
+
+    assert not diagnostics, diagnostics.report()
+    assert not diagnostics.warnings
+    colour = children[0].actions["color"]
+    assert colour.type == "color"
+    assert colour.object.for_docx == expected
+
+
+@pytest.mark.parametrize(
+    "written, expected",
+    [
+        ("red", "FF0000"),
+        ("012345", "012345"),
+        ("123456", "123456"),
+        ("00e100", "00E100"),
+        ("'rgb(0, 85, 150)'", "005596"),
+    ],
+)
+def test_a_colour_stated_as_text_is_a_colour(written, expected):
+    fill = one(f"- head: {{text: T, color: {{text: {written}}}}}")
+
+    assert fill.actions["color"].type == "color"
+    assert fill.actions["color"].object.for_docx == expected
+
+
+def test_a_colour_stated_as_text_that_is_none_is_refused():
+    report = failing("- head: {text: T, color: {text: Serving}}")
+    assert "'Serving' is not a colour" in report
+
+
+@pytest.mark.parametrize(
+    "parameter, shown",
+    [("Wrong", "'Serving'"), ("Empty", "''"), ("Date", "'123456789'")],
+)
+def test_a_parameter_that_is_no_colour_is_refused_at_its_line(
+    colours, parameter, shown
+):
+    _, diagnostics = read(
+        f"- head:\n    text: T\n    color: {{parfile: c.nv, parameter: {parameter}}}",
+        colours,
+    )
+
+    (error,) = diagnostics
+    assert f"{parameter!r} in 'c.nv' is {shown}, which is not a colour" in error.message
+    assert error.position.line == 9
+    assert not diagnostics.warnings
+
+
+def test_a_colour_whose_quote_is_not_closed_says_so(colours):
+    report = failing(
+        "- head: {text: T, color: {parfile: c.nv, parameter: Open}}", colours
+    )
+    assert "quote is not closed" in report
+
+
+@pytest.mark.parametrize(
+    "file, parameter, said",
+    [
+        ("gone.nv", "Direct", "'gone.nv' is not there"),
+        ("c.nv", "Gone", "'Gone' is not in 'c.nv'"),
+        ("c.nv", "' '", "' ' is not in 'c.nv'"),
+        ("latin.nv", "Direct", "'latin.nv' cannot be read"),
+    ],
+)
+def test_a_colour_that_is_not_there_warns_and_paints_nothing(
+    colours, tmp_path, file, parameter, said
+):
+    """Missing input never ends a run, and black would be a colour nobody
+    asked for: the text keeps the template's."""
+    (tmp_path / "latin.nv").write_bytes("Größe:1\n".encode("latin-1"))
+    children, diagnostics = read(
+        f"- head: {{text: T, color: {{parfile: {file}, parameter: {parameter}}}}}",
+        colours,
+    )
+
+    assert not diagnostics, diagnostics.report()
+    assert "color" not in children[0].actions
+    assert str(children[0].value) == "T"
+    (warning,) = diagnostics.warnings
+    assert said in warning.message
+    assert "keeps the template's colour" in warning.message
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "file: c.nv",
+        "date: today",
+        "numbering: 1, format: '%d'",
+        "from: row1",
+        "rows: 1",
+    ],
+)
+def test_a_source_that_holds_no_colour_is_refused(colours, source):
+    report = failing(f"- head: {{text: T, color: {{{source}}}}}", colours)
+    assert f"a colour cannot come from {source.split(':')[0]!r}" in report
+
+
+@pytest.mark.parametrize(
+    "written, said",
+    [
+        ("{parfile: c.nv}", "'parfile' needs 'parameter'"),
+        ("{parfile: c.nv, parameter: Direct, format: 7.4f}", "Leave it out"),
+        ("{parfile: gone.nv, parameter: X, width: 2cm}", "modifier of a modifier"),
+        ("{width: 2cm}", "one source key: parfile, text."),
+    ],
+)
+def test_a_colour_source_written_wrongly_is_refused(colours, written, said):
+    assert said in failing(f"- head: {{text: T, color: {written}}}", colours)
+
+
+@pytest.mark.parametrize("parameter", ["Gone", "Wrong"])
+def test_a_colour_in_a_branch_not_taken_does_not_open_its_file(colours, parameter):
+    """Checked for what it says, not for what it would find."""
+    _, diagnostics = read(
+        f"""
+        - _if_:
+            _test_: {{date: 2022-12-15, is: Friday}}
+            _then_:
+              - head: {{text: T, color: {{parfile: c.nv, parameter: {parameter}}}}}
+              - head: {{text: T, color: {{parfile: gone.nv, parameter: Direct}}}}
+              - color: {{parfile: c.nv, parameter: Direct}}
+            _else_:
+              - head: Draft
+        """,
+        colours,
+    )
+
+    assert not diagnostics, diagnostics.report()
+    assert not diagnostics.warnings
+
+
+def test_a_colour_written_wrongly_in_a_branch_not_taken_is_refused(colours):
+    report = failing(
+        """
+        - _if_:
+            _test_: {date: 2022-12-15, is: Friday}
+            _then_:
+              - head: {text: T, color: {file: c.nv}}
+              - head: {text: T, color: {text: Serving}}
+        """,
+        colours,
+    )
+    assert "cannot come from 'file'" in report
+    assert "'Serving' is not a colour" in report
+
+
+@pytest.mark.parametrize(
+    "written, shown",
+    [
+        ("{text: red}", "{text: red}"),
+        ("{text: 'rgb(0, 85, 150)'}", "{text: 'rgb(0, 85, 150)'}"),
+        (
+            "{parfile: c.nv, parameter: Direct}",
+            "{parfile: c.nv, parameter: Direct}",
+        ),
+    ],
+)
+@pytest.mark.parametrize("place", ["_content_", "_global_"])
+def test_a_mapped_colour_of_its_own_warns_too(colours, place, written, shown):
+    if place == "_content_":
+        _, diagnostics = read(f"- color: {written}", colours)
+    else:
+        diagnostics = Diagnostics()
+        document = f"{colours}_global_:\n  color: {written}\n"
+        source = YamlSource.from_text(document.encode("utf-8"), "d.yaml", diagnostics)
+        header = read_root(source, diagnostics)
+        read_global(header.global_node, source, header.settings, diagnostics)
+
+    assert not diagnostics, diagnostics.report()
+    (warning,) = diagnostics.warnings
+    assert "color paints nothing" in warning.message
+    assert f"{{text: ..., color: {shown}}}" in warning.message
+
+
+def test_a_missing_colour_of_its_own_says_both(colours):
+    _, diagnostics = read("- color: {parfile: gone.nv, parameter: X}", colours)
+
+    assert not diagnostics, diagnostics.report()
+    said = diagnostics.warning_report()
+    assert "is not there" in said and "color paints nothing" in said
+
+
 def test_a_modifier_may_carry_its_own_source():
     fill = one("- video:clip: {file: c.mp4, image:poster: {file: c.gif}}")
 

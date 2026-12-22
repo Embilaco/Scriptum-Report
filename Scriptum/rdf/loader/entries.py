@@ -70,6 +70,7 @@ document.
 
 import glob
 import os
+import re
 
 from ..namespaces import SECTION_NAMESPACES
 from . import addresses, conditions, fills
@@ -485,22 +486,26 @@ def _read_fill(
         )
         return None
 
+    selector = fills.selector_for(address)
+    errors = len(context.diagnostics)
     value, actions = fills.read(
         value_node,
-        fills.selector_for(address),
+        selector,
         context.source,
         context.settings,
         context.diagnostics,
         display,
         dry=context.dry,
     )
+    if selector == "color" and len(context.diagnostics) == errors:
+        # asked of the entry, not of the value: a colour whose parameter is
+        # not there has none, and would paint nothing with one either
+        context.warning(_bare_colour(address, value_node), key_node, display)
+
     if value is None:
         # Whatever was wrong is already reported. Dropping the entry keeps the
         # rest of the walk reporting on the document rather than on the hole.
         return None
-
-    if value.type == "color":
-        context.warning(_bare_colour(address, value_node), key_node, display)
 
     return Fill(
         _next_id(address, counters), key_node, path, value_node, value, actions, marker
@@ -515,12 +520,29 @@ def _bare_colour(address, value_node):
     nothing, and is said rather than refused (decided 2026-12-22) -- the
     entry harms no document, but whoever wrote it expected to see it.
     """
-    written = value_node.value.strip()
+    if is_mapping(value_node):
+        # what names the colour, without the modifiers beside it
+        written = ", ".join(
+            f"{key.value}: {_flow(value.value)}"
+            for key, value in value_node.value
+            if key.value.lower() in (*fills.COLOUR_SOURCES, "parameter")
+        )
+        written = f"{{{written}}}"
+    else:
+        written = f"'{value_node.value.strip()}'"
     return (
         f"{address.puretag} paints nothing: a colour is a modifier of the "
         "text it paints, not an entry of its own. Write it beside that text: "
-        f"{{text: ..., color: '{written}'}}"
+        f"{{text: ..., color: {written}}}"
     )
+
+
+def _flow(text):
+    """*text* as a value inside ``{...}``, quoted where it is not plain words."""
+    text = text.strip()
+    if re.fullmatch(r"[\w./\\-][\w ./\\-]*", text):
+        return text
+    return "'" + text.replace("'", "''") + "'"
 
 
 # ------------------------------------------------------------- includes
@@ -923,24 +945,20 @@ def read_global(global_node, source, settings, diagnostics):
             )
             continue
 
+        selector = fills.selector_for(address)
+        errors = len(diagnostics)
         value, actions = fills.read(
-            value_node,
-            fills.selector_for(address),
-            source,
-            settings,
-            diagnostics,
-            (GLOBAL_KEY, key),
+            value_node, selector, source, settings, diagnostics, (GLOBAL_KEY, key)
         )
-        if value is None:
-            continue
-
-        if value.type == "color":
+        if selector == "color" and len(diagnostics) == errors:
             diagnostics.warning(
                 _bare_colour(address, value_node),
                 node=key_node,
                 filename=source.filename,
                 path=(GLOBAL_KEY, key),
             )
+        if value is None:
+            continue
 
         result.append(Fill(address, key_node, (), value_node, value, actions))
 

@@ -49,13 +49,36 @@ _content_:
 NOTE = "A blue corporate note"
 
 
-def build(tmp_path, monkeypatch):
+#: ``Zero`` reads as the int 12345 to the parameter reader
+PARAMETERS = "Brand:#005596\nZero:012345\n"
+
+FROM_A_FILE = """_scriptum_:
+  version: 4
+  documenttype: docx
+  datadir: ./data
+_global_:
+  report:id:
+    text: Corporate Screw
+    color: {parfile: c.nv, parameter: Zero}
+_content_:
+  - section:title:
+      - report:product_name:
+          text: A Branded Screw
+          color: {parfile: c.nv, parameter: Brand}
+      - text:description:
+          text: A plain note
+          color: {parfile: c.nv, parameter: Gone}
+"""
+
+
+def build(tmp_path, monkeypatch, body=DOCUMENT):
     import Scriptum
 
     shutil.copy(THIS_DIR / "template.docx", tmp_path)
     (tmp_path / "data").mkdir()
     (tmp_path / "data" / "note.txt").write_text(NOTE, encoding="utf-8")
-    (tmp_path / "case.yaml").write_text(DOCUMENT, encoding="utf-8")
+    (tmp_path / "data" / "c.nv").write_text(PARAMETERS, encoding="utf-8")
+    (tmp_path / "case.yaml").write_text(body, encoding="utf-8")
     monkeypatch.chdir(tmp_path)
 
     rdf = Scriptum.ReportDataFile("case.yaml")
@@ -89,6 +112,16 @@ def test_the_three_fill_routes_paint_their_runs(tmp_path, monkeypatch):
     assert colors["A Crimson Screw"] == RGBColor(0xDC, 0x14, 0x3C)  # crimson
     assert colors["Corporate Screw"] == RGBColor(0xB0, 0x00, 0x20)  # global
     assert colors[NOTE] == RGBColor(0x00, 0x55, 0x96)  # rgb(...)
+
+
+def test_a_colour_from_a_parameter_file_paints(tmp_path, monkeypatch, capsys):
+    """Direct and global; one that is not there leaves the template's colour."""
+    colors = colored(build(tmp_path, monkeypatch, FROM_A_FILE))
+
+    assert colors["A Branded Screw"] == RGBColor(0x00, 0x55, 0x96)
+    assert colors["Corporate Screw"] == RGBColor(0x01, 0x23, 0x45)
+    assert colors["A plain note"] is None
+    assert "'Gone' is not in 'c.nv'" in capsys.readouterr().out
 
 
 def test_template_text_beside_the_fill_keeps_its_colour(tmp_path, monkeypatch):

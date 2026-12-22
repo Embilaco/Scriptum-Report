@@ -45,6 +45,8 @@ source key    replaces                      companions
 ``rows``      *reserved, not implemented*   --
 ============  ============================  =========================
 
+A colour takes ``parfile`` and ``text`` only, and is resolved while loading.
+
 More than one source key in an entry is an error. Everything that is not the
 source key or one of its companions is a modifier.
 
@@ -98,6 +100,15 @@ from .nodes import describe, is_mapping, is_null, is_scalar, is_sequence, items
 
 #: In the order they are listed to an author who used none of them.
 SOURCE_KEYS = ("file", "parfile", "text", "date", "numbering", "from", "rows")
+
+#: The source keys that can hold a colour, which is a word or two of text.
+COLOUR_SOURCES = ("parfile", "text")
+
+#: What a colour may look like, for the messages that refuse one.
+_COLOUR_FORMS = (
+    "Write a name (red, steelblue), "
+    'six hex digits with or without "#" (ff0000), or rgb(255,0,0).'
+)
 
 #: source key -> keys that belong to it rather than being modifiers.
 #:
@@ -255,11 +266,7 @@ def _colour(node, report):
                 " Inside a flow mapping {...} the commas in rgb(...) split "
                 "it into separate entries, so it must be quoted there."
             )
-        report(
-            f"{written!r} is not a colour. Write a name (red, steelblue), "
-            'six hex digits with or without "#" (ff0000), or rgb(255,0,0).'
-            f"{hint}"
-        )
+        report(f"{written!r} is not a colour. {_COLOUR_FORMS}{hint}")
         return None
 
     return Value("color", colour, tostring=False)
@@ -329,9 +336,10 @@ def _from_mapping(node, selector, source, settings, diagnostics, path, modifiers
                 return None, {}
             return Value("str", StringValue(""), tostring=True), actions
 
+        known = COLOUR_SOURCES if selector == "color" else SOURCE_KEYS
         report(
             "a value needs one source key: "
-            f"{', '.join(SOURCE_KEYS)}. Found {', '.join(sorted(entries))}."
+            f"{', '.join(known)}. Found {', '.join(sorted(entries))}."
             + (
                 " A text block takes its placeholders here instead, and no "
                 "source: the block already carries its text."
@@ -371,9 +379,23 @@ def _from_mapping(node, selector, source, settings, diagnostics, path, modifiers
             at=entries[name][1],
         )
 
-    value = _build(key, entries, selector, source, settings, diagnostics, path, report)
-    if value is None:
-        return None, {}
+    if selector == "color":
+
+        def warn(message, at):
+            if not dry:
+                diagnostics.warning(
+                    message, node=at, filename=source.filename, path=path
+                )
+
+        # None here is not always a mistake -- a parameter that is not there
+        # is a warning -- so what else the author wrote is still checked.
+        value = _colour_from_source(key, entries, source, settings, report, warn, dry)
+    else:
+        value = _build(
+            key, entries, selector, source, settings, diagnostics, path, report
+        )
+        if value is None:
+            return None, {}
 
     consumed = {key, *companions}
 
@@ -395,9 +417,99 @@ def _from_mapping(node, selector, source, settings, diagnostics, path, modifiers
     actions = _read_modifiers(
         entries, consumed, source, settings, diagnostics, path, report, dry
     )
-    if actions:
+    if actions and value is not None:
         value.applyActions(actions)
     return value, actions
+
+
+def _colour_from_source(key, entries, source, settings, report, warn, dry):
+    """A colour that is read from somewhere: ``{parfile: c.nv, parameter: Brand}``.
+
+    Resolved **here**, to the same :class:`ColorValue` a colour written
+    directly becomes, because the back ends paint nothing else. A found value
+    that is no colour is therefore refused like a directly written one, at its
+    line. A file or a parameter that is not there is missing input, which never
+    ends a run: it is a warning, and ``None``, so the text keeps the colour the
+    template gives it. Black would be a colour nobody asked for.
+
+    The value is what **the file wrote** (:meth:`NameValue.lookup`), for the
+    reason :func:`_colour` reads the node: the reader types a parameter, which
+    makes ``012345`` a number and ``00e100`` a float.
+
+    A branch of an ``_if_`` that is not taken (*dry*) is checked for what it
+    says and not for what it would find, as an include is there: the file is
+    not opened.
+    """
+    _, key_node, value_node = entries[key]
+
+    if key not in COLOUR_SOURCES:
+        report(
+            f"a colour cannot come from {key!r}. Write it directly, or take it "
+            "from a parameter file: {parfile: ..., parameter: ...}",
+            at=key_node,
+        )
+        return None
+
+    for name in (key, "parameter") if key == "parfile" else (key,):
+        if name not in entries:
+            report(f"{key!r} needs {name!r}")
+            return None
+        node = entries[name][2]
+        if not is_scalar(node) or is_null(node):
+            report(f"{name!r} takes a single value, not {describe(node)}", at=node)
+            return None
+
+    if key == "text":
+        return _colour(value_node, lambda message: report(message, at=value_node))
+
+    if "format" in entries:
+        report(
+            "'format' says how a number is written, and a colour is read as "
+            "the file wrote it. Leave it out.",
+            at=entries["format"][1],
+        )
+        return None
+
+    written = value_node.value.strip()
+    if not written:
+        report(f"{key!r} needs text", at=value_node)
+        return None
+    if dry:
+        return None
+
+    parameter_node = entries["parameter"][2]
+    filename, exists = getCorrectFile(written, False, settings.datadir)
+    parameter = NameValue(filename, exists, settings, str(source.value(parameter_node)))
+    unpainted = "so it paints nothing and the text keeps the template's colour"
+    try:
+        state, text = parameter.lookup()
+    except (OSError, UnicodeDecodeError) as error:
+        # a folder, no permission, not UTF-8: as good as not there
+        warn(f"{written!r} cannot be read ({error}), {unpainted}", value_node)
+        return None
+    if state == "nofile":
+        warn(f"{written!r} is not there, {unpainted}", value_node)
+        return None
+    if state == "noparameter" or text is None:
+        warn(
+            f"{parameter.parameter!r} is not in {written!r}, {unpainted}",
+            parameter_node,
+        )
+        return None
+
+    text = text.strip()
+    colour = ColorValue(text)
+    if not colour.valid:
+        shown = text if len(text) <= 40 else text[:37] + "..."
+        unclosed = parameter.unclosed()
+        report(
+            f"{parameter.parameter!r} in {written!r} is {shown!r}, which is not "
+            f"a colour. {_COLOUR_FORMS}"
+            + (" Its opening quote is not closed." if unclosed else ""),
+            at=parameter_node,
+        )
+        return None
+    return Value("color", colour, tostring=False)
 
 
 def _build(key, entries, selector, source, settings, diagnostics, path, report):
@@ -664,6 +776,7 @@ def _length(name, node, source, settings, diagnostics, path):
 
 
 __all__ = [
+    "COLOUR_SOURCES",
     "COMPANIONS",
     "LENGTH_MODIFIERS",
     "SOURCE_KEYS",
