@@ -1,0 +1,67 @@
+# Everything an agenda can do. The layout `AgendaMap` draws six items that run
+# to the right in the upper row and back to the left in the lower one, each in
+# its own outline and with two further boxes for `time` and `speaker`. The
+# title of each agenda slide says what has to be highlighted there, and nothing
+# may say WRONG.
+_scriptum_:
+  version: 4
+  documenttype: pptx
+  datadir: ./data
+  documenttitle: A complex agenda
+
+_content_:
+  # no item: an overview, which is not counted
+  - AgendaMap:
+      - title: 'Highlighted: nothing (overview)'
+
+  - AgendaMap:
+      - title: 'Highlighted: Introduction'
+      - item:chapter: {text: Introduction, time: 5 min, speaker: A. Miller}
+
+  # an item of two lines, out of a fragment
+  - _include_: fragments/method.yaml
+
+  # a section that is there, with an agenda of its own on another layout
+  - _if_:
+      _test_: {parfile: run.nv, parameter: Status, is: completed}
+      _then_:
+        - AgendaMap:
+            - title: 'Highlighted: Results'
+            - item:chapter: {text: Results, time: 25 min, speaker: C. Jones}
+        - AgendaSlide:
+            - title: 'Highlighted: Static load (counted on its own)'
+            - item:chapter: Static load
+        - AgendaSlide:
+            - title: 'Highlighted: Fatigue (counted on its own)'
+            - item:chapter: Fatigue
+      _else_:
+        - AgendaMap:
+            - title: WRONG - Status is completed
+            - item:chapter: WRONG - Status is completed
+
+  # a section that is not there: no item, and no gap in the list
+  - _if_:
+      _test_: {file: measurements.csv, exists: yes}
+      _then_:
+        - AgendaMap:
+            - title: WRONG - there are no measurements
+            - item:chapter: WRONG - there are no measurements
+
+  # an item out of a parameter file
+  - AgendaMap:
+      - title: 'Highlighted: Validation'
+      - item:chapter: {parfile: run.nv, parameter: Topic, time: 15 min, speaker: B. Brown}
+
+  # no time and no speaker: their boxes are removed
+  - AgendaMap:
+      - title: 'Highlighted: Discussion (no time, no speaker)'
+      - item:chapter: Discussion
+
+  - AgendaMap:
+      - title: 'Highlighted: Outlook'
+      - item:chapter: {text: Outlook, time: 5 min, speaker: A. Miller}
+
+  # a seventh item for six boxes: one warning, and nothing is highlighted
+  - AgendaMap:
+      - title: 'Highlighted: nothing (Appendix has no box)'
+      - item:chapter: {text: Appendix, time: 5 min, speaker: A. Miller}

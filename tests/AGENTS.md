@@ -34,6 +34,9 @@ pyright inside the suite where they are installed and skips them elsewhere.
   - `conditions` — `_if_` end to end, one document per back end in one
     directory: every `_test_` operator on every source, once holding and once
     not, and `_include_` inside the branches; one `CheckReport.ipynb` for both
+  - `agendaSlides` — section slides end to end (PowerPoint only): a simple
+    agenda and a complex one on one template, every title saying what has to
+    be highlighted on its slide; one `CheckReport.ipynb` for both
   - `differential` — `test_references.py`, the registry of all cases plus
     cross-case checks
   - `convert` — `scripts/rdf2yaml.py`, the `.rdf` → `.yaml` converter

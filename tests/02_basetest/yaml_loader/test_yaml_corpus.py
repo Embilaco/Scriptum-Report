@@ -76,6 +76,8 @@ def tracked(pattern):
 
 #: Root documents: a ``_scriptum_`` mapping, loadable on their own.
 ROOT_DOCUMENTS = [
+    "02_basetest/agendaSlides/agenda_complex.yaml",
+    "02_basetest/agendaSlides/agenda_simple.yaml",
     "02_basetest/conditions/conditions_docx.yaml",
     "02_basetest/conditions/conditions_pptx.yaml",
     "02_basetest/docx_basic/images/word_images.yaml",
@@ -99,6 +101,7 @@ ROOT_DOCUMENTS = [
 #: Fragments: bare sequences, reached through an include. Loading one as a root
 #: document is an error, and the shape is what says so.
 FRAGMENTS = [
+    "02_basetest/agendaSlides/fragments/method.yaml",
     "02_basetest/conditions/fragments/docx_else.yaml",
     "02_basetest/conditions/fragments/docx_line_a.yaml",
     "02_basetest/conditions/fragments/docx_line_b.yaml",
