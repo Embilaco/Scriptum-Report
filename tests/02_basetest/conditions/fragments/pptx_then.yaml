@@ -1,0 +1,9 @@
+- TitleContent:
+    - title: 'TRUE - from fragments/pptx_then.yaml'
+    - marker:content:
+        - _if_:                            # a fragment may ask, and include
+            _test_: {parfile: run.nv, parameter: Iterations, atleast: 10}
+            _then_:
+              - _include_: pptx_line_a.yaml
+            _else_:
+              - p:default: {text: 'WRONG - fewer than 10 iterations', color: 'C62828'}

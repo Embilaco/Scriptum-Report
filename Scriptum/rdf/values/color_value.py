@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 #
 # part of:
-#   S C R I P T U M 
+#   S C R I P T U M
 #
 
 """Helper class to normalize color values for different backends."""
 
 import re
-from typing import Tuple
+from typing import ClassVar
 
 
 class ColorValue:
@@ -17,7 +17,8 @@ class ColorValue:
     #: The entries are aligned with the built-in colors exposed by both
     #: python-docx and python-pptx.  The hex value is always returned without
     #: the leading ``#`` to match the expectation of the respective libraries.
-    COLOR_MAP = {
+    #: Shared by all instances and only read; ClassVar says so.
+    COLOR_MAP: ClassVar[dict[str, str]] = {
         "black": "000000",
         "white": "FFFFFF",
         "red": "FF0000",
@@ -191,11 +192,10 @@ class ColorValue:
 
     def __init__(self, color):
         self._raw = color
-        self._normalized = self._normalize(color)
+        normalized = self._normalize(color)
         #: False when the input was not understood and FALLBACK is in use.
-        self.valid = self._normalized is not None
-        if not self.valid:
-            self._normalized = self.FALLBACK
+        self.valid = normalized is not None
+        self._normalized: str = self.FALLBACK if normalized is None else normalized
 
     # ------------------------------------------------------------------
     # exposed helpers
@@ -217,7 +217,7 @@ class ColorValue:
         return self._normalized
 
     @property
-    def for_pptx(self) -> Tuple[int, int, int]:
+    def for_pptx(self) -> tuple[int, int, int]:
         """Return an ``(r, g, b)`` tuple suitable for ``pptx.RGBColor``."""
 
         r = int(self._normalized[0:2], 16)
@@ -244,9 +244,9 @@ class ColorValue:
 
         match = self.RGB_RE.match(candidate)
         if match:
-            channels = [int(match.group(name)) for name in ('r', 'g', 'b')]
+            channels = [int(match.group(name)) for name in ("r", "g", "b")]
             if all(0 <= channel <= 255 for channel in channels):
-                return '{:02X}{:02X}{:02X}'.format(*channels)
+                return "{:02X}{:02X}{:02X}".format(*channels)
             return None
 
         return None
@@ -260,6 +260,6 @@ class ColorValue:
     def __repr__(self) -> str:
         if self.valid:
             return f"color: {self._normalized} (raw={self._raw!r})"
-        return f"color: {self._normalized} (raw={self._raw!r}, NOT RECOGNISED - fallback)"
-
-    
+        return (
+            f"color: {self._normalized} (raw={self._raw!r}, NOT RECOGNISED - fallback)"
+        )

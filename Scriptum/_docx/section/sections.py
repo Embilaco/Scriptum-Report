@@ -1,25 +1,26 @@
 #!/usr/bin/env python3
-# coding: utf-8
 #
 # part of:
-#   S C R I P T U M 
+#   S C R I P T U M
 #
 
-from .section import Section
 from ...tag.tag import puretagOf
+from .section import Section
+
 
 class Sections:
     """contains only sections as structured elements"""
+
     def __init__(self, sections):
         """will create the root elements of all and parse them
         sections are always the container everything is in"""
-        
-        self._sections = [ Section(s) for s in sections ]
+
+        self._sections = [Section(s) for s in sections]
         self._fillTemplates()
 
     def __iter__(self):
         """iterate content"""
-        yield from iter(self._sections) # which is a list
+        yield from iter(self._sections)  # which is a list
 
     def byName(self, name):
         """Find a section by name, given a canonical address or a bare name.
@@ -29,12 +30,12 @@ class Sections:
         is a namespace and the first when there is not -- sections are never
         cloned, so the instance is always 1 and is simply not looked at.
         """
-        parts = str(name).split(':')
+        parts = str(name).split(":")
         wanted = parts[1] if len(parts) >= 2 else parts[0]
         for s in self:
             if s.name == wanted:
                 return s
-    
+
     def findGlobal(self, what: str) -> list:
         """find in all sections
         * what is a string"""
@@ -42,9 +43,10 @@ class Sections:
         result = []
         # this is brute force we simply walk over everything but template section
         for sec in self:
-            if sec.name == 'template': continue
+            if sec.name == "template":
+                continue
             result += sec.findGlobal(what)
-        
+
         return result
 
     def _fillTemplates(self):
@@ -54,7 +56,7 @@ class Sections:
             result += sec.getTemplates()
 
         self.templates = result
-    
+
     def findTemplate(self, name, warn=True):
         """Find one template by path (a list) or by bare name (a string).
 
@@ -78,28 +80,33 @@ class Sections:
         one blueprint however many copies are made of it, and the tree's
         paths carry instance numbers now.
         """
-        if type(name) == str:
+        if type(name) is str:
             wanted = puretagOf(name)
             # e.path can be empty: the template section's own opening
             # paragraph rides along in the list.
-            hits = [e for t, e in self.templates
-                    if e.path and puretagOf(e.path[-1]) == wanted]
-            hits.sort(key=lambda e: puretagOf(e.path[0]) != 'section:template')
+            hits = [
+                e
+                for t, e in self.templates
+                if e.path and puretagOf(e.path[-1]) == wanted
+            ]
+            hits.sort(key=lambda e: puretagOf(e.path[0]) != "section:template")
             if len(hits) > 1:
-                print(f'WARNING: template {name!r} is ambiguous: '
-                      f'{[".".join(e.path) for e in hits]} - taking the first')
+                print(
+                    f"WARNING: template {name!r} is ambiguous: "
+                    f"{['.'.join(e.path) for e in hits]} - taking the first"
+                )
             if hits:
                 return hits[0]
             if warn:
-                print(f'WARNING: No such template in document: {name!r}')
+                print(f"WARNING: No such template in document: {name!r}")
             return None
         wanted = [puretagOf(part) for part in name]
-        for t,e in self.templates:
+        for _t, e in self.templates:
             if wanted == [puretagOf(part) for part in e.path]:
                 return e
         if warn:
-            print(f'WARNING: No such template in document: {name}')
-    
+            print(f"WARNING: No such template in document: {name}")
+
     def delete(self, sectionname):
         """Remove a section by name. A name no section carries is warned about.
 
@@ -119,9 +126,10 @@ class Sections:
         """
         s = self.byName(sectionname)
         if s is None:
-            print(f'WARNING: no section {sectionname!r} in the template - '
-                  f'nothing can be added from it; blueprints flagged '
-                  f"'template' elsewhere in the document are unaffected")
+            print(
+                f"WARNING: no section {sectionname!r} in the template - "
+                f"nothing can be added from it; blueprints flagged "
+                f"'template' elsewhere in the document are unaffected"
+            )
             return
         s.delete()
-

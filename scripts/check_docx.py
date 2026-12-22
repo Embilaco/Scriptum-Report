@@ -6,10 +6,10 @@ import importlib
 import importlib.util
 import io
 import sys
+from collections.abc import Iterable, Sequence
 from contextlib import redirect_stdout
 from pathlib import Path
-from typing import Iterable, Sequence
-
+from typing import Any
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 REPO_PARENT = PROJECT_ROOT.parent
@@ -25,11 +25,12 @@ def _print_errors(path: Path, errors: Sequence[str], intro: str) -> None:
         print(f"    - {entry}")
 
 
-def _load_managed_docx() -> type[object] | None:
+def _load_managed_docx() -> type[Any] | None:
     spec = importlib.util.find_spec("Scriptum._docx.reportDocx")
     if spec is None:
         print(
-            "ERROR: Unable to import Scriptum Word support. Ensure python-docx is installed.",
+            "ERROR: Unable to import Scriptum Word support. Ensure python-docx is "
+            "installed.",
             file=sys.stderr,
         )
         return None
@@ -37,7 +38,10 @@ def _load_managed_docx() -> type[object] | None:
     module = importlib.import_module("Scriptum._docx.reportDocx")
     managed_docx = getattr(module, "ManagedDocx", None)
     if managed_docx is None:
-        print("ERROR: ManagedDocx is not available from Scriptum._docx.reportDocx.", file=sys.stderr)
+        print(
+            "ERROR: ManagedDocx is not available from Scriptum._docx.reportDocx.",
+            file=sys.stderr,
+        )
         return None
 
     return managed_docx
@@ -63,7 +67,7 @@ def _validate_docx(paths: Iterable[Path], debug: bool) -> int:
                 buffer = io.StringIO()
                 with redirect_stdout(buffer):
                     doc = managed_docx(str(path), debug=False)
-        except Exception as exc:  # pragma: no cover - runtime guard
+        except Exception as exc:  # noqa: BLE001 - CLI guard, the rest still checked  # pragma: no cover
             print(f"{path}: failed to open template: {exc}")
             exit_code = max(exit_code, 2)
             continue

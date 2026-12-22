@@ -23,14 +23,14 @@ from pathlib import Path
 
 import pytest
 
-docx = pytest.importorskip('docx')
-pptx = pytest.importorskip('pptx')
+docx = pytest.importorskip("docx")
+pptx = pytest.importorskip("pptx")
 
 import Scriptum
 from Scriptum._docx.reportDocx import ManagedDocx
 from Scriptum._pptx.reportPptx import ManagedPptx
 
-BACK_ENDS = ('_docx/reportDocx.py', '_pptx/reportPptx.py')
+BACK_ENDS = ("_docx/reportDocx.py", "_pptx/reportPptx.py")
 SOURCE_ROOT = Path(Scriptum.__file__).resolve().parent
 
 
@@ -39,24 +39,28 @@ def _win32com_import_lines(tree):
     lines = []
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
-            if any(alias.name.split('.')[0] == 'win32com'
-                   for alias in node.names):
-                lines.append(node.lineno)
+            names = [alias.name for alias in node.names]
         elif isinstance(node, ast.ImportFrom):
-            if (node.module or '').split('.')[0] == 'win32com':
-                lines.append(node.lineno)
+            names = [node.module or ""]
+        else:
+            continue
+        if any(name.split(".")[0] == "win32com" for name in names):
+            lines.append(node.lineno)
     return lines
 
 
-@pytest.mark.parametrize('relpath', BACK_ENDS)
+@pytest.mark.parametrize("relpath", BACK_ENDS)
 def test_win32com_is_not_a_module_level_import(relpath):
     """The regression guard: win32com only ever appears inside a function."""
 
-    tree = ast.parse((SOURCE_ROOT / relpath.replace('/', os.sep)).read_text(
-        encoding='utf-8'))
+    tree = ast.parse(
+        (SOURCE_ROOT / relpath.replace("/", os.sep)).read_text(encoding="utf-8")
+    )
     offenders = _win32com_import_lines(tree)
-    assert offenders, f'{relpath} does not touch win32com at all any more -- '\
-        'if finishing moved elsewhere, move this guard with it'
+    assert offenders, (
+        f"{relpath} does not touch win32com at all any more -- "
+        "if finishing moved elsewhere, move this guard with it"
+    )
 
     # module level = reachable without calling anything: not inside a function
     nested = set()
@@ -65,9 +69,10 @@ def test_win32com_is_not_a_module_level_import(relpath):
             nested.update(_win32com_import_lines(fn))
     at_module_level = [line for line in offenders if line not in nested]
     assert not at_module_level, (
-        f'{relpath} imports win32com at module level (line '
-        f'{at_module_level}); that makes a Windows install without pywin32 '
-        'lose the whole back end instead of just the finishing step')
+        f"{relpath} imports win32com at module level (line "
+        f"{at_module_level}); that makes a Windows install without pywin32 "
+        "lose the whole back end instead of just the finishing step"
+    )
 
 
 def _bare_pptx():
@@ -81,44 +86,48 @@ def _bare_docx():
     """A ManagedDocx around an empty document, without loading a template."""
     managed = ManagedDocx.__new__(ManagedDocx)
     managed.document = docx.Document()
-    managed.document_name = 'template.docx'   # the overwrite guard reads it
+    managed.document_name = "template.docx"  # the overwrite guard reads it
     return managed
 
 
-@pytest.mark.parametrize('bare, output', [(_bare_pptx, 'report.pptx'),
-                                          (_bare_docx, 'report.docx')])
-def test_finish_without_pywin32_reports_the_extra(bare, output, tmp_path,
-                                                  monkeypatch, capsys):
+@pytest.mark.parametrize(
+    "bare, output", [(_bare_pptx, "report.pptx"), (_bare_docx, "report.docx")]
+)
+def test_finish_without_pywin32_reports_the_extra(
+    bare, output, tmp_path, monkeypatch, capsys
+):
     """``finish=True`` without pywin32: the document is saved, the missing
     ``[windows]`` extra is named, nothing raises."""
 
-    monkeypatch.setattr(os, 'name', 'nt')
-    monkeypatch.setitem(sys.modules, 'win32com', None)
-    monkeypatch.setitem(sys.modules, 'win32com.client', None)
+    monkeypatch.setattr(os, "name", "nt")
+    monkeypatch.setitem(sys.modules, "win32com", None)
+    monkeypatch.setitem(sys.modules, "win32com.client", None)
 
     target = tmp_path / output
     bare().save(str(target), finish=True)
 
     out = capsys.readouterr().out
-    assert 'pywin32' in out and '[windows]' in out
+    assert "pywin32" in out and "[windows]" in out
     assert target.exists() and target.stat().st_size > 0
 
 
-@pytest.mark.parametrize('bare, output', [(_bare_pptx, 'report.pptx'),
-                                          (_bare_docx, 'report.docx')])
+@pytest.mark.parametrize(
+    "bare, output", [(_bare_pptx, "report.pptx"), (_bare_docx, "report.docx")]
+)
 def test_finish_off_windows_notes_it_without_trying_the_import(
-        bare, output, tmp_path, monkeypatch, capsys):
+    bare, output, tmp_path, monkeypatch, capsys
+):
     """Off Windows the note comes first; win32com is not even attempted --
     the poisoned modules would turn an attempt into the pywin32 message."""
 
-    monkeypatch.setattr(os, 'name', 'posix')
-    monkeypatch.setitem(sys.modules, 'win32com', None)
-    monkeypatch.setitem(sys.modules, 'win32com.client', None)
+    monkeypatch.setattr(os, "name", "posix")
+    monkeypatch.setitem(sys.modules, "win32com", None)
+    monkeypatch.setitem(sys.modules, "win32com.client", None)
 
     target = tmp_path / output
     bare().save(str(target), finish=True)
 
     out = capsys.readouterr().out
-    assert 'will prevent any finishing work' in out
-    assert 'pywin32' not in out
+    assert "will prevent any finishing work" in out
+    assert "pywin32" not in out
     assert target.exists() and target.stat().st_size > 0

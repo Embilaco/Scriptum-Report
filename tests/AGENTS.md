@@ -6,7 +6,10 @@ discovery is entirely the default. `TestOverview.ipynb` explains how the
 suite is driven and shows live results; `Instructions.md` is the venv/kernel
 procedure for Python version changes. Before committing, run the suite with
 `.venv314` and in WSL (`python3 -m pytest -q`); `.venv310` is kept as an
-option and run on demand, not on every change (decided 2026-12-06).
+option and run on demand, not on every change (decided 2026-12-06). The
+full gate — ruff format, ruff check, pytest on both, pyright — and its
+commands are in the root AGENTS.md; `architecture/test_lint.py` runs ruff and
+pyright inside the suite where they are installed and skips them elsewhere.
 
 ## Layout
 
@@ -22,10 +25,18 @@ option and run on demand, not on every change (decided 2026-12-06).
     `tables`; plus `ladder` — a clean template down every rung of the ladder
     (`section` to `sub5section`) with prose in every gap, which is what makes
     the placement of a repeated block observable, and one block named where
-    the template does not hold it, whose warnings are pinned in full
+    the template does not hold it, whose warnings are pinned in full;
+    and `internal_structures` — unit tests of the docx wrappers that need
+    no case (e.g. `Section.delete`)
   - `pptx-basic` — the PowerPoint side: `simple` is the case, and
     `internal_structures` pins the shipped template's layout/tag inventory
     and the placement math, beside `inspect-*.ipynb` exploration notebooks
+  - `conditions` — `_if_` end to end, one document per back end in one
+    directory: every `_test_` operator on every source, once holding and once
+    not, and `_include_` inside the branches; one `CheckReport.ipynb` for both
+  - `agendaSlides` — section slides end to end (PowerPoint only): a simple
+    agenda and a complex one on one template, every title saying what has to
+    be highlighted on its slide; one `CheckReport.ipynb` for both
   - `differential` — `test_references.py`, the registry of all cases plus
     cross-case checks
   - `convert` — `scripts/rdf2yaml.py`, the `.rdf` → `.yaml` converter

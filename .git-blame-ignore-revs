@@ -1,0 +1,65 @@
+# Lint, format and type-checking commits: ruff format and ruff fixes,
+# pyright annotations, guards and ignores, and the tooling around them.
+# Skipped by `git blame` once
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+# is set (GitHub reads this file by its name on its own).
+# Not for a commit whose point is a feature or a fix -- the bugs pyright
+# found went in as commits of their own and are not listed. Where a listed
+# commit also changed behaviour in passing, its comment says so.
+
+# quotes to double (ruff rule Q), on the way to the full ruff format
+81fff8eed4d917025e4d91ee0c199024e9f65b17
+# ruff format: scripts
+bff97dcd20a6e1c2e0f9c59bee4105cc78b45257
+# ruff format: tests
+831ba370e6cd97367fb9d57b470a399e7e2670c6
+# ruff format: package (a few manual edits went in with it)
+89673839a232c011de916b16dc0b6dd201c5b67e
+# ruff/pyright configuration, .gitattributes, whitespace in _pptx/base.py, first test_lint.py
+92c4a83dac117f982328dcb2899510a3c58561b5
+# ruff quote style in pyproject.toml
+c79a09c7f2a2678f90727044cc661feaf9720c8a
+# comment indent and tuple parentheses after ruff format (_docx/template.py)
+c5e088c944d96209adf62816edb45b30a9ba8360
+# this file and test_lint.py
+a3504ac79f5f2d92985967937986b524aea7d53b
+# ruff E722: bare `except:` -> `except Exception:` (no longer catches KeyboardInterrupt/SystemExit)
+6010eebf5ff008ed7f4d9d1eed0d740418ea9976
+# ruff E711/E712/E721/E741/E731/F841: comparisons, names, unused variables
+608329a51675625e4b12461b3f256e7e9946a3dc
+# ruff: noqa comments with reasons
+291354829452ebe1fc51125fbcdcab2df8fdd384
+# ruff E501: long lines wrapped; test_lint.py ruff check as a hard gate
+617f43247e6baf56de82c81885e7b58cafc165b3
+# test_lint.py: ruff format as a hard gate
+3793a09cd3af3bdb87c710b10ab69e3c8b9767ab
+# pyright batch C3a-1 -- also D19: Table.__init__ raises NotImplementedError for a non-CSV source (was AttributeError)
+e227f5ce353e3bf3a96b8bd14924848bdfe7a193
+# ruff E501: a comment from C3a-1 wrapped
+38c8462aa3a92ce4ea85dc26a04c04ad2ba9905f
+# pyright: element layer and tag annotations
+3cafc9122a52ce6bc40f5124526c94aebc4a3af7
+# pyright: docx back end
+d27492be97280e134fc9b48b70349405bfe69f72
+# pyright: pptx back end
+514364aef4c5bd099655159d94991bd9cbd6a09e
+# pyright: rdf loader and values
+77b341d3c4783ca00a529a25fd6272f73af79ace
+# pyright: scripts
+c449e148c5c08aa35780850887939db4b4df685e
+# ruff I: imports sorted
+883bdae9c283f28bf7dd148979004bcd733996ab
+# ruff UP: Python 3.10 spellings, unused typing imports removed
+08b0694af8fd997b86428fd2c4a98d478de0affb
+# ruff RUF022/RUF023: __all__ and __slots__ sorted (and its CHANGELOG line)
+3f54ad6f6e86d86ade3da1e09370bd9ecbe05f29
+# ruff RUF100/PIE790/C4: unused noqa, needless pass, comprehensions
+cdfb1d987a48a263555a9aaea80f219fb79e1570
+# ruff SIM: shorter forms; also SIM115, the .nv reader now closes its file through `with`
+9217b61836fede5b33d03c37c79dd18c18eb7a7f
+# ERA001 part 1: commented-out debug prints removed
+437236dda383b570a116c96d8fda32a95935f723
+# ERA001: dead commented-out code deleted (and the ipdb hook)
+39d7158f5e66a11a15d61535fd6b3e3680cb7c63
+# comments only: Session_2026-12-21.md pointers moved to the Spatial board
+c5c37cf3915f0531cc620977ebdb62e5266a738b

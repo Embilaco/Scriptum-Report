@@ -33,7 +33,7 @@ import pytest
 from Scriptum.rdf.loader import load
 
 TESTS_ROOT = Path(__file__).resolve().parents[2]
-DATA_SOURCE = TESTS_ROOT / 'data_source'
+DATA_SOURCE = TESTS_ROOT / "data_source"
 
 
 def tracked(pattern):
@@ -62,49 +62,66 @@ def tracked(pattern):
     message says so. They run on every Windows run and on every CI leg, where
     the checkout is ordinary.
     """
-    listed = subprocess.run(['git', 'ls-files', pattern], cwd=TESTS_ROOT,
-                            capture_output=True, text=True)
+    listed = subprocess.run(
+        ["git", "ls-files", pattern], cwd=TESTS_ROOT, capture_output=True, text=True
+    )
     if listed.returncode != 0:
-        said = ' '.join(listed.stderr.split())
-        pytest.skip(f'git ls-files failed, nothing to classify here: '
-                    f'{said or f"exit {listed.returncode}, nothing on stderr"}')
-    return {line.replace('\\', '/') for line in listed.stdout.splitlines() if line}
+        said = " ".join(listed.stderr.split())
+        pytest.skip(
+            f"git ls-files failed, nothing to classify here: "
+            f"{said or f'exit {listed.returncode}, nothing on stderr'}"
+        )
+    return {line.replace("\\", "/") for line in listed.stdout.splitlines() if line}
+
 
 #: Root documents: a ``_scriptum_`` mapping, loadable on their own.
 ROOT_DOCUMENTS = [
-    '02_basetest/docx_basic/images/word_images.yaml',
-    '02_basetest/docx_basic/ladder/ladder.yaml',
-    '02_basetest/docx_basic/simple/word_simple.yaml',
-    '02_basetest/docx_basic/tables/word_tables.yaml',
-    '02_basetest/docx_basic/text/word_text.yaml',
-    '02_basetest/pptx-basic/simple/powerpoint_simple.yaml',
-    '02_basetest/rdf/rdf_big_docx.yaml',
-    '02_basetest/rdf/rdf_big_pptx.yaml',
-    '02_basetest/rdf/rdf_multiSection.yaml',
-    '02_basetest/rdf/rdf_repeatSection.yaml',
-    '02_basetest/rdf/rdf_report_simple.yaml',
-    '02_basetest/rdf/rdf_resource.yaml',
-    '02_basetest/rdf/rdf_testMarker.yaml',
-    '04_examples/essay/essay.yaml',
-    '04_examples/pptreport/powerpoint_input.yaml',
-    '04_examples/wordreport/word_input.yaml',
+    "02_basetest/agendaSlides/agenda_complex.yaml",
+    "02_basetest/agendaSlides/agenda_simple.yaml",
+    "02_basetest/conditions/conditions_docx.yaml",
+    "02_basetest/conditions/conditions_pptx.yaml",
+    "02_basetest/docx_basic/images/word_images.yaml",
+    "02_basetest/docx_basic/ladder/ladder.yaml",
+    "02_basetest/docx_basic/simple/word_simple.yaml",
+    "02_basetest/docx_basic/tables/word_tables.yaml",
+    "02_basetest/docx_basic/text/word_text.yaml",
+    "02_basetest/pptx-basic/simple/powerpoint_simple.yaml",
+    "02_basetest/rdf/rdf_big_docx.yaml",
+    "02_basetest/rdf/rdf_big_pptx.yaml",
+    "02_basetest/rdf/rdf_multiSection.yaml",
+    "02_basetest/rdf/rdf_repeatSection.yaml",
+    "02_basetest/rdf/rdf_report_simple.yaml",
+    "02_basetest/rdf/rdf_resource.yaml",
+    "02_basetest/rdf/rdf_testMarker.yaml",
+    "04_examples/essay/essay.yaml",
+    "04_examples/pptreport/powerpoint_input.yaml",
+    "04_examples/wordreport/word_input.yaml",
 ]
 
 #: Fragments: bare sequences, reached through an include. Loading one as a root
 #: document is an error, and the shape is what says so.
 FRAGMENTS = [
-    '02_basetest/docx_basic/text/textinclude1.yaml',
-    '02_basetest/rdf/rdf_big_instructions01.yaml',
-    '02_basetest/rdf/rdf_big_instructions02.yaml',
-    '02_basetest/rdf/rdf_big_preparation01.yaml',
-    '02_basetest/rdf/rdf_big_preparation01sub.yaml',
-    '02_basetest/rdf/rdf_big_preparation02.yaml',
-    '02_basetest/rdf/rdf_big_tool01.yaml',
-    '04_examples/wordreport/instruction01.yaml',
-    '04_examples/wordreport/instruction02.yaml',
-    '04_examples/wordreport/preparation01.yaml',
-    '04_examples/wordreport/testplan01.yaml',
-    '04_examples/wordreport/tool01.yaml',
+    "02_basetest/agendaSlides/fragments/method.yaml",
+    "02_basetest/conditions/fragments/docx_else.yaml",
+    "02_basetest/conditions/fragments/docx_line_a.yaml",
+    "02_basetest/conditions/fragments/docx_line_b.yaml",
+    "02_basetest/conditions/fragments/docx_then.yaml",
+    "02_basetest/conditions/fragments/pptx_else.yaml",
+    "02_basetest/conditions/fragments/pptx_line_a.yaml",
+    "02_basetest/conditions/fragments/pptx_line_b.yaml",
+    "02_basetest/conditions/fragments/pptx_then.yaml",
+    "02_basetest/docx_basic/text/textinclude1.yaml",
+    "02_basetest/rdf/rdf_big_instructions01.yaml",
+    "02_basetest/rdf/rdf_big_instructions02.yaml",
+    "02_basetest/rdf/rdf_big_preparation01.yaml",
+    "02_basetest/rdf/rdf_big_preparation01sub.yaml",
+    "02_basetest/rdf/rdf_big_preparation02.yaml",
+    "02_basetest/rdf/rdf_big_tool01.yaml",
+    "04_examples/wordreport/instruction01.yaml",
+    "04_examples/wordreport/instruction02.yaml",
+    "04_examples/wordreport/preparation01.yaml",
+    "04_examples/wordreport/testplan01.yaml",
+    "04_examples/wordreport/tool01.yaml",
 ]
 
 
@@ -115,25 +132,28 @@ def prepare(relative, tmp_path):
     doing the including -- so the fragments have to travel as a unit.
     """
     document = TESTS_ROOT / relative
-    for sibling in document.parent.glob('*.yaml'):
+    for sibling in document.parent.glob("*.yaml"):
         shutil.copy(sibling, tmp_path / sibling.name)
+    fragments = document.parent / "fragments"
+    if fragments.is_dir():
+        shutil.copytree(fragments, tmp_path / "fragments")
 
-    own_data = document.parent / 'data'
+    own_data = document.parent / "data"
     source = own_data if own_data.is_dir() else DATA_SOURCE
-    shutil.copytree(source, tmp_path / 'data', dirs_exist_ok=True)
+    shutil.copytree(source, tmp_path / "data", dirs_exist_ok=True)
 
     return tmp_path / document.name
 
 
-@pytest.mark.parametrize('relative', ROOT_DOCUMENTS)
+@pytest.mark.parametrize("relative", ROOT_DOCUMENTS)
 def test_a_root_document_loads_without_diagnostics(relative, tmp_path):
     document = load(prepare(relative, tmp_path))
 
-    assert document.tasks, 'a document with no tasks is not a translation'
-    assert document.settings.documenttype in ('docx', 'pptx')
+    assert document.tasks, "a document with no tasks is not a translation"
+    assert document.settings.documenttype in ("docx", "pptx")
 
 
-@pytest.mark.parametrize('relative', FRAGMENTS)
+@pytest.mark.parametrize("relative", FRAGMENTS)
 def test_a_fragment_is_not_a_root_document(relative, tmp_path):
     """The shape carries the rule: a fragment has nowhere to put settings."""
     from Scriptum.rdf.loader import DocumentError
@@ -142,8 +162,8 @@ def test_a_fragment_is_not_a_root_document(relative, tmp_path):
         load(prepare(relative, tmp_path))
 
     report = str(caught.value)
-    assert 'root document is a mapping' in report
-    assert 'included fragment' in report
+    assert "root document is a mapping" in report
+    assert "included fragment" in report
 
 
 def test_every_yaml_fixture_is_accounted_for():
@@ -152,11 +172,11 @@ def test_every_yaml_fixture_is_accounted_for():
 
     Tracked files only -- see :func:`tracked` for why.
     """
-    found = tracked('*.yaml')
+    found = tracked("*.yaml")
     classified = set(ROOT_DOCUMENTS) | set(FRAGMENTS)
 
-    assert not found - classified, 'unclassified YAML fixtures'
-    assert not classified - found, 'stale YAML classifications'
+    assert not found - classified, "unclassified YAML fixtures"
+    assert not classified - found, "stale YAML classifications"
 
 
 def test_no_rdf_fixture_is_left():
@@ -172,67 +192,88 @@ def test_no_rdf_fixture_is_left():
     gitignored is a private note, not a corpus fixture, and it is not this
     test's business -- see :func:`tracked`.
     """
-    assert not tracked('*.rdf'), 'no reader exists for these'
+    assert not tracked("*.rdf"), "no reader exists for these"
 
 
 # --------------------------------------------------- the interesting ones
 
+
 def test_repeated_sections_collapse_into_one_entry(tmp_path):
     """rdf_repeatSection.rdf opens section:a three times. Under nesting that
     is one section with three subsections, not three sections."""
-    document = load(prepare('02_basetest/rdf/rdf_repeatSection.yaml', tmp_path))
+    document = load(prepare("02_basetest/rdf/rdf_repeatSection.yaml", tmp_path))
 
     sections = [t.myAddress[0] for t in document.tasks]
-    assert sorted(set(sections)) == ['section:a::1', 'section:b::1']
+    assert sorted(set(sections)) == ["section:a::1", "section:b::1"]
 
 
 def test_a_repeated_subsection_is_numbered_not_renamed(tmp_path):
-    document = load(prepare('02_basetest/rdf/rdf_repeatSection.yaml', tmp_path))
+    document = load(prepare("02_basetest/rdf/rdf_repeatSection.yaml", tmp_path))
 
-    instructions = [t.myAddress[-1] for t in document.tasks
-                    if not t.target and t.myAddress[-1].startswith('subsection:')]
-    assert instructions == ['subsection:instruction::1',
-                            'subsection:instruction::2',
-                            'subsection:instruction::3',
-                            'subsection:instruction::1']
-    assert not any('_c0' in a for t in document.tasks for a in t.myAddress)
+    instructions = [
+        t.myAddress[-1]
+        for t in document.tasks
+        if not t.target and t.myAddress[-1].startswith("subsection:")
+    ]
+    assert instructions == [
+        "subsection:instruction::1",
+        "subsection:instruction::2",
+        "subsection:instruction::3",
+        "subsection:instruction::1",
+    ]
+    assert not any("_c0" in a for t in document.tasks for a in t.myAddress)
 
 
 def test_the_big_docx_document_splices_all_four_include_groups(tmp_path):
-    document = load(prepare('02_basetest/rdf/rdf_big_docx.yaml', tmp_path))
+    document = load(prepare("02_basetest/rdf/rdf_big_docx.yaml", tmp_path))
 
-    addresses = ['.'.join(t.myAddress) for t in document.tasks]
-    assert any('subsection:tool::1' in a for a in addresses)
-    assert any('subsection:preparation::1' in a for a in addresses)
-    assert any('subsubsection:ingredients::2' in a for a in addresses)
+    addresses = [".".join(t.myAddress) for t in document.tasks]
+    assert any("subsection:tool::1" in a for a in addresses)
+    assert any("subsection:preparation::1" in a for a in addresses)
+    assert any("subsubsection:ingredients::2" in a for a in addresses)
 
 
 def test_the_multi_section_document_reads_as_the_text_parser_read_it(tmp_path):
     """The shape the text parser's own suite pinned for this fixture, carried
     over: the same containers in the same order, every fill under the right
     one, and the global fill last -- in the canonical addresses now."""
-    document = load(prepare('02_basetest/rdf/rdf_multiSection.yaml', tmp_path))
+    document = load(prepare("02_basetest/rdf/rdf_multiSection.yaml", tmp_path))
 
-    shape = [('.'.join(t.myAddress), t.target, t.what) for t in document.tasks]
+    shape = [(".".join(t.myAddress), t.target, t.what) for t in document.tasks]
     assert shape == [
-        ('section:instruction_bc::1', '', 'apply'),
-        ('section:instruction_bc::1.subsection:instruction::1', '', 'apply'),
-        ('section:instruction_bc::1.subsection:instruction::1.:head::1',
-         'head', ''),
-        ('section:instruction_bc::1.subsection:instruction::1'
-         '.subsubsection:detail::1', '', 'apply'),
-        ('section:instruction_bc::1.subsection:instruction::1'
-         '.subsubsection:detail::1.:float::1', 'float', ''),
-        ('section:instruction_bc::1.subsection:instruction::1'
-         '.subsubsection:detail::1.:integer::1', 'integer', ''),
-        ('section:instruction_bc::1.subsection:instruction::1'
-         '.subsubsection:detail::1.text:description::1', 'text:description', ''),
-        ('_global_.setup', 'setup', ''),
+        ("section:instruction_bc::1", "", "apply"),
+        ("section:instruction_bc::1.subsection:instruction::1", "", "apply"),
+        ("section:instruction_bc::1.subsection:instruction::1.:head::1", "head", ""),
+        (
+            "section:instruction_bc::1.subsection:instruction::1"
+            ".subsubsection:detail::1",
+            "",
+            "apply",
+        ),
+        (
+            "section:instruction_bc::1.subsection:instruction::1"
+            ".subsubsection:detail::1.:float::1",
+            "float",
+            "",
+        ),
+        (
+            "section:instruction_bc::1.subsection:instruction::1"
+            ".subsubsection:detail::1.:integer::1",
+            "integer",
+            "",
+        ),
+        (
+            "section:instruction_bc::1.subsection:instruction::1"
+            ".subsubsection:detail::1.text:description::1",
+            "text:description",
+            "",
+        ),
+        ("_global_.setup", "setup", ""),
     ]
     assert [t.path for t in document.tasks][:2] == [
-        ['section:instruction_bc'],
-        ['section:instruction_bc', 'subsection:instruction'],
-    ], 'path is the template address, without instance numbers'
+        ["section:instruction_bc"],
+        ["section:instruction_bc", "subsection:instruction"],
+    ], "path is the template address, without instance numbers"
 
 
 def test_the_big_docx_document_knows_which_files_are_missing(tmp_path):
@@ -241,22 +282,34 @@ def test_the_big_docx_document_knows_which_files_are_missing(tmp_path):
     before any document work begins. The text parser's suite pinned this list
     for the same fixture, in document order; it lost pudding.jpg when that
     file joined data_source (5bf0c37)."""
-    document = load(prepare('02_basetest/rdf/rdf_big_docx.yaml', tmp_path))
+    document = load(prepare("02_basetest/rdf/rdf_big_docx.yaml", tmp_path))
 
     missing = []
     for task in document.tasks:
         value = task.value
-        if value.type in ('file', 'parfile') and not value.object.exists:
+        if value.type in ("file", "parfile") and not value.object.exists:
             name = Path(value.object.filename).name
             if name not in missing:
                 missing.append(name)
 
     assert missing == [
-        'instruction2.png', 'instructiongeneral.csv',
-        'instruction1.png', 'instruction1b.png', 'instruction2.csv',
-        'plate1.png', 'plate1.txt', 'bc1.png', 'some.png', 'some.txt',
-        'tools.csv', 'tool.par', 'todo.txt', 'ingredients1.csv',
-        'ingredients2.csv', 'foo.txt', 'bar.csv',
+        "instruction2.png",
+        "instructiongeneral.csv",
+        "instruction1.png",
+        "instruction1b.png",
+        "instruction2.csv",
+        "plate1.png",
+        "plate1.txt",
+        "bc1.png",
+        "some.png",
+        "some.txt",
+        "tools.csv",
+        "tool.par",
+        "todo.txt",
+        "ingredients1.csv",
+        "ingredients2.csv",
+        "foo.txt",
+        "bar.csv",
     ]
 
 
@@ -264,9 +317,10 @@ def test_the_word_report_reaches_its_testplans_section(tmp_path):
     """In the .rdf that section is never opened by the master -- it is reached
     only because testplan01.rdf restates an absolute path and jumps there, past
     a phantom section:results and a marker that exists in no template."""
-    document = load(prepare('04_examples/wordreport/word_input.yaml', tmp_path))
+    document = load(prepare("04_examples/wordreport/word_input.yaml", tmp_path))
 
-    addresses = ['.'.join(t.myAddress) for t in document.tasks]
-    assert any(a.startswith('section:testplans::1.subsection:testplan::1')
-               for a in addresses)
-    assert not any('section:results' in a for a in addresses)
+    addresses = [".".join(t.myAddress) for t in document.tasks]
+    assert any(
+        a.startswith("section:testplans::1.subsection:testplan::1") for a in addresses
+    )
+    assert not any("section:results" in a for a in addresses)

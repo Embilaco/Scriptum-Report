@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# coding: utf-8
 #
 # part of:
 #   S C R I P T U M
@@ -28,7 +27,7 @@ The roles themselves are ``Scriptum.element.table_roles``, shared with Word.
 """
 
 from copy import deepcopy
-from typing import Any, List, Optional
+from typing import Any, cast
 
 from pptx.oxml import parse_xml
 from pptx.oxml.ns import nsdecls, qn
@@ -36,7 +35,7 @@ from pptx.oxml.ns import nsdecls, qn
 from ...element.table_roles import StyleOptions, widthRoles
 
 #: a cloned cell cannot keep a merge: the row it joins has the grid's cells
-MERGES = ('gridSpan', 'rowSpan', 'hMerge', 'vMerge')
+MERGES = ("gridSpan", "rowSpan", "hMerge", "vMerge")
 
 
 def styleOptions(table: Any) -> StyleOptions:
@@ -46,43 +45,47 @@ def styleOptions(table: Any) -> StyleOptions:
     PowerPoint's *Table Style Options* panel, and what the template was
     drawn with.
     """
-    return StyleOptions(header=table.first_row, total=table.last_row,
-                        bandedRows=table.horz_banding,
-                        firstCol=table.first_col, lastCol=table.last_col,
-                        bandedCols=table.vert_banding)
+    return StyleOptions(
+        header=table.first_row,
+        total=table.last_row,
+        bandedRows=table.horz_banding,
+        firstCol=table.first_col,
+        lastCol=table.last_col,
+        bandedCols=table.vert_banding,
+    )
 
 
-def gridWidths(tbl: Any) -> List[Optional[int]]:
+def gridWidths(tbl: Any) -> list[int | None]:
     """the ``a:tblGrid`` column widths, as far as they can be read"""
-    grid = tbl.find(qn('a:tblGrid'))
+    grid = tbl.find(qn("a:tblGrid"))
     if grid is None:
         return []
     found = []
-    for column in grid.findall(qn('a:gridCol')):
+    for column in grid.findall(qn("a:gridCol")):
         try:
-            found.append(int(column.get('w')))
+            found.append(int(column.get("w")))
         except (TypeError, ValueError):
             found.append(None)
     return found
 
 
-def setGrid(tbl: Any, widths: List[Optional[int]]) -> None:
+def setGrid(tbl: Any, widths: list[int | None]) -> None:
     """write *widths* back as that many ``a:gridCol``
 
     Untouched where it would say what it already says: a ``a:gridCol`` also
     carries the column id PowerPoint gave it, and there is no reason to take
     that away from a table whose columns are all the template's own.
     """
-    grid = tbl.find(qn('a:tblGrid'))
+    grid = tbl.find(qn("a:tblGrid"))
     if grid is None or None in widths or widths == gridWidths(tbl):
         return
-    for column in grid.findall(qn('a:gridCol')):
+    for column in grid.findall(qn("a:gridCol")):
         grid.remove(column)
-    for width in widths:
+    for width in cast(list[int], widths):  # no None: checked above
         grid.append(parse_xml(f'<a:gridCol {nsdecls("a")} w="{int(width)}"/>'))
 
 
-def putCells(row: Any, cells: List[Any]) -> None:
+def putCells(row: Any, cells: list[Any]) -> None:
     """give a row these cells, and nothing of the cells it had
 
     ``a:tr`` is ``a:tc``* and *then* ``a:extLst``, and a cell appended behind
@@ -91,9 +94,9 @@ def putCells(row: Any, cells: List[Any]) -> None:
     The template's rows carry one, an ``a16:rowId``, so this is the order the
     cells go in by.
     """
-    for cell in row.findall(qn('a:tc')):
+    for cell in row.findall(qn("a:tc")):
         row.remove(cell)
-    tail = row.find(qn('a:extLst'))
+    tail = row.find(qn("a:extLst"))
     for cell in cells:
         if tail is None:
             row.append(cell)
@@ -101,7 +104,7 @@ def putCells(row: Any, cells: List[Any]) -> None:
             tail.addprevious(cell)
 
 
-def columnWidths(tbl: Any, sample: Any, colRoles: List[int]) -> List[Optional[int]]:
+def columnWidths(tbl: Any, sample: Any, colRoles: list[int]) -> list[int | None]:
     """the sample's proportions, scaled to the width the table has now
 
     ``add_table`` splits its box into even columns, which is how a template
@@ -112,9 +115,9 @@ def columnWidths(tbl: Any, sample: Any, colRoles: List[int]) -> List[Optional[in
     mine = gridWidths(tbl)
     if not theirs or None in theirs:
         return mine
-    total = sum(w for w in mine if w) or sum(theirs)
-    wanted = [theirs[role] for role
-              in widthRoles(len(theirs), colRoles, len(colRoles))]
+    known = cast(list[int], theirs)  # no None: checked just above
+    total = sum(w for w in mine if w) or sum(known)
+    wanted = [known[role] for role in widthRoles(len(known), colRoles, len(colRoles))]
     if not sum(wanted):
         return mine
     factor = total / sum(wanted)
@@ -130,14 +133,14 @@ def prepareRun(tc: Any) -> None:
     run by the fill and lose it, so the run is made here, out of what the
     paragraph already says about it.
     """
-    for paragraph in tc.iter(qn('a:p')):
-        if paragraph.find(qn('a:r')) is not None:
+    for paragraph in tc.iter(qn("a:p")):
+        if paragraph.find(qn("a:r")) is not None:
             return
-        end = paragraph.find(qn('a:endParaRPr'))
-        run = parse_xml(f'<a:r {nsdecls("a")}><a:t></a:t></a:r>')
+        end = paragraph.find(qn("a:endParaRPr"))
+        run = parse_xml(f"<a:r {nsdecls('a')}><a:t></a:t></a:r>")
         if end is not None:
             properties = deepcopy(end)
-            properties.tag = qn('a:rPr')
+            properties.tag = qn("a:rPr")
             run.insert(0, properties)
             end.addprevious(run)
         else:
@@ -154,7 +157,7 @@ def dropEmptyFills(tc: Any) -> None:
     python-pptx writes one first (see `_pptx/attrs.colorOf`), and a cell is
     copied here, not merely looked at.
     """
-    for fill in list(tc.iter(qn('a:solidFill'))):
+    for fill in list(tc.iter(qn("a:solidFill"))):
         if len(fill) == 0:
             fill.getparent().remove(fill)
 
@@ -169,8 +172,9 @@ def cloneCell(tc: Any) -> Any:
     return copied
 
 
-def sizeByRole(table: Any, size, rowRoles: List[int], colRoles: List[int],
-               sample: Any = None) -> None:
+def sizeByRole(
+    table: Any, size, rowRoles: list[int], colRoles: list[int], sample: Any = None
+) -> None:
     """make the table *size* (rows, columns), every new place by role
 
     With a *sample* -- the template's own ``a:tbl``, which this table was
@@ -183,22 +187,22 @@ def sizeByRole(table: Any, size, rowRoles: List[int], colRoles: List[int],
     fromSample = sample is not None
     source = sample if fromSample else deepcopy(tbl)
 
-    properties = source.find(qn('a:tblPr'))
+    properties = source.find(qn("a:tblPr"))
     if fromSample and properties is not None:
         # the style id and the six options, instead of python-pptx's default
-        mine = tbl.find(qn('a:tblPr'))
+        mine = tbl.find(qn("a:tblPr"))
         if mine is None:
             tbl.insert(0, deepcopy(properties))
         else:
             tbl.replace(mine, deepcopy(properties))
 
-    sampleRows = source.findall(qn('a:tr'))
-    sampleCells = [row.findall(qn('a:tc')) for row in sampleRows]
+    sampleRows = source.findall(qn("a:tr"))
+    sampleCells = [row.findall(qn("a:tc")) for row in sampleRows]
     if not sampleRows:
         return
 
     widths = columnWidths(tbl, source, colRoles)
-    live = tbl.findall(qn('a:tr'))
+    live = tbl.findall(qn("a:tr"))
 
     standing = []
     for i in range(rows):
@@ -210,18 +214,18 @@ def sizeByRole(table: Any, size, rowRoles: List[int], colRoles: List[int],
             row = deepcopy(sampleRows[role])
             # the row id in a:extLst names *that* row of the template; a
             # copy of it is a row of its own, and PowerPoint gives it one
-            for extension in row.findall(qn('a:extLst')):
+            for extension in row.findall(qn("a:extLst")):
                 row.remove(extension)
-            height = sampleRows[role].get('h')
+            height = sampleRows[role].get("h")
             if height is not None:
-                row.set('h', height)
-        there = row.findall(qn('a:tc'))
+                row.set("h", height)
+        there = row.findall(qn("a:tc"))
         pattern = sampleCells[role]
         cells = []
         for j in range(cols):
             column = colRoles[j]
             if itsOwn and column == j and j < len(there):
-                cells.append(there[j])          # its own cell, kept whole
+                cells.append(there[j])  # its own cell, kept whole
             else:
                 cells.append(cloneCell(pattern[min(column, len(pattern) - 1)]))
         putCells(row, cells)

@@ -2,49 +2,52 @@
 
 from __future__ import annotations
 
-from typing import Any, List, Tuple
+from copy import deepcopy
+from typing import Any
 
 from ...element import ParagraphElement
 from ...tag import Tag, getTag
-from ..base import DocElement
 from .. import wordtags
-from copy import deepcopy
-from ..template import copy_paragraph_before
+from ..base import DocElement
 from ..structure import StructuredElement
+from ..template import copy_paragraph_before
 
-class DocParagraphElement(DocElement,ParagraphElement):
-    """paragraphs only, the base element beside tables
-    """
-    def __init__(self, elem, path=[]):
-        # init 
+
+class DocParagraphElement(DocElement, ParagraphElement):
+    """paragraphs only, the base element beside tables"""
+
+    def __init__(self, elem, path=None):
+        # init
         ParagraphElement.__init__(self)
-        DocElement.__init__(self,elem)
-        self.type = 'paragraph'
+        DocElement.__init__(self, elem)
+        self.type = "paragraph"
         self.thing = elem
-        self.path = path # for almost all paragraphs is this empty FIX?
+        # for almost all paragraphs is this empty FIX?; a list of its own each
+        self.path = [] if path is None else path
         self.anchor = False
 
         # tags
         tags = getTag(elem.text)
         # first tag may contain a hint if that is a template
-        #<subsection:preparation template breakbefore>....
-        #? self.isTemplate = False
+        # <subsection:preparation template breakbefore>....
+        # ? self.isTemplate = False
         if tags:
-            t = tags[0] # do not allow this in mixed tags, template is always the first!
-            if t.args and 'template' in t.args:
+            # do not allow this in mixed tags, template is always the first!
+            t = tags[0]
+            if t.args and "template" in t.args:
                 self.isTemplate = True
             # clean comments
             for tag in tags:
-                if tag.ns == 'comment':
-                    self.replaceTag(tag,'')
+                if tag.ns == "comment":
+                    self.replaceTag(tag, "")
                     tag.burn()
-                elif tag.ns == 'marker':
-                    self.tags += [tag] # we still keep those active
+                elif tag.ns == "marker":
+                    self.tags += [tag]  # we still keep those active
                 else:
                     self.tags += [tag]
 
         self.content = elem.text
-             
+
     def delete(self):
         """delete it from document"""
         p = self.thing._element
@@ -53,11 +56,10 @@ class DocParagraphElement(DocElement,ParagraphElement):
             p._p = p._element = None
 
     def deleteIfEmpty(self):
-        #print('deleteIfEmpty',self.thing.text)
         if not self.thing.text:
             for r in self.thing.iter_inner_content():
-                for d in r.iter_inner_content():
-                    return # something is in, usually a drawing?
+                for _d in r.iter_inner_content():
+                    return  # something is in, usually a drawing?
             else:
                 self.delete()
 
@@ -66,29 +68,30 @@ class DocParagraphElement(DocElement,ParagraphElement):
         self.deepcopy = [deepcopy(self.thing._p)]
         return self.deepcopy
 
-    def copy(self, anchor, parent, newpath=[], newname='', section=None):
+    def copy(self, anchor, parent, newpath=None, newname="", section=None):
         """copy all elements just before the anchor,
-        in case of self.type == 'struct', rename the first and last element if newname is set
-        
+        in case of self.type == 'struct', rename the first and last element if newname
+        is set
+
         in this case we ignore section since we don't deliver a structure"""
-        #print('newpath', newpath)
         newElement = DocParagraphElement(
-                copy_paragraph_before(anchor.thing,  
-                                        deepcopy(self.deepcopy[0])) # copy once again to keep template clean
-                                )
-        
+            copy_paragraph_before(
+                anchor.thing, deepcopy(self.deepcopy[0])
+            )  # copy once again to keep template clean
+        )
+
         newElement.path = parent.path + [newname]
+        tag = newElement.tags[0]
         if newname:
             from ..template import numberTag
-            numberTag(newElement, newElement.tags[0], newname,
-                      selfclosing=True)
+
+            numberTag(newElement, newElement.tags[0], newname, selfclosing=True)
             tag = newElement.tags[0]
 
-        #print('\n tag rewritten\n',tag.puretag, tag.burned)
-            
         # add this one into the parents structure
-        parent.structure.append((tag,newElement))
+        parent.structure.append((tag, newElement))
         return newElement
+
 
 def delete_paragraph(paragraph):
     """tested for docx only"""
@@ -97,20 +100,21 @@ def delete_paragraph(paragraph):
         p.getparent().remove(p)
         p._p = p._element = None
 
+
 def delete_paragraph_if_empty(paragraph):
     """delete it if there is
     no text
     no drawing
     no oMath
-    
+
     tested for docx only
     """
     if paragraph.text:
         return
     for c in paragraph._element.iterchildren():
-        if c.find(wordtags['w:drawing']) is not None:
+        if c.find(wordtags["w:drawing"]) is not None:
             return
-    if paragraph._element.find(wordtags['m:oMath']) is not None:
+    if paragraph._element.find(wordtags["m:oMath"]) is not None:
         return
     delete_paragraph(paragraph)
 
@@ -134,26 +138,26 @@ def renderedText(tag, value):
     if value.tostring:
         return None
 
-    if value.type == 'file' and tag.tagtype in ('open', 'simple'):
+    if value.type == "file" and tag.tagtype in ("open", "simple"):
         if not value.object.exists:
-            return f'file {value.object.filename!r} not found'
-        if value.subtype == 'text':
+            return f"file {value.object.filename!r} not found"
+        if value.subtype == "text":
             return value.object.content
-        if value.subtype == 'video':
-            return (f'{value.object.filename!r}: videos cannot be added to a '
-                    f'word document')
-        if value.subtype == 'unclear':
-            return f'{value.object.filename!r}: unclear what to do'
+        if value.subtype == "video":
+            return (
+                f"{value.object.filename!r}: videos cannot be added to a word document"
+            )
+        if value.subtype == "unclear":
+            return f"{value.object.filename!r}: unclear what to do"
         # an image or a table places itself; nothing to write here
         return None
 
-    if value.type == 'parfile':
+    if value.type == "parfile":
         if not value.object.exists:
             # the note goes where the value stood; the run names the
             # parameter too, which the note cannot
-            print(f'WARNING: {value.object.missing()} -- said where the '
-                  f'value stood')
-            return f'file {value.object.filename!r} not found'
+            print(f"WARNING: {value.object.missing()} -- said where the value stood")
+            return f"file {value.object.filename!r} not found"
         # load() fills value.content; reading it as the return value put the
         # word 'None' on the page once
         value.load()
@@ -182,9 +186,9 @@ class DocTextBlockElement(StructuredElement):
     def __init__(
         self,
         tag: Tag,
-        path: List,
+        path: list,
         parent: Any,
-        content: List[Tuple[Tag, Any]],
+        content: list[tuple[Tag, Any]],
         anchor: None,
     ) -> None:
         super().__init__(tag, path, parent, content, None)
@@ -209,13 +213,13 @@ class DocTextBlockElement(StructuredElement):
         block itself that has nowhere to go.
         """
         if value is None:
-            return ''
+            return ""
         try:
             value.load()
             text = renderedText(self.tag, value)
             return (str(value) if text is None else text).strip()
-        except Exception:                      # a value that cannot render
-            return ''                          # says nothing worth reporting
+        except Exception:  # noqa: BLE001 - a value that cannot render
+            return ""  # says nothing worth reporting
 
     def fill(self, task) -> None:
         """Write the document's placeholders into the block.
@@ -242,19 +246,23 @@ class DocTextBlockElement(StructuredElement):
         # -- so the words going nowhere is expected, not a mistake: INFO.
         written = self.wouldWrite(task.value)
         if written:
-            excerpt = written if len(written) <= 40 else written[:37] + '...'
+            excerpt = written if len(written) <= 40 else written[:37] + "..."
             slots = self.slots()
             if slots:
-                print(f'WARNING: {self.tag.puretag!r} is a text block and '
-                      f'carries its own text, so {excerpt!r} is written '
-                      f'nowhere - name one of its placeholders instead: '
-                      f'{", ".join(slots)}')
+                print(
+                    f"WARNING: {self.tag.puretag!r} is a text block and "
+                    f"carries its own text, so {excerpt!r} is written "
+                    f"nowhere - name one of its placeholders instead: "
+                    f"{', '.join(slots)}"
+                )
             else:
-                print(f'INFO: {self.tag.puretag!r} is a text block with no '
-                      f'placeholders, so it carries its own text entire and '
-                      f'{excerpt!r} is written nowhere')
+                print(
+                    f"INFO: {self.tag.puretag!r} is a text block with no "
+                    f"placeholders, so it carries its own text entire and "
+                    f"{excerpt!r} is written nowhere"
+                )
 
-        self.structure[0][1].replaceTag(self.tag, '')
+        self.structure[0][1].replaceTag(self.tag, "")
         self.tag.burn()
 
         for name, value in (task.actions or {}).items():
@@ -275,15 +283,12 @@ class DocTextBlockElement(StructuredElement):
         newElements = []
         for dc in self.deepcopy:
             newElements += [
-                DocParagraphElement(
-                    copy_paragraph_before(
-                        anchor.thing, deepcopy(dc)
-                    )
-                )
+                DocParagraphElement(copy_paragraph_before(anchor.thing, deepcopy(dc)))
             ]
 
         if newname:
             from ..template import numberTag
+
             numberTag(newElements[0], newElements[0].tags[0], newname)
 
         # The inner tags come along. They used to be dropped here -- every
@@ -299,15 +304,14 @@ class DocTextBlockElement(StructuredElement):
                 newUnfoldedElements += [(None, element)]
 
         etag = newElements[0].tags[0]
-        
-        mycopy = DocTextBlockElement(
-            etag, newpath, parent, newUnfoldedElements, None
-        )
+
+        mycopy = DocTextBlockElement(etag, newpath, parent, newUnfoldedElements, None)
         mycopy.explore()
-    
+
+        assert section is not None  # every caller passes section=root
         section.addressbook[".".join(mycopy.path)] = mycopy
-        
-        parent.structure.append(('text',mycopy))
+
+        parent.structure.append(("text", mycopy))
 
         return mycopy
 
@@ -327,4 +331,3 @@ class DocTextBlockElement(StructuredElement):
             element.replaceTag(t, "")
             t.burn()
             element.deleteIfEmpty()
-

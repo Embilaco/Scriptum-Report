@@ -1,7 +1,8 @@
 """Helper utilities shared by the PowerPoint templates."""
 
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
-from typing import Any, Iterable, Mapping, Optional
+from typing import Any
 
 from .units import units
 
@@ -63,7 +64,9 @@ def compute_template_bounds(shapes: Iterable[Any]) -> BoundingBox:
     return BoundingBox(top=top, left=left, width=right - left, height=bottom - top)
 
 
-def length_from_actions(actions: Mapping[str, object], key: str, default: Optional[int] = None) -> Optional[int]:
+def length_from_actions(
+    actions: Mapping[str, object], key: str, default: int | None = None
+) -> int | None:
     """Extract a length action and return it converted to EMUs."""
 
     action = actions.get(key)
@@ -83,11 +86,11 @@ def length_from_actions(actions: Mapping[str, object], key: str, default: Option
 
     try:
         return int(converter(value))
-    except Exception:
+    except (TypeError, ValueError, OverflowError):
         return default
 
 
-def float_from_actions(actions: Mapping[str, object], key: str) -> Optional[float]:
+def float_from_actions(actions: Mapping[str, object], key: str) -> float | None:
     """Extract a float based action (e.g. scale, volume, a trim).
 
     The value object's own scalar first -- that is what ``scale: 1.5`` and
@@ -105,7 +108,7 @@ def float_from_actions(actions: Mapping[str, object], key: str) -> Optional[floa
     if action is None:
         return None
 
-    obj = getattr(action, "object", action)
+    obj: Any = getattr(action, "object", action)
     value = getattr(obj, "value", None)
 
     if isinstance(value, (int, float)):
@@ -120,7 +123,8 @@ def float_from_actions(actions: Mapping[str, object], key: str) -> Optional[floa
     if not callable(said):
         return None
     try:
-        return float(said().strip())
+        words: Any = said()
+        return float(words.strip())
     except (TypeError, ValueError, AttributeError):
         return None
 
@@ -130,7 +134,7 @@ def scale_dimension(value: int, scale: float) -> int:
 
     if scale == 1.0:
         return int(value)
-    return int(round(float(value) * scale))
+    return round(float(value) * scale)
 
 
 def resolve_template_box(
@@ -141,7 +145,7 @@ def resolve_template_box(
     *,
     default_width: str = "template",
     default_height: str = "template",
-    ) -> BoundingBox:
+) -> BoundingBox:
     """Resolve the final bounding box for a template inside *shape*."""
 
     container = BoundingBox.from_shape(shape)
@@ -166,15 +170,20 @@ def resolve_template_box(
 
     width_override = length_from_actions(actions, "width")
     height_override = length_from_actions(actions, "height")
-    #print('O', width_override, height_override)
 
-    width = _pick_dimension(width_override, available_width, template_width, default_width)
-    height = _pick_dimension(height_override, available_height, template_height, default_height)
+    width = _pick_dimension(
+        width_override, available_width, template_width, default_width
+    )
+    height = _pick_dimension(
+        height_override, available_height, template_height, default_height
+    )
 
     return BoundingBox(int(top), int(left), int(width), int(height)).clamp(container)
 
 
-def _pick_dimension(override: Optional[int], available: int, template: int, mode: str) -> int:
+def _pick_dimension(
+    override: int | None, available: int, template: int, mode: str
+) -> int:
     if override is not None:
         base = override
     elif mode == "available":
@@ -185,4 +194,3 @@ def _pick_dimension(override: Optional[int], available: int, template: int, mode
     base = min(base, available)
 
     return max(0, int(base))
-

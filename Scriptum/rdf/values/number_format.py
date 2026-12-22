@@ -31,7 +31,7 @@ from decimal import Decimal, InvalidOperation
 from math import isfinite
 
 #: The word a document writes in place of a spec to have one chosen for it.
-AUTO = 'auto'
+AUTO = "auto"
 
 #: The most decimals ``auto`` writes. A report is read, not measured: past
 #: six places the digits are noise in a document and the column is wide
@@ -89,19 +89,21 @@ def auto_spec(values):
 
     ``None`` for nothing to format: no numbers, or none that are finite.
     """
-    numbers = [v for v in values
-               if isinstance(v, (int, float)) and not isinstance(v, bool)
-               and isfinite(v)]
+    numbers = [
+        v
+        for v in values
+        if isinstance(v, (int, float)) and not isinstance(v, bool) and isfinite(v)
+    ]
     if not numbers:
         return None
 
     if all(isinstance(v, int) for v in numbers):
-        return 'd'
+        return "d"
 
     decimals = min(max(_decimals_needed(v) for v in numbers), DECIMALS_CAP)
     if any(_too_small_for(v, decimals) for v in numbers):
-        return f'.{SIGNIFICANT - 1}e'
-    return f'.{decimals}f'
+        return f".{SIGNIFICANT - 1}e"
+    return f".{decimals}f"
 
 
 def _too_small_for(value, decimals):
@@ -136,9 +138,9 @@ def spec_problem(spec):
     change what a document asked for.
     """
     if not isinstance(spec, str):
-        return 'it must be text'
+        return "it must be text"
     if not spec.strip():
-        return 'it is empty'
+        return "it is empty"
 
     problem = None
     for probe in (1.5, 12):

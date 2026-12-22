@@ -1,11 +1,13 @@
 """Image element helpers for PowerPoint rendering."""
 
-from typing import Any, Mapping, Optional, Sequence, Tuple
+from collections.abc import Mapping, Sequence
+from typing import Any
 
 from ...rdf import ReportTask
 from ...rdf.values import ImageValue
 from ...tag import Tag
 from ..base import PptElement
+from ..template_utils import float_from_actions, length_from_actions
 from ..units import units
 from .playback import applyPlayback, playbackFrom
 
@@ -23,11 +25,17 @@ class PptImageElement(PptElement):
     def fillImage(self, tag: Tag, task: ReportTask) -> None:
         value = task.value
         if value.type == "file" and value.object.exists:
-            tag.args["shape"] = True
-
-            width, height, top, left = getSizeFrom(tag=tag, image=value.object, shape=self, units=units)
+            width, height, top, left = getSizeFrom(
+                tag=tag,
+                image=value.object,
+                actions=task.actions,
+                shape=self,
+                units=units,
+            )
             slide = self.thing._parent._parent
-            slide.shapes.add_picture(value.object.filename, top=top, left=left, width=width, height=height)
+            slide.shapes.add_picture(
+                value.object.filename, top=top, left=left, width=width, height=height
+            )
             delete_shape(self.thing)
         else:
             self.leaveAMissingNote(tag, str(value.object))
@@ -42,16 +50,23 @@ class PptImageElement(PptElement):
             if problem:
                 # python-pptx places a movie behind a poster frame, so there
                 # is nothing to place without one -- say so and carry on
-                print(f"ERROR: video {value.object.filename!r} at "
-                      f"{tag.puretag} {problem} -- not placed")
+                print(
+                    f"ERROR: video {value.object.filename!r} at "
+                    f"{tag.puretag} {problem} -- not placed"
+                )
                 self.leaveAMissingNote(
                     tag, f"video {value.object.filename!r} {problem}"
                 )
                 return
+            assert posterimage is not None  # posterProblem said it is usable
 
-            tag.args["shape"] = True
-
-            width, height, top, left = getSizeFrom(tag=tag, image=posterimage.object, shape=self, units=units)
+            width, height, top, left = getSizeFrom(
+                tag=tag,
+                image=posterimage.object,
+                actions=actions,
+                shape=self,
+                units=units,
+            )
             slide = self.thing._parent._parent
             movie = slide.shapes.add_movie(
                 movie_file=value.content,
@@ -67,15 +82,13 @@ class PptImageElement(PptElement):
         else:
             self.leaveAMissingNote(tag, str(value.object))
 
-
-
     def leaveAMissingNote(self, tag: Tag, note: str) -> None:
         shape = self.thing
         shape.text = note
         tag.burn()
 
 
-def posterProblem(posterimage: Optional[Any]) -> Optional[str]:
+def posterProblem(posterimage: Any | None) -> str | None:
     """Why a video's poster image cannot be used, or None when it can.
 
     python-pptx needs a poster frame for every movie, so a video without a
@@ -96,73 +109,62 @@ def posterProblem(posterimage: Optional[Any]) -> Optional[str]:
 def getSizeFrom(
     tag: Tag,
     image: ImageValue,
-    shape: Optional[PptImageElement],
+    actions: Mapping[str, Any],
+    shape: PptImageElement,
     units: Mapping[str, Any],
-) -> Tuple[float, float, float, float]:
-    """Extract the size from tag, shape or/and image if possible."""
+) -> tuple[int, int, int, int]:
+    """Width, height, top and left of a picture that takes the place of *shape*.
 
-    top = 0
-    left = 0
+    Without a size asked for, the picture is as large as fits the shape. A
+    ``width`` or ``height`` is taken as given, also where it is larger than
+    the shape: one of the two keeps the picture's proportions, both together
+    are the size, as in Word. ``scale`` is of the size that fits. The middle
+    of the picture is the middle of the shape in every case.
 
-    width = tag.getLength("width", units)
-    height = tag.getLength("height", units)
-    scale = tag.getFloat("scale")
-    useshape = "shape" in tag.args
+    The document's size replaces the tag's as a whole, so a height in the
+    document is not combined with a width in the tag.
+    """
+    width = length_from_actions(actions, "width")
+    height = length_from_actions(actions, "height")
+    scale = float_from_actions(actions, "scale")
+    if "scale" in actions and (scale is None or scale <= 0):
+        print(
+            f"WARNING: scale of {image.filename!r} wants a number above 0, "
+            f"not {actions['scale'].words()!r} -- ignored"
+        )
+        scale = None
+    if not (width or height or scale):
+        width = tag.getLength("width", units)
+        height = tag.getLength("height", units)
+        scale = tag.getFloat("scale")
 
     if scale and (width or height):
-        print(f"Image: {image!r} - ignore scale={scale:5.2f} since width or height is set")
+        print(
+            f"Image: {image!r} - ignore scale={scale:5.2f} since width or height is set"
+        )
         scale = None
 
-    if useshape and (width or height):
-        print(f"Image: {image!r} - ignore shape size since since width or height is set")
-        shape = None
-        useshape = False
-    elif not useshape:
-        shape = None
-        useshape = False
-    elif shape:
-        thing = shape.thing
-        shapew, shapeh = thing.width, thing.height
-        shapet, shapel = thing.top, thing.left
-    else:
-        useshape = False
+    # reading `content` opens the image (Pillow) and sets its width/height
+    _ = image.content
+    ratio = image.width / image.height
 
-    image.content
-    imagew, imageh = image.width, image.height
-    imagew = units["pt"](imagew)
-    imageh = units["pt"](imageh)
-    ratio = imagew / imageh
-
-    if scale:
-        imagew = scale * imagew
-        imageh = scale * imageh
-
-    if useshape:
-        top = shapet
-        left = shapel
-        sratio = shapew / shapeh
-        if sratio > ratio:
-            nshapew = shapew / sratio * ratio
-            left += 0.5 * (shapew - nshapew)
-            shapew = nshapew
-        elif sratio < ratio:
-            nshapeh = shapeh * sratio / ratio
-            top += 0.5 * (shapeh - nshapeh)
-            shapeh = nshapeh
-
-    if not width and not height:
-        if useshape:
-            width = shapew
-            height = shapeh
-        else:
-            width = imagew
-            height = imageh
-    elif width and not height:
+    box = shape.thing
+    if width and height:
+        pass
+    elif width:
         height = width / ratio
-    elif height and not width:
+    elif height:
         width = height * ratio
+    else:
+        width = min(box.width, box.height * ratio)
+        height = width / ratio
+        if scale:
+            width *= scale
+            height *= scale
 
-    return width, height, top, left
+    top = box.top + 0.5 * (box.height - height)
+    left = box.left + 0.5 * (box.width - width)
+    return round(width), round(height), round(top), round(left)
 
 
 def delete_shape(shape: Any) -> None:

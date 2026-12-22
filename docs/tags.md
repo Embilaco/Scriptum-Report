@@ -50,7 +50,7 @@ Arguments after a ` ` blank cannot include colons `:` or blanks themselves; the 
 
  - `template` (not used in Powerpoint)
 
-The `template` argument flags a block as a *blueprint*: every instance the report document writes is a clone, the first included, and each further instance is placed directly behind the one before it — so whatever the template holds between two blocks stays behind all of them. **A block can only be repeated if it carries the argument**: without it a block is filled where it stands, and a second instance of it is refused with a message naming the block and the argument to add. A blueprint is pruned from the finished document whether it was used or not, and wherever it stands — a `table:`/`image:` block flagged in the content included. A blueprint may live in `<section:template>` or, flagged this way, anywhere — see [rdf.md](./rdf.md) for the lookup rules when a name exists in both places. The argument belongs on the opening tag only.
+The `template` argument flags a block as a *blueprint*: every instance the report document writes is a clone, the first included, and each further instance is placed directly behind the one before it — so whatever the template holds between two blocks stays behind all of them. **A block can only be repeated if it carries the argument**: without it a block is filled where it stands, and a second instance of it is refused with a message naming the block and the argument to add. A blueprint is pruned from the finished document whether it was used or not, and wherever it stands — a `table:`/`image:` block flagged in the content included. A blueprint may live in `<section:template>` or, flagged this way, anywhere — see [rdf.md](./rdf.md) for the lookup rules when a name exists in both places. The argument belongs on the opening tag only. **It has no effect on a `section:`**: a Word section is filled where it stands, cannot be repeated, and stays in the finished document even when the report document never names it — see *Conditional content* in [rdf.md](./rdf.md) for what that means for `_if_`.
 
 ### Example:
 
@@ -84,6 +84,14 @@ Only the indentation is taken; everything else — the style, the fonts, the col
 
 `<marker:content takeindent/>`
 
+ - `highlight` — on an **item** tag (Powerpoint only)
+
+Marks the one box of a section slide that shows how the current item looks. The boxes are numbered with `id=`, which here says which item a box shows. See *Section slides* in [rdf.md](./rdf.md).
+
+### Example:
+
+`<item:chapter id=2 highlight/>`
+
  - `loop`, `autoplay`, `mute`, `hide`, `fullscreen`, `volume=N`, `trimstart=N`, `trimend=N` — on a **video** tag (Powerpoint only)
 
 The **Playback arguments**: what PowerPoint's Playback panel offers for a movie, written on the tag so that every video built from that blueprint behaves the same way — which is where such a decision belongs, next to the size and the position the template also gives it. The five flags may stand bare, as a flag does, or carry a value: `loop` and `loop=yes` are the same, `loop=no` is the opposite. The three numbers are plain — a percentage for `volume`, seconds for the two trims — and carry no unit.
@@ -97,11 +105,10 @@ Any of them can also come from the report document, as a *modifier* of the same 
 ### Fixed tag naming
 These tags are predefined
  - Sections – `section:foo` - used in Word, together with `subsection:...`, `subsubsection:...`, `sub3section:...`, `sub4section:...`, `sub5section:...`. The ladder is mandatory and has no gaps: to nest at depth two the depth-one parent has to be written.
- - Slide - `slide:foo` - used in Powerpoint, but only as the name of the slide template
  - Images – `image:foo`
  - Videos - `video:foo` (Powerpoint only)
  - Tables – `table:foo`
  - Markers – `marker:foo`
  - Comments - `comment`
- - Text - `text:foo` - in general everything might be a text, so `text` is not reserved, but good practice. An **open/close** `text:` block in `<section:template>` keeps several paragraphs together, and any tag standing inside it is a *placeholder* the report document fills by name — see *Text blocks and their placeholders* in [rdf.md](./rdf.md). Name a placeholder `<placeholder:one/>` rather than `<one/>`: a bare name shares its space with the source keys (`file`, `text`, `date`, `parfile`, `numbering`, `from`, `rows`) and the lengths (`width`, `height`, `top`, `left`, `bottom`, `right`), and a slot called `<text/>` will be read as one of those instead. A placeholder the document never names is removed with the rest of the markup.
+ - Text - `text:foo` - in general everything might be a text, so `text` is not reserved, but good practice. An **open/close** `text:` block in `<section:template>` keeps several paragraphs together, and any tag standing inside it is a *placeholder* the report document fills by name — see *Text blocks and their placeholders* in [rdf.md](./rdf.md). Name a placeholder `<placeholder:one/>` rather than `<one/>`: a bare name shares its space with the source keys (`file`, `text`, `date`, `parfile`, `from`, `rows`) and the lengths (`width`, `height`, `top`, `left`, `bottom`, `right`), and a slot called `<text/>` will be read as one of those instead. A placeholder the document never names is removed with the rest of the markup.
  - Ignore - `<ignore:foo all below/>` - everything after it in that section is left alone, tags and all. Written for a documentation section that shows tags as text and would otherwise report them as errors; it takes **both** arguments or it does nothing.

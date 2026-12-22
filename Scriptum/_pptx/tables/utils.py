@@ -1,5 +1,7 @@
 """Utilities for working with PowerPoint table shapes."""
 
+from collections.abc import Sequence
+
 from pptx.oxml.xmlchemy import OxmlElement
 
 from ..base import extractFontAndDecorators
@@ -16,7 +18,11 @@ def _subElement(parent, tagname, **kwargs):
     return element
 
 
-def setCellBorder(cell, border_color="FFFFFF", border_width="12700"):
+def setCellBorder(
+    cell,
+    border_color: str | Sequence[str] = "FFFFFF",
+    border_width: str | int | Sequence[str | int] = "12700",
+):
     """Set the border color and width for all cell borders."""
 
     tc = cell._tc
@@ -38,7 +44,7 @@ def setCellBorder(cell, border_color="FFFFFF", border_width="12700"):
         ("a:lnB", bcB, str(bwB)),
         ("a:lnT", bcT, str(bwT)),
     ):
-        if bw == 0:
+        if bw == "0":  # compared after str(): 0 and "0" both mean no border
             continue
         ln = _subElement(tcPr, bel, w=bw, cap="flat", cmpd="sng", algn="ctr")
         ln_solidFill = _subElement(ln, "a:solidFill")
@@ -55,4 +61,4 @@ def get_cell_typeprops(cell):
     return extractFontAndDecorators(cell.text_frame.paragraphs[0])
 
 
-__all__ = ["setCellBorder", "get_cell_typeprops"]
+__all__ = ["get_cell_typeprops", "setCellBorder"]

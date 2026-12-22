@@ -9,7 +9,7 @@ from Scriptum.rdf.values import AnimationValue, ImageValue
 # ``ImageValue`` depends on Pillow. Provide a light-weight stub when Pillow is not
 # installed so the module can be imported in isolation.
 try:  # pragma: no cover - optional dependency guard
-    import PIL  # type: ignore  # noqa: F401
+    import PIL  # type: ignore
     import PIL.Image  # type: ignore  # noqa: F401
 except ModuleNotFoundError:  # pragma: no cover - executed only when Pillow missing
     pil_module = types.ModuleType("PIL")
@@ -32,15 +32,20 @@ def workspace(tmp_path: Path) -> Path:
 
 def _write_document(path: Path, image: str) -> Path:
     """A document whose one fill is ``image:preview``, loaded from ``data``."""
-    path.write_text("\n".join([
-        "_scriptum_:",
-        "  version: 4",
-        "  documenttype: docx",
-        "  datadir: ./data",
-        "_content_:",
-        "  - section:figures:",
-        f"      - image:preview: {{file: {image}}}",
-    ]), encoding='utf-8')
+    path.write_text(
+        "\n".join(
+            [
+                "_scriptum_:",
+                "  version: 5",
+                "  documenttype: docx",
+                "  datadir: ./data",
+                "_content_:",
+                "  - section:figures:",
+                f"      - image:preview: {{file: {image}}}",
+            ]
+        ),
+        encoding="utf-8",
+    )
     return path
 
 
@@ -48,7 +53,9 @@ def _image_task(rdf) -> object:
     return next(task for task in rdf.tasks if task.target == "image:preview")
 
 
-def test_image_value_temperatures_dimensions(monkeypatch: pytest.MonkeyPatch, workspace: Path) -> None:
+def test_image_value_temperatures_dimensions(
+    monkeypatch: pytest.MonkeyPatch, workspace: Path
+) -> None:
     """Existing images are loaded and expose their dimensions."""
 
     target_image = workspace / "data" / "camera.png"
@@ -57,6 +64,13 @@ def test_image_value_temperatures_dimensions(monkeypatch: pytest.MonkeyPatch, wo
     class DummyImage:
         def __init__(self, size: tuple[int, int]):
             self.size = size
+
+        # ImageValue opens the image in a `with` block, to close it at once
+        def __enter__(self) -> "DummyImage":
+            return self
+
+        def __exit__(self, *exc) -> None:
+            return None
 
     def fake_open(filename: str) -> DummyImage:
         assert Path(filename).name == target_image.name
@@ -69,12 +83,39 @@ def test_image_value_temperatures_dimensions(monkeypatch: pytest.MonkeyPatch, wo
 
     rdf = ReportDataFile(str(document))
     task = _image_task(rdf)
-    assert task.value.type == 'file' and task.value.subtype == 'image'
+    assert task.value.type == "file" and task.value.subtype == "image"
     task.value.load()
 
     assert task.value.content.size == (640, 480)
     assert task.value.object.width == 640
     assert task.value.object.height == 480
+
+
+def test_reading_an_image_leaves_its_file_free(workspace: Path) -> None:
+    """Reading an image's size closes the file again.
+
+    ``Image.open`` keeps the file open until the image is closed, and the
+    value kept that open image: on Windows the file could then not be
+    renamed, replaced or deleted while the report was being built (the
+    handle went only when the program ended). Now the image is opened for
+    its header and closed at once; its size, mode and format still answer.
+    """
+    pytest.importorskip("PIL.Image")
+    import shutil
+
+    source = workspace / "data" / "camera.png"
+    image = workspace / "camera.png"
+    shutil.copy(source, image)
+
+    value = ImageValue(str(image), True)
+    content = value.content
+
+    assert content.size == (value.width, value.height)
+    assert value.width > 0 and value.height > 0
+    assert getattr(content, "fp", None) is None  # no handle kept, on any OS
+    image.rename(workspace / "renamed.png")  # Windows: WinError 32 when open
+    (workspace / "renamed.png").unlink()
+    assert value.content is content  # read once, not opened again
 
 
 def test_image_value_missing_file_returns_placeholder(
@@ -89,11 +130,15 @@ def test_image_value_missing_file_returns_placeholder(
     task = _image_task(rdf)
     task.value.load()
 
-    assert "no file with image" in task.value.content, f"Asserion error: not found 'no file with image' in '{task.value.content}'"
+    assert "no file with image" in task.value.content, (
+        f"Asserion error: not found 'no file with image' in '{task.value.content}'"
+    )
     assert not task.value.object.exists
 
 
-def test_image_value_propagates_open_errors(monkeypatch: pytest.MonkeyPatch, workspace: Path) -> None:
+def test_image_value_propagates_open_errors(
+    monkeypatch: pytest.MonkeyPatch, workspace: Path
+) -> None:
     """Failures from ``Image.open`` bubble up for the caller to handle."""
 
     target_image = workspace / "data" / "camera.png"
@@ -119,7 +164,7 @@ def test_image_value_propagates_open_errors(monkeypatch: pytest.MonkeyPatch, wor
 
 #: a document whose one fill is a video, read from ``data``
 VIDEO_DOCUMENT = """_scriptum_:
-  version: 4
+  version: 5
   documenttype: pptx
   datadir: ./data
 _content_:
@@ -129,22 +174,22 @@ _content_:
 
 #: extension -> content type, and the fall-back for anything unlisted
 MIME_CASES = [
-    ('clip.mp4', 'video/mp4'),
-    ('clip.m4v', 'video/mp4'),
-    ('clip.MOV', 'video/quicktime'),
-    ('clip.wmv', 'video/x-ms-wmv'),
-    ('clip.avi', 'video/x-msvideo'),
-    ('clip.mpg', 'video/mpeg'),
-    ('clip.mpeg', 'video/mpeg'),
-    ('clip.webm', 'video/webm'),
-    ('clip.mkv', 'video/unknown'),
-    ('clip', 'video/unknown'),
-    ('clip.mp4.bak', 'video/unknown'),
-    ('data/sub.dir/clip.mp4', 'video/mp4'),
+    ("clip.mp4", "video/mp4"),
+    ("clip.m4v", "video/mp4"),
+    ("clip.MOV", "video/quicktime"),
+    ("clip.wmv", "video/x-ms-wmv"),
+    ("clip.avi", "video/x-msvideo"),
+    ("clip.mpg", "video/mpeg"),
+    ("clip.mpeg", "video/mpeg"),
+    ("clip.webm", "video/webm"),
+    ("clip.mkv", "video/unknown"),
+    ("clip", "video/unknown"),
+    ("clip.mp4.bak", "video/unknown"),
+    ("data/sub.dir/clip.mp4", "video/mp4"),
 ]
 
 
-@pytest.mark.parametrize('filename, mime', MIME_CASES)
+@pytest.mark.parametrize("filename, mime", MIME_CASES)
 def test_animation_value_names_its_content_type(filename: str, mime: str) -> None:
     """The extension decides it, case does not, the unlisted stays unknown.
 
@@ -164,18 +209,19 @@ def test_only_a_video_names_a_content_type() -> None:
     itself; moving this up to ``ImageValue`` would offer a .jpg a video type.
     """
 
-    assert not hasattr(ImageValue('photo.jpg', True), 'mime_type')
+    assert not hasattr(ImageValue("photo.jpg", True), "mime_type")
 
 
 def test_the_video_a_document_builds_knows_its_type(
-        monkeypatch: pytest.MonkeyPatch, workspace: Path) -> None:
+    monkeypatch: pytest.MonkeyPatch, workspace: Path
+) -> None:
     """The value a video fill carries is the one the back ends ask."""
 
-    document = workspace / 'video.yaml'
-    document.write_text(VIDEO_DOCUMENT, encoding='utf-8')
+    document = workspace / "video.yaml"
+    document.write_text(VIDEO_DOCUMENT, encoding="utf-8")
     monkeypatch.chdir(workspace)
 
     rdf = ReportDataFile(str(document))
-    task = next(task for task in rdf.tasks if task.target == 'video:clip')
+    task = next(task for task in rdf.tasks if task.target == "video:clip")
 
-    assert task.value.object.mime_type == 'video/x-msvideo'
+    assert task.value.object.mime_type == "video/x-msvideo"

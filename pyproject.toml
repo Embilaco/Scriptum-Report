@@ -46,8 +46,17 @@ windows = ["pywin32>=306"]
 # parser that understands fewer formats, so date handling differs between
 # environments unless this is installed.
 dates = ["python-dateutil>=2.8.2"]
+# Linting, formatting and type checking -- see tool.ruff and tool.pyright
+# below. Pinned exactly: a new release of either tool changes what is
+# reported, and that must be a decision, not something that happens to the
+# gate. The two types-* packages are stubs only (no runtime effect) so
+# pyright can see python-dateutil and pywin32.
+lint = ["ruff==0.17.8", "pyright==1.1.414", "types-python-dateutil",
+        "types-pywin32"]
 # Everything needed to develop and test this package on Windows.
-dev = ["pytest>=7.0", "pywin32>=306", "python-dateutil>=2.8.2"]
+dev = ["pytest>=7.0", "pywin32>=306", "python-dateutil>=2.8.2",
+       "ruff==0.17.8", "pyright==1.1.414", "types-python-dateutil",
+       "types-pywin32"]
 # Building and uploading a release -- see Distribution.md.
 release = ["build>=1.0", "twine>=5.0"]
 
@@ -64,3 +73,84 @@ script-files = [ "scripts/convert_video.sh", "scripts/convert_video.py", "script
 [tool.setuptools.packages.find]
 include = ["Scriptum*"]
 exclude = ["tests**", "tests*", "*tests*"]
+
+# ---------------------------------------------------------------------------
+# Code checks. Decided 2026-12-21; the decisions are recorded on the
+# Scriptum Spatial board, "Ruff and pyright in the code checks".
+# ---------------------------------------------------------------------------
+[tool.ruff]
+target-version = "py310"
+line-length = 88
+# Local scratch and experiments (several are also in .gitignore), the
+# virtual environments, and notebooks (their cells spread test code out for
+# reading, not for style).
+extend-exclude = [
+  ".venv*",
+  "dist",
+  "*.egg-info",
+  "*.ipynb",
+  "tests/01_internal_tests",
+  "tests/8*",
+  "tests/9*",
+  "tests/xx*",
+  "tests/test_debug.py",
+]
+
+[tool.ruff.format]
+# Double quotes (the ruff default); decided 2026-12-21 (D16 on the Scriptum
+# Spatial board, "Ruff and pyright in the code checks").
+quote-style = "double"
+# `auto` keeps whatever a file has. The repository stores LF; a Windows
+# checkout with core.autocrlf turns it into CRLF, and a fixed setting would
+# make `ruff format --check` fail there.
+line-ending = "auto"
+
+[tool.ruff.lint]
+# The ruff defaults plus the line length, then the C4 families one at a time
+# (decided 2026-12-21): I (import order), UP (the spelling every supported
+# Python accepts -- target-version above, so `X | None` and `list[int]`),
+# RUF (ruff's own: `__all__`/`__slots__` sorted, no noqa that suppresses
+# nothing, class-level mutables marked ClassVar, no cast of what already is
+# an int, `next(...)` for a first element, ...), PIE790 (no needless `pass`), C4 (comprehensions
+# written as what they build), SIM (the shorter form of the same logic), B
+# (bugbear: patterns that usually are a bug -- shared mutable defaults, zip
+# cutting a longer input short, an expression whose result is dropped),
+# ERA001 (no commented-out code; a draft kept on purpose says why and where
+# it is tracked, with a `# noqa: ERA001` on each line), BLE001 (no
+# `except Exception`: name what can go wrong; a boundary that must catch
+# everything -- COM calls, a CLI over many files, a __str__ -- says why
+# in its noqa).
+select = [
+  "E4", "E7", "E9", "F", "E501", "I", "UP",
+  "RUF", "PIE790", "C4", "SIM", "B", "ERA001", "BLE001",
+]
+# SIM105: `try: ... except X: pass` is as clear as contextlib.suppress.
+# SIM108: its ternary is often longer than the if/else it replaces.
+# UP031: the `{%s}tag` XML-namespace strings read better with % than as an
+# f-string full of doubled braces.
+# RUF001: the typographic quotes and dashes in strings are the point -- the
+# non-ASCII fill tests write exactly those.
+# RUF005: `a + [b]` builds a path as clearly as `[*a, b]`.
+ignore = ["UP031", "SIM105", "SIM108", "RUF001", "RUF005"]
+
+[tool.ruff.lint.isort]
+# The package is first party wherever ruff runs from; the tests' own helper
+# modules (common_case, _setup_*) sort as third party, which keeps a
+# `from _setup_x import *` ahead of `from Scriptum...`.
+known-first-party = ["Scriptum"]
+
+[tool.ruff.lint.per-file-ignores]
+# The tests bring their per-directory helpers in with a star import and
+# put the directories on sys.path first -- see tests/conftest.py.
+# RUF059: a test unpacks a whole result to name what it is, even the parts
+# it does not assert on.
+"tests/**" = ["F403", "F405", "E402", "RUF059"]
+
+[tool.pyright]
+include = ["Scriptum", "scripts"]
+exclude = ["**/__pycache__", "**/.*", "**/*.egg-info"]
+pythonVersion = "3.10"
+typeCheckingMode = "standard"
+# No venv / venvPath here on purpose: the interpreter differs per machine
+# (Windows venv, WSL, CI). Pass it on the command line instead:
+#   pyright --pythonpath <path to the venv's python>

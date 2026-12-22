@@ -37,9 +37,11 @@ class PptTableElement(PptElement, TableElement):
     def sampleSize(self):
         if self.sample is None:
             return super().sampleSize()
-        grid = self.sample._tbl.find(qn('a:tblGrid'))
-        return (len(self.sample.rows),
-                0 if grid is None else len(grid.findall(qn('a:gridCol'))))
+        grid = self.sample._tbl.find(qn("a:tblGrid"))
+        return (
+            len(self.sample.rows),
+            0 if grid is None else len(grid.findall(qn("a:gridCol"))),
+        )
 
     def keepsSurplus(self) -> bool:
         """a table built beside its template has no surplus to keep"""
@@ -47,5 +49,10 @@ class PptTableElement(PptElement, TableElement):
 
     def sizeTable(self, size, rowRoles, colRoles) -> None:
         """size the table and give every new place the look of its role"""
-        sizeByRole(self.thing.table, size, rowRoles, colRoles,
-                   None if self.sample is None else self.sample._tbl)
+        sizeByRole(
+            self.thing.table,
+            size,
+            rowRoles,
+            colRoles,
+            None if self.sample is None else self.sample._tbl,
+        )

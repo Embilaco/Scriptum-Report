@@ -1,17 +1,5 @@
 """The Value wrapper: one flat surface over the concrete value classes."""
 
-from .date_value import DateValue
-from .file_value import FileValue
-from .number_value import FloatValue
-from .number_value import IntegerValue
-from .length_value import LengthValue
-from .number_value import NumberValue
-from .text_value import TextValue, StringValue
-from .table_value import TableValue
-from .color_value import ColorValue
-from .image_value import ImageValue, AnimationValue
-from .namevalues_value import NameValue
-
 
 class Value:
     """A typed value, as a back end sees it.
@@ -35,7 +23,7 @@ class Value:
 
     ``type`` is the dispatch result a back end branches on: ``file``,
     ``parfile``, ``str``, ``datetime``, ``int``, ``float``, ``length``,
-    ``color``, ``numbering``, ``readfrom``, ``newsection``. ``subtype`` is the
+    ``color``, ``readfrom``, ``newsection``. ``subtype`` is the
     file flavour -- ``image``, ``video``, ``text``, ``table``, ``parameterfile``,
     ``unclear`` -- and ``None`` for anything that is not a file. ``tostring``
     says whether ``str(value)`` may be used as the replacement text; when it is
@@ -43,15 +31,15 @@ class Value:
     the document.
     """
 
-    def __init__(self, type, object, tostring, subtype=None):
+    def __init__(self, type, obj, tostring, subtype=None):
         self.type = type
-        self.object = object
+        self.object = obj  # `obj`: a parameter named `object` hid the builtin
         self.subtype = subtype
         self.tostring = tostring
         self.content = None
 
     def applyActions(self, actions):
-        if hasattr(self.object,'applyActions'):
+        if hasattr(self.object, "applyActions"):
             self.object.applyActions(actions)
 
     def load(self):
@@ -62,7 +50,7 @@ class Value:
         while there was none: a parfile fill in a Word paragraph rendered the
         word 'None', and a text-file fill on a slide would have raised.)
         """
-        if hasattr(self.object,'content'):
+        if hasattr(self.object, "content"):
             self.content = self.object.content
         else:
             self.content = str(self)
@@ -87,17 +75,16 @@ class Value:
         """
         if self.tostring:
             return str(self)
-        if self.type == 'parfile' or (self.type == 'file'
-                                      and self.subtype == 'text'):
+        if self.type == "parfile" or (self.type == "file" and self.subtype == "text"):
             if not self.object.exists:
-                return f'file {self.object.filename!r} not found'
+                return f"file {self.object.filename!r} not found"
             return str(self.load())
-        return ''
+        return ""
 
     def __repr__(self) -> str:
-        return f'{self.type} {self.object!r}'
+        return f"{self.type} {self.object!r}"
 
     def __str__(self) -> str:
         if self.tostring:
             return str(self.object)
-        return ''
+        return ""

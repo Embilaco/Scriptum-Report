@@ -3,25 +3,24 @@
 from copy import deepcopy
 from typing import Any
 
-from ..paragraphs import PptTextElement
-from ..units import units
+from ...element.base import replaceTextInRuns
+from ...tag.tag import createTag, getReTag
 from ..template_utils import (
     compute_template_bounds,
     float_from_actions,
     resolve_template_box,
     scale_dimension,
 )
-
-from ...tag.tag import getReTag, createTag
-from ...element.base import replaceTextInRuns
+from ..units import units
 from .element import posterProblem
 from .playback import applyPlayback, playbackFrom
 
 debug = False
 
+
 class ImageTemplate:
     """A template describing how to duplicate image groups.
-    where the shapes could be either a list with 
+    where the shapes could be either a list with
     - a single shape
     - multiple shapes
     groupshapes do not exist anymore on this level, so we have to compute overall
@@ -52,7 +51,8 @@ class ImageTemplate:
 
             if debug:
                 print(
-                    f"old relative position for element ({i}): {element.attrs.top} {element.attrs.left}"
+                    f"old relative position for element ({i}): {element.attrs.top} "
+                    f"{element.attrs.left}"
                 )
 
             # make relative to the template
@@ -62,7 +62,8 @@ class ImageTemplate:
 
             if debug:
                 print(
-                    f"new relative position for element ({i}): {element.attrs.top} {element.attrs.left}"
+                    f"new relative position for element ({i}): {element.attrs.top} "
+                    f"{element.attrs.left}"
                 )
 
     def imageTag(self) -> Any:
@@ -86,7 +87,7 @@ class ImageTemplate:
         this will return nothing as it fills all content
 
         slide - the slide to place content on
-        baseshape - the shape that defines the size 
+        baseshape - the shape that defines the size
         actions - defined actions from rdf that may modify positions or contain more
         value - the main value object, here a table-value
         """
@@ -122,30 +123,27 @@ class ImageTemplate:
                 if not warning:
                     # scale the shape such that the image follows
                     # account for offset in both directions
-                    element_width = scale_dimension(box.width-attrs.left, scale)
-                    element_height = scale_dimension(box.height-attrs.top, scale)
+                    element_width = scale_dimension(box.width - attrs.left, scale)
+                    element_height = scale_dimension(box.height - attrs.top, scale)
 
-                    #print('V',element_width, element_height, scale)
                     img_width, img_height = self._resolve_image_geometry(
                         value.object, element_width, element_height
-                        )
-                    #print('N', img_width, img_height)
+                    )
                     slide.shapes.add_picture(
                         value.object.filename,
                         top=element_top,
                         left=element_left,
                         width=img_width,
                         height=img_height,
-                        )
+                    )
                 else:
                     # a pure warning on top?
                     shape = slide.shapes.add_textbox(
                         element_left, element_top, attrs.width, attrs.height
                     )
                     shape.text_frame.paragraphs[0].text = warning
-  
-            else:
 
+            else:
                 shape = slide.shapes.add_textbox(
                     element_left, element_top, attrs.width, attrs.height
                 )
@@ -156,7 +154,6 @@ class ImageTemplate:
                 if copiedtags[0].child:
                     oldre = getReTag(copiedtags[0])
                     newtag = createTag(copiedtags[0].child)
-                    #print('AAA', actions, newtag, copiedtags[0].child)
                     if copiedtags[0].child in actions and not warning:
                         # words(), not str(): a caption read from a file
                         # or a parameter file is '' to str()
@@ -166,26 +163,25 @@ class ImageTemplate:
                     replaceTextInRuns(
                         text_frame.paragraphs[0].runs, shape.text, oldre, replacestring
                     )
-                    copiedtags[0] = newtag
 
-                new_element = PptTextElement(shape, copiedtags)
                 attrs.setFontAttrs(text_frame)
 
-    def _resolve_image_geometry(self, image, max_width: int, max_height: int) -> tuple[int, int]:
+    def _resolve_image_geometry(
+        self, image, max_width: int, max_height: int
+    ) -> tuple[int, int]:
         """extract the final size of the image
         max_width, max_height are the dimensions of the target region"""
 
-        image.content
+        # reading `content` opens the image (Pillow) and sets its width/height
+        _ = image.content
         natural_width = units["pt"](image.width)
         natural_height = units["pt"](image.height)
-        #print('Nat', natural_width, natural_height, image.width, image.height)
 
         # is that possible?
         if natural_width == 0 or natural_height == 0:
             return max_width, max_height
 
         ratio = natural_width / natural_height
-        #print('Rat', ratio)
 
         # what is possible
         width = min(natural_width, max_width)
@@ -198,16 +194,16 @@ class ImageTemplate:
         width = min(width, max_width)
         height = min(height, max_height)
 
-        return int(round(width)), int(round(height))
+        return round(width), round(height)
+
 
 class AnimationTemplate(ImageTemplate):
-    
     def copyAndFill(self, slide, baseshape, value, actions) -> None:
         """do the full copy and fill operation
         this will return nothing as it fills all content
 
         slide - the slide to place content on
-        baseshape - the shape that defines the size 
+        baseshape - the shape that defines the size
         actions - defined actions from rdf that may modify positions or contain more
         value - the main value object, here a table-value
         """
@@ -227,6 +223,7 @@ class AnimationTemplate(ImageTemplate):
 
         value.load()
 
+        posterimage: Any = None  # set below whenever the video file exists
         if not value.object.exists:
             # need to define the fail action
             warning = f"non existing video file {value.object.filename!r}"
@@ -237,32 +234,32 @@ class AnimationTemplate(ImageTemplate):
                 # no poster frame, no movie: report it at the tag and leave
                 # the note where the video would have stood, the way a
                 # missing video file does
-                print(f"ERROR: video {value.object.filename!r} at "
-                      f"{self.tagAddress()} {problem} -- not placed")
+                print(
+                    f"ERROR: video {value.object.filename!r} at "
+                    f"{self.tagAddress()} {problem} -- not placed"
+                )
                 warning = f"video {value.object.filename!r} {problem}"
             else:
                 warning = False
-            #print('PO',actions, type(posterimage))
 
         for element in self.elements:
             attrs = element.attrs
 
             element_top = int(box.top) + attrs.top
             element_left = int(box.left) + attrs.left
-            
+
             if element.type == "image":
                 if not warning:
                     # scale the shape such that the image follows
                     # account for offset in both directions
-                    element_width = scale_dimension(box.width-attrs.left, scale)
-                    element_height = scale_dimension(box.height-attrs.top, scale)
+                    element_width = scale_dimension(box.width - attrs.left, scale)
+                    element_height = scale_dimension(box.height - attrs.top, scale)
 
-                    #print('V',element_width, element_height, scale)
-                    #print('PO2', posterimage, posterimage.content, posterimage.object.filename)
+                    # print('PO2', posterimage, posterimage.content,
+                    #     posterimage.object.filename)
                     img_width, img_height = self._resolve_image_geometry(
                         posterimage.object, element_width, element_height
-                        )
-                    #print('N', img_width, img_height)
+                    )
                     movie = slide.shapes.add_movie(
                         movie_file=value.content,
                         mime_type=value.object.mime_type,
@@ -271,18 +268,16 @@ class AnimationTemplate(ImageTemplate):
                         left=element_left,
                         width=img_width,
                         height=img_height,
-                        )
-                    applyPlayback(slide, movie,
-                                  playbackFrom(self.imageTag(), actions))
+                    )
+                    applyPlayback(slide, movie, playbackFrom(self.imageTag(), actions))
                 else:
                     # a pure warning on top?
                     shape = slide.shapes.add_textbox(
                         element_left, element_top, attrs.width, attrs.height
                     )
                     shape.text_frame.paragraphs[0].text = warning
-  
-            else:
 
+            else:
                 shape = slide.shapes.add_textbox(
                     element_left, element_top, attrs.width, attrs.height
                 )
@@ -293,7 +288,6 @@ class AnimationTemplate(ImageTemplate):
                 if copiedtags[0].child:
                     oldre = getReTag(copiedtags[0])
                     newtag = createTag(copiedtags[0].child)
-                    #print('AAA', actions, newtag, copiedtags[0].child)
                     if copiedtags[0].child in actions and not warning:
                         # words(), not str(): a caption read from a file
                         # or a parameter file is '' to str()
@@ -303,8 +297,5 @@ class AnimationTemplate(ImageTemplate):
                     replaceTextInRuns(
                         text_frame.paragraphs[0].runs, shape.text, oldre, replacestring
                     )
-                    copiedtags[0] = newtag
 
-                new_element = PptTextElement(shape, copiedtags)
                 attrs.setFontAttrs(text_frame)
-

@@ -17,13 +17,13 @@ that, so this module reads the deck back:
   two pictures that could only be announced as missing.
 """
 
-from pathlib import Path
 import importlib.util
 import sys
+from pathlib import Path
 
 import pytest
 
-pptx = pytest.importorskip('pptx')
+pptx = pytest.importorskip("pptx")
 from pptx.enum.shapes import MSO_SHAPE_TYPE, PP_MEDIA_TYPE
 from pptx.util import Cm
 
@@ -34,21 +34,28 @@ if str(CASE_ROOT) not in sys.path:
 
 from _setup_examples import *
 
-module_path = Path(__file__).resolve().parent.parent.parent / '02_basetest' / 'common_case.py'
+module_path = (
+    Path(__file__).resolve().parent.parent.parent / "02_basetest" / "common_case.py"
+)
 
 # Load the module from the given path
-spec = importlib.util.spec_from_file_location('common_case', str(module_path))
+spec = importlib.util.spec_from_file_location("common_case", str(module_path))
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 
 CaseConfig = module.CaseConfig
 run_pptx_case = module.run_pptx_case
 said, normalise, reference, difference, portable, fold = (
-    module.said, module.normalise, module.reference, module.difference,
-    module.portable, module.fold)
+    module.said,
+    module.normalise,
+    module.reference,
+    module.difference,
+    module.portable,
+    module.fold,
+)
 checkreport_comparison = module.checkreport_comparison
 
-REFERENCE = THIS_DIR / 'expected' / 'powerpoint_input.json'
+REFERENCE = THIS_DIR / "expected" / "powerpoint_input.json"
 
 
 def build(tmp_path):
@@ -77,7 +84,7 @@ def size(shape):
 
 
 def test_document_is_created(tmp_path):
-    print(f'\nWorking in {tmp_path}')
+    print(f"\nWorking in {tmp_path}")
 
     result_path = build(tmp_path)
 
@@ -109,42 +116,59 @@ def test_pictures_tables_and_videos_are_placed(tmp_path):
     slides = list(deck.slides)
 
     assert [slide.slide_layout.name for slide in slides] == [
-        'TitleSlide', 'TaskProjectDefinition', 'Material',
-        'ResultsGeneral', 'ResultsGeneral', 'ResultsGeneral',
-        'ResultsAnimation', 'ResultsTwoBlocks', 'BackCover']
-    title, definition, material, empty, result, video, animation, two_blocks, back = slides
+        "TitleSlide",
+        "TaskProjectDefinition",
+        "Material",
+        "ResultsGeneral",
+        "ResultsGeneral",
+        "ResultsGeneral",
+        "ResultsAnimation",
+        "ResultsTwoBlocks",
+        "BackCover",
+    ]
+    title, definition, material, empty, result, video, animation, two_blocks, back = (
+        slides
+    )
 
     # pictures: image:main_model and image:model_icon (screw.png, square),
     # image:history (curve_test.png) -- one each, at the size the slide shows
-    pictures = lambda slide: [size(p) for p in of_kind(slide, MSO_SHAPE_TYPE.PICTURE)]
+    def pictures(slide):
+        return [size(p) for p in of_kind(slide, MSO_SHAPE_TYPE.PICTURE)]
+
     assert pictures(title) == [(7.99, 7.99)]
     assert pictures(definition) == [(3.4, 3.4)]
     assert pictures(result) == [(12.58, 8.39)]
-    assert pictures(empty) == [], 'an empty ResultsGeneral entry adds a bare slide'
-    assert pictures(two_blocks) == [], 'both of its files are missing'
+    assert pictures(empty) == [], "an empty ResultsGeneral entry adds a bare slide"
+    assert pictures(two_blocks) == [], "both of its files are missing"
 
     # the table from table3.csv, with its description as a caption
     (table,) = of_kind(material, MSO_SHAPE_TYPE.TABLE)
     assert (len(table.table.rows), len(table.table.columns)) == (4, 5)
-    assert table.table.cell(0, 0).text == 'Type'
-    captions = [shape.text_frame.text for shape in material.shapes
-                if shape.has_text_frame and shape.text_frame.text.startswith('Table:')]
-    assert captions == ['Table: Speed records of cars']
+    assert table.table.cell(0, 0).text == "Type"
+    captions = [
+        shape.text_frame.text
+        for shape in material.shapes
+        if shape.has_text_frame and shape.text_frame.text.startswith("Table:")
+    ]
+    assert captions == ["Table: Speed records of cars"]
 
     # the two videos, each with its poster frame
     for slide in (video, animation):
         (movie,) = of_kind(slide, MSO_SHAPE_TYPE.MEDIA)
         assert movie.media_type == PP_MEDIA_TYPE.MOVIE
-        assert movie.poster_frame.content_type == 'image/jpeg'
+        assert movie.poster_frame.content_type == "image/jpeg"
 
     # the two missing pictures are announced, not shown
-    announced = [shape.text_frame.text for shape in two_blocks.shapes
-                 if shape.has_text_frame and 'non existing image file' in shape.text_frame.text]
+    announced = [
+        shape.text_frame.text
+        for shape in two_blocks.shapes
+        if shape.has_text_frame and "non existing image file" in shape.text_frame.text
+    ]
     assert len(announced) == 2
-    assert all('result1' in text for text in announced)
+    assert all("result1" in text for text in announced)
 
-    assert len(back.shapes) == 0, 'BackCover takes nothing from the document'
-    assert deck.core_properties.author.startswith('Scriptum ')
+    assert len(back.shapes) == 0, "BackCover takes nothing from the document"
+    assert deck.core_properties.author.startswith("Scriptum ")
 
 
 def test_the_color_modifier_paints_the_added_text_box(tmp_path):
@@ -157,12 +181,19 @@ def test_the_color_modifier_paints_the_added_text_box(tmp_path):
     deck = pptx.Presentation(build(tmp_path))
     video = list(deck.slides)[5]
 
-    boxes = [shape for shape in of_kind(video, MSO_SHAPE_TYPE.TEXT_BOX)
-             if 'lengthy text' in shape.text_frame.text]
-    assert boxes, 'the p:default text box is gone from the video slide'
-    (run,) = [run for paragraph in boxes[0].text_frame.paragraphs
-              for run in paragraph.runs if run.text.strip()]
-    assert run.font.color.rgb == RGBColor(0x00, 0xFF, 0x00)   # green
+    boxes = [
+        shape
+        for shape in of_kind(video, MSO_SHAPE_TYPE.TEXT_BOX)
+        if "lengthy text" in shape.text_frame.text
+    ]
+    assert boxes, "the p:default text box is gone from the video slide"
+    (run,) = [
+        run
+        for paragraph in boxes[0].text_frame.paragraphs
+        for run in paragraph.runs
+        if run.text.strip()
+    ]
+    assert run.font.color.rgb == RGBColor(0x00, 0xFF, 0x00)  # green
 
 
 def test_the_checkreport_notebook_would_say_identical(tmp_path):
@@ -173,4 +204,4 @@ def test_the_checkreport_notebook_would_say_identical(tmp_path):
     the suite."""
     report = checkreport_comparison(build(tmp_path), REFERENCE)
     if report:
-        pytest.xfail('CheckReport.ipynb would not say IDENTICAL -- ' + report)
+        pytest.xfail("CheckReport.ipynb would not say IDENTICAL -- " + report)

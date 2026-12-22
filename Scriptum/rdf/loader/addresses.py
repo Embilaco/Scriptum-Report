@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# coding: utf-8
 #
 # part of:
 #   S C R I P T U M
@@ -69,12 +68,12 @@ import re
 #: This supersedes *Elements are sequences*' claim that all-digit names stay
 #: legal. Positional slots do remove the *need* for a content rule; they do not
 #: make one a bad idea where the surrounding machinery has its own limits.
-SEGMENT = re.compile(r'^[a-z][a-z0-9_-]*$')
+SEGMENT = re.compile(r"^[a-z][a-z0-9_-]*$")
 
 #: Namespace of a marker entry. Spelled plainly rather than ``_marker_``
 #: because it names a ``<marker:name/>`` tag the document template contains --
 #: the author is naming something real, as with ``image:generic``.
-MARKER_NAMESPACE = 'marker'
+MARKER_NAMESPACE = "marker"
 
 MAX_SEGMENTS = 3
 
@@ -88,9 +87,9 @@ class Address:
     entries in one section refer to the same tag.
     """
 
-    __slots__ = ('namespace', 'name', 'child', 'id')
+    __slots__ = ("child", "id", "name", "namespace")
 
-    def __init__(self, namespace, name, child='', id=None):
+    def __init__(self, namespace, name, child="", id=None):
         self.namespace = namespace
         self.name = name
         self.child = child
@@ -101,12 +100,12 @@ class Address:
     @property
     def template(self):
         """The blueprint address: the first three slots, empties kept."""
-        return f'{self.namespace}:{self.name}:{self.child}'
+        return f"{self.namespace}:{self.name}:{self.child}"
 
     @property
     def canonical(self):
         """All four slots. ``subsection:instruction::1``."""
-        return f'{self.template}:{"" if self.id is None else self.id}'
+        return f"{self.template}:{'' if self.id is None else self.id}"
 
     @property
     def puretag(self):
@@ -119,8 +118,8 @@ class Address:
         if not self.namespace:
             return self.name
         if self.child:
-            return f'{self.namespace}:{self.name}:{self.child}'
-        return f'{self.namespace}:{self.name}'
+            return f"{self.namespace}:{self.name}:{self.child}"
+        return f"{self.namespace}:{self.name}"
 
     @property
     def is_marker(self):
@@ -139,7 +138,7 @@ class Address:
         return hash(self.canonical)
 
     def __repr__(self):
-        return f'Address({self.canonical})'
+        return f"Address({self.canonical})"
 
     def __str__(self):
         return self.canonical
@@ -159,45 +158,53 @@ def parse(text, node, source, diagnostics, path=()):
         diagnostics.error(message, node=node, filename=source.filename, path=path)
 
     if not isinstance(text, str) or not text.strip():
-        report('an address must be text')
+        report("an address must be text")
         return None
 
     lowered = text.strip().lower()
 
-    if lowered.startswith('_'):
-        report(f'{text!r} starts with "_", which is reserved for keys such as '
-               '_scriptum_ and _include_. An address cannot begin with one.')
+    if lowered.startswith("_"):
+        report(
+            f'{text!r} starts with "_", which is reserved for keys such as '
+            "_scriptum_ and _include_. An address cannot begin with one."
+        )
         return None
 
-    segments = lowered.split(':')
+    segments = lowered.split(":")
 
     if len(segments) > MAX_SEGMENTS:
-        report(f'{text!r} has {len(segments)} segments; an address has at most '
-               f'{MAX_SEGMENTS} (namespace:name:child). The instance number is '
-               'assigned by the loader and is never written.')
+        report(
+            f"{text!r} has {len(segments)} segments; an address has at most "
+            f"{MAX_SEGMENTS} (namespace:name:child). The instance number is "
+            "assigned by the loader and is never written."
+        )
         return None
 
     for segment in segments:
         if not segment:
-            report(f'{text!r} has an empty segment. Empty slots are internal; '
-                   'an authored address writes only the segments it has.')
+            report(
+                f"{text!r} has an empty segment. Empty slots are internal; "
+                "an authored address writes only the segments it has."
+            )
             return None
         if not SEGMENT.match(segment):
-            report(f'{segment!r} in {text!r} is not a valid segment. Every '
-                   'segment begins with a letter, then letters, digits, "_" '
-                   'and "-": "y2024" and "figure:y2024" work, "2024" and '
-                   '"figure:2024" do not. A tag has to start with a letter for '
-                   'the scanner to find it, and the rule is the same in every '
-                   'position so that one spelling cannot be legal in one place '
-                   'and not another.')
+            report(
+                f"{segment!r} in {text!r} is not a valid segment. Every "
+                'segment begins with a letter, then letters, digits, "_" '
+                'and "-": "y2024" and "figure:y2024" work, "2024" and '
+                '"figure:2024" do not. A tag has to start with a letter for '
+                "the scanner to find it, and the rule is the same in every "
+                "position so that one spelling cannot be legal in one place "
+                "and not another."
+            )
             return None
 
     if len(segments) == 1:
         # A bare name keeps the name slot and leaves the namespace empty.
-        return Address('', segments[0])
+        return Address("", segments[0])
     if len(segments) == 2:
         return Address(segments[0], segments[1])
     return Address(segments[0], segments[1], segments[2])
 
 
-__all__ = ['Address', 'parse', 'SEGMENT', 'MARKER_NAMESPACE', 'MAX_SEGMENTS']
+__all__ = ["MARKER_NAMESPACE", "MAX_SEGMENTS", "SEGMENT", "Address", "parse"]

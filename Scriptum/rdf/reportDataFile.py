@@ -19,12 +19,13 @@ reads both: the YAML format supersedes it outright, so a path that is not a
 """
 
 import os
+from typing import Any
 
 from .loader import Diagnostics, DocumentError, load
 from .tasks import ReportTask
 
 #: Extensions read as report documents.
-YAML_SUFFIXES = ('.yaml', '.yml')
+YAML_SUFFIXES = (".yaml", ".yml")
 
 
 class ReportDataFile:
@@ -35,14 +36,22 @@ class ReportDataFile:
     diagnostic, not the first -- and ``errors`` holds the same set as strings,
     so a caller can read the whole list either way.
 
+    ``warnings`` holds, as strings, what loaded and came to nothing: an
+    ``_include_`` whose glob matched no file, a fragment that is empty. Each
+    is printed once as a ``WARNING:`` line when the document loads; when it
+    is refused they stand at the end of the exception's message instead,
+    after the errors.
+
     Reading keeps no state outside the instance: two documents in one
     interpreter do not see each other.
     """
 
     def __init__(self, filename, debug=False):
         self.errors = []
+        self.warnings = []
         self.tasks = []
-        self.settings = None
+        # the loaded document's settings; None only until load() succeeded
+        self.settings: Any = None
         self.source = os.path.abspath(filename)
 
         ReportTask.set_debug(debug)
@@ -50,11 +59,12 @@ class ReportDataFile:
         if not str(filename).lower().endswith(YAML_SUFFIXES):
             diagnostics = Diagnostics()
             diagnostics.error(
-                f'not a report document: {os.path.basename(str(filename))!r}. '
-                'A report document is written in YAML and named '
-                f'{" or ".join(YAML_SUFFIXES)}; the .rdf text format is no '
-                'longer read.',
-                filename=str(filename))
+                f"not a report document: {os.path.basename(str(filename))!r}. "
+                "A report document is written in YAML and named "
+                f"{' or '.join(YAML_SUFFIXES)}; the .rdf text format is no "
+                "longer read.",
+                filename=str(filename),
+            )
             self.errors = [str(entry) for entry in diagnostics]
             diagnostics.raise_if_any()
 
@@ -62,15 +72,21 @@ class ReportDataFile:
             document = load(filename)
         except DocumentError as error:
             self.errors = [str(entry) for entry in error.diagnostics]
+            self.warnings = [str(entry) for entry in error.warnings]
             raise
 
         self.tasks = document.tasks
         self.settings = document.settings
+        self.warnings = [str(entry) for entry in document.warnings]
+        for warning in self.warnings:
+            print(f"WARNING: {warning}")
 
     def __repr__(self):
         """For debugging: where it came from, what it runs under, how much."""
-        return (f'ReportDataFile({self.source!r}, {len(self.tasks)} tasks, '
-                f'settings={self.settings!r})')
+        return (
+            f"ReportDataFile({self.source!r}, {len(self.tasks)} tasks, "
+            f"settings={self.settings!r})"
+        )
 
     def inspect(self):
         """One dict per task -- the debug view the notebooks print."""
@@ -84,14 +100,14 @@ class ReportDataFile:
         audit the inputs before a document is built.
         """
 
-        missing = ['Missing files']
-        found = ['Existing files']
+        missing = ["Missing files"]
+        found = ["Existing files"]
         for task in self.tasks:
-            if task.value.type in ['file', 'parfile']:
+            if task.value.type in ["file", "parfile"]:
                 if not task.value.object.exists:
                     missing += [task.value.object.filename]
                 else:
                     found += [task.value.object.filename]
 
-        print('\n '.join(found))
-        print('\n '.join(missing))
+        print("\n ".join(found))
+        print("\n ".join(missing))

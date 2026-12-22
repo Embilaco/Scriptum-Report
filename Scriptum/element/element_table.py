@@ -1,18 +1,16 @@
 #!/usr/bin/env python3
-# coding: utf-8
 #
 # part of:
 #   S C R I P T U M
 #
 
-from typing import Any, Optional
+from typing import Any
 
-from ..tag.tag import Tag
 from .base import Element
 from .protocols import TableSource
 from .table_roles import StyleOptions, roleTable, tableSize, wordsFor
 
-# generic class that can work on tables 
+# generic class that can work on tables
 
 
 def cellParagraphs(cell: Any) -> Any:
@@ -23,7 +21,7 @@ def cellParagraphs(cell: Any) -> Any:
     object -- the same duck typing that lets resizeTable call add_row for
     both libraries.
     """
-    frame = getattr(cell, 'text_frame', None)
+    frame = getattr(cell, "text_frame", None)
     return cell.paragraphs if frame is None else frame.paragraphs
 
 
@@ -38,7 +36,7 @@ def emptyCell(cell: Any) -> None:
     """
     for paragraph in cellParagraphs(cell):
         for run in paragraph.runs:
-            run.text = ''
+            run.text = ""
 
 
 def writeCell(cell: Any, words: str) -> None:
@@ -66,49 +64,50 @@ def writeCell(cell: Any, words: str) -> None:
     else:
         runs[0].text = words
         for run in runs[1:]:
-            run.text = ''
+            run.text = ""
     for paragraph in paragraphs[1:]:
         for run in paragraph.runs:
-            run.text = ''
+            run.text = ""
 
 
 class TableElement(Element):
     """TableElement class"""
+
     def __init__(self):
         """feed it with one element"""
         super().__init__()
-        self.type = 'table'
-        
+        self.type = "table"
+
     def __repr__(self) -> str:
-        mystr = [f'element of type table: {self.id!r}']
-        if hasattr(self.thing, 'is_placeholder') and self.thing.is_placeholder:
-            mystr += [' so far, so empty - only a placeholder']
+        mystr = [f"element of type table: {self.id!r}"]
+        if hasattr(self.thing, "is_placeholder") and self.thing.is_placeholder:
+            mystr += [" so far, so empty - only a placeholder"]
         else:
             try:
                 mystr += [
-                    f" cols={len(self.thing.table.rows[0].cells)} rows={len(self.thing.table.rows)}"
+                    f" cols={len(self.thing.table.rows[0].cells)} "
+                    f"rows={len(self.thing.table.rows)}"
                 ]
-            except:
-                mystr += [f'this is a {self.thing!r} {self.thing.shape_type}']
-        return ':'.join(mystr)
-        
+            except (AttributeError, IndexError):
+                mystr += [f"this is a {self.thing!r} {self.thing.shape_type}"]
+        return ":".join(mystr)
 
     def resizeTable(self, ncols: int, nrows: int) -> None:
         """fix rows and columns compared to required ones if the element is a table
         yet we cannot remove rows and columns!
         """
-        
+
         table = self.thing.table
-        
+
         hasrows = len(table.rows)
         hascols = len(table.columns)
-        
+
         if nrows > hasrows:
-            for i in range(nrows-hasrows):
+            for _i in range(nrows - hasrows):
                 table.add_row()
         if ncols > hascols:
             width = table.columns[-1].width
-            for i in range(ncols-hascols):
+            for _i in range(ncols - hascols):
                 table.add_column(width)
         # can we delete as well? should we?
         # yet not possible, need to create a low level function
@@ -160,32 +159,30 @@ class TableElement(Element):
         rows, cols = size
         table = self.thing.table
         if rows < len(table.rows) or cols < len(table.columns):
-            print(f'NOTE: a table of {len(table.rows)}x{len(table.columns)} '
-                  f'cannot shrink to {rows}x{cols} here')
+            print(
+                f"NOTE: a table of {len(table.rows)}x{len(table.columns)} "
+                f"cannot shrink to {rows}x{cols} here"
+            )
         self.resizeTable(cols, rows)
 
     def fillTable(self, tableValueObject: TableSource) -> None:
-        """how to fill a table
-        
-        """
+        """how to fill a table"""
 
         table = self.thing.table
-        if tableValueObject.exists: # file exists
+        if tableValueObject.exists:  # file exists
             data = tableValueObject.content.data
             cols = tableValueObject.content.cols
             rows = tableValueObject.content.rows
-            #print('work in existing table', cols, rows, data)
             # the roles of the template: which of its rows and columns the
             # finished table's rows and columns are made after
             options = self.styleOptions()
             sample = self.sampleSize()
-            size = tableSize(sample, (rows, cols), options,
-                             self.keepsSurplus())
+            size = tableSize(sample, (rows, cols), options, self.keepsSurplus())
             self.sizeTable(size, *roleTable(sample, size, options))
             # the data is rectangular: Table pads a short row to the widest
             # one, which is the 2.1.0 rule that an empty cell is a blank
-            for i,row in enumerate(table.rows):
-                for j,cell in enumerate(row.cells):
+            for i, row in enumerate(table.rows):
+                for j, cell in enumerate(row.cells):
                     words = wordsFor(data, i, j)
                     if words is None:
                         # the template is bigger than the CSV: this cell is
@@ -197,6 +194,3 @@ class TableElement(Element):
         else:
             # add a message: the source explains itself when it does not exist
             table.rows[0].cells[0].text = str(tableValueObject)
-
-
-    

@@ -20,7 +20,7 @@ the template, `head` is `<head/>`.
 
 ```yaml
 _scriptum_:
-  version: 4
+  version: 5
   documenttype: docx
   datadir: ./data
 
@@ -65,11 +65,14 @@ Three ideas carry everything:
 ## General rules
 
 - Keys — addresses, reserved keys, modifier names — are **case-insensitive**;
-  values keep their case.
+  values keep their case. In a fill, a key repeated in another case (`width`
+  and `Width`) is named in a `WARNING:` and the first one is used; the same
+  key repeated letter for letter is an error, and so is either inside `_if_`.
 - An address is made of segments separated by `:`; each segment starts with a
   letter and contains only letters, digits, `_` and `-`. No address begins with
   `_`, which is what keeps the reserved keys (`_scriptum_`, `_global_`,
-  `_content_`, `_include_`) out of every author's way.
+  `_content_`, `_include_`, and `_if_` with its `_test_`, `_then_` and
+  `_else_`) out of every author's way.
 - The document is **executed top to bottom**. A container comes before its own
   children, and moving an entry can change the output even when the entry
   itself did not change (PowerPoint in particular carries a "current slide"
@@ -79,6 +82,11 @@ Three ideas carry everything:
 - A document with mistakes is refused **as a whole**, with every problem
   listed — file, line, column and the path through the document — rather than
   the first one only.
+- A **warning** refuses nothing. It says the document is right and something
+  in it came to nothing — an `_include_` that brought no entries (see
+  *Includes*), a test that could not be decided (see *Conditional content*)
+  — and is printed as a `WARNING:` line with the same position and path
+  while the document loads.
 
 ## Settings — `_scriptum_`
 
@@ -86,7 +94,7 @@ A mapping in the root document, and only there. Unknown keys are an error.
 
 | Key | Value | Notes |
 |---|---|---|
-| `version` | integer | `4` for this format; lower is refused |
+| `version` | integer | required; `5`, and no other number is read. The version of the YAML syntax, not of Scriptum (*The format version* below) |
 | `documenttype` | `docx` or `pptx` | required; it selects the section ladder below |
 | `datadir` | path | where `file:` values are looked up; must exist; **relative to the document** |
 | `dateformat` | strftime pattern | default `'%Y-%m-%d'`, used by `{date: today}` |
@@ -103,6 +111,22 @@ spec, or one it cannot use, is refused where it is written rather than ending
 the run on the first number of the render. There is
 deliberately no `timeformat`: times come from `datetimeformat` or from a
 `format` on the value.
+
+**The format version.** `version` says which *syntax* the document is written
+in: which keys there are and what they mean. It is not the version of Scriptum
+and does not follow it. A release of Scriptum that leaves the syntax alone
+leaves this number alone, so it stays the same over many releases; it goes up
+only when documents have to be changed. Scriptum reads exactly one version,
+`5`, and refuses every other number with a message.
+
+| `version` | Syntax |
+|---|---|
+| 3 | the retired `.rdf` line format; `scripts/rdf2yaml.py` converts it |
+| 4 | the first YAML format |
+| 5 | version 4 without the source key `numbering` |
+
+To bring a version 4 document up to date, write `version: 5` and remove
+`numbering` where it is used. Nothing else changed.
 
 **What `floatformat` reaches.** A float the document itself carries — a
 scalar such as `- ratio: 0.8713` — and nothing else. A number read out of a
@@ -144,8 +168,7 @@ A sequence of entries. How deep an entry sits decides what it must be called:
   on. A gap cannot be written: to nest at depth two you have to write the
   depth-one parent.
 - **PowerPoint (`pptx`)** has one level, the slide, addressed by its **layout
-  name** — a bare `TitleSlide:` or `slide:TitleSlide:` both work. Every mention
-  of a layout is a new slide.
+  name**: `TitleSlide:`. Every mention of a layout is a new slide.
 
 A **container** (a section or a slide) has a sequence as its value. Its first
 instance fills the block the template already contains.
@@ -256,12 +279,219 @@ place (each copy becomes its own numbered instance).
 - A path is relative to the **file doing the including**, not to the working
   directory.
 - Glob matches are sorted, so a run is reproducible.
-- A missing file, an empty glob, and a file that is still open further up the
-  include chain (a cycle) are errors; including depth is capped at 10.
+- A path written out that does not exist, an `_include_` with no value, and
+  a file that is still open further up the include chain (a cycle) are
+  errors; including depth is capped at 10.
+
+**An include that brings nothing is a warning, not an error.** Two cases
+splice nothing and leave the document loading:
+
+| Written | Found | Result |
+|---|---|---|
+| `- _include_: 'fragments/part-*.yaml'` | the glob matches no file | **warning**, nothing included |
+| `- _include_: sections/intro.yaml` | the file is there and is empty — no bytes, or nothing but comments and blank lines | **warning**, nothing included |
+| `- _include_: sections/intro.yaml` | no such file | error |
+| `- _include_:` | no value | error |
+
+The line between them: a glob asks for *whatever is there*, and a fragment
+that exists is the file that was named — nothing being in it is an answer. A
+missing value and a named file that is absent are mistakes in the document.
+So a glob is the way to write a chapter that may or may not be there:
+
+```yaml
+- section:results:
+    - _include_: 'results/run-*.yaml'      # none yet: a warning, and an empty section
+```
+
+The warning names the include that caused it, in the file that wrote it:
+
+```
+WARNING: report.yaml:49:15  at _content_ > section:results > _include_
+  'results/run-*.yaml' matched no files - nothing is included here
+```
+
+and one empty file among the matches of a glob is named with the pattern
+that found it, the others being included as usual. Nothing else changes:
+the entries around such an include are numbered as if it had not been
+written, and a container or marker left with nothing in it is the empty body
+the format allows anyway. A fragment that holds an empty sequence, `[]`,
+says so on purpose and is included without a word. *Empty* is meant
+narrowly: a fragment holding a bare `---`, `~` or `null` has something
+written in it that is not a sequence of entries, and is refused like any
+other fragment of the wrong shape.
+
+`ReportDataFile.warnings` holds the same lines as strings, the way `errors`
+holds the errors. When a document is refused for an error, its warnings are
+listed after the errors in the same message. (Until 3.0.0 both cases refused
+the document.)
 
 Includes exist for **reuse**: a chapter such as *experimental results* that
 recurs across reports with the same structure and different content is written
 once and pulled in wherever it is needed.
+
+### Conditional content
+
+```yaml
+- section:results:
+    - _if_:
+        _test_: {parfile: SomeParameters.nv, parameter: ValueX, is: 1}
+        _then_:
+          - subsection:run2:
+              - table:results: {file: run2.csv}
+        _else_:
+          - text:note: 'ValueX is not 1.'
+```
+
+`_if_` is legal wherever an entry is — in `_content_`, in a section body,
+inside a marker, in a fragment — and takes a mapping of three keys:
+
+| Key | Value | |
+|---|---|---|
+| `_test_` | a value and what is asked of it | required |
+| `_then_` | a sequence of entries, read when the test holds | at least one |
+| `_else_` | a sequence of entries, read when it does not | of the two |
+
+The entries of the branch that holds are spliced **where the `_if_` sits**,
+exactly as an include's are: at that level, in that position, numbered with
+their neighbours. The other branch is as if it had not been written. An
+`_if_` with only `_else_` reads as *unless*; a branch may hold another
+`_if_`, and an `_include_`.
+
+**The test** is a value written the way a fill writes one — one source key
+and what belongs to it — with one or more operators beside it:
+
+| Source | Asks about | Operators |
+|---|---|---|
+| `parfile` with `parameter` | one parameter of a `name:value` file | all |
+| `file` | whether a file under `datadir` is there | `exists` only |
+| `date` | a date, as the moment it is | all but `exists`; see below |
+
+Nothing else can be tested. In particular not `text`: a text the document
+itself carries is known when the document is written, so a test of it
+decides nothing.
+
+| Operator | True when | Operand |
+|---|---|---|
+| `exists` | the file — and for a `parfile` the parameter — is there; with `no`, when it is not | `yes` or `no` (`on`/`off`/`1`/`0` read the same) |
+| `is` | the value equals the operand | a value |
+| `isnot` | it does not | a value |
+| `in` | it equals one of the operands | a list: `in: [done, finished]` |
+| `greaterthan` | it is greater | a number; for a `date`, a date |
+| `lessthan` | it is less | a number; for a `date`, a date |
+| `atleast` | it is greater or equal | a number; for a `date`, a date |
+| `atmost` | it is less or equal | a number; for a `date`, a date |
+
+Several operators in one test must **all** hold, which is how a range is
+written: `{parfile: run.nv, parameter: Ratio, atleast: 0, lessthan: 1}`.
+
+```yaml
+_test_: {file: run2.csv, exists: yes}                          # a file is there
+_test_: {parfile: job.nv, parameter: Status, in: [done, completed]}
+_test_: {parfile: job.nv, parameter: Errors, exists: no}       # no such parameter
+_test_: {parfile: job.nv, parameter: Mass, lessthan: 0.005}
+_test_: {date: today, in: [Saturday, Sunday]}                  # a weekend
+_test_: {date: today, atleast: 2027-01-01}                     # from that day on
+```
+
+How a test is decided:
+
+- **Numbers compare as numbers.** Where both sides read as a number they
+  are compared as numbers, so `is: 1`, `is: '1'` and `is: 1.0` all match a
+  parameter written `1`.
+- **Words compare without regard to case**, and without the blanks around
+  them: `is: completed` matches `COMPLETED`.
+- **A parameter is compared as the file wrote it**, not as a fill would
+  write it. A fill turns `Count:123456789` into a date (*Parameter files*
+  below); a test asks about the number, and its answer does not move with
+  `datetimeformat`.
+- **A value that is missing makes the test false, with a warning** — a
+  `parfile` that is not there, a parameter the file does not hold —
+  whatever the operator. Under `isnot` too: a value nobody could
+  read is not "not 1". The one operator that asks about exactly this is
+  `exists`, and a test carrying it is not warned about.
+- **A value that is no number cannot be ordered**: `greaterthan` and its
+  three relatives are then false, with a warning.
+- **A file is asked whether it is there, and nothing else.** What a file
+  says is not a test: ask for a parameter in a file, or whether the file
+  exists. Any operator but `exists` beside `file` is an error.
+- **A date is a moment, not a text**, and is asked in two ways:
+  - *by name* — `is`, `isnot` and `in` take the name of a weekday or of a
+    month, in English, in full or by its first three letters, in any case:
+    `is: Monday`, `in: [Saturday, Sunday]`, `is: December`. Anything else
+    there is an error.
+  - *against another date* — `greaterthan`, `lessthan`, `atleast` and
+    `atmost` take a date written the way `date` takes one (`2027-01-01`,
+    `2027-01-01 12:00:00`, `today`, `now`, a Unix timestamp), and the two
+    are compared as moments. A bare number there is a timestamp.
+
+  `today` is the day from its first second, on either side, so one day is
+  asked for as a range: `{date: today, atleast: 2026-12-18, atmost:
+  2026-12-18}`.
+- **`format` is refused in a test.** It says how a value is written, and a
+  test compares what the file wrote, or a date as the moment it is. To
+  compare a parameter loosely, write the range:
+  `{parfile: job.nv, parameter: Mass, atleast: 0.0035, lessthan: 0.0045}`.
+- `true` and `false` are refused as operands, as they are as values
+  everywhere; quote the word if it is meant.
+
+```
+WARNING: report.yaml:12:19  at _content_ > section:results > _if_ > _test_
+  'ValueX' is not in 'SomeParameters.nv', so the test is false
+```
+
+**A test is evaluated when the document is read**, like a date — not when
+the report is typeset. A file written between the two is not seen.
+
+**The branch that is not taken is still checked.** A document with mistakes
+is refused as a whole, and a branch is part of the document: an address off
+the ladder or a value without a source is reported in either branch, not on
+the day the condition flips. Two things are not done there, both on
+purpose: an `_include_` is checked for what it says but not followed —
+whether its file exists is as likely as not what the condition is about —
+and no warning is said about what came to nothing in a branch that is not
+in the document.
+
+A test that is written wrongly — no operator, an unknown one, two sources,
+a word where `greaterthan` wants a number — is an error like any other, and
+refuses the document.
+
+**`_if_` is not read in `_global_`.** `_global_` is a mapping, so the key
+could be written there once and never twice; its branches would have to be
+mappings of address to value where the branches here are sequences of
+entries; and a global fill has no position, where a condition is read where
+it stands. So a document-wide fill cannot be made conditional — the same
+tag can be filled conditionally where it stands in the content. Written in
+`_global_` anyway, `_if_` is refused with a message saying where it belongs.
+
+**A limitation in Word: `_if_` does not remove a section.** A Word section is
+special. It stands in the template with its own page setup, headers and
+footers, and it is filled where it stands, never cloned. A `section:` entry in
+the branch that is not taken is therefore only not *filled*: its tags are
+cleared, but the section stays in the finished document with its page, its
+headers and footers, and whatever words the template gives it. The same is
+true of every section the document does not name, `section:template` excepted.
+So let both branches fill the **same** section:
+
+```yaml
+- _if_:
+    _test_: {parfile: job.nv, parameter: Status, is: completed}
+    _then_:
+      - section:result:
+          - head: The run is completed
+    _else_:
+      - section:result:
+          - head: The run has failed
+```
+
+or put the `_if_` inside a section, around subsections whose tags carry
+`template`: those are clones, and an unused one is removed. In PowerPoint the
+limitation does not exist, every slide being a copy of its layout.
+
+**For a chapter that is simply there or not, an `_include_` with a glob is
+shorter**: `- _include_: 'results/run-*.yaml'` includes what it finds and
+warns when it finds nothing (*Includes* above). `_if_` is for the cases a
+file's presence does not decide — a parameter, a status, a threshold — and
+for saying something *instead*.
 
 ## Global content — `_global_`
 
@@ -269,7 +499,8 @@ A mapping in the root document. Each address in it is filled **everywhere** in
 the document where the tag occurs — headers, footers and body alike, every
 clone included — and it is applied **after** everything else. It is a mapping
 rather than a sequence because each address there is filled once, everywhere;
-there is nothing for a repeat to mean.
+there is nothing for a repeat to mean. For the same reason a global fill is
+unconditional: `_if_` is not read here (*Conditional content* above).
 
 ```yaml
 _global_:
@@ -302,6 +533,18 @@ a name (`red`, `steelblue`), six hex digits with or without `#` (`ff0000` —
 unquoted `#ff0000` is a YAML comment), or `rgb(255, 0, 0)`. An unrecognised
 colour is an error rather than silently black.
 
+A colour paints the text it stands beside, as a modifier:
+`title: {text: Draft, color: B00020}`. As an entry of its own, `- color: B00020`,
+it paints nothing, and the run says so in a WARNING.
+
+A colour may also come from a parameter file:
+`title: {text: Draft, color: {parfile: brand.nv, parameter: Main}}`. The value
+is read as the file wrote it, in any of the forms above, so `Main:012345` keeps
+its zero. A value that is not a colour is an error; a file or a parameter that
+is not there is a WARNING, and the text keeps the template's colour. Besides
+`parfile`, only `text` can hold a colour (`color: {text: red}`); any other source
+key is an error, and so is a `format` beside it.
+
 ### Mappings: where the bytes come from, and how
 
 Exactly **one source key**, its companions, and any number of modifiers:
@@ -312,12 +555,11 @@ Exactly **one source key**, its companions, and any number of modifiers:
 | `parfile` | one parameter from a `name:value` file | `parameter` (required), `format` |
 | `text` | an explicit string | — |
 | `date` | a date or time | `format` (a strftime pattern) |
-| `numbering` | a counter | `format` (required), `start` |
 | `from` | a value read out of the table itself, e.g. `row1` | — |
 
 **`format` means one thing wherever it stands**: how *this* value is written,
 in place of the setting that would otherwise decide it. A strftime pattern
-beside a `date`, a `%`-pattern beside a `numbering`, and a Python number
+beside a `date`, and a Python number
 format — `'5.2f'`, `'.3e'`, `'.4g'`, `'.1%'` — beside a `parfile` or the
 `file` of a table, which is the only thing that formats a number a file
 holds: without it the number stands as the file wrote it. It is checked where
@@ -412,8 +654,9 @@ block is prose and a half-filled one is still prose; a visible
 
 Naming is free — `<placeholder:one/>` and a bare `<subtitle/>` are matched
 the same way — but a bare name shares its space with the source keys and the
-lengths (`file`, `text`, `date`, `parfile`, `numbering`, `from`, `rows`,
-`width`, `height`, `top`, `left`, `bottom`, `right`). A template that calls a
+lengths (`file`, `text`, `date`, `parfile`, `from`, `rows`, `width`,
+`height`, `top`, `left`, `bottom`, `right`), and with `numbering`, which was a
+source key until version 5 and is refused by name. A template that calls a
 slot `<text/>` or `<width/>` will be read as saying something else. Prefer
 the namespaced form; see [tags.md](./tags.md).
 
@@ -536,6 +779,13 @@ description if the block has one. `scale`, `width` and `height` set the size;
 `top`, `left`, `bottom`, `right` offset a PowerPoint template clone inside its
 marker.
 
+A picture or video filled into a slide's own placeholder is as large as fits
+the placeholder when no size is given. A `width` or `height` is used as
+written, also beyond the placeholder: one of the two keeps the proportions,
+both together are the size, stretched if need be. `scale` multiplies the size
+that fits, and `width` or `height` win over it. The picture stays centred on
+the placeholder. A size in the document replaces one in the tag.
+
 ### Videos
 
 ```yaml
@@ -586,6 +836,52 @@ nothing holds; a volume outside 0 to 100 is named and taken as the nearest
 end. The video file itself is never opened, here as everywhere, so nothing
 knows how long it is: a trim that overshoots is PowerPoint's business.
 
+### Section slides
+
+PowerPoint only. A section slide lists all sections of the report and
+highlights the one that starts. The template draws the boxes, as many as may
+be needed at most and arranged as it likes, and numbers them:
+
+```
+<item:chapter id=1/>   <item:chapter id=2 highlight/>   <item:chapter id=3/>
+```
+
+The document writes on each section slide the item of that section only:
+
+```yaml
+- AgendaSlide:
+    - item:chapter: Introduction
+- TitleContent:
+    - title: Why we are here
+- AgendaSlide:
+    - item:chapter: |
+        Results
+        Static load
+- AgendaSlide:
+    - item:chapter: {text: Outlook, time: 10 min}
+```
+
+Every slide made from that layout shows the whole list, and the n-th one has
+the n-th item highlighted. The smallest `id` is the first item; gaps do not
+matter, and boxes with the same `id` belong to the same item.
+
+- **The look.** One box, any of them, says `highlight` and shows what the
+  current item looks like. Fill, line, effects and text style go to the box
+  whose turn it is; the highlight box looks like the first box without
+  `highlight` when it is not its turn. No box moves or changes its size.
+- **Several entries.** An item may have several lines, or boxes of its own
+  for further entries: `time` above goes to `<item:chapter:time id=3/>`. Those
+  are highlighted with the item if one of them says `highlight` as well.
+- **A box without content is removed** from the slide.
+- **More items than boxes** is a `WARNING:` naming the items that are not
+  shown. The report is built, and a slide whose item has no box highlights
+  none.
+- **A slide of that layout without an item** shows the list, highlights
+  nothing and is not counted: an overview.
+
+An `item:` tag whose layout gives that name neither an `id` nor `highlight`
+is an ordinary tag.
+
 ### Parameter files
 
 ```yaml
@@ -594,9 +890,31 @@ knows how long it is: a trim that overshoots is PowerPoint's business.
 
 Reads one parameter out of a `name:value` file (`nvseparator` sets the
 separator). Lookup keys are lowercased and stripped of spaces on both sides,
-so `Wall Clock Time` and `wallclocktime` are the same key. A missing
-parameter or file puts a message into the document instead of stopping the
-run.
+so `Wall Clock Time` and `wallclocktime` are the same key. The blanks
+around a value are taken off: `Title: Hello` is `Hello`, as `Title:Hello` is.
+A missing parameter or file puts a message into the document instead of
+stopping the run.
+
+**Quotes in the file.** Only a single quote that *starts* a value means
+anything:
+
+| In the file | The value |
+|---|---|
+| `A:'abc'` | `abc` — the outer quotes are taken off, and the rest is read like any other value |
+| `A:'it's'` | `it's` — only the outer two go |
+| `A:don't` | `don't` — a quote inside a value is text |
+| `A:"abc"` | `"abc"` — double quotes are text and stay |
+| `A:'first line`<br>`last line'` | both lines, without the outer quotes: a value over several lines starts with `'` and ends at the first line that ends with `'` |
+| `A:'abc`, and no later line ends with `'` | `'abc`, as written, with a `WARNING:` naming the parameter and the line |
+
+**Empty is not missing.** Four cases, none of which stops the run:
+
+| Written | What the fill writes | `exists` in a test |
+|---|---|---|
+| `Comment:` in the file — the parameter is there, its value empty | nothing (`''`); a value of only blanks is empty too | yes |
+| a `parameter` the file does not hold | `Not found: 'Name'` | no |
+| `parameter: ''` or only blanks — a name that is empty once spaces are taken out | `Not found: ''`, even if the file has a line without a name | no |
+| a `parfile` that is not there | `file '...' not found` | no |
 
 **How a value is read.** The file is read once and every value in it is
 given a type, in this order:
@@ -608,7 +926,10 @@ given a type, in this order:
   milliseconds) and is written with `datetimeformat`. That is how `Created`
   and `Modified` arrive from a platform — and it takes a count or a serial
   number of that length as well: `Count:123456789` comes out as a date in
-  1973. Give such a value a unit or a separator if it is not a time;
+  1973. If it is not a time, write it in double quotes, `Count:"123456789"`,
+  which makes it text — the quotes are then part of it and stand in the
+  report — or give it a unit or a separator. Single quotes do not help: they
+  are taken off first;
 - anything else that reads as a number is one, and is written as the file
   wrote it: `Mass:4.0386641E-03` is `4.0386641E-03`. Until 2026-12-07 it was
   written the way Python writes a float, `0.0040386641` — eleven digits of
@@ -661,17 +982,6 @@ A target *named* in the `date` namespace is not special: `date:published: 01.
 August 2020` is the text you wrote, verbatim. Only the source key `date`
 evaluates anything.
 
-### Numbering
-
-```yaml
-- number:fig: {numbering: 1, format: 'Figure %s', start: 1}
-```
-
-A counter walked one value per use. `numbering` is the kind — `1` (arabic),
-`a`/`A` (letters), `i`/`I` (roman) or `F` (free, `start` being the
-`;`-separated values themselves) — `format` a pattern with one `%s`, `start`
-the first value. Numbering is only partially wired into the back ends.
-
 ### Modifiers
 
 Every key of a value mapping that is neither the source key nor one of its
@@ -723,6 +1033,7 @@ value visible and matches the Python the rest of the project is written in.
 ## Checking a document
 
 `scripts/check_rdf.py report.yaml` reads a document the way Scriptum will and
-prints what it refuses, with positions. `ReportDataFile.showFiles()` lists the
+prints what it refuses, with positions, and the warnings of one it accepts;
+`--strict` counts a warning as a failure. `ReportDataFile.showFiles()` lists the
 files a document names and which of them are missing, before any document
 work begins.

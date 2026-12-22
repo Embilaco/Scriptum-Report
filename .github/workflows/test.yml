@@ -48,7 +48,7 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: The tag must name the version the tree carries
         run: |
           version=$(grep -m1 '^__version__' Scriptum/version.py | cut -d'"' -f2)
@@ -66,6 +66,32 @@ jobs:
             echo "::error::tag $tag does not name version $version"; exit 1
           fi
 
+  # Ruff and pyright, once: what they report does not depend on the OS or on
+  # which supported interpreter runs them (tool.ruff and tool.pyright target
+  # py310 whatever runs them), so one Linux job on the newest Python is the
+  # whole check. The pytest matrix below installs no `lint` extra, so
+  # test_lint.py skips there and this job is where the tools run in CI. The
+  # versions are the pins of the `lint` extra -- a new release must be a
+  # decision, not something a runner picks up. pyright fetches its Node
+  # runtime on first use, which a runner has network for.
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install
+        run: python -m pip install -e .[lint]
+      - name: ruff format
+        run: python -m ruff format --check Scriptum scripts tests
+      - name: ruff check
+        run: python -m ruff check --no-cache Scriptum scripts tests
+      - name: pyright
+        run: python -m pyright --pythonpath "$(which python)"
+
   pytest:
     strategy:
       fail-fast: false
@@ -74,8 +100,8 @@ jobs:
         python: ['3.10', '3.14']
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
           cache: pip

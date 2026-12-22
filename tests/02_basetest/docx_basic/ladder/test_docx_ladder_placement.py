@@ -74,42 +74,43 @@ together into seven, so a clone landing in the wrong level's slot would
 compare equal. See ``common_case.reference``.
 """
 
-from pathlib import Path
 import shutil
 import sys
+from pathlib import Path
 
 import pytest
 
-docx = pytest.importorskip('docx')
+docx = pytest.importorskip("docx")
 
 THIS_DIR = Path(__file__).resolve().parent
 CASE_ROOT = THIS_DIR.parent
 if str(CASE_ROOT) not in sys.path:
     sys.path.append(str(CASE_ROOT))
 
-from _setup_docx_basic import *          # noqa: F401,F403  (brings reset_state, os)
-from common_case import said, reference, difference, portable, fold
+from _setup_docx_basic import *  # brings reset_state, os
+from common_case import difference, fold, portable, reference, said
 
-TEMPLATE = 'template.docx'
-DOCUMENT = 'ladder.yaml'
-REFERENCE = THIS_DIR / 'expected' / 'ladder.json'
+TEMPLATE = "template.docx"
+DOCUMENT = "ladder.yaml"
+REFERENCE = THIS_DIR / "expected" / "ladder.json"
 
-HEADER = ('_scriptum_:\n'
-          '  version: 4\n'
-          '  documenttype: docx\n'
-          '  datadir: .\n'
-          '_content_:\n')
+HEADER = "_scriptum_:\n  version: 5\n  documenttype: docx\n  datadir: .\n_content_:\n"
 
 #: The tag each ladder level writes for its heading. The three deepest rungs
 #: all write ``<subitem/>`` in this template.
-HEAD_TAG = {'subsection': 'head', 'subsubsection': 'item', 'sub3section': 'subitem',
-            'sub4section': 'subitem', 'sub5section': 'subitem'}
+HEAD_TAG = {
+    "subsection": "head",
+    "subsubsection": "item",
+    "sub3section": "subitem",
+    "sub4section": "subitem",
+    "sub5section": "subitem",
+}
 
 #: What the section itself says around its children, when its own marker is
 #: not fed.
-MAIN_OPEN = ['MAIN SECTION', 'main: before alpha']
-MAIN_MIDDLE = ['main: between alpha and beta']
-MAIN_CLOSE = ['main: after beta', 'main: marker', 'main: end']
+MAIN_OPEN = ["MAIN SECTION", "main: before alpha"]
+MAIN_MIDDLE = ["main: between alpha and beta"]
+MAIN_CLOSE = ["main: after beta", "main: marker", "main: end"]
 
 #: What one instance of each block says when its head and its description are
 #: filled, its marker is not fed and none of its children are used: the
@@ -117,25 +118,52 @@ MAIN_CLOSE = ['main: after beta', 'main: marker', 'main: end']
 #: clone disturbs. ``{}`` takes the head, which the helpers below use as the
 #: description too.
 QUIET = {
-    'alpha': ['ALPHA {}', 'alpha: {}', 'alpha: marker',
-              'alpha: before one', 'alpha: after one', 'alpha: end'],
-    'one': ['ONE {}', 'one: {}', 'one: marker',
-            'one: before level3-1', 'one: after level3-1', 'one: end'],
-    'level3-1': ['LEVEL3-1 {}', 'Level3-1: {}',
-                 'One: before level4-1', 'One: after Level4-1',
-                 'Level3-1: marker',
-                 'One: before level4-2', 'One: after Level4-2',
-                 'Level3-1: end'],
-    'level4-1': ['LEVEL4-1 {}', 'Level4-1: {}', 'Level4-1: marker',
-                 'One: before level5', 'One: after Level5', 'Level4-1: end'],
-    'level5': ['LEVEL5 {}', 'Level5: {}', 'Level5: marker', 'Level5: end'],
-    'level4-2': ['LEVEL4-2 {}', 'Level4-2: {}', 'Level4-2: marker',
-                 'Level4-2: end'],
-    'beta': ['BETA {}', 'beta: {}', 'beta: marker', 'beta: end'],
-    'two': ['TWO {}', 'two: {}', 'two: marker',
-            'two: before level3-2', 'two: after level3-2', 'two: end'],
-    'level3-2': ['LEVEL3-2 {}', 'Level3-2: {}', 'Level3-2: marker',
-                 'Level3-2: end'],
+    "alpha": [
+        "ALPHA {}",
+        "alpha: {}",
+        "alpha: marker",
+        "alpha: before one",
+        "alpha: after one",
+        "alpha: end",
+    ],
+    "one": [
+        "ONE {}",
+        "one: {}",
+        "one: marker",
+        "one: before level3-1",
+        "one: after level3-1",
+        "one: end",
+    ],
+    "level3-1": [
+        "LEVEL3-1 {}",
+        "Level3-1: {}",
+        "One: before level4-1",
+        "One: after Level4-1",
+        "Level3-1: marker",
+        "One: before level4-2",
+        "One: after Level4-2",
+        "Level3-1: end",
+    ],
+    "level4-1": [
+        "LEVEL4-1 {}",
+        "Level4-1: {}",
+        "Level4-1: marker",
+        "One: before level5",
+        "One: after Level5",
+        "Level4-1: end",
+    ],
+    "level5": ["LEVEL5 {}", "Level5: {}", "Level5: marker", "Level5: end"],
+    "level4-2": ["LEVEL4-2 {}", "Level4-2: {}", "Level4-2: marker", "Level4-2: end"],
+    "beta": ["BETA {}", "beta: {}", "beta: marker", "beta: end"],
+    "two": [
+        "TWO {}",
+        "two: {}",
+        "two: marker",
+        "two: before level3-2",
+        "two: after level3-2",
+        "two: end",
+    ],
+    "level3-2": ["LEVEL3-2 {}", "Level3-2: {}", "Level3-2: marker", "Level3-2: end"],
 }
 
 
@@ -144,13 +172,15 @@ def says(name, head):
     return [line.format(head) for line in QUIET[name]]
 
 
-def entries(name, *heads, level='subsection', indent=6):
+def entries(name, *heads, level="subsection", indent=6):
     """One document entry per head: *name* with that head and description."""
-    pad = ' ' * indent
-    return ''.join(f'{pad}- {level}:{name}:\n'
-                   f'{pad}    - {HEAD_TAG[level]}: {head}\n'
-                   f'{pad}    - text:description: {head}\n'
-                   for head in heads)
+    pad = " " * indent
+    return "".join(
+        f"{pad}- {level}:{name}:\n"
+        f"{pad}    - {HEAD_TAG[level]}: {head}\n"
+        f"{pad}    - text:description: {head}\n"
+        for head in heads
+    )
 
 
 def generate(tmp_path, body=None, template=TEMPLATE, document=None):
@@ -167,30 +197,33 @@ def generate(tmp_path, body=None, template=TEMPLATE, document=None):
     if isinstance(template, str):
         shutil.copy(THIS_DIR / template, tmp_path)
     else:
-        template.save(tmp_path / 'built.docx')
-        template = 'built.docx'
+        template.save(tmp_path / "built.docx")
+        template = "built.docx"
     # nothing here fills from a file; the directory only has to exist
-    (tmp_path / 'data').mkdir(exist_ok=True)
+    (tmp_path / "data").mkdir(exist_ok=True)
 
     if document:
         shutil.copy(THIS_DIR / document, tmp_path)
     else:
-        document = 'case.yaml'
+        document = "case.yaml"
         (tmp_path / document).write_text(
-            HEADER + '  - section:main:\n' + body, encoding='utf-8')
+            HEADER + "  - section:main:\n" + body, encoding="utf-8"
+        )
 
     os.chdir(tmp_path)
     rdf = Scriptum.ReportDataFile(document)
     assert not rdf.errors, rdf.errors
     managed = Scriptum.ManagedDocx(template, rdf)
     managed.typesetting(rdf)
-    managed.save('out.docx')
+    managed.save("out.docx")
 
-    return [p.text.strip() for p in docx.Document('out.docx').paragraphs
-            if p.text.strip()]
+    return [
+        p.text.strip() for p in docx.Document("out.docx").paragraphs if p.text.strip()
+    ]
 
 
 # --------------------------------------------------- the canonical document
+
 
 def test_the_document_says_what_the_reference_says(tmp_path):
     """``ladder.yaml`` in full, against the stored reference.
@@ -202,7 +235,7 @@ def test_the_document_says_what_the_reference_says(tmp_path):
     digits: see the module docstring for why this case cannot afford that.
     """
     generate(tmp_path, document=DOCUMENT)
-    document = tmp_path / 'out.docx'
+    document = tmp_path / "out.docx"
 
     got = portable(said(document), document.parent)
     expected = [fold(line) for line in reference(REFERENCE, normalised=False)]
@@ -216,27 +249,31 @@ def test_the_outline_follows_the_ladder(tmp_path):
     cannot see. The three deepest rungs share Heading 4 in this template, so
     the styles stop discriminating there and the *text* carries the depth."""
     generate(tmp_path, document=DOCUMENT)
-    outline = [(p.style.name, p.text) for p in docx.Document('out.docx').paragraphs
-               if p.style.name.startswith('Heading')]
+    outline = [
+        (p.style.name, p.text)
+        for p in docx.Document("out.docx").paragraphs
+        if p.style.name.startswith("Heading")
+    ]
 
     assert outline == [
-        ('Heading 1', 'MAIN SECTION'),
-        ('Heading 2', 'ALPHA Alpha one'),
-        ('Heading 3', 'ONE One a'),
-        ('Heading 4', 'LEVEL3-1 level3-1 a'),
-        ('Heading 4', 'LEVEL3-1 level3-1 b'),
-        ('Heading 4', 'LEVEL4-1 level4-1 first'),
-        ('Heading 4', 'LEVEL5 level5 b'),
-        ('Heading 4', 'LEVEL4-2 level4-2 first'),
-        ('Heading 3', 'ONE One b'),
-        ('Heading 2', 'ALPHA Alpha two'),
-        ('Heading 2', 'BETA Beta one'),
-        ('Heading 3', 'TWO Two a'),
-        ('Heading 4', 'LEVEL3-2 level3-2 in beta'),
+        ("Heading 1", "MAIN SECTION"),
+        ("Heading 2", "ALPHA Alpha one"),
+        ("Heading 3", "ONE One a"),
+        ("Heading 4", "LEVEL3-1 level3-1 a"),
+        ("Heading 4", "LEVEL3-1 level3-1 b"),
+        ("Heading 4", "LEVEL4-1 level4-1 first"),
+        ("Heading 4", "LEVEL5 level5 b"),
+        ("Heading 4", "LEVEL4-2 level4-2 first"),
+        ("Heading 3", "ONE One b"),
+        ("Heading 2", "ALPHA Alpha two"),
+        ("Heading 2", "BETA Beta one"),
+        ("Heading 3", "TWO Two a"),
+        ("Heading 4", "LEVEL3-2 level3-2 in beta"),
     ]
 
 
 # ------------------------------------------------- a repeat behind its own
+
 
 def test_a_repeat_lands_behind_the_instance_it_repeats(tmp_path):
     """Two instances of ``alpha`` stand together, and the line the template
@@ -244,24 +281,30 @@ def test_a_repeat_lands_behind_the_instance_it_repeats(tmp_path):
 
     The line that used to be threaded between them.
     """
-    said = generate(tmp_path, entries('alpha', 'A1', 'A2'))
+    said = generate(tmp_path, entries("alpha", "A1", "A2"))
 
-    assert said == [*MAIN_OPEN,
-                    *says('alpha', 'A1'),
-                    *says('alpha', 'A2'),
-                    *MAIN_MIDDLE,
-                    # beta unused: pruned, the prose around it stays
-                    *MAIN_CLOSE]
+    assert said == [
+        *MAIN_OPEN,
+        *says("alpha", "A1"),
+        *says("alpha", "A2"),
+        *MAIN_MIDDLE,
+        # beta unused: pruned, the prose around it stays
+        *MAIN_CLOSE,
+    ]
 
 
 def test_the_prose_after_a_repeated_block_stays_behind_every_instance(tmp_path):
     """Four instances, not two: the prose does not creep forward with them."""
-    said = generate(tmp_path, entries('alpha', 'A1', 'A2', 'A3', 'A4'))
+    said = generate(tmp_path, entries("alpha", "A1", "A2", "A3", "A4"))
 
-    assert [line for line in said if line.startswith('ALPHA')] == \
-        ['ALPHA A1', 'ALPHA A2', 'ALPHA A3', 'ALPHA A4']
-    assert said.index('main: between alpha and beta') > said.index('ALPHA A4')
-    assert said.count('alpha: after one') == 4, 'each instance keeps its own prose'
+    assert [line for line in said if line.startswith("ALPHA")] == [
+        "ALPHA A1",
+        "ALPHA A2",
+        "ALPHA A3",
+        "ALPHA A4",
+    ]
+    assert said.index("main: between alpha and beta") > said.index("ALPHA A4")
+    assert said.count("alpha: after one") == 4, "each instance keeps its own prose"
 
 
 def test_a_repeat_of_the_last_block_stops_before_the_sections_own_prose(tmp_path):
@@ -271,32 +314,38 @@ def test_a_repeat_of_the_last_block_stops_before_the_sections_own_prose(tmp_path
     ``subAnchors``; the old rule reached for the section's closing paragraph
     and put the repeat past ``main: after beta`` and the section marker both.
     """
-    said = generate(tmp_path, entries('beta', 'B1', 'B2'))
+    said = generate(tmp_path, entries("beta", "B1", "B2"))
 
-    assert said == [*MAIN_OPEN,
-                    # alpha unused: pruned, the prose around it stays
-                    *MAIN_MIDDLE,
-                    *says('beta', 'B1'),
-                    *says('beta', 'B2'),
-                    *MAIN_CLOSE]
+    assert said == [
+        *MAIN_OPEN,
+        # alpha unused: pruned, the prose around it stays
+        *MAIN_MIDDLE,
+        *says("beta", "B1"),
+        *says("beta", "B2"),
+        *MAIN_CLOSE,
+    ]
 
 
 def test_two_repeated_blocks_each_keep_their_own_run(tmp_path):
     """Each block's instances gather at that block's own place, and the two
     runs stay in the template's order however the data interleaves them."""
-    body = (entries('beta', 'B1')
-            + entries('alpha', 'A1')
-            + entries('beta', 'B2')
-            + entries('alpha', 'A2'))
+    body = (
+        entries("beta", "B1")
+        + entries("alpha", "A1")
+        + entries("beta", "B2")
+        + entries("alpha", "A2")
+    )
     said = generate(tmp_path, body)
 
-    assert said == [*MAIN_OPEN,
-                    *says('alpha', 'A1'),
-                    *says('alpha', 'A2'),
-                    *MAIN_MIDDLE,
-                    *says('beta', 'B1'),
-                    *says('beta', 'B2'),
-                    *MAIN_CLOSE]
+    assert said == [
+        *MAIN_OPEN,
+        *says("alpha", "A1"),
+        *says("alpha", "A2"),
+        *MAIN_MIDDLE,
+        *says("beta", "B1"),
+        *says("beta", "B2"),
+        *MAIN_CLOSE,
+    ]
 
 
 # --------------------------------------------------------- down the ladder
@@ -305,23 +354,25 @@ def test_two_repeated_blocks_each_keep_their_own_run(tmp_path):
 #: level ABOVE that must stay behind both instances). Every rung of the
 #: docx ladder that ``template.docx`` carries.
 DEPTHS = [
-    ('subsection', 'ALPHA', 'main: between alpha and beta'),
-    ('subsubsection', 'ONE', 'alpha: after one'),
-    ('sub3section', 'LEVEL3-1', 'one: after level3-1'),
-    ('sub4section', 'LEVEL4-1', 'One: after Level4-1'),
-    ('sub5section', 'LEVEL5', 'One: after Level5'),
+    ("subsection", "ALPHA", "main: between alpha and beta"),
+    ("subsubsection", "ONE", "alpha: after one"),
+    ("sub3section", "LEVEL3-1", "one: after level3-1"),
+    ("sub4section", "LEVEL4-1", "One: after Level4-1"),
+    ("sub5section", "LEVEL5", "One: after Level5"),
 ]
 
 #: The chain down to each rung: (level, block, indent). An entry at depth *n*
 #: sits four spaces deeper than its parent, the section body starting at six.
-CHAIN = [('subsection', 'alpha', 6),
-         ('subsubsection', 'one', 10),
-         ('sub3section', 'level3-1', 14),
-         ('sub4section', 'level4-1', 18),
-         ('sub5section', 'level5', 22)]
+CHAIN = [
+    ("subsection", "alpha", 6),
+    ("subsubsection", "one", 10),
+    ("sub3section", "level3-1", 14),
+    ("sub4section", "level4-1", 18),
+    ("sub5section", "level5", 22),
+]
 
 
-@pytest.mark.parametrize('level, heading, behind', DEPTHS)
+@pytest.mark.parametrize("level, heading, behind", DEPTHS)
 def test_the_rule_holds_at_every_ladder_depth(tmp_path, level, heading, behind):
     """A repeat at depth 1 to 5 lands behind its own instance, and the prose
     that closes the level above stays behind both.
@@ -330,17 +381,17 @@ def test_the_rule_holds_at_every_ladder_depth(tmp_path, level, heading, behind):
     misplaced clone at one depth cannot hide behind a misplaced clone at
     another.
     """
-    body = ''
+    body = ""
     for chainLevel, chainName, indent in CHAIN:
         if chainLevel == level:
-            body += entries(chainName, 'X1', 'X2', level=level, indent=indent)
+            body += entries(chainName, "X1", "X2", level=level, indent=indent)
             break
-        body += entries(chainName, 'once', level=chainLevel, indent=indent)
+        body += entries(chainName, "once", level=chainLevel, indent=indent)
 
     said = generate(tmp_path, body)
 
-    marks = [line for line in said if line.startswith(heading + ' ')]
-    assert marks == [f'{heading} X1', f'{heading} X2'], said
+    marks = [line for line in said if line.startswith(heading + " ")]
+    assert marks == [f"{heading} X1", f"{heading} X2"], said
     first, second = (said.index(mark) for mark in marks)
     assert first < second < said.index(behind), said
 
@@ -348,18 +399,24 @@ def test_the_rule_holds_at_every_ladder_depth(tmp_path, level, heading, behind):
 def test_a_nested_repeat_does_not_disturb_the_level_above(tmp_path):
     """``one`` twice inside a single ``alpha``: the pair sits inside ``alpha``,
     between ``alpha``'s own prose, and ``alpha`` still closes after both."""
-    body = (entries('alpha', 'A1')
-            + entries('one', 'N1', 'N2', level='subsubsection', indent=10))
+    body = entries("alpha", "A1") + entries(
+        "one", "N1", "N2", level="subsubsection", indent=10
+    )
     said = generate(tmp_path, body)
 
-    assert said == [*MAIN_OPEN,
-                    'ALPHA A1', 'alpha: A1', 'alpha: marker',
-                    'alpha: before one',
-                    *says('one', 'N1'),
-                    *says('one', 'N2'),
-                    'alpha: after one', 'alpha: end',
-                    *MAIN_MIDDLE,
-                    *MAIN_CLOSE]
+    assert said == [
+        *MAIN_OPEN,
+        "ALPHA A1",
+        "alpha: A1",
+        "alpha: marker",
+        "alpha: before one",
+        *says("one", "N1"),
+        *says("one", "N2"),
+        "alpha: after one",
+        "alpha: end",
+        *MAIN_MIDDLE,
+        *MAIN_CLOSE,
+    ]
 
 
 # ------------------------------- a block named where the template has none
@@ -367,8 +424,10 @@ def test_a_nested_repeat_does_not_disturb_the_level_above(tmp_path):
 #: ``ladder.yaml`` names ``sub3section:level3-1`` under ``subsection:beta``,
 #: where the template holds no such block -- it stands under
 #: ``subsection:alpha``. Every line the run says about that, in order.
-MISPLACED = 'section:main::1.subsection:beta::1.subsubsection:two::1.sub3section:level3-1::1'
-STANDS_UNDER = 'section:main::1.subsection:alpha::1.subsubsection:one::1'
+MISPLACED = (
+    "section:main::1.subsection:beta::1.subsubsection:two::1.sub3section:level3-1::1"
+)
+STANDS_UNDER = "section:main::1.subsection:alpha::1.subsubsection:one::1"
 
 #: Four tasks depended on the entry -- the marker ``add``, and the fills for
 #: ``subitem``, ``text:description`` and the marker's own ``text:plain`` --
@@ -381,7 +440,7 @@ EXPECTED_WARNINGS = [
     f"WARNING: Nothing to apply at {MISPLACED} - 'subsubsection:two' holds no "
     f"'sub3section:level3-1'; it stands under {STANDS_UNDER}, and an address "
     f"is positional",
-    *[f'WARNING: cannot find parent structure {MISPLACED}'] * DEPENDENT_TASKS,
+    *[f"WARNING: cannot find parent structure {MISPLACED}"] * DEPENDENT_TASKS,
 ]
 
 
@@ -413,61 +472,73 @@ def test_a_block_named_where_the_template_does_not_hold_it_is_dropped(tmp_path, 
     said = generate(tmp_path, document=DOCUMENT)
     out = capsys.readouterr().out
 
-    complaints = [line.strip() for line in out.splitlines()
-                  if 'WARNING' in line or 'ERROR' in line]
+    complaints = [
+        line.strip()
+        for line in out.splitlines()
+        if "WARNING" in line or "ERROR" in line
+    ]
     assert complaints == EXPECTED_WARNINGS, complaints
 
     # nothing of the misplaced entry reached the document, its fills included
-    assert 'LEVEL3-1 level3-1 in beta' not in said
-    assert 'Level3-1: the level3-1 in beta works as well, surprise!' not in said
-    assert 'added at the level3-1 beta marker' not in said
+    assert "LEVEL3-1 level3-1 in beta" not in said
+    assert "Level3-1: the level3-1 in beta works as well, surprise!" not in said
+    assert "added at the level3-1 beta marker" not in said
 
     # and the block it was named beside is untouched: beta's own level3-2
     # stands, with its prose and its marker fill
-    assert said[said.index('two: before level3-2'):said.index('two: after level3-2')] == [
-        'two: before level3-2',
-        'LEVEL3-2 level3-2 in beta',
-        'Level3-2: the level3-2 in beta',
-        'Level3-2: marker',
-        'added at the level3-2 beta marker',
-        'Level3-2: end',
+    assert said[
+        said.index("two: before level3-2") : said.index("two: after level3-2")
+    ] == [
+        "two: before level3-2",
+        "LEVEL3-2 level3-2 in beta",
+        "Level3-2: the level3-2 in beta",
+        "Level3-2: marker",
+        "added at the level3-2 beta marker",
+        "Level3-2: end",
     ]
 
     # the same block named where the template DOES hold it is placed twice
-    assert [line for line in said if line.startswith('LEVEL3-1 ')] == \
-        ['LEVEL3-1 level3-1 a', 'LEVEL3-1 level3-1 b']
+    assert [line for line in said if line.startswith("LEVEL3-1 ")] == [
+        "LEVEL3-1 level3-1 a",
+        "LEVEL3-1 level3-1 b",
+    ]
 
 
 # ------------------------------- repeating requires the template argument
 
-def built_template(*, flagged, name='plain'):
+
+def built_template(*, flagged, name="plain"):
     """One subsection with prose around it, flagged or not.
 
     No shipped template has an unflagged ladder block that a document would
     want twice -- the shape only exists to be refused -- so it is built here,
     as ``test_docx_clone_order.py`` builds the shape it needs.
     """
-    flag = ' template' if flagged else ''
+    flag = " template" if flagged else ""
     document = docx.Document()
-    for line in ('<section:main>MAIN SECTION',
-                 'main: before plain',
-                 f'<subsection:{name}{flag}>PLAIN <head/>',
-                 'plain: body',
-                 f'</subsection:{name}>',
-                 'main: after plain'):
+    for line in (
+        "<section:main>MAIN SECTION",
+        "main: before plain",
+        f"<subsection:{name}{flag}>PLAIN <head/>",
+        "plain: body",
+        f"</subsection:{name}>",
+        "main: after plain",
+    ):
         document.add_paragraph(line)
     document.add_section()
     # A section ends with its break paragraph, and that paragraph must carry
     # the closing tag -- nothing may sit between the two.
-    document.paragraphs[-1].text = 'main: end</section:main>'
-    document.add_paragraph('<section:template>')
-    document.add_paragraph('</section:template>')
+    document.paragraphs[-1].text = "main: end</section:main>"
+    document.add_paragraph("<section:template>")
+    document.add_paragraph("</section:template>")
     return document
 
 
 #: The same block named twice -- the whole document these three tests need.
-TWICE = ('      - subsection:plain:\n          - head: P1\n'
-         '      - subsection:plain:\n          - head: P2\n')
+TWICE = (
+    "      - subsection:plain:\n          - head: P1\n"
+    "      - subsection:plain:\n          - head: P2\n"
+)
 
 
 def test_repeating_an_unflagged_block_is_refused_and_says_what_to_add(tmp_path, capsys):
@@ -492,18 +563,22 @@ def test_repeating_an_unflagged_block_is_refused_and_says_what_to_add(tmp_path, 
     said = generate(tmp_path, TWICE, template=built_template(flagged=False))
     out = capsys.readouterr().out
 
-    assert said == ['MAIN SECTION', 'main: before plain',
-                    'PLAIN P1', 'plain: body',
-                    'main: after plain'], \
-        'instance 1 fills the block where it stands; instance 2 is refused'
+    assert said == [
+        "MAIN SECTION",
+        "main: before plain",
+        "PLAIN P1",
+        "plain: body",
+        "main: after plain",
+    ], "instance 1 fills the block where it stands; instance 2 is refused"
 
-    refusals = [line for line in out.splitlines() if 'cannot repeat' in line]
+    refusals = [line for line in out.splitlines() if "cannot repeat" in line]
     assert len(refusals) == 1, out
-    assert "'subsection:plain'" in refusals[0], 'it names the block'
-    assert '<subsection:plain template>' in refusals[0], 'it says what to add'
-    assert 'No such template' not in out, 'the name is not what is missing'
-    assert 'cannot find parent structure' not in out, \
-        'the refused instance does not warn again, once per fill inside it'
+    assert "'subsection:plain'" in refusals[0], "it names the block"
+    assert "<subsection:plain template>" in refusals[0], "it says what to add"
+    assert "No such template" not in out, "the name is not what is missing"
+    assert "cannot find parent structure" not in out, (
+        "the refused instance does not warn again, once per fill inside it"
+    )
 
 
 def test_the_same_block_flagged_repeats_without_a_word(tmp_path, capsys):
@@ -512,22 +587,29 @@ def test_the_same_block_flagged_repeats_without_a_word(tmp_path, capsys):
     said = generate(tmp_path, TWICE, template=built_template(flagged=True))
     out = capsys.readouterr().out
 
-    assert said == ['MAIN SECTION', 'main: before plain',
-                    'PLAIN P1', 'plain: body',
-                    'PLAIN P2', 'plain: body',
-                    'main: after plain']
-    assert 'WARNING' not in out, out
+    assert said == [
+        "MAIN SECTION",
+        "main: before plain",
+        "PLAIN P1",
+        "plain: body",
+        "PLAIN P2",
+        "plain: body",
+        "main: after plain",
+    ]
+    assert "WARNING" not in out, out
 
 
 def test_a_name_the_template_does_not_hold_is_still_unknown(tmp_path, capsys):
     """The other side of the branch: the *add the argument* message is for a
     block that is really there. A name the template holds nowhere is a
     different mistake and keeps the words it always had."""
-    generate(tmp_path,
-             '      - subsection:ghost:\n          - head: G1\n'
-             '      - subsection:ghost:\n          - head: G2\n',
-             template=built_template(flagged=True))
+    generate(
+        tmp_path,
+        "      - subsection:ghost:\n          - head: G1\n"
+        "      - subsection:ghost:\n          - head: G2\n",
+        template=built_template(flagged=True),
+    )
     out = capsys.readouterr().out
 
-    assert 'No such template in document' in out
-    assert 'cannot repeat' not in out
+    assert "No such template in document" in out
+    assert "cannot repeat" not in out

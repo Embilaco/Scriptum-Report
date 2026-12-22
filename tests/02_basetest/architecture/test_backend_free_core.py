@@ -40,20 +40,20 @@ import pytest
 TESTS_ROOT = Path(__file__).resolve().parents[2]
 REPO_ROOT = TESTS_ROOT.parent
 
-LIBRARIES = ('docx', 'pptx')
+LIBRARIES = ("docx", "pptx")
 
 #: Import targets that drag a library in: the library itself, or the
 #: Scriptum back-end package built on it.
-PACKAGE_OF = {'docx': 'docx', 'pptx': 'pptx', '_docx': 'docx', '_pptx': 'pptx'}
+PACKAGE_OF = {"docx": "docx", "pptx": "pptx", "_docx": "docx", "_pptx": "pptx"}
 
 
 def _library_of(module_name: str):
     """Which Office library a dotted import target pulls in, if any."""
 
-    parts = module_name.split('.')
+    parts = module_name.split(".")
     if parts[0] in LIBRARIES:
         return parts[0]
-    if parts[0] == 'Scriptum' and len(parts) > 1:
+    if parts[0] == "Scriptum" and len(parts) > 1:
         return PACKAGE_OF.get(parts[1])
     return None
 
@@ -81,16 +81,18 @@ def unguarded_imports(source: str) -> list:
     for node in ast.walk(tree):
         if node in nested:
             continue
-        if (isinstance(node, ast.Call)
-                and isinstance(node.func, ast.Attribute)
-                and node.func.attr == 'importorskip'
-                and isinstance(node.func.value, ast.Name)
-                and node.func.value.id == 'pytest'
-                and node.args and isinstance(node.args[0], ast.Constant)):
-            library = str(node.args[0].value).split('.')[0]
+        if (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "importorskip"
+            and isinstance(node.func.value, ast.Name)
+            and node.func.value.id == "pytest"
+            and node.args
+            and isinstance(node.args[0], ast.Constant)
+        ):
+            library = str(node.args[0].value).split(".")[0]
             if library in LIBRARIES:
-                guards[library] = min(guards.get(library, node.lineno),
-                                      node.lineno)
+                guards[library] = min(guards.get(library, node.lineno), node.lineno)
         elif isinstance(node, ast.Import):
             for alias in node.names:
                 library = _library_of(alias.name)
@@ -101,8 +103,11 @@ def unguarded_imports(source: str) -> list:
             if library:
                 imports.append((node.lineno, library))
 
-    return sorted((line, library) for line, library in imports
-                  if guards.get(library, sys.maxsize) > line)
+    return sorted(
+        (line, library)
+        for line, library in imports
+        if guards.get(library, sys.maxsize) > line
+    )
 
 
 def tracked_modules():
@@ -124,15 +129,17 @@ def tracked_modules():
     caches, so nothing has to be filtered out afterwards.
     """
 
-    listed = subprocess.run(['git', 'ls-files', '*.py'], cwd=TESTS_ROOT,
-                            capture_output=True, text=True)
+    listed = subprocess.run(
+        ["git", "ls-files", "*.py"], cwd=TESTS_ROOT, capture_output=True, text=True
+    )
     if listed.returncode != 0:
-        said = ' '.join(listed.stderr.split())
-        pytest.skip(f'git ls-files failed, nothing to scan here: '
-                    f'{said or f"exit {listed.returncode}, nothing on stderr"}')
-    found = sorted(TESTS_ROOT / line for line in listed.stdout.splitlines()
-                   if line)
-    assert found, 'git listed no test module at all -- the pathspec is wrong'
+        said = " ".join(listed.stderr.split())
+        pytest.skip(
+            f"git ls-files failed, nothing to scan here: "
+            f"{said or f'exit {listed.returncode}, nothing on stderr'}"
+        )
+    found = sorted(TESTS_ROOT / line for line in listed.stdout.splitlines() if line)
+    assert found, "git listed no test module at all -- the pathspec is wrong"
     return found
 
 
@@ -141,42 +148,46 @@ def test_every_backend_import_in_tests_is_declared():
 
     problems = []
     for py in tracked_modules():
-        for line, library in unguarded_imports(py.read_text(encoding='utf-8')):
+        for line, library in unguarded_imports(py.read_text(encoding="utf-8")):
             rel = py.relative_to(TESTS_ROOT)
-            problems.append(f"{rel}:{line} imports {library} without a prior "
-                            f"pytest.importorskip('{library}')")
+            problems.append(
+                f"{rel}:{line} imports {library} without a prior "
+                f"pytest.importorskip('{library}')"
+            )
     assert not problems, (
-        'A module that needs an Office library must declare it, so a venv '
-        'without that library skips the module instead of failing '
-        'collection:\n  ' + '\n  '.join(problems))
+        "A module that needs an Office library must declare it, so a venv "
+        "without that library skips the module instead of failing "
+        "collection:\n  " + "\n  ".join(problems)
+    )
 
 
 # ---------------------------------------------------------------------------
 # The guard needs its own guard, like test_layering's detector.
 
+
 @pytest.mark.parametrize(
-    'source, expected',
+    "source, expected",
     [
         # bare imports, both spellings
-        ('import docx', [(1, 'docx')]),
-        ('from docx.shared import RGBColor', [(1, 'docx')]),
+        ("import docx", [(1, "docx")]),
+        ("from docx.shared import RGBColor", [(1, "docx")]),
         # the Scriptum back-end packages drag their library in
-        ('from Scriptum._docx.reportDocx import ManagedDocx', [(1, 'docx')]),
-        ('import Scriptum._pptx', [(1, 'pptx')]),
+        ("from Scriptum._docx.reportDocx import ManagedDocx", [(1, "docx")]),
+        ("import Scriptum._pptx", [(1, "pptx")]),
         # a guard covers what follows it, not what precedes it
-        ("import pytest\ndocx = pytest.importorskip('docx')\nimport docx",
-         []),
-        ("import docx\nimport pytest\npytest.importorskip('docx')",
-         [(1, 'docx')]),
+        ("import pytest\ndocx = pytest.importorskip('docx')\nimport docx", []),
+        ("import docx\nimport pytest\npytest.importorskip('docx')", [(1, "docx")]),
         # guards are per library
-        ("import pytest\npytest.importorskip('docx')\nimport pptx",
-         [(3, 'pptx')]),
-        ("import pytest\npytest.importorskip('pptx')\n"
-         'from Scriptum._pptx.base import genericFill', []),
+        ("import pytest\npytest.importorskip('docx')\nimport pptx", [(3, "pptx")]),
+        (
+            "import pytest\npytest.importorskip('pptx')\n"
+            "from Scriptum._pptx.base import genericFill",
+            [],
+        ),
         # function-level imports are free, as with win32com
-        ('def f():\n    import docx', []),
+        ("def f():\n    import docx", []),
         # the lazy root package is exactly what makes this import harmless
-        ('import Scriptum', []),
+        ("import Scriptum", []),
     ],
 )
 def test_detector_finds_what_it_claims(source, expected):
@@ -189,7 +200,7 @@ def test_detector_finds_what_it_claims(source, expected):
 # Behaviour, demonstrated where a library really refuses to load.
 
 DOCUMENT = """_scriptum_:
-  version: 4
+  version: 5
   documenttype: docx
 _content_:
   - section:title:
@@ -242,11 +253,17 @@ print('LEAKED', [m for m in ('docx', 'pptx') if m in sys.modules])
 
 def _run(script: Path, *args: str) -> str:
     env = dict(os.environ)
-    env['PYTHONPATH'] = str(REPO_ROOT) + (
-        os.pathsep + env['PYTHONPATH'] if env.get('PYTHONPATH') else '')
-    run = subprocess.run([sys.executable, str(script), *args],
-                         capture_output=True, text=True, env=env,
-                         cwd=str(REPO_ROOT), timeout=120)
+    env["PYTHONPATH"] = str(REPO_ROOT) + (
+        os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else ""
+    )
+    run = subprocess.run(
+        [sys.executable, str(script), *args],
+        capture_output=True,
+        text=True,
+        env=env,
+        cwd=str(REPO_ROOT),
+        timeout=120,
+    )
     assert run.returncode == 0, run.stderr or run.stdout
     return run.stdout
 
@@ -254,40 +271,43 @@ def _run(script: Path, *args: str) -> str:
 def test_import_scriptum_loads_no_back_end(tmp_path):
     """The libraries stay out of sys.modules until an attribute asks."""
 
-    probe = tmp_path / 'lazy.py'
-    probe.write_text(LAZY_PROBE, encoding='utf-8')
-    assert 'LEAKED []' in _run(probe)
+    probe = tmp_path / "lazy.py"
+    probe.write_text(LAZY_PROBE, encoding="utf-8")
+    assert "LEAKED []" in _run(probe)
 
 
-@pytest.mark.parametrize('blocked', ['docx', 'pptx', 'docx,pptx'])
+@pytest.mark.parametrize("blocked", ["docx", "pptx", "docx,pptx"])
 def test_core_reads_and_missing_back_end_names_itself(blocked, tmp_path):
     """With a library gone the rest works; with both gone the import says so."""
 
-    document = tmp_path / 'core.yaml'
-    document.write_text(DOCUMENT, encoding='utf-8')
-    probe = tmp_path / 'probe.py'
-    probe.write_text(PROBE, encoding='utf-8')
+    document = tmp_path / "core.yaml"
+    document.write_text(DOCUMENT, encoding="utf-8")
+    probe = tmp_path / "probe.py"
+    probe.write_text(PROBE, encoding="utf-8")
 
     out = _run(probe, str(document), blocked)
-    gone = set(blocked.split(','))
+    gone = set(blocked.split(","))
 
-    if gone == {'docx', 'pptx'}:
+    if gone == {"docx", "pptx"}:
         # no back end at all: the tool complains once, at import
-        assert 'WARNING: neither python-docx nor python-pptx' in out
-        assert out.index('WARNING') < out.index('IMPORTED')
+        assert "WARNING: neither python-docx nor python-pptx" in out
+        assert out.index("WARNING") < out.index("IMPORTED")
     else:
         # one back end left: nothing to say
-        assert out.startswith('IMPORTED')
+        assert out.startswith("IMPORTED")
 
     # both names stay visible, and the core read the document regardless
-    assert 'DIR True True' in out
-    assert 'TASKS 2 ERRORS 0' in out
+    assert "DIR True True" in out
+    assert "TASKS 2 ERRORS 0" in out
 
-    for name, library, distribution in (('ManagedDocx', 'docx', 'python-docx'),
-                                        ('ManagedPptx', 'pptx', 'python-pptx')):
+    for name, library, distribution in (
+        ("ManagedDocx", "docx", "python-docx"),
+        ("ManagedPptx", "pptx", "python-pptx"),
+    ):
         if library in gone:
-            raised = [line for line in out.splitlines()
-                      if line.startswith(f'RAISED {name}')]
-            assert raised and f'pip install {distribution}' in raised[0]
+            raised = [
+                line for line in out.splitlines() if line.startswith(f"RAISED {name}")
+            ]
+            assert raised and f"pip install {distribution}" in raised[0]
         else:
-            assert f'LOADED {name}' in out
+            assert f"LOADED {name}" in out

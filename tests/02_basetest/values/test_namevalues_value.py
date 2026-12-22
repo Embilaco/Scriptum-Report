@@ -4,7 +4,7 @@ from datetime import datetime
 
 from _setup_values import *
 
-from Scriptum.rdf.values.namevalues_value import NameValueReader, strToTime # pyright: ignore[reportMissingImports]
+from Scriptum.rdf.values.namevalues_value import NameValueReader, strToTime  # pyright: ignore[reportMissingImports]
 
 
 # pytest fixture: injected by argument name -- each test that takes a
@@ -19,12 +19,15 @@ def workspace(tmp_path: Path) -> Path:
 
 def _write_document(path: Path, settings: list[str], fills: list[str]) -> Path:
     """A document with ``section:parameters`` holding the given fills."""
-    path.write_text("\n".join(
-        ["_scriptum_:", "  version: 4", "  documenttype: docx", "  datadir: ."]
-        + [f"  {line}" for line in settings]
-        + ["_content_:", "  - section:parameters:"]
-        + [f"      - {line}" for line in fills]
-    ), encoding='utf-8')
+    path.write_text(
+        "\n".join(
+            ["_scriptum_:", "  version: 5", "  documenttype: docx", "  datadir: ."]
+            + [f"  {line}" for line in settings]
+            + ["_content_:", "  - section:parameters:"]
+            + [f"      - {line}" for line in fills]
+        ),
+        encoding="utf-8",
+    )
     return path
 
 
@@ -43,7 +46,9 @@ def _create_nv_file(directory: Path, name: str) -> Path:
     return nv_path
 
 
-def test_namevalue_parses_timestamp_fields(monkeypatch: pytest.MonkeyPatch, workspace: Path) -> None:
+def test_namevalue_parses_timestamp_fields(
+    monkeypatch: pytest.MonkeyPatch, workspace: Path
+) -> None:
     """Timestamp-like entries in *.nv files are converted using ``strToTime``."""
 
     _create_nv_file(workspace, "params.nv")
@@ -60,8 +65,10 @@ def test_namevalue_parses_timestamp_fields(monkeypatch: pytest.MonkeyPatch, work
 
     rdf = ReportDataFile(str(document))
     tasks = {task.target: task for task in rdf.tasks if task.target.startswith("nv:")}
-    assert all(task.value.type == 'parfile' for task in tasks.values())
-    readers = {target: NameValueReader(task.value.object) for target, task in tasks.items()}
+    assert all(task.value.type == "parfile" for task in tasks.values())
+    readers = {
+        target: NameValueReader(task.value.object) for target, task in tasks.items()
+    }
 
     expected_nine = datetime.fromtimestamp(123456789).strftime("%Y-%m-%d %H:%M:%S")
     expected_ten = datetime.fromtimestamp(1234567890).strftime("%Y-%m-%d %H:%M:%S")
@@ -98,8 +105,9 @@ def test_nonascii_parameter_values_read_verbatim(
     """Umlauts, accents and symbols in a parameter file arrive unchanged --
     the file is read as UTF-8 like every other file-backed value (decided on
     the values board; the platform-default read dropped or mangled them)."""
-    (workspace / "unicode.nv").write_text("Notes:Größe äöü ß ✓ 100 €\n",
-                                          encoding="utf-8")
+    (workspace / "unicode.nv").write_text(
+        "Notes:Größe äöü ß ✓ 100 €\n", encoding="utf-8"
+    )
     monkeypatch.chdir(workspace)
     document = _write_document(
         workspace / "namevalue.yaml",
@@ -199,7 +207,7 @@ def test_a_job_diagnostic_the_cast_reads_is_still_typed(
     assert reader["Wall Clock Time"] == 12.5
     # the reader keeps the type it read; the document says what the file
     # said, which for a count is the same digits
-    assert task.value.load() == '4047'
+    assert task.value.load() == "4047"
 
 
 #: One file carrying three kinds of number at once, which is the reason a
@@ -241,14 +249,15 @@ def test_a_parameter_is_written_the_way_the_document_asks(
 
     rdf = ReportDataFile(str(document))
     assert rdf.errors == []
-    written = {t.target: t.value.load() for t in rdf.tasks
-               if t.target.startswith('nv:')}
+    written = {
+        t.target: t.value.load() for t in rdf.tasks if t.target.startswith("nv:")
+    }
 
-    assert written["nv:mass"] == '4.039e-03'
-    assert written["nv:rounded"] == '0.004039'
-    assert written["nv:nodes"] == '1.247e+04'
-    assert written["nv:title"] == 'A Model'
-    assert written["nv:plain"] == '4.0386641E-03'
+    assert written["nv:mass"] == "4.039e-03"
+    assert written["nv:rounded"] == "0.004039"
+    assert written["nv:nodes"] == "1.247e+04"
+    assert written["nv:title"] == "A Model"
+    assert written["nv:plain"] == "4.0386641E-03"
 
 
 def test_a_parameter_can_have_its_format_chosen_for_it(
@@ -275,12 +284,13 @@ def test_a_parameter_can_have_its_format_chosen_for_it(
 
     rdf = ReportDataFile(str(document))
     assert rdf.errors == []
-    written = {t.target: t.value.load() for t in rdf.tasks
-               if t.target.startswith('nv:')}
+    written = {
+        t.target: t.value.load() for t in rdf.tasks if t.target.startswith("nv:")
+    }
 
-    assert written["nv:mass"] == '0.004039'
-    assert written["nv:nodes"] == '12474'
-    assert written["nv:title"] == 'A Model'
+    assert written["nv:mass"] == "0.004039"
+    assert written["nv:nodes"] == "12474"
+    assert written["nv:title"] == "A Model"
 
 
 #: Four numbers whose written form is not how Python writes one.
@@ -321,12 +331,13 @@ def test_a_parameter_stands_as_the_file_wrote_it(
 
     rdf = ReportDataFile(str(document))
     assert rdf.errors == []
-    written = {t.target: t.value.load() for t in rdf.tasks
-               if t.target.startswith('nv:')}
+    written = {
+        t.target: t.value.load() for t in rdf.tasks if t.target.startswith("nv:")
+    }
 
     assert written == {
-        "nv:mass": '4.0386641E-03',
-        "nv:share": '0.8713000',
-        "nv:tiny": '6.e-13',
-        "nv:nodes": '12474',
+        "nv:mass": "4.0386641E-03",
+        "nv:share": "0.8713000",
+        "nv:tiny": "6.e-13",
+        "nv:nodes": "12474",
     }

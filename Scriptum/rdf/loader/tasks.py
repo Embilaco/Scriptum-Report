@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# coding: utf-8
 #
 # part of:
 #   S C R I P T U M
@@ -56,13 +55,14 @@ from ..tasks import GLOBAL_ROOT, ReportTask
 from ..values import Value
 from .entries import Container, Fill, Marker
 
+
 def emit(entries, settings, globals_=()):
     """Build the task list from a walked document.
 
     *entries* is the ``_content_`` tree, *globals_* the ``_global_`` fills.
     """
     ladder = SECTION_NAMESPACES.get(settings.documenttype) or {}
-    always_copy = bool(ladder.get('always_copy'))
+    always_copy = bool(ladder.get("always_copy"))
 
     tasks = []
     _emit_entries(entries, always_copy, tasks)
@@ -92,7 +92,7 @@ def _container_task(entry, always_copy):
     ``[-1]`` the element being applied or created -- which is what the docx
     side reads when it looks for somewhere to put a copy.
     """
-    what = 'copy' if (always_copy or entry.address.id != 1) else 'apply'
+    what = "copy" if (always_copy or entry.address.id != 1) else "apply"
 
     return ReportTask(
         myAddress=list(entry.canonical_path) + [entry.address.canonical],
@@ -103,8 +103,8 @@ def _container_task(entry, always_copy):
         # `findTemplate` looks up `path`; the addressbook is keyed on
         # `myAddress`.
         path=_template_path(entry),
-        target='',
-        value=Value('newsection', '', tostring=False),
+        target="",
+        value=Value("newsection", "", tostring=False),
         what=what,
     )
 
@@ -123,8 +123,8 @@ def _fill_task(entry):
         # The template name, not the instance: this is the tag to look for.
         target=entry.address.puretag,
         value=entry.value,
-        what='add' if entry.marker else '',
-        where=entry.marker or '',
+        what="add" if entry.marker else "",
+        where=entry.marker or "",
         actions=entry.actions,
     )
 
@@ -146,4 +146,4 @@ def _global_task(fill):
     )
 
 
-__all__ = ['emit', 'GLOBAL_ROOT']
+__all__ = ["GLOBAL_ROOT", "emit"]

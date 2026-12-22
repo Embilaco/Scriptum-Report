@@ -3,28 +3,30 @@
 from __future__ import annotations
 
 from copy import deepcopy
-from typing import Any, List, Optional, Tuple
+from typing import Any
 
 from docx.oxml.table import CT_Tbl
 
 from ...element import TableElement
-from ...tag import Tag, getTag
+from ...tag import Tag
 from ..base import DocElement
 from ..paragraphs import DocParagraphElement
 from ..structure import StructuredElement
 from ..template import copy_paragraph_before, copy_table_before
 from .roles import sizeByRole, styleOptions
 
+
 class DocTableElement(DocElement, TableElement):
-    """tables only 
+    """tables only
     - tables with tags inside: variant container - default
     - tables as a whole: variant pure
     """
+
     def __init__(self, elem):
-        # init 
+        # init
         super().__init__(elem)
-        self.type = 'table'
-        self.content ='_table_'
+        self.type = "table"
+        self.content = "_table_"
         self.thing = elem
         self.path = []
         self.anchor = False
@@ -36,14 +38,15 @@ class DocTableElement(DocElement, TableElement):
                     obj = DocParagraphElement(p)
                     found = []
                     for tag in obj.tags:
-                        if tag.tagtype != 'simple':
+                        if tag.tagtype != "simple":
+                            # allow only simple tags
                             tag.tagtype = (
-                                f'invalid:notallowed_{tag.tagtype}_tag_{tag.puretag}'
-                            )  # allow only simple tags
+                                f"invalid:notallowed_{tag.tagtype}_tag_{tag.puretag}"
+                            )
                             found += [tag]
-                        elif tag.ns == 'comment':
+                        elif tag.ns == "comment":
                             # ignore - better remove
-                            obj.replaceTag(tag,'')
+                            obj.replaceTag(tag, "")
                             tag.burn()
                         else:
                             found += [tag]
@@ -68,17 +71,17 @@ class DocTableElement(DocElement, TableElement):
     #
     # replace tags
     #
-    def replaceTag(self, tag: Tag, replace: str) -> Optional[Any]:
+    def replaceTag(self, tag: Tag, replace: str) -> Any | None:
         table = self.thing
         for row in table.rows:
             for cell in row.cells:
                 for paragraph in cell.paragraphs:
                     obj = DocParagraphElement(paragraph)
-                    #print('RT',paragraph.text,tag, obj)
-                    run = obj.replaceTag(tag,replace)
+                    run = obj.replaceTag(tag, replace)
                     if run is not None:
                         return run
         return None
+
 
 def delete_table(table):
     """tested for docx only"""
@@ -96,9 +99,9 @@ class DocTableBlockElement(StructuredElement):
     def __init__(
         self,
         tag: Tag,
-        path: List,
+        path: list,
         parent: Any,
-        content: List[Tuple[Tag, Any]],
+        content: list[tuple[Tag, Any]],
         anchor: None,
     ) -> None:
         super().__init__(tag, path, parent, content, None)
@@ -114,9 +117,7 @@ class DocTableBlockElement(StructuredElement):
         for dc in self.deepcopy:
             if isinstance(dc, CT_Tbl):
                 newElements += [
-                    DocTableElement(
-                        copy_table_before(anchor.thing, deepcopy(dc))
-                    )
+                    DocTableElement(copy_table_before(anchor.thing, deepcopy(dc)))
                 ]
 
             else:
@@ -128,6 +129,7 @@ class DocTableBlockElement(StructuredElement):
 
         if newname:
             from ..template import numberTag
+
             numberTag(newElements[0], newElements[0].tags[0], newname)
 
         newUnfoldedElements = []
@@ -143,6 +145,7 @@ class DocTableBlockElement(StructuredElement):
         )
         mycopy.explore()
         parent.structure.append(("table", mycopy))
+        assert section is not None  # every caller passes section=root
         section.addressbook[".".join(mycopy.path)] = mycopy
         return mycopy
 
@@ -154,21 +157,26 @@ class DocTableBlockElement(StructuredElement):
         value.load()
 
         if value.object.exists:
-            for t, table in self.structure:
+            table = None
+            for _t, table in self.structure:
                 if isinstance(table, DocTableElement):
                     break
 
             value.object.fill(table)
 
             for key, val in actions.items():
-                #print('\nKV',key,val)
+                # the caption is what the table value worked out (a row of
+                # the CSV, a file, a parameter, ...), not the modifier's str()
+                text = (
+                    value.object.content.caption or ""
+                    if key == "description"
+                    else str(val)
+                )
                 for t, element in self.structure:
-                    #print('te',t,element)
                     if not t or t.burned:
                         continue
-                    #print('pure',key, t.puretag)
                     if key == t.puretag:
-                        element.replaceTag(t, str(val))
+                        element.replaceTag(t, text)
                         t.burn()
         else:
             leading_par = self.structure[0][1]
@@ -183,4 +191,3 @@ class DocTableBlockElement(StructuredElement):
             element.replaceTag(t, "")
             t.burn()
             element.deleteIfEmpty()
-

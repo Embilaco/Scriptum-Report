@@ -1,0 +1,8 @@
+- AgendaMap:
+    - title: 'Highlighted: Method'
+    - item:chapter:
+        text: |
+          Method
+          Model and loads
+        time: 10 min
+        speaker: B. Brown

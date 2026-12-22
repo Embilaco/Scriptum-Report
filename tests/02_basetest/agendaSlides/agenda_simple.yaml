@@ -1,0 +1,30 @@
+# A plain agenda: four sections, listed top-down on the layout `AgendaSlide`.
+# Every agenda slide writes its own item only. The title of each one says what
+# has to be highlighted there.
+_scriptum_:
+  version: 5
+  documenttype: pptx
+  datadir: ./data
+  documenttitle: A simple agenda
+
+_content_:
+  - AgendaSlide:
+      - title: 'Highlighted: Introduction'
+      - item:chapter: Introduction
+
+  - TitleContent:
+      - title: Introduction
+      - marker:content:
+          - p:default: A slide between two agenda slides is not counted.
+
+  - AgendaSlide:
+      - title: 'Highlighted: Method'
+      - item:chapter: Method
+
+  - AgendaSlide:
+      - title: 'Highlighted: Results'
+      - item:chapter: Results
+
+  - AgendaSlide:
+      - title: 'Highlighted: Outlook'
+      - item:chapter: Outlook

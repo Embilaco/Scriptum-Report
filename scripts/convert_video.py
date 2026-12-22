@@ -20,15 +20,15 @@ import json
 import shutil
 import subprocess
 import sys
+from collections.abc import Iterable, Sequence
 from pathlib import Path
-from typing import Iterable, List, Sequence
-
+from typing import Any
 
 SUPPORTED_EXTENSIONS = {
     "avi",
     "mkv",
     "mov",
-    "mp4", 
+    "mp4",
     "mpg",
     "mpeg",
     "wmv",
@@ -81,10 +81,10 @@ def ensure_dependency(command: str, url: str) -> None:
         )
 
 
-def find_supported_files(inputs: Iterable[Path]) -> List[Path]:
+def find_supported_files(inputs: Iterable[Path]) -> list[Path]:
     """Return a sorted list of supported files discovered from *inputs*."""
 
-    files: List[Path] = []
+    files: list[Path] = []
     seen: set[Path] = set()
 
     for path in inputs:
@@ -93,7 +93,10 @@ def find_supported_files(inputs: Iterable[Path]) -> List[Path]:
         elif path.is_file():
             candidates = [path]
         else:
-            print(f"WARNING: {path} is not a valid file or directory. Skipping.", file=sys.stderr)
+            print(
+                f"WARNING: {path} is not a valid file or directory. Skipping.",
+                file=sys.stderr,
+            )
             continue
 
         for candidate in candidates:
@@ -128,7 +131,15 @@ def extract_poster_frame(video: Path, destination: Path, force: bool) -> None:
     """Extract a poster frame from *video* into *destination*."""
 
     overwrite_flag = "-y" if force else "-n"
-    cmd = ["ffmpeg", overwrite_flag, "-i", str(video), "-frames:v", "1", str(destination)]
+    cmd = [
+        "ffmpeg",
+        overwrite_flag,
+        "-i",
+        str(video),
+        "-frames:v",
+        "1",
+        str(destination),
+    ]
     print(f"Extracting poster frame {destination}")
     subprocess.run(cmd, check=True)
 
@@ -156,13 +167,18 @@ def probe_dimensions(video: Path) -> tuple[int, int] | None:
 
     value = result.stdout.strip()
     if "x" not in value:
-        print(f"WARNING: unexpected ffprobe output for {video}: {value}", file=sys.stderr)
+        print(
+            f"WARNING: unexpected ffprobe output for {video}: {value}", file=sys.stderr
+        )
         return None
     width_str, height_str = value.split("x", 1)
     try:
         return int(width_str), int(height_str)
     except ValueError:
-        print(f"WARNING: invalid dimensions from ffprobe for {video}: {value}", file=sys.stderr)
+        print(
+            f"WARNING: invalid dimensions from ffprobe for {video}: {value}",
+            file=sys.stderr,
+        )
         return None
 
 
@@ -175,7 +191,7 @@ def write_metadata(
 ) -> None:
     """Write a JSON metadata file mirroring the Bash implementation."""
 
-    data = {
+    data: dict[str, Any] = {
         "source": source.name,
         "video": video.name,
         "poster_frame": poster.name,
@@ -205,8 +221,10 @@ def process_file(source: Path, output_dir: Path | None, force: bool) -> None:
         # and to write: without --force it refused and the run carried on,
         # with --force it overwrote the input while still reading it.
         mp4_path = source
-        print(f"INFO: {source.name} is already an MP4 - poster frame and "
-              f"metadata only, no conversion")
+        print(
+            f"INFO: {source.name} is already an MP4 - poster frame and "
+            f"metadata only, no conversion"
+        )
     elif mp4_path.exists() and not force:
         print(f"Skipping conversion (exists): {mp4_path}")
     else:
@@ -242,7 +260,10 @@ def build_parser() -> argparse.ArgumentParser:
         "-o",
         "--output",
         type=Path,
-        help="Write converted files to DIR. Defaults to the directory of each input file.",
+        help=(
+            "Write converted files to DIR. "
+            "Defaults to the directory of each input file."
+        ),
     )
     parser.add_argument(
         "-f",

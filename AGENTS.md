@@ -2,7 +2,7 @@
 This is a python application using python-pptx and python-docx to create documents (DOCX, PPTX) from templates. The content comes from a YAML report document — see docs/Intro.md for the concept and docs/rdf.md for the format.
 
 ## Build and Test Instructions
-- Install for development: `python -m pip install -e ".[dev]"` — brings the runtime dependencies (python-docx, python-pptx, Pillow, PyYAML) plus pytest, pywin32 and python-dateutil.
+- Install for development: `python -m pip install -e ".[dev]"` — brings the runtime dependencies (python-docx, python-pptx, Pillow, PyYAML) plus pytest, pywin32, python-dateutil and the pinned lint tools (ruff, pyright; extra `lint` on its own).
 - Tests are in folder tests; run them from there: `cd tests`, then
   `../.venv314/Scripts/python.exe -m pytest -q`, and the same suite in WSL
   (`python3 -m pytest -q`, from the worktree's `tests` under `/mnt`). Those two
@@ -11,6 +11,22 @@ This is a python application using python-pptx and python-docx to create documen
   option and is run on demand — before a release, or when something smells
   version-dependent — not on every change; CI covers both interpreters on a
   version tag, which is where a second Python belongs.
+- The gate, in this order (decided 2026-12-21), from the worktree root:
+  1. fix;
+  2. `.venv314/Scripts/python.exe -m ruff format Scriptum scripts tests`;
+  3. `.venv314/Scripts/python.exe -m ruff check --no-cache Scriptum scripts tests`
+     — must be clean;
+  4. pytest from `tests` on `.venv314` and in WSL, as above;
+  5. `.venv314/Scripts/python.exe -m pyright --pythonpath .venv314/Scripts/python.exe`
+     — must say `0 errors`. The interpreter is passed on the command line
+     because it differs per machine; `tool.pyright` in pyproject.toml holds
+     the rest.
+  `tests/02_basetest/architecture/test_lint.py` repeats 3, the format check
+  of 2 and 5 inside pytest, each skipped where its tool is not installed —
+  WSL has ruff but no pyright. Install ruff there with
+  `python3 -m pip install --user "ruff==0.17.8"`: `pip install -e` fails in
+  WSL (old setuptools/pip), and the version must match the pin. CI runs all
+  three in its `lint` job.
 - Instructions for tests in tests/AGENTS.md
 - Instructions for virtual envs and Python version changes in tests/Instructions.md
 - Folder Scriptum contains the package (see Scriptum/AGENTS.md), docs the format documentation, scripts the shipped helpers (docs/tools.md).

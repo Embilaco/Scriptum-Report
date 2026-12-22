@@ -29,13 +29,13 @@ proves none of that, so this module reads the document back:
   ``test_docx_clone_order.py`` beside this file.
 """
 
-from pathlib import Path
 import shutil
 import sys
+from pathlib import Path
 
 import pytest
 
-docx = pytest.importorskip('docx')
+docx = pytest.importorskip("docx")
 
 THIS_DIR = Path(__file__).resolve().parent
 CASE_ROOT = Path(__file__).resolve().parent.parent
@@ -43,11 +43,20 @@ if str(CASE_ROOT) not in sys.path:
     sys.path.append(str(CASE_ROOT))
 
 from _setup_docx_basic import *
-from common_case import CaseConfig, run_docx_case
-from common_case import said, normalise, reference, difference, portable, fold, drawings
-from common_case import checkreport_comparison
+from common_case import (
+    CaseConfig,
+    checkreport_comparison,
+    difference,
+    drawings,
+    fold,
+    normalise,
+    portable,
+    reference,
+    run_docx_case,
+    said,
+)
 
-REFERENCE = THIS_DIR / 'expected' / 'word_text.json'
+REFERENCE = THIS_DIR / "expected" / "word_text.json"
 
 
 def build(tmp_path):
@@ -59,7 +68,7 @@ def build(tmp_path):
         template_doc_name="template.docx",
         output_name="final_report.docx",
         include_patterns=["*.yaml", "template.docx"],
-        data_source_dir=THIS_DIR / 'data',
+        data_source_dir=THIS_DIR / "data",
         finish=False,
         createpdf=False,
     )
@@ -67,7 +76,7 @@ def build(tmp_path):
 
 
 def test_document_is_created(tmp_path):
-    print(f'\nWorking in {tmp_path}')
+    print(f"\nWorking in {tmp_path}")
 
     result_path = build(tmp_path)
 
@@ -95,18 +104,21 @@ def test_the_outline_the_fills_and_the_headers(tmp_path):
     # sub3section in f143b8b, is the Heading 4. Every blueprint heading in
     # this template carries prose of its own beside the tag, so a clone's
     # heading reads the template's words and then the document's.
-    outline = [(p.style.name, p.text) for p in document.paragraphs
-               if p.style.name.startswith('Heading')]
+    outline = [
+        (p.style.name, p.text)
+        for p in document.paragraphs
+        if p.style.name.startswith("Heading")
+    ]
     assert outline == [
-        ('Heading 1', 'SECTION TITLE'),
-        ('Heading 3', 'When and who?'),
-        ('Heading 3', 'What?'),
-        ('Heading 1', 'SECOND SECTION'),
-        ('Heading 2', ' - SUB SECONDA - Header 1'),
-        ('Heading 3', 'SUBSUB secondsubsub1This is s subsection ITEM head'),
-        ('Heading 4', 'SUB3 secondsub3iThis is s sub3section SUBITEM head'),
-        ('Heading 2', ' - SUB SECONDA - Header 2'),
-        ('Heading 2', ' - SUB SECONDB - Header 3'),
+        ("Heading 1", "SECTION TITLE"),
+        ("Heading 3", "When and who?"),
+        ("Heading 3", "What?"),
+        ("Heading 1", "SECOND SECTION"),
+        ("Heading 2", " - SUB SECONDA - Header 1"),
+        ("Heading 3", "SUBSUB secondsubsub1This is s subsection ITEM head"),
+        ("Heading 4", "SUB3 secondsub3iThis is s sub3section SUBITEM head"),
+        ("Heading 2", " - SUB SECONDA - Header 2"),
+        ("Heading 2", " - SUB SECONDB - Header 3"),
     ]
 
     # from the case's own data/: dolor.txt lands four times -- once in each
@@ -117,14 +129,18 @@ def test_the_outline_the_fills_and_the_headers(tmp_path):
     # donotexist.txt exists nowhere, and each of the three asking for it is
     # answered where it asked.
     texts = [p.text.strip() for p in document.paragraphs]
-    assert sum(text.startswith('Lorem ipsum') for text in texts) == 4
-    assert sum(text.startswith('The moon fell') for text in texts) == 2
+    assert sum(text.startswith("Lorem ipsum") for text in texts) == 4
+    assert sum(text.startswith("The moon fell") for text in texts) == 2
     # counted by occurrence rather than by paragraph: the second one is a
     # placeholder *inside* a sentence of the text block, and that is the case
     # worth having -- it proves a value renders where its tag stood instead
     # of replacing the whole run it shared with the words either side of it
-    assert sum('A title is everything' in text for text in texts) == 2
-    announced = [text for text in texts if text.startswith('file ') and text.endswith('not found')]
+    assert sum("A title is everything" in text for text in texts) == 2
+    announced = [
+        text
+        for text in texts
+        if text.startswith("file ") and text.endswith("not found")
+    ]
     assert len(announced) == 3
     # the two instances of secondsuba stand together where the blueprint
     # stood, and every ordinary paragraph the template holds after it stays
@@ -133,25 +149,35 @@ def test_the_outline_the_fills_and_the_headers(tmp_path):
     # the pruned secondsubb blueprint now meet with nothing in between. The
     # section's own marker fill comes last of all. The ladder case
     # beside this one pins that rule on its own.
-    order = [texts.index(text) for text in
-             ('Before the subsections',
-              '- SUB SECONDA - Header 1',
-              '- SUB SECONDA - Header 2',
-              'Between the subsections',
-              '- SUB SECONDB - Header 3',
-              'This is just behind that missing subsection secondsubb',
-              'After the subsections',
-              'Where will this end?')]
+    order = [
+        texts.index(text)
+        for text in (
+            "Before the subsections",
+            "- SUB SECONDA - Header 1",
+            "- SUB SECONDA - Header 2",
+            "Between the subsections",
+            "- SUB SECONDB - Header 3",
+            "This is just behind that missing subsection secondsubb",
+            "After the subsections",
+            "Where will this end?",
+        )
+    ]
     assert order == sorted(order), order
 
     # no pictures in this case; the globals reach header and footer of both sections
     assert len(document.inline_shapes) == 0
     assert len(document.sections) == 2
     for section in document.sections:
-        header = ' '.join(p.text for p in section.header.paragraphs)
-        assert 'Report ID 4711' in header and 'Date published: 01. August 2020' in header
-        assert [drawings(p) for p in section.header.paragraphs if drawings(p)] == [[(0.8, 1.25)]]
-        assert [p.text for p in section.footer.paragraphs if p.text.strip()] == ['Foot sec title ID 4711']
+        header = " ".join(p.text for p in section.header.paragraphs)
+        assert (
+            "Report ID 4711" in header and "Date published: 01. August 2020" in header
+        )
+        assert [drawings(p) for p in section.header.paragraphs if drawings(p)] == [
+            [(0.8, 1.25)]
+        ]
+        assert [p.text for p in section.footer.paragraphs if p.text.strip()] == [
+            "Foot sec title ID 4711"
+        ]
 
 
 def test_takeindent_places_what_each_marker_adds(tmp_path):
@@ -173,36 +199,39 @@ def test_takeindent_places_what_each_marker_adds(tmp_path):
         land at more than one marker, and which of them took the indent is
         the whole question.
         """
-        found = [p.paragraph_format.left_indent for p in document.paragraphs
-                 if p.text.strip().startswith(text)]
-        assert found, f'{text!r} is not in the document'
+        found = [
+            p.paragraph_format.left_indent
+            for p in document.paragraphs
+            if p.text.strip().startswith(text)
+        ]
+        assert found, f"{text!r} is not in the document"
         return [None if left is None else round(left.cm, 2) for left in found]
 
     # flagged, and nested: the block lands on the marker rather than at the
     # margin between two paragraphs that sit well inside the subsection
-    assert indents('Here is a marker inside sub3') == [3.75]
-    assert indents('feed the marker for sub3section') == [3.75]
-    assert indents('Here is another marker inside subsub') == [2.5]
-    assert indents('feed the marker for subsubsection') == [2.5]
+    assert indents("Here is a marker inside sub3") == [3.75]
+    assert indents("feed the marker for sub3section") == [3.75]
+    assert indents("Here is another marker inside subsub") == [2.5]
+    assert indents("feed the marker for subsubsection") == [2.5]
 
     # the pair that only the flag separates: secondsuba's two markers and
     # secondsubb's all sit at 1.25, and only the last is flagged
-    assert indents('Marker of secondsuba not taking care') == [1.25, 1.25]
-    assert indents('Marker of secondsubb, taking care') == [1.25]
+    assert indents("Marker of secondsuba not taking care") == [1.25, 1.25]
+    assert indents("Marker of secondsubb, taking care") == [1.25]
 
     # dolor.txt lands four times -- twice at secondsuba's unflagged markers,
     # then at secondsubb's flagged one and once more through the _include_
     # fragment spliced into it, which takes the indent like anything else
     # added there
-    assert indents('Lorem ipsum') == [None, None, 1.25, 1.25]
-    assert indents('The moon fell') == [None, 1.25]
+    assert indents("Lorem ipsum") == [None, None, 1.25, 1.25]
+    assert indents("The moon fell") == [None, 1.25]
 
     # both multi-paragraph blocks are added at an unflagged marker, so they
     # keep the indent their blueprint was written at -- every paragraph of
     # them, which is what tells a block moving as a unit from one flattened
-    assert indents('We may add more complex texts') == [None]
-    assert indents('Whenever we need to add a text') == [None]
-    assert indents('And we are able to enter lists') == [None]
+    assert indents("We may add more complex texts") == [None]
+    assert indents("Whenever we need to add a text") == [None]
+    assert indents("And we are able to enter lists") == [None]
 
 
 def test_a_linked_header_gets_its_global_text_once(tmp_path):
@@ -212,14 +241,14 @@ def test_a_linked_header_gets_its_global_text_once(tmp_path):
     The first visit fills and consumes the tag; the second must leave the
     text alone -- neither doubled nor failed. Pinned for pictures in the
     images case, for text here."""
-    case = tmp_path / 'case'
+    case = tmp_path / "case"
     case.mkdir()
-    for name in ('word_text.yaml', 'textinclude1.yaml'):
+    for name in ("word_text.yaml", "textinclude1.yaml"):
         shutil.copy(THIS_DIR / name, case)
-    template = docx.Document(THIS_DIR / 'template.docx')
+    template = docx.Document(THIS_DIR / "template.docx")
     template.sections[1].header.is_linked_to_previous = True
     template.sections[1].footer.is_linked_to_previous = True
-    template.save(case / 'linked.docx')
+    template.save(case / "linked.docx")
 
     config = CaseConfig(
         name="report",
@@ -228,7 +257,7 @@ def test_a_linked_header_gets_its_global_text_once(tmp_path):
         template_doc_name="linked.docx",
         output_name="final_report.docx",
         include_patterns=["*.yaml", "linked.docx"],
-        data_source_dir=THIS_DIR / 'data',
+        data_source_dir=THIS_DIR / "data",
         finish=False,
         createpdf=False,
     )
@@ -236,13 +265,17 @@ def test_a_linked_header_gets_its_global_text_once(tmp_path):
 
     assert all(s.header.is_linked_to_previous for s in document.sections[1:])
     first = document.sections[0]
-    header = ' '.join(p.text for p in first.header.paragraphs)
-    assert header.count('Report ID 4711') == 1
-    assert header.count('Date published: 01. August 2020') == 1
-    assert [p.text for p in first.footer.paragraphs if p.text.strip()] == \
-        ['Foot sec title ID 4711']
-    leftover = [p.text for p in first.header.paragraphs + first.footer.paragraphs
-                if '<' in p.text]
+    header = " ".join(p.text for p in first.header.paragraphs)
+    assert header.count("Report ID 4711") == 1
+    assert header.count("Date published: 01. August 2020") == 1
+    assert [p.text for p in first.footer.paragraphs if p.text.strip()] == [
+        "Foot sec title ID 4711"
+    ]
+    leftover = [
+        p.text
+        for p in first.header.paragraphs + first.footer.paragraphs
+        if "<" in p.text
+    ]
     assert not leftover
 
 
@@ -254,4 +287,4 @@ def test_the_checkreport_notebook_would_say_identical(tmp_path):
     IDENTICAL; anything else reports as xfailed with the first difference."""
     report = checkreport_comparison(build(tmp_path), REFERENCE)
     if report:
-        pytest.xfail('CheckReport.ipynb would not say IDENTICAL -- ' + report)
+        pytest.xfail("CheckReport.ipynb would not say IDENTICAL -- " + report)

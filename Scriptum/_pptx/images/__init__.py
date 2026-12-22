@@ -1,9 +1,12 @@
 """Image feature package."""
 
-from typing import TYPE_CHECKING
-
 from .element import PptImageElement, delete_shape, getSizeFrom
-from .template import ImageTemplate, AnimationTemplate
+from .template import AnimationTemplate, ImageTemplate
 
-__all__ = ["PptImageElement", "ImageTemplate", "AnimationTemplate", "delete_shape", "getSizeFrom"]
-
+__all__ = [
+    "AnimationTemplate",
+    "ImageTemplate",
+    "PptImageElement",
+    "delete_shape",
+    "getSizeFrom",
+]

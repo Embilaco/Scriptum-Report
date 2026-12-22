@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# coding: utf-8
 #
 # part of:
 #   S C R I P T U M
@@ -40,20 +39,23 @@ source key    replaces                      companions
 ``file``      ``file:path``                 --
 ``parfile``   ``parfile:path:name``         ``parameter`` (required)
 ``date``      ``date:spec[:format]``        ``format``
-``numbering`` ``numbering:kind:fmt[:start]``  ``format`` (required), ``start``
 ``from``      ``@row1``                     --
 ``text``      an explicit string            --
 ``rows``      *reserved, not implemented*   --
 ============  ============================  =========================
 
+A colour takes ``parfile`` and ``text`` only, and is resolved while loading.
+
 More than one source key in an entry is an error. Everything that is not the
 source key or one of its companions is a modifier.
 
-``file``, ``parfile``, ``text`` and ``from`` take text. ``date`` and
-``numbering`` also take a number -- a timestamp, or the counter kind ``1`` --
-because that is how an author naturally writes them and the value classes
-take the parts as they are; the parts are never composed back into the text
-format's ``date:spec:'fmt'`` / ``numbering:kind:fmt:start`` and re-split.
+``numbering``, a counter, was a source key until version 5 of the format. It
+is refused by name wherever a value is read, rather than taken for a modifier.
+
+``file``, ``parfile``, ``text`` and ``from`` take text. ``date`` also takes a
+number, a timestamp, because that is how an author naturally writes one and
+the value class takes the parts as they are; the parts are never composed back
+into the text format's ``date:spec:'fmt'`` and re-split.
 
 Lengths are recognised by modifier name
 ---------------------------------------
@@ -75,46 +77,74 @@ through to ``invalid``.
 
 import re
 
-from ..values import (AnimationValue, ColorValue, DateValue, FileValue,
-                      FloatValue, ImageValue, IntegerValue, LengthValue,
-                      NameValue, NumberValue, StringValue, TableValue,
-                      TextValue, Value, AUTO, is_auto, spec_problem)
 from ..common import getCorrectFile
+from ..values import (
+    AUTO,
+    AnimationValue,
+    ColorValue,
+    DateValue,
+    FileValue,
+    FloatValue,
+    ImageValue,
+    IntegerValue,
+    LengthValue,
+    NameValue,
+    StringValue,
+    TableValue,
+    TextValue,
+    Value,
+    is_auto,
+    spec_problem,
+)
 from .nodes import describe, is_mapping, is_null, is_scalar, is_sequence, items
 
 #: In the order they are listed to an author who used none of them.
-SOURCE_KEYS = ('file', 'parfile', 'text', 'date', 'numbering', 'from', 'rows')
+SOURCE_KEYS = ("file", "parfile", "text", "date", "from", "rows")
+
+#: What is said about ``numbering``, here and in the test of an ``_if_``.
+NUMBERING_REMOVED = (
+    "'numbering' was removed from the format with version 5. Let the Word "
+    "template number its own paragraphs and captions; for a list of chapters "
+    "in PowerPoint see docs/rdf.md, Section slides"
+)
+
+#: The source keys that can hold a colour, which is a word or two of text.
+COLOUR_SOURCES = ("parfile", "text")
+
+#: What a colour may look like, for the messages that refuse one.
+_COLOUR_FORMS = (
+    "Write a name (red, steelblue), "
+    'six hex digits with or without "#" (ff0000), or rgb(255,0,0).'
+)
 
 #: source key -> keys that belong to it rather than being modifiers.
 #:
-#: ``format`` belongs to four of them and means the same thing every time:
+#: ``format`` belongs to three of them and means the same thing every time:
 #: how *this one value* is written. A strftime pattern beside a ``date``, a
-#: ``%``-pattern beside a ``numbering``, a number format beside a ``parfile``
-#: or beside the ``file`` of a table -- and for those two it is the only
-#: thing that formats at all: a number read out of a file is written as the
-#: file wrote it unless this says otherwise. ``floatformat`` says how a
-#: float the document itself carries is written, one spec being unable to
-#: suit a mass and a count at once.
+#: number format beside a ``parfile`` or beside the ``file`` of a table -- and
+#: for those two it is the only thing that formats at all: a number read out of
+#: a file is written as the file wrote it unless this says otherwise.
+#: ``floatformat`` says how a float the document itself carries is written, one
+#: spec being unable to suit a mass and a count at once.
 COMPANIONS = {
-    'file': ('format',),
-    'parfile': ('parameter', 'format'),
-    'date': ('format',),
-    'numbering': ('format', 'start'),
+    "file": ("format",),
+    "parfile": ("parameter", "format"),
+    "date": ("format",),
 }
 
 #: Modifier names whose value is a length. A closed set, which is the whole
 #: reason a missing unit can be diagnosed instead of silently becoming a number.
-LENGTH_MODIFIERS = frozenset({'width', 'height', 'top', 'left', 'bottom', 'right'})
+LENGTH_MODIFIERS = frozenset({"width", "height", "top", "left", "bottom", "right"})
 
-UNITS = ('cm', 'mm', 'in', 'pt', 'inch')
+UNITS = ("cm", "mm", "in", "pt", "inch")
 
-LENGTH = re.compile(r'^[-+]?(?:\d+\.?\d*|\.\d+)\s*(?:cm|mm|in|pt|inch)$', re.I)
+LENGTH = re.compile(r"^[-+]?(?:\d+\.?\d*|\.\d+)\s*(?:cm|mm|in|pt|inch)$", re.I)
 
 #: Target namespace -> the class that carries a file of that kind.
 _FILE_CLASSES = {
-    'image': ImageValue,
-    'text': TextValue,
-    'video': AnimationValue,
+    "image": ImageValue,
+    "text": TextValue,
+    "video": AnimationValue,
 }
 
 #: Namespaces that choose a value class of their own. A modifier named
@@ -123,7 +153,7 @@ _FILE_CLASSES = {
 #: its own name as the selector, which named no class, so `{file: notes.txt}`
 #: on such a modifier came out as "unclear what to do" instead of the file's
 #: content.
-_SELECTORS = frozenset(_FILE_CLASSES) | {'color', 'table'}
+_SELECTORS = frozenset(_FILE_CLASSES) | {"color", "table"}
 
 
 def selector_for(address):
@@ -136,22 +166,31 @@ def selector_for(address):
     return address.namespace or address.name
 
 
-def read(node, selector, source, settings, diagnostics, path, modifiers=True):
+def read(
+    node, selector, source, settings, diagnostics, path, modifiers=True, dry=False
+):
     """Read one value. Returns ``(Value, actions)``, or ``(None, {})``.
 
     ``actions`` are the modifier values, already applied to the value object
     for the types that take them (tables read their caption from one).
+
+    ``dry`` is for the branch of an ``_if_`` that is not taken: errors are
+    reported there, warnings are not.
     """
     if is_sequence(node):
         diagnostics.error(
-            'a value cannot be a sequence: a sequence is a body, and a fill '
-            'has none. Inline tabular data would take the mapping form.',
-            node=node, filename=source.filename, path=path)
+            "a value cannot be a sequence: a sequence is a body, and a fill "
+            "has none. Inline tabular data would take the mapping form.",
+            node=node,
+            filename=source.filename,
+            path=path,
+        )
         return None, {}
 
     if is_mapping(node):
-        return _from_mapping(node, selector, source, settings, diagnostics,
-                             path, modifiers)
+        return _from_mapping(
+            node, selector, source, settings, diagnostics, path, modifiers, dry
+        )
 
     value = _from_scalar(node, selector, source, settings, diagnostics, path)
     return value, {}
@@ -159,35 +198,39 @@ def read(node, selector, source, settings, diagnostics, path, modifiers=True):
 
 # ---------------------------------------------------------------- scalars
 
+
 def _from_scalar(node, selector, source, settings, diagnostics, path):
 
     def report(message):
-        diagnostics.error(message, node=node, filename=source.filename,
-                          path=path)
+        diagnostics.error(message, node=node, filename=source.filename, path=path)
 
-    if selector == 'color':
+    if selector == "color":
         return _colour(node, report)
 
     raw = source.value(node)
 
     if raw is None:
-        report('this needs a value. Note that a value starting with "#" is a '
-               'YAML comment unless it is quoted.')
+        report(
+            'this needs a value. Note that a value starting with "#" is a '
+            "YAML comment unless it is quoted."
+        )
         return None
 
     if isinstance(raw, bool):
-        report('true and false are not values this format uses. Quote it if '
-               'you meant the word.')
+        report(
+            "true and false are not values this format uses. Quote it if "
+            "you meant the word."
+        )
         return None
 
     if isinstance(raw, str):
-        return Value('str', StringValue(raw), tostring=True)
+        return Value("str", StringValue(raw), tostring=True)
     if isinstance(raw, int):
-        return Value('int', IntegerValue(raw), tostring=True)
+        return Value("int", IntegerValue(raw), tostring=True)
     if isinstance(raw, float):
-        return Value('float', FloatValue(raw, settings), tostring=True)
+        return Value("float", FloatValue(raw, settings), tostring=True)
 
-    report(f'{raw!r} is not a value this format knows')
+    report(f"{raw!r} is not a value this format knows")
     return None
 
 
@@ -211,31 +254,33 @@ def _colour(node, report):
     and nothing anywhere said why. The loader has a diagnostic channel, so it
     uses it.
     """
-    written = node.value.strip() if isinstance(node.value, str) else ''
+    written = node.value.strip() if isinstance(node.value, str) else ""
 
     if not written:
-        report('a colour needs a value. Note that "#ff0000" unquoted is a '
-               'YAML comment -- write ff0000, which needs no quoting.')
+        report(
+            'a colour needs a value. Note that "#ff0000" unquoted is a '
+            "YAML comment -- write ff0000, which needs no quoting."
+        )
         return None
 
     colour = ColorValue(written)
     if not colour.valid:
-        hint = ''
-        if written.lower().startswith('rgb(') and not written.endswith(')'):
-            hint = (' Inside a flow mapping {...} the commas in rgb(...) split '
-                    'it into separate entries, so it must be quoted there.')
-        report(f'{written!r} is not a colour. Write a name (red, steelblue), '
-               'six hex digits with or without "#" (ff0000), or rgb(255,0,0).'
-               f'{hint}')
+        hint = ""
+        if written.lower().startswith("rgb(") and not written.endswith(")"):
+            hint = (
+                " Inside a flow mapping {...} the commas in rgb(...) split "
+                "it into separate entries, so it must be quoted there."
+            )
+        report(f"{written!r} is not a colour. {_COLOUR_FORMS}{hint}")
         return None
 
-    return Value('color', colour, tostring=False)
+    return Value("color", colour, tostring=False)
 
 
 # ---------------------------------------------------------------- mappings
 
-def _from_mapping(node, selector, source, settings, diagnostics, path,
-                  modifiers):
+
+def _from_mapping(node, selector, source, settings, diagnostics, path, modifiers, dry):
 
     def report(message, at=node):
         diagnostics.error(message, node=at, filename=source.filename, path=path)
@@ -243,11 +288,34 @@ def _from_mapping(node, selector, source, settings, diagnostics, path,
     pairs = items(node, source, diagnostics, path)
     if not pairs:
         if not node.value:
-            report('this needs a value')
+            report("this needs a value")
         return None, {}
 
-    entries = {key.lower(): (key, key_node, value_node)
-               for key, key_node, value_node in pairs}
+    entries = {}
+    for key, key_node, value_node in pairs:
+        name = key.lower()
+        if name in entries:
+            # `items` refuses a key repeated letter for letter; `width` and
+            # `Width` are the same key too, and the second used to win without
+            # a word. The first is kept and the run says so -- a warning and
+            # not an error (decided 2026-12-22), where a test, whose operands
+            # decide what is in the document, refuses it.
+            if not dry:
+                diagnostics.warning(
+                    f"{key!r} is ignored: keys are read without regard to case, "
+                    f"and {entries[name][0]!r} at line "
+                    f"{entries[name][1].start_mark.line + 1} is the same key. "
+                    "The first one is used.",
+                    node=key_node,
+                    filename=source.filename,
+                    path=path,
+                )
+            continue
+        entries[name] = (key, key_node, value_node)
+
+    if "numbering" in entries:
+        report(NUMBERING_REMOVED, at=entries["numbering"][1])
+        return None, {}
 
     found = [key for key in entries if key in SOURCE_KEYS]
     if not found:
@@ -256,35 +324,46 @@ def _from_mapping(node, selector, source, settings, diagnostics, path,
             # ':' (YAML reads it as a nested key) or was written {word}. The
             # key is the text the author meant, so it is quoted back whole.
             written = pairs[0][0]
-            report('this reads as a mapping with one key and no value. An '
-                   "unquoted value ending in ':' does that, and so does "
-                   f"{{word}}. If {written!r} is the text you meant, quote it: "
-                   f"'{written}:'")
+            report(
+                "this reads as a mapping with one key and no value. An "
+                "unquoted value ending in ':' does that, and so does "
+                f"{{word}}. If {written!r} is the text you meant, quote it: "
+                f"'{written}:'"
+            )
             return None, {}
-        if selector == 'text' and modifiers:
+        if selector == "text" and modifiers:
             # A text block carries its own text -- the paragraphs are in the
             # template -- so there is nothing for a source key to name. What
             # the document supplies is the placeholders standing inside it,
             # and those are modifiers. The exception is namespace-shaped on
             # purpose: for an image or a table the missing source really is
             # the mistake this message exists to catch, and it keeps saying so.
-            actions = _read_modifiers(entries, set(), source, settings,
-                                      diagnostics, path, report)
+            actions = _read_modifiers(
+                entries, set(), source, settings, diagnostics, path, report, dry
+            )
             if not actions:
                 return None, {}
-            return Value('str', StringValue(''), tostring=True), actions
+            return Value("str", StringValue(""), tostring=True), actions
 
-        report('a value needs one source key: '
-               f'{", ".join(SOURCE_KEYS)}. Found {", ".join(sorted(entries))}.'
-               + (' A text block takes its placeholders here instead, and no '
-                  'source: the block already carries its text.'
-                  if selector == 'text' else ''))
+        known = COLOUR_SOURCES if selector == "color" else SOURCE_KEYS
+        report(
+            "a value needs one source key: "
+            f"{', '.join(known)}. Found {', '.join(sorted(entries))}."
+            + (
+                " A text block takes its placeholders here instead, and no "
+                "source: the block already carries its text."
+                if selector == "text"
+                else ""
+            )
+        )
         return None, {}
     if len(found) > 1:
-        written = ', '.join(sorted(found))
-        report(f'a value has one source key, not {len(found)}: {written}. '
-               'Which of them the bytes come from is not decidable.',
-               at=entries[sorted(found)[1]][1])
+        written = ", ".join(sorted(found))
+        report(
+            f"a value has one source key, not {len(found)}: {written}. "
+            "Which of them the bytes come from is not decidable.",
+            at=entries[sorted(found)[1]][1],
+        )
         return None, {}
 
     key = found[0]
@@ -293,22 +372,39 @@ def _from_mapping(node, selector, source, settings, diagnostics, path,
     # A companion of a source that is not the one used says so plainly,
     # rather than being silently treated as a modifier and ignored. Once per
     # key the author wrote, naming every source it could have belonged to:
-    # `format` belongs to four of them, and one report per owner said the
-    # same thing four times over.
+    # `format` belongs to three of them, and one report per owner said the
+    # same thing three times over.
     for name in dict.fromkeys(n for names in COMPANIONS.values() for n in names):
         if name not in entries or name in companions:
             continue
-        owners = [repr(other) for other, names in COMPANIONS.items()
-                  if name in names]
-        belongs = (owners[0] if len(owners) == 1
-                   else ', '.join(owners[:-1]) + f' or {owners[-1]}')
-        report(f'{name!r} belongs to {belongs}, which this value does not use',
-               at=entries[name][1])
+        owners = [repr(other) for other, names in COMPANIONS.items() if name in names]
+        belongs = (
+            owners[0]
+            if len(owners) == 1
+            else ", ".join(owners[:-1]) + f" or {owners[-1]}"
+        )
+        report(
+            f"{name!r} belongs to {belongs}, which this value does not use",
+            at=entries[name][1],
+        )
 
-    value = _build(key, entries, selector, source, settings, diagnostics, path,
-                   report)
-    if value is None:
-        return None, {}
+    if selector == "color":
+
+        def warn(message, at):
+            if not dry:
+                diagnostics.warning(
+                    message, node=at, filename=source.filename, path=path
+                )
+
+        # None here is not always a mistake -- a parameter that is not there
+        # is a warning -- so what else the author wrote is still checked.
+        value = _colour_from_source(key, entries, source, settings, report, warn, dry)
+    else:
+        value = _build(
+            key, entries, selector, source, settings, diagnostics, path, report
+        )
+        if value is None:
+            return None, {}
 
     consumed = {key, *companions}
 
@@ -319,16 +415,110 @@ def _from_mapping(node, selector, source, settings, diagnostics, path,
         for name in entries:
             if name in consumed:
                 continue
-            report(f'{name!r} is a modifier of a modifier. A modifier takes a '
-                   'source and no modifiers of its own -- one attached here '
-                   'would hang where nothing reads it.', at=entries[name][1])
+            report(
+                f"{name!r} is a modifier of a modifier. A modifier takes a "
+                "source and no modifiers of its own -- one attached here "
+                "would hang where nothing reads it.",
+                at=entries[name][1],
+            )
         return value, {}
 
-    actions = _read_modifiers(entries, consumed, source, settings, diagnostics,
-                              path, report)
-    if actions:
+    actions = _read_modifiers(
+        entries, consumed, source, settings, diagnostics, path, report, dry
+    )
+    if actions and value is not None:
         value.applyActions(actions)
     return value, actions
+
+
+def _colour_from_source(key, entries, source, settings, report, warn, dry):
+    """A colour that is read from somewhere: ``{parfile: c.nv, parameter: Brand}``.
+
+    Resolved **here**, to the same :class:`ColorValue` a colour written
+    directly becomes, because the back ends paint nothing else. A found value
+    that is no colour is therefore refused like a directly written one, at its
+    line. A file or a parameter that is not there is missing input, which never
+    ends a run: it is a warning, and ``None``, so the text keeps the colour the
+    template gives it. Black would be a colour nobody asked for.
+
+    The value is what **the file wrote** (:meth:`NameValue.lookup`), for the
+    reason :func:`_colour` reads the node: the reader types a parameter, which
+    makes ``012345`` a number and ``00e100`` a float.
+
+    A branch of an ``_if_`` that is not taken (*dry*) is checked for what it
+    says and not for what it would find, as an include is there: the file is
+    not opened.
+    """
+    _, key_node, value_node = entries[key]
+
+    if key not in COLOUR_SOURCES:
+        report(
+            f"a colour cannot come from {key!r}. Write it directly, or take it "
+            "from a parameter file: {parfile: ..., parameter: ...}",
+            at=key_node,
+        )
+        return None
+
+    for name in (key, "parameter") if key == "parfile" else (key,):
+        if name not in entries:
+            report(f"{key!r} needs {name!r}")
+            return None
+        node = entries[name][2]
+        if not is_scalar(node) or is_null(node):
+            report(f"{name!r} takes a single value, not {describe(node)}", at=node)
+            return None
+
+    if key == "text":
+        return _colour(value_node, lambda message: report(message, at=value_node))
+
+    if "format" in entries:
+        report(
+            "'format' says how a number is written, and a colour is read as "
+            "the file wrote it. Leave it out.",
+            at=entries["format"][1],
+        )
+        return None
+
+    written = value_node.value.strip()
+    if not written:
+        report(f"{key!r} needs text", at=value_node)
+        return None
+    if dry:
+        return None
+
+    parameter_node = entries["parameter"][2]
+    filename, exists = getCorrectFile(written, False, settings.datadir)
+    parameter = NameValue(filename, exists, settings, str(source.value(parameter_node)))
+    unpainted = "so it paints nothing and the text keeps the template's colour"
+    try:
+        state, text = parameter.lookup()
+    except (OSError, UnicodeDecodeError) as error:
+        # a folder, no permission, not UTF-8: as good as not there
+        warn(f"{written!r} cannot be read ({error}), {unpainted}", value_node)
+        return None
+    if state == "nofile":
+        warn(f"{written!r} is not there, {unpainted}", value_node)
+        return None
+    if state == "noparameter" or text is None:
+        warn(
+            f"{parameter.parameter!r} is not in {written!r}, {unpainted}",
+            parameter_node,
+        )
+        return None
+
+    text = text.strip()
+    colour = ColorValue(text)
+    if not colour.valid:
+        shown = text if len(text) <= 40 else text[:37] + "..."
+        unclosed = parameter.unclosed()
+        report(
+            f"{parameter.parameter!r} in {written!r} is {shown!r}, which is not "
+            f"a colour. {_COLOUR_FORMS}"
+            + (" Its opening quote is not closed." if unclosed else ""),
+            at=parameter_node,
+        )
+        return None
+    return Value("color", colour, tostring=False)
 
 
 def _build(key, entries, selector, source, settings, diagnostics, path, report):
@@ -338,48 +528,54 @@ def _build(key, entries, selector, source, settings, diagnostics, path, report):
         """A companion's text, or None."""
         if name not in entries:
             if required:
-                report(f'{key!r} needs {name!r}')
+                report(f"{key!r} needs {name!r}")
             return None
         node = entries[name][2]
         if not is_scalar(node) or is_null(node):
-            report(f'{name!r} must be a single value, not {describe(node)}',
-                   at=node)
+            report(f"{name!r} must be a single value, not {describe(node)}", at=node)
             return None
         return source.value(node)
 
-    if key == 'rows':
+    if key == "rows":
         # Checked before the shape, so inline table data -- which is naturally
         # written as a sequence -- gets told it is reserved rather than told
         # its sequence is the wrong shape.
-        report('inline table data is reserved but not implemented; load the '
-               'table from a file with "file:" for now', at=value_node)
+        report(
+            "inline table data is reserved but not implemented; load the "
+            'table from a file with "file:" for now',
+            at=value_node,
+        )
         return None
 
     if not is_scalar(value_node) or is_null(value_node):
-        report(f'{key!r} takes a single value, not {describe(value_node)}',
-               at=value_node)
+        report(
+            f"{key!r} takes a single value, not {describe(value_node)}", at=value_node
+        )
         return None
 
     written = source.value(value_node)
     if isinstance(written, str):
         written = written.strip()
-    # A timestamp or the counter kind 1 is a number to an author and to the
-    # value class alike; everything else takes text.
-    takes_numbers = key in ('date', 'numbering') and not isinstance(written, bool)
-    if not (isinstance(written, str) and written) \
-            and not (takes_numbers and isinstance(written, (int, float))):
-        report(f'{key!r} needs text', at=value_node)
+    # A timestamp is a number to an author and to the value class alike;
+    # everything else takes text.
+    takes_numbers = key == "date" and not isinstance(written, bool)
+    if not (isinstance(written, str) and written) and not (
+        takes_numbers and isinstance(written, (int, float))
+    ):
+        report(f"{key!r} needs text", at=value_node)
         return None
 
-    if key == 'file':
+    if key == "file":
         ok, spec = _number_spec(entries, scalar, report)
         if not ok:
             return None
-        if spec is not None and selector != 'table':
-            report("'format' says how a number is written, and a table is "
-                   'the only file here that holds numbers. A length modifier '
-                   'takes its own unit, and words are written as they stand.',
-                   at=entries['format'][1])
+        if spec is not None and selector != "table":
+            report(
+                "'format' says how a number is written, and a table is "
+                "the only file here that holds numbers. A length modifier "
+                "takes its own unit, and words are written as they stand.",
+                at=entries["format"][1],
+            )
             return None
         value = _file(written, selector, settings)
         if spec is not None:
@@ -389,40 +585,37 @@ def _build(key, entries, selector, source, settings, diagnostics, path, report):
             value.object.floatformat = spec
         return value
 
-    if key == 'parfile':
-        parameter = scalar('parameter')
+    if key == "parfile":
+        parameter = scalar("parameter")
         if parameter is None:
             return None
+        assert isinstance(written, str)  # only date takes numbers
         ok, spec = _number_spec(entries, scalar, report)
         if not ok:
             return None
         filename, exists = getCorrectFile(written, False, settings.datadir)
-        object = NameValue(filename, exists, settings, str(parameter),
-                           format=spec)
-        return Value('parfile', object, tostring=False,
-                     subtype=object.subtype)
+        object = NameValue(filename, exists, settings, str(parameter), format=spec)
+        return Value("parfile", object, tostring=False, subtype=object.subtype)
 
-    if key == 'text':
-        return Value('str', StringValue(written), tostring=True)
+    if key == "text":
+        return Value("str", StringValue(written), tostring=True)
 
-    if key == 'from':
+    if key == "from":
         # Meaningful as a table modifier: the caption is read out of the table
         # itself. The name is lowercased, as it was when written '@row1'.
-        return Value('readfrom', written.lower(), tostring=False)
+        assert isinstance(written, str)  # only date takes numbers
+        return Value("readfrom", written.lower(), tostring=False)
 
-    if key == 'date':
-        return _date(written, entries, scalar, settings, report, value_node)
-
-    return _numbering(written, entries, scalar)
+    return _date(written, entries, scalar, settings, report, value_node)
 
 
 def _file(written, selector, settings):
     filename, exists = getCorrectFile(written, False, settings.datadir)
-    if selector == 'table':
+    if selector == "table":
         object = TableValue(filename, exists, settings)
     else:
         object = _FILE_CLASSES.get(selector, FileValue)(filename, exists)
-    return Value('file', object, tostring=False, subtype=object.subtype)
+    return Value("file", object, tostring=False, subtype=object.subtype)
 
 
 def _number_spec(entries, scalar, report):
@@ -434,11 +627,11 @@ def _number_spec(entries, scalar, report):
     a strftime pattern beside a ``date`` is. ``spec`` is ``None`` when none
     was written, and the setting then decides as before.
     """
-    if 'format' not in entries:
+    if "format" not in entries:
         return True, None
 
-    spec = scalar('format', required=False)
-    if spec is None:                       # not a single value; already said
+    spec = scalar("format", required=False)
+    if spec is None:  # not a single value; already said
         return False, None
 
     if is_auto(spec):
@@ -448,12 +641,17 @@ def _number_spec(entries, scalar, report):
     if problem:
         # An unquoted 7.4f is text to YAML and an unquoted 7.4 is a number,
         # which is the one mistake here worth a hint of its own.
-        hint = ('' if isinstance(spec, str)
-                else ' Quote it: YAML reads an unquoted 7.4 as a number.')
-        report(f"'format' {spec!r} is not a number format: {problem}. It is "
-               "a Python format spec such as '7.4f', '.3e' or '.4g', or "
-               "'auto' to have one chosen from the numbers." + hint,
-               at=entries['format'][2])
+        hint = (
+            ""
+            if isinstance(spec, str)
+            else " Quote it: YAML reads an unquoted 7.4 as a number."
+        )
+        report(
+            f"'format' {spec!r} is not a number format: {problem}. It is "
+            "a Python format spec such as '7.4f', '.3e' or '.4g', or "
+            "'auto' to have one chosen from the numbers." + hint,
+            at=entries["format"][2],
+        )
         return False, None
     return True, spec
 
@@ -477,71 +675,64 @@ def _date(written, entries, scalar, settings, report, value_node):
     was meant, and the rest is reported as DateValue words it.
     """
     pattern = None
-    if 'format' in entries:
-        pattern = scalar('format', required=False)
+    if "format" in entries:
+        pattern = scalar("format", required=False)
         if pattern is None:
             return None
         if not isinstance(pattern, str) or not pattern.strip():
-            report("'format' needs text: a strftime pattern such as "
-                   "'%d. %b %Y -- %H:%M:%S'", at=entries['format'][2])
+            report(
+                "'format' needs text: a strftime pattern such as "
+                "'%d. %b %Y -- %H:%M:%S'",
+                at=entries["format"][2],
+            )
             return None
 
-    if isinstance(written, str) and '%' in written:
-        report(f"{written!r} looks like a strftime pattern written in the "
-               "'date' slot. 'date' takes what to evaluate -- now, today, a "
-               "timestamp or a date -- and the pattern goes beside it: "
-               f"{{date: today, format: {written!r}}}", at=value_node)
+    if isinstance(written, str) and "%" in written:
+        report(
+            f"{written!r} looks like a strftime pattern written in the "
+            "'date' slot. 'date' takes what to evaluate -- now, today, a "
+            "timestamp or a date -- and the pattern goes beside it: "
+            f"{{date: today, format: {written!r}}}",
+            at=value_node,
+        )
         return None
 
     date = DateValue(written, settings, format=pattern)
     if not date.valid:
         report(date.problem, at=value_node)
         return None
-    return Value('datetime', date, tostring=True)
-
-
-def _numbering(written, entries, scalar):
-    """A :class:`NumberValue` from its parts: kind, format and start.
-
-    Nothing is composed, so a ``:`` in the format is just a character --
-    the text format's ``numbering:kind:format[:start]`` could not say that.
-    """
-    pattern = scalar('format')
-    if pattern is None:
-        return None
-
-    start = None
-    if 'start' in entries:
-        start = scalar('start', required=False)
-        if start is None:
-            return None
-
-    return Value('numbering', NumberValue(written, str(pattern), start),
-                 tostring=True)
+    return Value("datetime", date, tostring=True)
 
 
 # --------------------------------------------------------------- modifiers
 
-def _read_modifiers(entries, consumed, source, settings, diagnostics, path,
-                    report):
+
+def _read_modifiers(
+    entries, consumed, source, settings, diagnostics, path, report, dry
+):
     actions = {}
-    for name, (written, key_node, value_node) in entries.items():
+    for name, (written, _key_node, value_node) in entries.items():
         if name in consumed:
             continue
 
         if name in LENGTH_MODIFIERS:
-            value = _length(name, value_node, source, settings, diagnostics,
-                            path)
+            value = _length(name, value_node, source, settings, diagnostics, path)
         else:
             # A modifier's own selector is its namespace, so 'image:poster'
             # carries an image -- but only where that namespace names a class;
             # anything else is words. Nested modifiers are refused: a modifier
             # of a modifier would be attached where nothing reads it.
-            namespace = name.split(':')[0]
-            value, _ = read(value_node,
-                            namespace if namespace in _SELECTORS else 'text',
-                            source, settings,
-                            diagnostics, path + (written,), modifiers=False)
+            namespace = name.split(":")[0]
+            value, _ = read(
+                value_node,
+                namespace if namespace in _SELECTORS else "text",
+                source,
+                settings,
+                diagnostics,
+                path + (written,),
+                modifiers=False,
+                dry=dry,
+            )
 
         if value is not None:
             actions[name] = value
@@ -551,25 +742,33 @@ def _read_modifiers(entries, consumed, source, settings, diagnostics, path,
 def _length(name, node, source, settings, diagnostics, path):
 
     def report(message):
-        diagnostics.error(message, node=node, filename=source.filename,
-                          path=path)
+        diagnostics.error(message, node=node, filename=source.filename, path=path)
 
     if not is_scalar(node) or is_null(node):
-        report(f'{name} is a length, not {describe(node)}')
+        report(f"{name} is a length, not {describe(node)}")
         return None
 
     written = source.value(node)
     if not isinstance(written, str) or not LENGTH.match(written.strip()):
-        report(f'{name} needs a length with a unit: {", ".join(UNITS)}. '
-               f'Got {written!r}.')
+        report(
+            f"{name} needs a length with a unit: {', '.join(UNITS)}. Got {written!r}."
+        )
         return None
 
     object = LengthValue(written.strip())
     # a length writes its own number and unit: `floatformat` was copied
     # here and never read, and it now says only how a float the document
     # itself carries is written
-    return Value('length', object, tostring=True)
+    return Value("length", object, tostring=True)
 
 
-__all__ = ['read', 'selector_for', 'SOURCE_KEYS', 'COMPANIONS',
-           'LENGTH_MODIFIERS', 'UNITS']
+__all__ = [
+    "COLOUR_SOURCES",
+    "COMPANIONS",
+    "LENGTH_MODIFIERS",
+    "NUMBERING_REMOVED",
+    "SOURCE_KEYS",
+    "UNITS",
+    "read",
+    "selector_for",
+]

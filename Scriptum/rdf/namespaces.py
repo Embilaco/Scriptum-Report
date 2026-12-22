@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# coding: utf-8
 #
 # part of:
 #   S C R I P T U M
@@ -48,12 +47,12 @@ A namespace table has four keys:
 # --------------------------------------------------------------- docx
 
 DOCX_SECTION_NAMES = {
-    0: 'section',
-    1: 'subsection',
-    2: 'subsubsection',
-    3: 'sub3section',
-    4: 'sub4section',
-    5: 'sub5section',
+    0: "section",
+    1: "subsection",
+    2: "subsubsection",
+    3: "sub3section",
+    4: "sub4section",
+    5: "sub5section",
 }
 
 # ``order`` must list EVERY level in ``names``. It previously read
@@ -66,25 +65,25 @@ DOCX_SECTION_NAMES = {
 DOCX_SECTION_ORDER = [DOCX_SECTION_NAMES[i] for i in sorted(DOCX_SECTION_NAMES)]
 
 docx_sections = {
-    'order': DOCX_SECTION_ORDER,
-    'names': DOCX_SECTION_NAMES,
-    'mandatory': True,
-    'always_copy': False,
+    "order": DOCX_SECTION_ORDER,
+    "names": DOCX_SECTION_NAMES,
+    "mandatory": True,
+    "always_copy": False,
 }
 
 # --------------------------------------------------------------- pptx
 
 PPTX_SECTION_NAMES = {
-    0: 'slide',
+    0: "slide",
 }
 
-PPTX_SECTION_ORDER = ['slide']
+PPTX_SECTION_ORDER = ["slide"]
 
 pptx_sections = {
-    'order': PPTX_SECTION_ORDER,
-    'names': PPTX_SECTION_NAMES,
-    'mandatory': False,
-    'always_copy': True,
+    "order": PPTX_SECTION_ORDER,
+    "names": PPTX_SECTION_NAMES,
+    "mandatory": False,
+    "always_copy": True,
 }
 
 # ----------------------------------------------------------- registry
@@ -93,13 +92,14 @@ pptx_sections = {
 #: is what makes a ``documenttype`` valid, so the loader holds no list of
 #: known formats of its own.
 SECTION_NAMESPACES = {
-    'docx': docx_sections,
-    'pptx': pptx_sections,
+    "docx": docx_sections,
+    "pptx": pptx_sections,
 }
 
 
-def register_documenttype(documenttype, order, names, mandatory=True,
-                          always_copy=False):
+def register_documenttype(
+    documenttype, order, names, mandatory=True, always_copy=False
+):
     """Make a new ``documenttype`` known to the loader.
 
     Intended for a back end that adds a format -- it registers its address
@@ -112,21 +112,21 @@ def register_documenttype(documenttype, order, names, mandatory=True,
 
     documenttype = documenttype.lower()
     SECTION_NAMESPACES[documenttype] = {
-        'order': list(order),
-        'names': dict(names),
-        'mandatory': bool(mandatory),
-        'always_copy': bool(always_copy),
+        "order": list(order),
+        "names": dict(names),
+        "mandatory": bool(mandatory),
+        "always_copy": bool(always_copy),
     }
     return SECTION_NAMESPACES[documenttype]
 
 
 __all__ = [
-    'docx_sections',
-    'pptx_sections',
-    'SECTION_NAMESPACES',
-    'register_documenttype',
-    'DOCX_SECTION_NAMES',
-    'DOCX_SECTION_ORDER',
-    'PPTX_SECTION_NAMES',
-    'PPTX_SECTION_ORDER',
+    "DOCX_SECTION_NAMES",
+    "DOCX_SECTION_ORDER",
+    "PPTX_SECTION_NAMES",
+    "PPTX_SECTION_ORDER",
+    "SECTION_NAMESPACES",
+    "docx_sections",
+    "pptx_sections",
+    "register_documenttype",
 ]

@@ -10,7 +10,7 @@
 # Every marker is fed too, so a marker fill cannot be mistaken for a clone.
 
 _scriptum_:
-    version: 4
+    version: 5
     documenttype: docx
     datadir: .
 

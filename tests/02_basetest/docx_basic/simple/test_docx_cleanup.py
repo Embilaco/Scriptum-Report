@@ -23,26 +23,26 @@ and parameter modules here all walked it on every run, with nobody reading
 the line they printed.
 """
 
-from pathlib import Path
 import shutil
 import sys
+from pathlib import Path
 
 import pytest
 
-docx = pytest.importorskip('docx')
+docx = pytest.importorskip("docx")
 
 THIS_DIR = Path(__file__).resolve().parent
 CASE_ROOT = THIS_DIR.parent
 if str(CASE_ROOT) not in sys.path:
     sys.path.append(str(CASE_ROOT))
 
-from _setup_docx_basic import *          # noqa: F401,F403
+from _setup_docx_basic import *
 
 #: One value in the title section and nothing else, so every other tag the
 #: template carries -- the picture in the title table among them -- is left
 #: to the cleanup pass.
 DOCUMENT = """_scriptum_:
-  version: 4
+  version: 5
   documenttype: docx
   datadir: ./data
 _content_:
@@ -56,16 +56,16 @@ def build(tmp_path, monkeypatch):
     """The shipped template, typeset with the sparse document above."""
     import Scriptum
 
-    shutil.copy(THIS_DIR / 'template.docx', tmp_path)
-    (tmp_path / 'data').mkdir()
-    (tmp_path / 'case.yaml').write_text(DOCUMENT, encoding='utf-8')
+    shutil.copy(THIS_DIR / "template.docx", tmp_path)
+    (tmp_path / "data").mkdir()
+    (tmp_path / "case.yaml").write_text(DOCUMENT, encoding="utf-8")
     monkeypatch.chdir(tmp_path)
 
-    rdf = Scriptum.ReportDataFile('case.yaml')
-    document = Scriptum.ManagedDocx('template.docx')
+    rdf = Scriptum.ReportDataFile("case.yaml")
+    document = Scriptum.ManagedDocx("template.docx")
     document.typesetting(rdf)
-    document.save('out.docx')
-    return docx.Document(tmp_path / 'out.docx')
+    document.save("out.docx")
+    return docx.Document(tmp_path / "out.docx")
 
 
 def test_an_unfilled_tag_in_a_cell_keeps_its_table(tmp_path, monkeypatch):
@@ -75,14 +75,14 @@ def test_an_unfilled_tag_in_a_cell_keeps_its_table(tmp_path, monkeypatch):
     title = document.tables[0]
     assert (len(title.rows), len(title.columns)) == (1, 2)
 
-    assert 'MainModel' not in title.cell(0, 0).text, 'the tag was not cleaned'
-    assert not title.cell(0, 0).text.strip(), 'nothing filled that cell'
+    assert "MainModel" not in title.cell(0, 0).text, "the tag was not cleaned"
+    assert not title.cell(0, 0).text.strip(), "nothing filled that cell"
 
     # the cell beside it carries the template's own labels and the one value
     # this document did fill -- which is what makes dropping the table the
     # wrong answer, and proves this was a real generation
-    assert 'Designer:' in title.cell(0, 1).text
-    assert 'A Plain Screw' in title.cell(0, 1).text
+    assert "Designer:" in title.cell(0, 1).text
+    assert "A Plain Screw" in title.cell(0, 1).text
 
 
 def test_the_cleanup_says_nothing_about_it(tmp_path, monkeypatch, capsys):
@@ -95,5 +95,5 @@ def test_the_cleanup_says_nothing_about_it(tmp_path, monkeypatch, capsys):
     build(tmp_path, monkeypatch)
     out = capsys.readouterr().out
 
-    assert 'FAILED' not in out, out
-    assert 'could not be dropped' not in out, out
+    assert "FAILED" not in out, out
+    assert "could not be dropped" not in out, out

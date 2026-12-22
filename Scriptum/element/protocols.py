@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# coding: utf-8
 #
 # part of:
 #   S C R I P T U M
@@ -22,7 +21,8 @@ These are typing constructs only. Nothing here is enforced at runtime, and
 importing this module costs nothing.
 """
 
-from typing import Any, Protocol, Sequence
+from collections.abc import Sequence
+from typing import Any, Protocol
 
 
 class TableContent(Protocol):
@@ -31,14 +31,17 @@ class TableContent(Protocol):
     @property
     def rows(self) -> int:
         """Number of data rows."""
+        ...
 
     @property
     def cols(self) -> int:
         """Number of columns; rows are padded to this width."""
+        ...
 
     @property
     def data(self) -> Sequence[Sequence[Any]]:
         """Row-major cell values. Cells are written with ``str()``."""
+        ...
 
 
 class TableSource(Protocol):
@@ -57,10 +60,12 @@ class TableSource(Protocol):
     @property
     def exists(self) -> bool:
         """Whether the underlying source could be located."""
+        ...
 
     @property
     def content(self) -> TableContent:
         """The parsed table. Only meaningful when :attr:`exists` is true."""
+        ...
 
 
-__all__ = ['TableContent', 'TableSource']
+__all__ = ["TableContent", "TableSource"]

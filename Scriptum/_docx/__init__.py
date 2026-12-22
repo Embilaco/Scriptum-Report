@@ -1,5 +1,5 @@
 # part of:
-#   S C R I P T U M 
+#   S C R I P T U M
 
 from docx.oxml.ns import qn
 
@@ -9,9 +9,11 @@ from docx.oxml.ns import qn
 # rdf/namespaces.py. Re-exported here so existing imports keep working.
 from ..rdf.namespaces import docx_sections
 
-wordtags = { 'w:instrText': qn('w:instrText'),
-             'w:drawing': qn('w:drawing'),
-             'm:oMath': qn('m:oMath'),
-             'w:sdtContent': qn('w:sdtContent') }
+wordtags = {
+    "w:instrText": qn("w:instrText"),
+    "w:drawing": qn("w:drawing"),
+    "m:oMath": qn("m:oMath"),
+    "w:sdtContent": qn("w:sdtContent"),
+}
 
-__all__ = ["wordtags", 'docx_sections']
+__all__ = ["docx_sections", "wordtags"]

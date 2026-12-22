@@ -1,0 +1,11 @@
+# The repository stores LF. This makes every checkout (Windows with or
+# without core.autocrlf, WSL, CI) the same; it changes nothing in the
+# stored files.
+* text=auto eol=lf
+*.ipynb text eol=lf
+*.docx binary
+*.pptx binary
+*.potx binary
+*.xlsx binary
+*.png binary
+*.jpg binary

@@ -3,20 +3,22 @@
 from pathlib import Path
 
 import pytest
-
 from _setup_values import *
 
 from Scriptum.rdf.loader import DocumentError
 from Scriptum.rdf.values.length_value import LengthValue
 
 
-@pytest.mark.parametrize("written, shown", [
-    ("1in", "1.0 - unit: in"),
-    ("12.3cm", "12.3 - unit: cm"),
-    ("15pt", "15.0 - unit: pt"),
-    ("123.56mm", "123.56 - unit: mm"),
-    ("4inch", "4.0 - unit: in"),
-])
+@pytest.mark.parametrize(
+    "written, shown",
+    [
+        ("1in", "1.0 - unit: in"),
+        ("12.3cm", "12.3 - unit: cm"),
+        ("15pt", "15.0 - unit: pt"),
+        ("123.56mm", "123.56 - unit: mm"),
+        ("4inch", "4.0 - unit: in"),
+    ],
+)
 def test_length_units(written, shown):
     assert repr(LengthValue(written)) == shown
 
@@ -30,15 +32,20 @@ def test_a_length_that_is_not_a_number_says_so():
 
 def _document(tmp_path: Path, modifiers: str) -> Path:
     base = tmp_path / "testLength.yaml"
-    base.write_text("\n".join([
-        "_scriptum_:",
-        "  version: 4",
-        "  documenttype: docx",
-        "_content_:",
-        "  - section:mysection:",
-        "      - subsection:foo:",
-        f"          - image:generic: {{file: some.png, {modifiers}}}",
-    ]), encoding='utf-8')
+    base.write_text(
+        "\n".join(
+            [
+                "_scriptum_:",
+                "  version: 5",
+                "  documenttype: docx",
+                "_content_:",
+                "  - section:mysection:",
+                "      - subsection:foo:",
+                f"          - image:generic: {{file: some.png, {modifiers}}}",
+            ]
+        ),
+        encoding="utf-8",
+    )
     return base
 
 
@@ -51,12 +58,12 @@ def test_lengths_reach_a_document_through_the_length_modifiers(tmp_path: Path):
     rdf = ReportDataFile(str(base))
     image = next(t for t in rdf.tasks if t.target == "image:generic")
 
-    lengths = {name: image.actions[name] for name in ('width', 'height', 'top', 'left')}
-    assert all(value.type == 'length' for value in lengths.values())
-    assert repr(lengths['width'].object) == "1.0 - unit: in"
-    assert repr(lengths['height'].object) == "12.3 - unit: cm"
-    assert repr(lengths['top'].object) == "15.0 - unit: pt"
-    assert repr(lengths['left'].object) == "123.56 - unit: mm"
+    lengths = {name: image.actions[name] for name in ("width", "height", "top", "left")}
+    assert all(value.type == "length" for value in lengths.values())
+    assert repr(lengths["width"].object) == "1.0 - unit: in"
+    assert repr(lengths["height"].object) == "12.3 - unit: cm"
+    assert repr(lengths["top"].object) == "15.0 - unit: pt"
+    assert repr(lengths["left"].object) == "123.56 - unit: mm"
 
 
 @pytest.mark.parametrize("written", ["12km", "123.3.4mm", "12"])
