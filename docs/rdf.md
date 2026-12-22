@@ -756,6 +756,13 @@ description if the block has one. `scale`, `width` and `height` set the size;
 `top`, `left`, `bottom`, `right` offset a PowerPoint template clone inside its
 marker.
 
+A picture or video filled into a slide's own placeholder is as large as fits
+the placeholder when no size is given. A `width` or `height` is used as
+written, also beyond the placeholder: one of the two keeps the proportions,
+both together are the size, stretched if need be. `scale` multiplies the size
+that fits, and `width` or `height` win over it. The picture stays centred on
+the placeholder. A size in the document replaces one in the tag.
+
 ### Videos
 
 ```yaml

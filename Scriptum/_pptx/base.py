@@ -169,6 +169,9 @@ def genericFill(
     if task.modified:
         actions = task.actions
         for ktag, action in actions.items():
+            if ktag == "scale" and value.subtype in ("image", "video"):
+                # the size of the picture, read where it was placed
+                continue
             what = action.type
             val = action.object
             if what in ["str", "datetime", "int", "float"]:
