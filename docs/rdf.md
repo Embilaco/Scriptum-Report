@@ -322,7 +322,7 @@ other fragment of the wrong shape.
 
 `ReportDataFile.warnings` holds the same lines as strings, the way `errors`
 holds the errors. When a document is refused for an error, its warnings are
-listed after the errors in the same message. (Until 2.3.1 both cases refused
+listed after the errors in the same message. (Until 3.0.0 both cases refused
 the document.)
 
 Includes exist for **reuse**: a chapter such as *experimental results* that
