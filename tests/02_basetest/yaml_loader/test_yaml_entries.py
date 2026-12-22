@@ -194,14 +194,35 @@ def test_pptx_addresses_a_slide_by_its_layout_name():
         """
         - TitleSlide:
             - title: Test report
-        - slide:Material:
+        - Material:
             - title: Test C report
     """,
         documenttype="pptx",
     )
 
     assert not diagnostics, diagnostics.report()
-    assert canonicals(tree) == [":titleslide::1", "slide:material::1"]
+    assert not diagnostics.warnings
+    assert canonicals(tree) == [":titleslide::1", ":material::1"]
+
+
+def test_the_slide_namespace_is_the_bare_layout_name_and_warns():
+    """It was documented and ended the run with a KeyError in the back end.
+    Both spellings are one layout, so their slides count together."""
+    tree, diagnostics = read(
+        """
+        - TitleSlide:
+            - title: one
+        - slide:TitleSlide:
+            - title: two
+    """,
+        documenttype="pptx",
+    )
+
+    assert not diagnostics, diagnostics.report()
+    assert canonicals(tree) == [":titleslide::1", ":titleslide::2"]
+    assert [e.path[0].canonical for e in tree[1].children] == [":titleslide::2"]
+    (warning,) = diagnostics.warnings
+    assert "write 'titleslide' alone" in str(warning)
 
 
 def test_pptx_has_only_one_level():

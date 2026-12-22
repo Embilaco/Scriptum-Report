@@ -152,8 +152,7 @@ A sequence of entries. How deep an entry sits decides what it must be called:
   on. A gap cannot be written: to nest at depth two you have to write the
   depth-one parent.
 - **PowerPoint (`pptx`)** has one level, the slide, addressed by its **layout
-  name** — a bare `TitleSlide:` or `slide:TitleSlide:` both work. Every mention
-  of a layout is a new slide.
+  name**: `TitleSlide:`. Every mention of a layout is a new slide.
 
 A **container** (a section or a slide) has a sequence as its value. Its first
 instance fills the block the template already contains.

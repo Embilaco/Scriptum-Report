@@ -445,6 +445,17 @@ def _read_container(
     if not _check_ladder(address, depth, context.ladder, value_node, report):
         return None
 
+    if address.namespace and not context.ladder["mandatory"] and not address.child:
+        # `slide:TitleSlide` is `TitleSlide`: one layout, one name, and one
+        # count of its slides however each of them was written.
+        context.warning(
+            f"{address.namespace!r} is not needed in front of the layout name, "
+            f"write {address.name!r} alone",
+            key_node,
+            display,
+        )
+        address = addresses.Address("", address.name)
+
     numbered = _next_id(address, counters)
     children = (
         []

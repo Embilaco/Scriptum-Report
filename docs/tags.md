@@ -105,7 +105,6 @@ Any of them can also come from the report document, as a *modifier* of the same 
 ### Fixed tag naming
 These tags are predefined
  - Sections – `section:foo` - used in Word, together with `subsection:...`, `subsubsection:...`, `sub3section:...`, `sub4section:...`, `sub5section:...`. The ladder is mandatory and has no gaps: to nest at depth two the depth-one parent has to be written.
- - Slide - `slide:foo` - used in Powerpoint, but only as the name of the slide template
  - Images – `image:foo`
  - Videos - `video:foo` (Powerpoint only)
  - Tables – `table:foo`

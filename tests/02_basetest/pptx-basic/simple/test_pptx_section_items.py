@@ -381,3 +381,9 @@ def test_a_numbering_value_warns_and_writes_nothing(tmp_path, monkeypatch, capsy
     (slide,) = build(tmp_path, monkeypatch, body)
     assert slide.shapes.title.text_frame.text.strip() == ""
     assert "'numbering' is deprecated in a pptx document" in capsys.readouterr().out
+
+
+def test_a_slide_written_with_its_namespace_is_built(tmp_path, monkeypatch):
+    slides = build(tmp_path, monkeypatch, THREE.replace("- Agenda", "- slide:Agenda"))
+    assert texts(slides[2]) == ["Introduction", "Method", "Results"]
+    assert looks(slides[2]) == [NORMAL, HIGHLIGHT, NORMAL]
