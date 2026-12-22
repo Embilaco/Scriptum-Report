@@ -1,3 +1,4 @@
+unreleased - CI runs `actions/checkout@v7` and `actions/setup-python@v7`; the versions before were built for Node.js 20, which GitHub has deprecated
 unreleased - section slides: boxes tagged `<item:chapter id=1/>`, `<item:chapter id=2 highlight/>`, ... list the items of all slides of that layout, the current one highlighted; each slide writes its own item only (docs/rdf.md, Section slides)
 unreleased - the format version is 5 and the only one read: `numbering` is no longer a source key, in Word or PowerPoint, and is refused by name. In a version 4 document write `version: 5` and remove `numbering` where it is used; nothing else changed. `version` is the version of the YAML syntax, not of Scriptum (docs/rdf.md, Settings)
 unreleased - `slide:TitleSlide:` works and is named in a WARNING, `TitleSlide:` being all it takes; it ended the run with a KeyError
