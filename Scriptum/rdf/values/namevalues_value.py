@@ -50,6 +50,7 @@ class NameValue:
         # this replaces held that setting and was never read by anything.
         self.numberformat = format
         self._parsed = False
+        self._told = False  # whether an unclosed quote has been said
 
     @property
     def content(self):
@@ -67,6 +68,10 @@ class NameValue:
         if not self._parsed:
             self._raw_content = NameValueReader(self)
             self._parsed = True
+        if not self._told:
+            self._told = True
+            if problem := self.unclosed():
+                print(f"WARNING: {problem}")
         key = self._key
         notfound = f"Not found: {self.parameter!r}"
         # an empty name names nothing, not a nameless line of the file
@@ -119,6 +124,28 @@ class NameValue:
         """The name as the file's keys are compared: lowercased, no spaces."""
         return self.parameter.lower().replace(" ", "")
 
+    def unclosed(self) -> str | None:
+        """What the run says about a value whose opening quote nothing closes.
+
+        ``None`` where there is nothing to say. The value is then used as the
+        file wrote it, quote included. A fill prints this once, a condition
+        says it through the loader's warnings, with the place of the test.
+        """
+        if not self.exists:
+            return None
+        if not self._parsed:
+            self._raw_content = NameValueReader(self)
+            self._parsed = True
+        reader = self._raw_content
+        line = reader.unclosed.get(reader.full_to_parsed.get(self._key, self._key))
+        if line is None:
+            return None
+        return (
+            f"parameter {self.parameter!r} in {self.filename!r}, line {line}: "
+            "the value opens with a single quote and no later line ends with "
+            "one -- used as written"
+        )
+
     def missing(self) -> str:
         """What the run says about a parameter file that is not there.
 
@@ -159,7 +186,10 @@ class NameValueReader:
 
         if nvobject.exists:
             self.exists = True
-            self.raw_content = _readRawNVfile(self.filename, nvobject.separator)
+            unclosed: dict[str, int] = {}
+            self.raw_content = _readRawNVfile(
+                self.filename, nvobject.separator, unclosed=unclosed
+            )
             self.names = {
                 name.replace(" ", "").lower(): name for name, value in self.raw_content
             }
@@ -176,6 +206,11 @@ class NameValueReader:
             self.parseJobDiagnostics()
 
             self.parseRest()
+
+            self.unclosed = {
+                self.full_to_parsed.get(key, key): line
+                for key, line in unclosed.items()
+            }
 
             # What the file wrote, under the key its parsed value answers
             # to -- parseJobDiagnostics renames some, and full_to_parsed
@@ -203,6 +238,7 @@ class NameValueReader:
             self.parsed = {}
             self.full_to_parsed = {}
             self.written = {}
+            self.unclosed = {}
 
     def parseTimes(self):
         del_keys = []
@@ -329,8 +365,17 @@ class NameValueReader:
         return "\n".join(r)
 
 
-def _readRawNVfile(filename, separator=":", ticks="'"):
+def _normalized(name: str) -> str:
+    """A name as the keys of a file are compared: lowercased, no spaces."""
+    return name.replace(" ", "").lower()
+
+
+def _readRawNVfile(filename, separator=":", ticks="'", unclosed=None):
     """read and 'normalize' content, the file parser adapter is a...
+
+    *unclosed*, a dict, is filled with the names whose value opens with a
+    quote that no later line closes, and the line each stands on.
+
     no empty lines or comments but in multiline strings!
     #par:1
 
@@ -358,38 +403,45 @@ def _readRawNVfile(filename, separator=":", ticks="'"):
     multi[1,2]=2.2
     """
     with open(filename, encoding="utf-8") as f:
-        lines = f.readlines()
+        lines = [line.rstrip("\n") for line in f]
     newlines = []
-    openline = False
-    assembledvalue = ""
-    k = ""
-    for line in lines:
-        line = line.rstrip("\n")
-        if not openline and separator in line:
-            # start of a value or...
-            if line.startswith("#") or "[" in line or not line.strip():
-                # ignore for now comment lines and array values
-                continue
-            k, v = line.split(separator, 1)
-            # the blanks around a value are layout, not content: `Title: Hello`
-            # is 'Hello'. Stripped before the quote test, so `Name: 'abc'` is
-            # a quoted value and not the opening of a multi-line one, which
-            # took every following line of the file into it
-            v = v.strip()
-            if v.count(ticks) == 0 or (v.startswith(ticks) and v.endswith(ticks)):
-                # normal string behavior or in any other case (hopefully)
-                newlines.append((k, v))
-            else:  # v.count(ticks) == 1:
-                openline = True
-                assembledvalue = v
-        elif openline:
-            if line.endswith(ticks):
-                assembledvalue += "\n" + line
-                newlines.append((k, assembledvalue[1:-1]))
-                assembledvalue = ""
-                openline = False
+    if unclosed is None:
+        unclosed = {}
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        index += 1
+        if separator not in line or line.startswith("#") or "[" in line:
+            # ignore for now comment lines and array values
+            continue
+        k, v = line.split(separator, 1)
+        # the blanks around a value are layout, not content: `Title: Hello`
+        # is 'Hello', and `Name: 'abc'` is a quoted value
+        v = v.strip()
+        unclosed.pop(_normalized(k), None)  # of a name written twice, the last
+        if v.startswith(ticks):
+            # Only a quote that *starts* the value opens anything: `don't` is
+            # the text it is. The outer two are taken off and what is between
+            # them is kept, quotes included: 'it's' is it's.
+            if len(v) > 1 and v.endswith(ticks):
+                v = v[1:-1]
             else:
-                assembledvalue += "\n" + line
+                end = next(
+                    (
+                        n
+                        for n in range(index, len(lines))
+                        if lines[n].rstrip().endswith(ticks)
+                    ),
+                    None,
+                )
+                if end is None:
+                    # nothing closes it: the value is its own line as written,
+                    # and the lines after it are lines of the file
+                    unclosed[_normalized(k)] = index
+                else:
+                    v = "\n".join([v, *lines[index : end + 1]]).rstrip()[1:-1]
+                    index = end + 1
+        newlines.append((k, v))
 
     if not newlines:
         print(f"{filename} is empty or does not contain separator '{separator}'")

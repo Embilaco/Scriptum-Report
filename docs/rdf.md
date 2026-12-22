@@ -815,9 +815,21 @@ knows how long it is: a trim that overshoots is PowerPoint's business.
 Reads one parameter out of a `name:value` file (`nvseparator` sets the
 separator). Lookup keys are lowercased and stripped of spaces on both sides,
 so `Wall Clock Time` and `wallclocktime` are the same key. The blanks
-around a value are taken off: `Title: Hello` is `Hello`, as `Title:Hello` is. A missing
-parameter or file puts a message into the document instead of stopping the
-run.
+around a value are taken off: `Title: Hello` is `Hello`, as `Title:Hello` is.
+A missing parameter or file puts a message into the document instead of
+stopping the run.
+
+**Quotes in the file.** Only a single quote that *starts* a value means
+anything:
+
+| In the file | The value |
+|---|---|
+| `A:'abc'` | `abc` — the outer quotes are taken off, and the rest is read like any other value |
+| `A:'it's'` | `it's` — only the outer two go |
+| `A:don't` | `don't` — a quote inside a value is text |
+| `A:"abc"` | `"abc"` — double quotes are text and stay |
+| `A:'first line`<br>`last line'` | both lines, without the outer quotes: a value over several lines starts with `'` and ends at the first line that ends with `'` |
+| `A:'abc`, and no later line ends with `'` | `'abc`, as written, with a `WARNING:` naming the parameter and the line |
 
 **Empty is not missing.** Four cases, none of which stops the run:
 
@@ -838,7 +850,10 @@ given a type, in this order:
   milliseconds) and is written with `datetimeformat`. That is how `Created`
   and `Modified` arrive from a platform — and it takes a count or a serial
   number of that length as well: `Count:123456789` comes out as a date in
-  1973. Give such a value a unit or a separator if it is not a time;
+  1973. If it is not a time, write it in double quotes, `Count:"123456789"`,
+  which makes it text — the quotes are then part of it and stand in the
+  report — or give it a unit or a separator. Single quotes do not help: they
+  are taken off first;
 - anything else that reads as a number is one, and is written as the file
   wrote it: `Mass:4.0386641E-03` is `4.0386641E-03`. Until 2026-12-07 it was
   written the way Python writes a float, `0.0040386641` — eleven digits of

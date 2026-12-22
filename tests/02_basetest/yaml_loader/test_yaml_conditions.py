@@ -461,6 +461,18 @@ def test_a_value_that_is_no_number_cannot_be_ordered(tmp_path, operator):
     assert "'COMPLETED' is not a number" in report and operator in report
 
 
+def test_an_unclosed_quote_in_a_parameter_file_is_a_warning_of_the_test(tmp_path):
+    write(tmp_path, "data/open.nv", "Status:'done\nNext:x\n")
+    found, diagnostics = taken(
+        tmp_path, "{parfile: open.nv, parameter: Status, isnot: done}"
+    )
+
+    assert not diagnostics, diagnostics.report()
+    assert found == "then"  # compared as written, quote included
+    assert len(diagnostics.warnings) == 1
+    assert "no later line ends with one" in diagnostics.warnings[0].message
+
+
 def test_a_warning_of_a_test_names_the_test(tmp_path):
     path = tmp_path / "doc.yaml"
     _, diagnostics = taken(tmp_path, "{parfile: run.nv, parameter: Nope, is: 1}")

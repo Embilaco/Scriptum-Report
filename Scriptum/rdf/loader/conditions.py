@@ -327,6 +327,8 @@ def evaluate(node, source, settings, diagnostics, path, warn):
     assert value is not None  # every path to a None value set ok = False
 
     present, text, absent = _subject(key, value, entries)
+    if key == "parfile" and (problem := value.object.unclosed()):
+        warn(problem, entries[key][2])
 
     results = []
     if "exists" in operands:

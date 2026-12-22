@@ -204,7 +204,116 @@ def test_the_blanks_around_a_value_are_not_part_of_it(tmp_path) -> None:
 
     assert _readRawNVfile(str(tmp_path / "run.nv")) == [
         ("Title", "Hello"),
-        ("A", "'abc'"),
+        ("A", "abc"),
         ("B", "next"),
         ("C", "x\ny"),
     ]
+
+
+@pytest.mark.parametrize(
+    "written, said",
+    [
+        ("'abc'", "abc"),
+        ("  'abc'  ", "abc"),
+        ("''", ""),
+        ("' abc '", " abc "),  # blanks inside the quotes are the author's
+        ("don't", "don't"),  # a quote inside opens nothing
+        ("the dogs'", "the dogs'"),
+        ("'it's'", "it's"),  # the outer two go, the inner one is text
+        ("'a' or 'b'", "a' or 'b"),  # the same rule
+        ('"abc"', '"abc"'),  # only the single quote is a quote here
+        ('"123456789"', '"123456789"'),
+    ],
+)
+def test_the_quotes_around_a_one_line_value_are_not_part_of_it(
+    tmp_path, written, said
+) -> None:
+    """A value quoted over several lines always lost its quotes, one quoted on
+    a single line kept them (decided 2026-12-22: it loses them too). The line
+    after it is read as a line of its own -- an apostrophe in ``don't`` used
+    to open a multi-line value and take the rest of the file into it."""
+    from Scriptum.rdf.values.namevalues_value import _readRawNVfile
+
+    write(tmp_path, "run.nv", f"A:{written}\nB:next\n")
+
+    assert _readRawNVfile(str(tmp_path / "run.nv")) == [("A", said), ("B", "next")]
+
+
+def test_a_quoted_parameter_reads_like_an_unquoted_one(tmp_path) -> None:
+    """Once the quotes are off, the value is typed as any other: a fill writes
+    the number the file wrote, and a condition is asked about the same text."""
+    write(
+        tmp_path,
+        "quoted.yaml",
+        """_scriptum_:
+  version: 4
+  documenttype: docx
+_content_:
+  - section:parameters:
+      - mass: {parfile: run.nv, parameter: Mass, format: '.1f'}
+      - status: {parfile: run.nv, parameter: Status}
+""",
+    )
+    write(tmp_path, "run.nv", "Mass:'4.03'\nStatus:'done'\n")
+    os.chdir(tmp_path)
+    tasks = {t.target: t for t in ReportDataFile("quoted.yaml").tasks if t.target}
+
+    assert tasks["mass"].value.object.content == "4.0"
+    assert tasks["status"].value.object.content == "done"
+    assert tasks["status"].value.object.lookup() == ("found", "done")
+
+
+@pytest.mark.parametrize(
+    "text, value",
+    [
+        ("A:'one\ntwo: 2\nthree'\n", "one\ntwo: 2\nthree"),
+        ("A: 'one\nit's two'  \n", "one\nit's two"),
+        ("A:'\none\n'\n", "\none\n"),
+    ],
+)
+def test_a_value_over_several_lines_starts_and_ends_with_a_quote(
+    tmp_path, text, value
+) -> None:
+    from Scriptum.rdf.values.namevalues_value import _readRawNVfile
+
+    write(tmp_path, "run.nv", text + "B:next\n")
+
+    assert _readRawNVfile(str(tmp_path / "run.nv")) == [("A", value), ("B", "next")]
+
+
+UNCLOSED = """_scriptum_:
+  version: 4
+  documenttype: docx
+_content_:
+  - section:parameters:
+      - open: {parfile: run.nv, parameter: Open Value}
+      - next: {parfile: run.nv, parameter: Next}
+      - serial: {parfile: run.nv, parameter: Serial}
+"""
+
+
+def test_a_quote_that_is_never_closed_is_warned_about(tmp_path, capsys) -> None:
+    """The value stays as written and takes no other line with it; the run
+    says so once, and only for the parameter that has the problem."""
+    write(tmp_path, "open.yaml", UNCLOSED)
+    write(tmp_path, "run.nv", 'Open Value:\'abc\nNext:x\nSerial:"123456789"\n')
+    os.chdir(tmp_path)
+    tasks = {t.target: t for t in ReportDataFile("open.yaml").tasks if t.target}
+
+    said = {name: task.value.object.content for name, task in tasks.items()}
+    assert said == {"open": "'abc", "next": "x", "serial": '"123456789"'}
+    assert tasks["open"].value.object.content == "'abc"  # read again
+
+    warnings = [w for w in capsys.readouterr().out.splitlines() if "WARNING" in w]
+    assert len(warnings) == 1
+    assert "'Open Value'" in warnings[0] and "line 1" in warnings[0]
+
+
+def test_of_a_name_written_twice_only_the_last_can_be_unclosed(tmp_path) -> None:
+    write(tmp_path, "open.yaml", UNCLOSED)
+    write(tmp_path, "run.nv", "Open Value:'abc\nopenvalue:fine\n")
+    os.chdir(tmp_path)
+    tasks = {t.target: t for t in ReportDataFile("open.yaml").tasks if t.target}
+
+    assert tasks["open"].value.object.content == "fine"
+    assert tasks["open"].value.object.unclosed() is None
