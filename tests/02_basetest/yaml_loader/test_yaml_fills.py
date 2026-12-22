@@ -646,6 +646,49 @@ def test_modifier_names_are_lowercased_like_every_other_key():
     assert "description" in fill.actions
 
 
+@pytest.mark.parametrize(
+    "value, first, second",
+    [
+        ("{file: a.png, width: 4cm, Width: 9cm}", "width", "Width"),
+        ("{file: a.png, FILE: b.png, width: 4cm}", "file", "FILE"),
+    ],
+)
+def test_a_key_repeated_in_another_case_warns_and_the_first_stands(
+    value, first, second
+):
+    """Keys are read without regard to case, so these are one key written
+    twice. The second used to win without a word (decided 2026-12-22: a
+    warning, and the first is taken)."""
+    children, diagnostics = read(f"- image:generic: {value}")
+
+    assert not diagnostics, diagnostics.report()
+    fill = children[0]
+    assert fill.value.object.filename.endswith("a.png")
+    assert repr(fill.actions["width"].object) == "4.0 - unit: cm"
+
+    assert len(diagnostics.warnings) == 1
+    warning = diagnostics.warnings[0]
+    assert f"{second!r} is ignored" in warning.message
+    assert f"{first!r} at line 6 is the same key" in warning.message
+    assert warning.path == ("_content_", "section:a", "image:generic")
+
+
+def test_a_key_repeated_in_another_case_warns_inside_a_modifier_too():
+    children, diagnostics = read(
+        "- image:generic: {file: a.png, description: {text: one, TEXT: two}}"
+    )
+
+    assert not diagnostics, diagnostics.report()
+    assert str(children[0].actions["description"]) == "one"
+    assert len(diagnostics.warnings) == 1
+
+
+def test_a_key_repeated_letter_for_letter_is_still_an_error():
+    report = failing("- image:generic: {file: a.png, width: 4cm, width: 9cm}")
+
+    assert "duplicate key 'width'" in report
+
+
 @pytest.mark.parametrize("target", ["color", "color:accent"])
 def test_a_colour_as_an_entry_of_its_own_warns_that_it_paints_nothing(target):
     """A colour is a modifier of a text (decided 2026-12-22): on its own it

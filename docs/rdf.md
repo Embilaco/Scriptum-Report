@@ -65,7 +65,9 @@ Three ideas carry everything:
 ## General rules
 
 - Keys — addresses, reserved keys, modifier names — are **case-insensitive**;
-  values keep their case.
+  values keep their case. In a fill, a key repeated in another case (`width`
+  and `Width`) is named in a `WARNING:` and the first one is used; the same
+  key repeated letter for letter is an error, and so is either inside `_if_`.
 - An address is made of segments separated by `:`; each segment starts with a
   letter and contains only letters, digits, `_` and `-`. No address begins with
   `_`, which is what keeps the reserved keys (`_scriptum_`, `_global_`,

@@ -525,6 +525,27 @@ def test_the_branch_not_taken_follows_no_include_and_says_no_warning(tmp_path):
     assert [str(c.value) for c in tree[0].children] == ["no chapter"]
 
 
+@pytest.mark.parametrize("exists, warned", [("no", 1), ("yes", 0)])
+def test_a_key_repeated_in_another_case_warns_only_where_it_is_taken(
+    tmp_path, exists, warned
+):
+    """A fill's warning follows the rule above, down into its modifiers."""
+    _, diagnostics = read(
+        tmp_path,
+        f"""
+        _content_:
+          - section:a:
+              - _if_:
+                  _test_: {{file: nothere.txt, exists: {exists}}}
+                  _then_:
+                    - image:x: {{file: a.png, description: {{text: b, TEXT: c}}}}
+    """,
+    )
+
+    assert not diagnostics, diagnostics.report()
+    assert len(diagnostics.warnings) == warned
+
+
 def test_an_include_without_a_value_is_an_error_in_either_branch(tmp_path):
     _, diagnostics = read(
         tmp_path,

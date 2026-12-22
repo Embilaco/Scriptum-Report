@@ -492,6 +492,7 @@ def _read_fill(
         context.settings,
         context.diagnostics,
         display,
+        dry=context.dry,
     )
     if value is None:
         # Whatever was wrong is already reported. Dropping the entry keeps the

@@ -150,11 +150,16 @@ def selector_for(address):
     return address.namespace or address.name
 
 
-def read(node, selector, source, settings, diagnostics, path, modifiers=True):
+def read(
+    node, selector, source, settings, diagnostics, path, modifiers=True, dry=False
+):
     """Read one value. Returns ``(Value, actions)``, or ``(None, {})``.
 
     ``actions`` are the modifier values, already applied to the value object
     for the types that take them (tables read their caption from one).
+
+    ``dry`` is for the branch of an ``_if_`` that is not taken: errors are
+    reported there, warnings are not.
     """
     if is_sequence(node):
         diagnostics.error(
@@ -168,7 +173,7 @@ def read(node, selector, source, settings, diagnostics, path, modifiers=True):
 
     if is_mapping(node):
         return _from_mapping(
-            node, selector, source, settings, diagnostics, path, modifiers
+            node, selector, source, settings, diagnostics, path, modifiers, dry
         )
 
     value = _from_scalar(node, selector, source, settings, diagnostics, path)
@@ -263,7 +268,7 @@ def _colour(node, report):
 # ---------------------------------------------------------------- mappings
 
 
-def _from_mapping(node, selector, source, settings, diagnostics, path, modifiers):
+def _from_mapping(node, selector, source, settings, diagnostics, path, modifiers, dry):
 
     def report(message, at=node):
         diagnostics.error(message, node=at, filename=source.filename, path=path)
@@ -274,9 +279,27 @@ def _from_mapping(node, selector, source, settings, diagnostics, path, modifiers
             report("this needs a value")
         return None, {}
 
-    entries = {
-        key.lower(): (key, key_node, value_node) for key, key_node, value_node in pairs
-    }
+    entries = {}
+    for key, key_node, value_node in pairs:
+        name = key.lower()
+        if name in entries:
+            # `items` refuses a key repeated letter for letter; `width` and
+            # `Width` are the same key too, and the second used to win without
+            # a word. The first is kept and the run says so -- a warning and
+            # not an error (decided 2026-12-22), where a test, whose operands
+            # decide what is in the document, refuses it.
+            if not dry:
+                diagnostics.warning(
+                    f"{key!r} is ignored: keys are read without regard to case, "
+                    f"and {entries[name][0]!r} at line "
+                    f"{entries[name][1].start_mark.line + 1} is the same key. "
+                    "The first one is used.",
+                    node=key_node,
+                    filename=source.filename,
+                    path=path,
+                )
+            continue
+        entries[name] = (key, key_node, value_node)
 
     found = [key for key in entries if key in SOURCE_KEYS]
     if not found:
@@ -300,7 +323,7 @@ def _from_mapping(node, selector, source, settings, diagnostics, path, modifiers
             # purpose: for an image or a table the missing source really is
             # the mistake this message exists to catch, and it keeps saying so.
             actions = _read_modifiers(
-                entries, set(), source, settings, diagnostics, path, report
+                entries, set(), source, settings, diagnostics, path, report, dry
             )
             if not actions:
                 return None, {}
@@ -370,7 +393,7 @@ def _from_mapping(node, selector, source, settings, diagnostics, path, modifiers
         return value, {}
 
     actions = _read_modifiers(
-        entries, consumed, source, settings, diagnostics, path, report
+        entries, consumed, source, settings, diagnostics, path, report, dry
     )
     if actions:
         value.applyActions(actions)
@@ -585,7 +608,9 @@ def _numbering(written, entries, scalar):
 # --------------------------------------------------------------- modifiers
 
 
-def _read_modifiers(entries, consumed, source, settings, diagnostics, path, report):
+def _read_modifiers(
+    entries, consumed, source, settings, diagnostics, path, report, dry
+):
     actions = {}
     for name, (written, _key_node, value_node) in entries.items():
         if name in consumed:
@@ -607,6 +632,7 @@ def _read_modifiers(entries, consumed, source, settings, diagnostics, path, repo
                 diagnostics,
                 path + (written,),
                 modifiers=False,
+                dry=dry,
             )
 
         if value is not None:
