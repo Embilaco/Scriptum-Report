@@ -34,6 +34,18 @@ finishing step (re-save and PDF export through a running Word/PowerPoint,
 Windows only); `Scriptum-Report[dates]` installs `python-dateutil` for richer
 date parsing.
 
+### What's new in 3.0
+
+- **Format version 5:** only YAML documents with `version: 5` are read. To
+  update an existing document, change `version: 4` to `version: 5` and remove
+  `numbering`, which no longer exists.
+- **Conditional content:** `_if_` chooses content by a parameter, a file or a
+  date ([details](https://github.com/Embilaco/Scriptum-Report/blob/main/docs/rdf.md#conditional-content)).
+- **Section slides (PowerPoint):** a slide lists all sections of the report
+  and highlights the current one ([details](https://github.com/Embilaco/Scriptum-Report/blob/main/docs/rdf.md#section-slides)).
+
+All changes are in the [CHANGELOG](https://github.com/Embilaco/Scriptum-Report/blob/main/CHANGELOG).
+
 ### License
 
 This project is dual-licensed, and **both licenses are free of charge**:
