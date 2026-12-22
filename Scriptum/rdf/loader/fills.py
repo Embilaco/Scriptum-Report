@@ -396,6 +396,19 @@ def _from_mapping(node, selector, source, settings, diagnostics, path, modifiers
         )
         if value is None:
             return None, {}
+        if value.type == "numbering" and settings.documenttype == "pptx":
+            # Never finished on a slide, and not going to be (decided
+            # 2026-12-22): the raw list of counter values is no use there.
+            value = Value("str", StringValue(""), tostring=True)
+            if not dry:
+                diagnostics.warning(
+                    "'numbering' is deprecated in a pptx document and writes "
+                    "nothing. A list of chapters is what section slides are "
+                    "for (docs/rdf.md, Section slides)",
+                    node=entries[key][1],
+                    filename=source.filename,
+                    path=path,
+                )
 
     consumed = {key, *companions}
 

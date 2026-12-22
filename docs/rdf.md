@@ -976,7 +976,9 @@ evaluates anything.
 A counter walked one value per use. `numbering` is the kind — `1` (arabic),
 `a`/`A` (letters), `i`/`I` (roman) or `F` (free, `start` being the
 `;`-separated values themselves) — `format` a pattern with one `%s`, `start`
-the first value. Numbering is only partially wired into the back ends.
+the first value. Numbering is only partially wired into the Word back end. In a
+PowerPoint document it is deprecated: it writes nothing, and a `WARNING:` says so.
+For a list of chapters see *Section slides*.
 
 ### Modifiers
 

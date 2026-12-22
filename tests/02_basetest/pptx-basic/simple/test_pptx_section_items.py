@@ -373,10 +373,11 @@ def test_an_item_tag_without_a_number_stays_a_plain_one(tmp_path, monkeypatch):
     assert [texts(slide, boxes=2) for slide in slides] == [["one", " "], ["two", " "]]
 
 
-def test_a_numbering_fill_no_longer_ends_the_run(tmp_path, monkeypatch):
-    """The unfinished numbering branch raised here."""
+def test_a_numbering_value_warns_and_writes_nothing(tmp_path, monkeypatch, capsys):
+    """Deprecated on a slide; the unfinished numbering branch raised here."""
     body = """  - AgendaSlide:
       - title: {numbering: 1, format: 'Part %s'}
 """
     (slide,) = build(tmp_path, monkeypatch, body)
-    assert "Part 1" in slide.shapes.title.text_frame.text
+    assert slide.shapes.title.text_frame.text.strip() == ""
+    assert "'numbering' is deprecated in a pptx document" in capsys.readouterr().out
