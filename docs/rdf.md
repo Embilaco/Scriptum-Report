@@ -446,6 +446,30 @@ it stands. So a document-wide fill cannot be made conditional — the same
 tag can be filled conditionally where it stands in the content. Written in
 `_global_` anyway, `_if_` is refused with a message saying where it belongs.
 
+**A limitation in Word: `_if_` does not remove a section.** A Word section is
+special. It stands in the template with its own page setup, headers and
+footers, and it is filled where it stands, never cloned. A `section:` entry in
+the branch that is not taken is therefore only not *filled*: its tags are
+cleared, but the section stays in the finished document with its page, its
+headers and footers, and whatever words the template gives it. The same is
+true of every section the document does not name, `section:template` excepted.
+So let both branches fill the **same** section:
+
+```yaml
+- _if_:
+    _test_: {parfile: job.nv, parameter: Status, is: completed}
+    _then_:
+      - section:result:
+          - head: The run is completed
+    _else_:
+      - section:result:
+          - head: The run has failed
+```
+
+or put the `_if_` inside a section, around subsections whose tags carry
+`template`: those are clones, and an unused one is removed. In PowerPoint the
+limitation does not exist, every slide being a copy of its layout.
+
 **For a chapter that is simply there or not, an `_include_` with a glob is
 shorter**: `- _include_: 'results/run-*.yaml'` includes what it finds and
 warns when it finds nothing (*Includes* above). `_if_` is for the cases a
