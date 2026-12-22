@@ -646,6 +646,56 @@ def test_modifier_names_are_lowercased_like_every_other_key():
     assert "description" in fill.actions
 
 
+@pytest.mark.parametrize("target", ["color", "color:accent"])
+def test_a_colour_as_an_entry_of_its_own_warns_that_it_paints_nothing(target):
+    """A colour is a modifier of a text (decided 2026-12-22): on its own it
+    has no text to paint, so it does nothing and the run says so."""
+    children, diagnostics = read(f"- {target}: 012345")
+
+    assert not diagnostics, diagnostics.report()
+    assert children[0].value.type == "color"
+    assert len(diagnostics.warnings) == 1
+    warning = diagnostics.warnings[0]
+    assert f"{target} paints nothing" in warning.message
+    assert "{text: ..., color: '012345'}" in warning.message
+    assert warning.path == ("_content_", "section:a", target)
+
+
+def test_a_colour_beside_its_text_does_not_warn():
+    _, diagnostics = read("- head: {text: Draft, color: ff0000}")
+
+    assert not diagnostics, diagnostics.report()
+    assert not diagnostics.warnings
+
+
+def test_a_colour_of_its_own_in_global_warns_too():
+    diagnostics = Diagnostics()
+    document = f"{SETTINGS}_global_:\n  color: red\n"
+    source = YamlSource.from_text(document.encode("utf-8"), "doc.yaml", diagnostics)
+    header = read_root(source, diagnostics)
+    read_global(header.global_node, source, header.settings, diagnostics)
+
+    assert not diagnostics, diagnostics.report()
+    assert len(diagnostics.warnings) == 1
+    assert "color paints nothing" in diagnostics.warnings[0].message
+
+
+def test_a_colour_of_its_own_in_a_branch_not_taken_is_not_warned_about():
+    _, diagnostics = read(
+        """
+        - _if_:
+            _test_: {date: 2022-12-15, is: Friday}
+            _then_:
+              - color: red
+            _else_:
+              - head: Draft
+        """
+    )
+
+    assert not diagnostics, diagnostics.report()
+    assert not diagnostics.warnings
+
+
 def test_actions_are_applied_to_the_value_that_reads_them():
     fill = one("- table:t: {file: t.csv, description: {from: row1}}")
 

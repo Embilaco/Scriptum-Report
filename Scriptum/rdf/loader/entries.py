@@ -498,8 +498,27 @@ def _read_fill(
         # rest of the walk reporting on the document rather than on the hole.
         return None
 
+    if value.type == "color":
+        context.warning(_bare_colour(address, value_node), key_node, display)
+
     return Fill(
         _next_id(address, counters), key_node, path, value_node, value, actions, marker
+    )
+
+
+def _bare_colour(address, value_node):
+    """What to say about a colour that stands as an entry of its own.
+
+    A colour is a modifier of a text: both back ends paint the run a fill has
+    just written, and a colour on its own has written none. So it does
+    nothing, and is said rather than refused (decided 2026-12-22) -- the
+    entry harms no document, but whoever wrote it expected to see it.
+    """
+    written = value_node.value.strip()
+    return (
+        f"{address.puretag} paints nothing: a colour is a modifier of the "
+        "text it paints, not an entry of its own. Write it beside that text: "
+        f"{{text: ..., color: '{written}'}}"
     )
 
 
@@ -913,6 +932,14 @@ def read_global(global_node, source, settings, diagnostics):
         )
         if value is None:
             continue
+
+        if value.type == "color":
+            diagnostics.warning(
+                _bare_colour(address, value_node),
+                node=key_node,
+                filename=source.filename,
+                path=(GLOBAL_KEY, key),
+            )
 
         result.append(Fill(address, key_node, (), value_node, value, actions))
 

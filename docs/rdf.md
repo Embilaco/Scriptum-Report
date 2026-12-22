@@ -516,6 +516,10 @@ a name (`red`, `steelblue`), six hex digits with or without `#` (`ff0000` —
 unquoted `#ff0000` is a YAML comment), or `rgb(255, 0, 0)`. An unrecognised
 colour is an error rather than silently black.
 
+A colour paints the text it stands beside, as a modifier:
+`title: {text: Draft, color: B00020}`. As an entry of its own, `- color: B00020`,
+it paints nothing, and the run says so in a WARNING.
+
 ### Mappings: where the bytes come from, and how
 
 Exactly **one source key**, its companions, and any number of modifiers:
