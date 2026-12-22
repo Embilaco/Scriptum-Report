@@ -21,6 +21,7 @@ from ..tag.tag import getTag, puretagOf
 from ..version import version
 from .attrs import getColorFromSolidFill
 from .base import extractFontAndDecorators, genericFill
+from .items import NAMESPACE, collectItems, fillItems
 from .shapes import getShapes
 from .slide import Slide
 from .templates import makeTemplate
@@ -83,6 +84,8 @@ class ManagedPptx:
         self.slides = []  # we ignore all existing slides!
         self.collectglobal = []
         self.allelements = {}
+        self.items = {}  # what the section slides list, see items.py
+        self.itemsWritten = set()  # the item names of the current slide
 
     # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     def extractLayouts(self) -> list:
@@ -292,7 +295,6 @@ class ManagedPptx:
 
         value = task.value
         section = task.path[0]
-        path = task.path[1:]
         target = task.target
 
         if section == GLOBAL_ROOT:
@@ -304,6 +306,11 @@ class ManagedPptx:
             # every time we go back to highest level we create a new slide
             # thus every task after this one works on self.currentslide!
             slide = self.add_slide(section)
+            # a section slide shows the items of all its kind, its own one
+            # highlighted: written here, the fills below leave them alone
+            places, lists = self.items.get(task.serial, ({}, {}))
+            self.itemsWritten = set(lists)
+            fillItems(slide, places, lists)
 
             # however we need to collect all elements to do the global tasks later, just
             # before saving
@@ -344,29 +351,13 @@ class ManagedPptx:
                 else:
                     print(f"WARNING: ups, there is no template {target} in templates")
 
-        elif value.type == "numbering":
-            print(f"do a numbering {value} {section} {path} {target}")
-            for shape in self.currentslide.layout.placeholders:
-                print(f"{shape.text} {getTag(shape.text)[0].name}")
-
-            templates = [
-                # no such method: this numbering branch is broken (reported)
-                self.makeTemplate(shape)  # pyright: ignore[reportAttributeAccessIssue]
-                for shape in self.currentslide.layout.placeholders
-                if getTag(shape.text)[0].name == target
-            ]
-            self.currentslide.multiply_placeholder("tocn", 6, templates)
-            # Draft, kept on purpose: the numbering branch is parked (Scriptum
-            # Spatial board, PPTX: "The numbering branch on a slide is a broken
-            # draft -- parked"). ERA001 is silenced line by line.
-            # for element in elements:
-            #    for tag in element.tags:
-            #        self.allelements[tag.puretag] =
-            #            self.allelements.get(tag.puretag,[])+[element]  # noqa: ERA001
         elif value.type == "information only":
             pass  # is never used - just for infomation and debugging added
         else:
             # those are the simple tasks where we simply replace the content/tag
+            namespace, _, name = target.partition(":")
+            if namespace == NAMESPACE and name.split(":")[0] in self.itemsWritten:
+                return
             elems = self.findElements(path=[target])
             if elems:
                 genericFill(elems, task)
@@ -399,6 +390,7 @@ class ManagedPptx:
             print("   SKIP: fill the canvas...")
         else:
             print("   fill the canvas...")
+            self.items = collectItems(rdf.tasks, self.layouts)
             for task in rdf.tasks:
                 self.applyTask(task)
 

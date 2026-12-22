@@ -821,6 +821,52 @@ nothing holds; a volume outside 0 to 100 is named and taken as the nearest
 end. The video file itself is never opened, here as everywhere, so nothing
 knows how long it is: a trim that overshoots is PowerPoint's business.
 
+### Section slides
+
+PowerPoint only. A section slide lists all sections of the report and
+highlights the one that starts. The template draws the boxes, as many as may
+be needed at most and arranged as it likes, and numbers them:
+
+```
+<item:chapter id=1/>   <item:chapter id=2 highlight/>   <item:chapter id=3/>
+```
+
+The document writes on each section slide the item of that section only:
+
+```yaml
+- AgendaSlide:
+    - item:chapter: Introduction
+- TitleContent:
+    - title: Why we are here
+- AgendaSlide:
+    - item:chapter: |
+        Results
+        Static load
+- AgendaSlide:
+    - item:chapter: {text: Outlook, time: 10 min}
+```
+
+Every slide made from that layout shows the whole list, and the n-th one has
+the n-th item highlighted. The smallest `id` is the first item; gaps do not
+matter, and boxes with the same `id` belong to the same item.
+
+- **The look.** One box, any of them, says `highlight` and shows what the
+  current item looks like. Fill, line, effects and text style go to the box
+  whose turn it is; the highlight box looks like the first box without
+  `highlight` when it is not its turn. No box moves or changes its size.
+- **Several entries.** An item may have several lines, or boxes of its own
+  for further entries: `time` above goes to `<item:chapter:time id=3/>`. Those
+  are highlighted with the item if one of them says `highlight` as well.
+- **A box without content is removed** from the slide.
+- **More items than boxes** is a `WARNING:` naming the items that are not
+  shown. The report is built, and a slide whose item has no box highlights
+  none.
+- **A slide of that layout without an item** shows the list, highlights
+  nothing and is not counted: an overview.
+
+An `item:` tag whose layout gives that name neither an `id` nor `highlight`
+is an ordinary tag.
+
 ### Parameter files
 
 ```yaml

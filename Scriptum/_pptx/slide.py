@@ -126,42 +126,11 @@ class Slide:
             if hasattr(ph, "text") and ph.text == "":
                 ph.text = " "
 
-    def multiply_placeholder(self, tagname: str, count: int, templates):
-        """there are two placeholders with the same name
-        find the first (from top and left) and the second
-        and create count - 2 new placholders, rename the tags to
-        tagname1, tagname2, ...
-
-        not yet complete since clone/copy is not working"""
-
-        shift = 100  # noqa: F841 - arbitrary; for the commented-out copy below
-
-        c = len(templates)
-        newElements = []
-        if c == 0:
-            print(f"failed to find tags for numbering... {tagname!r}")
-
-        elif c == 1:
-            ph = templates[0]  # noqa: F841 - the copy below does not work yet
-            # Draft, kept on purpose: the numbering branch is parked (Scriptum
-            # Spatial board, PPTX: "The numbering branch on a slide is a broken
-            # draft -- parked"). ERA001 is silenced line by line here and below.
-            # copy element
-            # somecopy(ph,ph.left,ph.top+shift,ph.width,ph.height)  # noqa: ERA001
-        elif c >= 2:
-            print(f"multiply_placeholder {len(templates)} {templates}")
-            # sorted_ph = sorted(templates,
-            #                    key=lambda elem: elem.top+elem.left)[:2]
-            # shiftx = sorted_ph[1].left-sorted_ph[0].left  # noqa: ERA001
-            # shifty = sorted_ph[1].top-sorted_ph[0].top  # noqa: ERA001
-            # # take the first
-            # base = templates[0]  # noqa: ERA001
-
-            # for i in range(2,count+2):
-            #     newElem = base.copy(  # noqa: ERA001
-            #         self,ph.left+i*shiftx,ph.top+i*shifty,ph.width,ph.height)
-            #     newElem.text="<%s%d/>"%(tagname,i)  # noqa: ERA001
-            #     newElements.append(newElem)  # noqa: ERA001
-            #     #somecopy(
-            #     #    sorted_ph[0],ph.left+i*shiftx,ph.top+i*shifty,ph.width,ph.height)
-        return newElements
+    def remove(self, element):
+        """take a placeholder off the slide, and out of what is filled"""
+        shape = element.thing._element
+        shape.getparent().remove(shape)
+        self.ph.remove(element)
+        for elements in self.tag_in_ph.values():
+            if element in elements:
+                elements.remove(element)

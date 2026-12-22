@@ -84,6 +84,14 @@ Only the indentation is taken; everything else — the style, the fonts, the col
 
 `<marker:content takeindent/>`
 
+ - `highlight` — on an **item** tag (Powerpoint only)
+
+Marks the one box of a section slide that shows how the current item looks. The boxes are numbered with `id=`, which here says which item a box shows. See *Section slides* in [rdf.md](./rdf.md).
+
+### Example:
+
+`<item:chapter id=2 highlight/>`
+
  - `loop`, `autoplay`, `mute`, `hide`, `fullscreen`, `volume=N`, `trimstart=N`, `trimend=N` — on a **video** tag (Powerpoint only)
 
 The **Playback arguments**: what PowerPoint's Playback panel offers for a movie, written on the tag so that every video built from that blueprint behaves the same way — which is where such a decision belongs, next to the size and the position the template also gives it. The five flags may stand bare, as a flag does, or carry a value: `loop` and `loop=yes` are the same, `loop=no` is the opposite. The three numbers are plain — a percentage for `volume`, seconds for the two trims — and carry no unit.
