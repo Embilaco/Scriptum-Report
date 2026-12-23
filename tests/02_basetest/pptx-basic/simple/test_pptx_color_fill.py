@@ -1,3 +1,8 @@
+#!/usr/bin/env python3
+#
+# part of:
+#   S C R I P T U M
+#
 """A ``color`` modifier paints the font of the text its fill writes.
 
 The first thing a colour actually *does* in a document: the loader has long
@@ -19,6 +24,7 @@ import pytest
 
 pptx = pytest.importorskip("pptx")
 from pptx.dml.color import RGBColor
+from pptx.enum.dml import MSO_COLOR_TYPE
 
 THIS_DIR = Path(__file__).resolve().parent
 CASE_ROOT = THIS_DIR.parent
@@ -116,6 +122,6 @@ def test_a_colour_from_a_parameter_file_paints(tmp_path, monkeypatch, capsys):
     assert colors["Everywhere"].rgb == RGBColor(0x01, 0x23, 0x45)
     assert colors["Added"].rgb == RGBColor(0x00, 0x55, 0x96)
     assert colors["Stated"].rgb == RGBColor(0xDC, 0x14, 0x3C)  # crimson
-    assert colors["Plain"].type is None
+    assert colors["Plain"].type == MSO_COLOR_TYPE.SCHEME, "the template's own"
     assert "'gone.nv' is not there" in printed
     assert "Target not identified" not in printed

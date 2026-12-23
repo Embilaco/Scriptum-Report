@@ -238,6 +238,14 @@ Anything added at a marker takes its formatting from the block in the
 template, not from the marker — the template owns how a thing looks, and the
 block is where that was decided.
 
+In PowerPoint, a text added at a marker is a copy of its template box: font,
+size, colour, bullets, alignment, fill and outline. Only the size of the box is
+not copied. It is as wide as the marker, or as the `width` given with the text,
+at most up to the marker's right edge; several boxes of one template share that
+width in the proportions they were drawn in. Every line of the text is a
+paragraph of its own, and the box starts at the height it was drawn with and
+grows with the lines down to the marker's lower edge.
+
 **Indentation is the exception a template can ask for.** A blueprint carries
 the indent of wherever it was written, and `<section:template>` is nowhere in
 particular, so a block added at a marker deep inside a subsection arrives at
