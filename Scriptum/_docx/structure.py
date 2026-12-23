@@ -3,20 +3,6 @@
 # part of:
 #   S C R I P T U M
 #
-# by  temmel007@gmail.com
-# 2020
-#
-###################
-# MODULE _docx.structure
-# PROVIDES
-#   a view on the document as is and filters for sections, paragraphs, tables, images
-#   extracts templates
-#   provides functions to find elements
-#   even if it creates a high level structures view it delivers mostly
-#   lists of [(path, tag, lowlevel elements), ...]
-#   where path is a list like ['section:load_bc', 'subsection:load', 'head']
-#         tag is a tag element
-#         lowlevel element is a docx Paragraph or Table
 
 from copy import deepcopy
 from typing import TYPE_CHECKING, Any
