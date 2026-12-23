@@ -19,7 +19,7 @@ based on a template and the python-docx and python-pptx packages
 for details on
  * python-docx see https://python-docx.readthedocs.io
  * python-pptx see https://python-pptx.readthedocs.io
- * openxml by Microsoft see http://officeopenxml.com/
+ * Open XML by Microsoft see https://learn.microsoft.com/en-us/office/open-xml/open-xml-sdk
 
 ### Source
 
