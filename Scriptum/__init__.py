@@ -19,7 +19,7 @@
 # openxml by Microsoft see http://officeopenxml.com/
 #
 # by  temmel007@gmail.com
-# 2020-2026
+# 2020-2027
 
 # License, see licenses and LICENSE.md
 #

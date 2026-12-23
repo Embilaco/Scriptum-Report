@@ -2,7 +2,7 @@
 
 SPDX-License-Identifier: LicenseRef-SCRIPTUM-Commercial
 
-Copyright (c) 2020 - 2026 Thomas Emmel <temmel007@gmail.com>
+Copyright (c) 2020 - 2027 Thomas Emmel <temmel007@gmail.com>
 
 > **This English version is a translation and is not the authoritative one.**
 > Disputes are decided by a German court, whose language of proceedings is

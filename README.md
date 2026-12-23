@@ -1,6 +1,6 @@
 ## SCRIPTUM a report generator
 
-by temmel007@gmail.com, 2020-2026
+by temmel007@gmail.com, 2020-2027
 
 This is a PYTHON implementation of a report generator to create PPTX, DOCX from content and templates, inspired by the LaTeX principle of splitting content from style
 
