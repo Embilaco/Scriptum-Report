@@ -38,6 +38,19 @@ This is a python application using python-pptx and python-docx to create documen
 ## Working rules
 - One logical change per commit, reasoning in the message; stage explicit paths.
 - A user-visible change gets a terse line in the CHANGELOG `unreleased` block.
+- A Python file changed for any reason that has no Scriptum header comment
+  gets one in the same change, at the top of the file (after the `#!` line if
+  there is one), before the docstring and imports:
+  ```python
+  #!/usr/bin/env python3
+  #
+  # part of:
+  #   S C R I P T U M
+  #
+  ```
+  Only files being changed anyway: the rest follow over time, never in one
+  sweep. `Scriptum/__init__.py` is the exception: its header is the banner in
+  the module docstring, so it gets no comment block.
 - Nothing tracked carries an absolute path of this machine, and tracked
   notebooks store no outputs — run `python scripts/strip_notebook_outputs.py`
   after a notebook session; `tests/02_basetest/architecture/test_repo_hygiene.py`
