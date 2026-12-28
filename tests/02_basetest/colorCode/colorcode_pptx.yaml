@@ -35,7 +35,7 @@ _content_:
   - TitleContent:
       - title: A dark block names its own style
       - marker:content:
-          - text:darkcode: {file: settings.yaml, language: yaml}
+          - text:darkcode: {file: settings.yml, language: yaml}
 
   - TitleContent:
       - title: Fixed-form Fortran is shown as written

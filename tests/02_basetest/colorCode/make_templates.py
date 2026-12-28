@@ -5,6 +5,9 @@
 #
 """Make the two templates of the colorCode case from those of ``conditions``.
 
+The Office libraries are imported where they are used: a venv without them
+must still collect the folder (``architecture/test_backend_free_core.py``).
+
 Run it from this folder after a change here; the templates are kept in the
 repository, so the case does not depend on this script.
 
@@ -25,17 +28,6 @@ listings: ``<text:code/>`` filled directly, and the blocks ``<text:code/>`` and
 from copy import deepcopy
 from pathlib import Path
 
-import docx
-from docx.enum.style import WD_STYLE_TYPE
-from docx.oxml import OxmlElement
-from docx.oxml.ns import qn as wqn
-from docx.shared import Pt as WPt
-from pptx import Presentation
-from pptx.dml.color import RGBColor
-from pptx.oxml import parse_xml
-from pptx.oxml.ns import qn
-from pptx.util import Cm, Pt
-
 HERE = Path(__file__).resolve().parent
 
 #: level 1 of a code placeholder: no bullet, no indent, no gap, Consolas 12
@@ -50,6 +42,9 @@ SOURCE = HERE.parent / "conditions"
 
 def code_box(slide, tag, top, fill, text, line):
     """A text box for a listing: Consolas, insets, a fill and an outline."""
+    from pptx.dml.color import RGBColor
+    from pptx.util import Cm, Pt
+
     box = slide.shapes.add_textbox(Cm(1.5), Cm(top), Cm(14), Cm(1.1))
     frame = box.text_frame
     frame.word_wrap = True
@@ -66,6 +61,10 @@ def code_box(slide, tag, top, fill, text, line):
 
 
 def pptx_template():
+    from pptx import Presentation
+    from pptx.oxml import parse_xml
+    from pptx.oxml.ns import qn
+
     prs = Presentation(str(SOURCE / "template.pptx"))
     layouts = {layout.name: layout for layout in prs.slide_layouts}
 
@@ -105,6 +104,11 @@ def pptx_template():
 
 
 def code_style(document):
+    from docx.enum.style import WD_STYLE_TYPE
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn as wqn
+    from docx.shared import Pt as WPt
+
     style = document.styles.add_style("Code", WD_STYLE_TYPE.PARAGRAPH)
     style.base_style = document.styles["Normal"]
     style.font.name, style.font.size = "Consolas", WPt(10)
@@ -126,6 +130,8 @@ def code_style(document):
 
 def write(paragraph, text, style=None):
     """Give *paragraph* this text in one run, keeping the first run's look."""
+    from docx.shared import RGBColor
+
     runs = paragraph.runs
     runs[0].text = text
     for run in runs[1:]:
@@ -134,10 +140,16 @@ def write(paragraph, text, style=None):
         paragraph.style = style
         # the conditions template paints its lines; a listing's plain text
         # is dark grey
-        runs[0].font.color.rgb = docx.shared.RGBColor.from_string("333333")
+        runs[0].font.color.rgb = RGBColor.from_string("333333")
 
 
 def docx_template():
+    import docx
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn as wqn
+    from docx.shared import RGBColor
+    from docx.text.paragraph import Paragraph
+
     document = docx.Document(str(SOURCE / "template.docx"))
     code = code_style(document)
     paragraphs = document.paragraphs
@@ -149,7 +161,7 @@ def docx_template():
     after = deepcopy(paragraphs[1]._p)
     paragraphs[1]._p.addnext(after)
     write(
-        docx.text.paragraph.Paragraph(after, paragraphs[1]._parent),
+        Paragraph(after, paragraphs[1]._parent),
         "<text:code/>",
         code,
     )
@@ -177,7 +189,7 @@ def docx_template():
     for name, value in (("val", "clear"), ("color", "auto"), ("fill", "272822")):
         fill.set(wqn(f"w:{name}"), value)
     shading.append(fill)
-    dark.runs[0].font.color.rgb = docx.shared.RGBColor.from_string("F8F8F2")
+    dark.runs[0].font.color.rgb = RGBColor.from_string("F8F8F2")
     document.save(str(HERE / "template.docx"))
 
 

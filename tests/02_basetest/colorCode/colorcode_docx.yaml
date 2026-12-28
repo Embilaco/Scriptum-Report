@@ -38,7 +38,7 @@ _content_:
           - head: A dark block names its own style
           - text:description: The block in the template says style=monokai.
           - marker:content:
-              - text:darkcode: {file: settings.yaml, language: yaml}
+              - text:darkcode: {file: settings.yml, language: yaml}
 
       - subsection:group:
           - head: Fixed-form Fortran is shown as written
