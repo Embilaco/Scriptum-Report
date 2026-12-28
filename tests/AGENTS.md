@@ -41,7 +41,9 @@ pyright inside the suite where they are installed and skips them elsewhere.
     per back end in one directory: every option of a listing, each title or
     head saying what it shows; beside them the unit tests of the listing
     (`test_code_listing.py`, back-end free) and of its painting
-    (`test_pptx_code.py`, `test_docx_code.py`), and `make_templates.py`,
+    (`test_pptx_code.py`, `test_docx_code.py`), of fitting a text from a
+    file into its box (`test_fit.py`, `test_fit_settings.py`), and
+    `make_templates.py`,
     which made both templates from those of `conditions`; one
     `CheckReport.ipynb` for both
   - `differential` — `test_references.py`, the registry of all cases plus

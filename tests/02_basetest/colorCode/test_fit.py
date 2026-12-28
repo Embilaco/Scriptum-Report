@@ -6,8 +6,9 @@
 """The fit rules, back-end free: what size a text from a file is written at,
 where code breaks, and when it does not fit at all (``Scriptum.element.fit``).
 
-How a back end measures and applies them is tested beside the cases in
-``colorCode``; this is the arithmetic.
+How a back end measures and applies them is tested in the case tests
+beside this file, the setting that feeds them in ``test_fit_settings.py``;
+this is the arithmetic.
 """
 
 import pytest
