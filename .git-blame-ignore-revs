@@ -65,3 +65,5 @@ cdfb1d987a48a263555a9aaea80f219fb79e1570
 c5c37cf3915f0531cc620977ebdb62e5266a738b
 # A001: pptx locals `all`/`open` renamed `_all`/`_open`, no behaviour change
 6bb9b6178ceffe758c0f337074d0fdac108b473f
+# fills: the four `object` locals renamed, no behaviour change
+99f8fa36340a88f9c221b728cce7b9d6c0985579
