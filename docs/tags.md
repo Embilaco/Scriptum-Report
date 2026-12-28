@@ -42,7 +42,7 @@ Arguments after a ` ` blank cannot include colons `:` or blanks themselves; the 
 ## Other characters
 
  * Comma `,` or semicolon `;` are useful only in `<comment: bla, bla, bla/>` which is an ignored tag
- * The equal character `=` gives an argument a value. Three kinds are read: `width=` and `height=` on an image — a number with a unit, `mm`, `cm`, `in`/`inch` or `pt`, as in `width=9cm`, and anything else is ignored — `volume=`, `trimstart=` and `trimend=` on a video, plain numbers (*Playback arguments* below), and `id=` below. Sizes and offsets can also come from the report document as *modifiers* (`width`, `height`, `top`, `left`, `bottom`, `right` — see [rdf.md](./rdf.md)); those are written in the document, never in the tag.
+ * The equal character `=` gives an argument a value. Four kinds are read: `style=` on a text tag holding source code, a Pygments style name; `width=` and `height=` on an image — a number with a unit, `mm`, `cm`, `in`/`inch` or `pt`, as in `width=9cm`, and anything else is ignored — `volume=`, `trimstart=` and `trimend=` on a video, plain numbers (*Playback arguments* below), and `id=` below. Sizes and offsets can also come from the report document as *modifiers* (`width`, `height`, `top`, `left`, `bottom`, `right` — see [rdf.md](./rdf.md)); those are written in the document, never in the tag.
 
 ## Special arguments:
 
@@ -91,6 +91,17 @@ Marks the one box of a section slide that shows how the current item looks. The 
 ### Example:
 
 `<item:chapter id=2 highlight/>`
+
+ - `style=NAME` — on a **text** tag that holds source code
+
+The [Pygments style](https://pygments.org/styles/) the listing is coloured
+with, `default` unless the tag names one. The colours belong to the template
+because the background does: a dark box wants a dark style. See *Source code*
+in [rdf.md](./rdf.md).
+
+### Example:
+
+`<text:code style=monokai/>`
 
  - `loop`, `autoplay`, `mute`, `hide`, `fullscreen`, `volume=N`, `trimstart=N`, `trimend=N` — on a **video** tag (Powerpoint only)
 

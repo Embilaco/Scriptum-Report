@@ -32,7 +32,8 @@ pip install Scriptum-Report
 Optional extras: `Scriptum-Report[windows]` installs `pywin32` for the
 finishing step (re-save and PDF export through a running Word/PowerPoint,
 Windows only); `Scriptum-Report[dates]` installs `python-dateutil` for richer
-date parsing.
+date parsing; `Scriptum-Report[code]` installs `Pygments` for source code with
+syntax colours.
 
 ### What's new in 3.0
 

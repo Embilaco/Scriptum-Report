@@ -705,6 +705,55 @@ give such a block one placeholder even if the prose does not need it.
 
 `text:prefilled` in `tests/02_basetest/docx_basic/text` is this case end to end.
 
+#### Source code
+
+A text becomes a **listing** — source code with syntax colours, as real text
+that stays editable and searchable — at a tag named `text:code`, or at any
+text tag whose entry says `language`, `lines`, `function`, `linenumbers` or
+`highlight`:
+
+```yaml
+- text:code: {file: snippet.py}                       # language from the file name
+- text:code: {file: job.inp, language: python}        # language named
+- text:code: {file: shapes.py, function: Circle.area, linenumbers: yes}
+- text:code: {file: run.py, lines: 10-25, highlight: 12-14, fontsize: 12pt}
+- text:code:                                          # code in the document
+    text: |
+      _content_:
+        - title: Hello
+    language: yaml
+```
+
+| Modifier | Meaning |
+|---|---|
+| `language` | a language name [Pygments](https://pygments.org/languages/) knows (`python`, `yaml`, `c`, `fortran`, ...); without it the file name decides |
+| `lines` | one range of lines of the file: `10-25`, `10-` (to the end), `12` |
+| `function` | a function or class of a Python file by name, a method as `Class.method`; its decorators come with it |
+| `linenumbers` | `yes` numbers the lines, with the file's own numbers for a range or a function |
+| `highlight` | lines to mark, by the file's numbers: `12`, `12-14`, `3, 5-7` |
+| `fontsize` | the size in points, `12pt` or `12`; everything else of the font is the template's |
+
+The **look is the template's**: font, colour of plain text, background and
+border come from the placeholder or the template block, in PowerPoint the
+width from the placeholder or the marker. The colours are those of a Pygments
+style, `default` unless the tag names another — a dark box wants a dark style,
+`<text:code style=monokai/>`. A highlighted line takes the style's highlight
+colour. A range or a function is moved to the left margin; a whole file is
+shown as written, and a tab is four blanks.
+
+In PowerPoint every line is a paragraph of its own; in Word the listing stays
+in the paragraph of its tag, the lines separated by line breaks, so a
+paragraph style with shading and a border frames all of it. Text the template
+writes beside the tag keeps its own look.
+
+Colouring needs Pygments, the optional extra `pip install Scriptum-Report[code]`;
+it is imported only when a listing is made. Without it, with a language
+Pygments does not know, or with a file name that names none (`.inp`, `.nv`),
+the listing is plain text and the run says why in a `WARNING`. `lines`,
+`function`, `linenumbers` and `fontsize` work without it. A file that is not
+there is named where the listing would have stood, uncoloured, and a range or a
+function that cannot be found shows the whole text with a `WARNING`.
+
 ### Tables
 
 ```yaml
@@ -995,8 +1044,8 @@ evaluates anything.
 Every key of a value mapping that is neither the source key nor one of its
 companions is a **modifier** — `description`, `width`, `height`, `scale`,
 `top`, `left`, `bottom`, `right`, `image:poster`, the video playback
-options (*Videos* above), and free-form ones the template's child tags
-name. A modifier's value takes the same forms as a main
+options (*Videos* above), the options of a listing (*Source code* above),
+and free-form ones the template's child tags name. A modifier's value takes the same forms as a main
 value (`description: {from: row1}`), but no modifiers of its own.
 
 **Lengths** — `width`, `height`, `top`, `left`, `bottom`, `right` — need a

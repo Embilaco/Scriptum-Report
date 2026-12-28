@@ -10,6 +10,7 @@ from typing import Any
 from pptx.dml.color import RGBColor
 
 from ..element import Element
+from ..element.code import CODE_MODIFIERS, isCode, listing
 from ..rdf.tasks import ReportTask
 from ..tag.tag import CLOSING, OPENING, Tag
 from .attrs import ShapeAttrs
@@ -127,12 +128,15 @@ def genericFill(
 
     elif value.type == "file" and value.subtype == "text":
         value.load()
-        text = value.content
-        for element in iterable:
-            found = element.replaceTagInAll(target, text)
-            paintRun(found, actions)
-            if found and onlyOne:
-                break
+        _fillText(
+            iterable,
+            target,
+            value.content,
+            actions,
+            onlyOne,
+            filename=value.object.filename,
+            missing=not value.object.exists,
+        )
 
     elif value.type == "parfile":
         value.load()
@@ -142,28 +146,20 @@ def genericFill(
         # float -- and a shape takes text only: python-pptx splits what it
         # is given on newlines, so a number ended the run. Word's fill and
         # the marker route have always written str() of it.
-        text = str(value.content)
-        for element in iterable:
-            found = element.replaceTagInAll(target, text)
-            paintRun(found, actions)
-            if found and onlyOne:
-                break
+        _fillText(
+            iterable,
+            target,
+            str(value.content),
+            actions,
+            onlyOne,
+            missing=not value.object.exists,
+        )
 
     elif value.type == "float":
-        val = str(value.object)
-        for element in iterable:
-            found = element.replaceTagInAll(target, val)
-            paintRun(found, actions)
-            if found and onlyOne:
-                break
+        _fillText(iterable, target, str(value.object), actions, onlyOne)
 
     else:
-        val = str(value)
-        for element in iterable:
-            found = element.replaceTagInAll(target, val)
-            paintRun(found, actions)
-            if found and onlyOne:
-                break
+        _fillText(iterable, target, str(value), actions, onlyOne)
 
     # finally look in the task modifier if there is any
     if task.modified:
@@ -171,6 +167,9 @@ def genericFill(
         for ktag, action in actions.items():
             if ktag == "scale" and value.subtype in ("image", "video"):
                 # the size of the picture, read where it was placed
+                continue
+            if ktag in CODE_MODIFIERS:
+                # how a listing is shown, read where it was written
                 continue
             what = action.type
             val = action.object
@@ -181,6 +180,39 @@ def genericFill(
                     # replaceAndBurnTag exists on the matching back-end elements,
                     # not on Element
                     match[0].replaceAndBurnTag(match[1], val)  # pyright: ignore[reportAttributeAccessIssue]
+
+
+def _fillText(
+    elements: Sequence[Element],
+    target: str,
+    text: str,
+    actions: Any,
+    onlyOne: bool,
+    filename: str | None = None,
+    missing: bool = False,
+) -> None:
+    """Write *text* at *target*; a listing is cut, numbered and coloured.
+
+    A note standing in for a file or a parameter that is not there is never
+    taken for code.
+    """
+    for element in elements:
+        # an element that cannot name its tags writes plain text
+        hastag = getattr(element, "hastag", None)
+        tag = hastag(target) if hastag else None
+        code = None
+        if tag and not missing and isCode(tag, actions):
+            code = listing(text, tag, actions, filename)
+        found = element.replaceTagInAll(target, code.text if code else text)
+        paintRun(found, actions)
+        frame = getattr(getattr(element, "thing", None), "text_frame", None)
+        if found and code is not None and frame is not None:
+            # paragraphs/ imports this module: asked for when it is needed
+            from .paragraphs.code import paintListing
+
+            paintListing(frame, code)
+        if found and onlyOne:
+            break
 
 
 def findTargetAndTagInElements(

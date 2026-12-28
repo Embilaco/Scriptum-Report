@@ -19,9 +19,11 @@ from docx import Document
 from docx.oxml.ns import qn
 from docx.shared import RGBColor
 
+from ..element.code import isCode, listing
 from ..rdf.tasks.report_task import GLOBAL_ROOT, ReportTask
 from ..tag import Tag, puretagOf
 from ..version import version
+from .paragraphs.code import paintListing
 from .paragraphs.element import renderedText
 from .section import Sections
 from .template import nodesAddedBefore, takeIndentFrom
@@ -257,7 +259,15 @@ class ManagedDocx:
         # afterwards: `found.text = ...` overwrites the whole run, which ate
         # the words either side of a tag that shared one with them.
         text = renderedText(tag, value)
-        found = elem.replaceTagInAll(target, str(value) if text is None else text)
+        text = str(value) if text is None else text
+        # source code: cut, numbered and coloured once it is written; a note
+        # standing in for a file or a parameter that is not there is no code
+        code = None
+        missing = value.type in ("file", "parfile") and not value.object.exists
+        if isCode(tag, actions) and not missing:
+            code = listing(text, tag, actions, getattr(value.object, "filename", None))
+            text = code.text
+        found = elem.replaceTagInAll(target, text)
 
         # a color modifier paints the font of the text this fill wrote --
         # only where a run came back, so template text is never touched
@@ -265,6 +275,8 @@ class ManagedDocx:
             colour = actions.get("color")
             if colour is not None and colour.type == "color":
                 found.font.color.rgb = RGBColor.from_string(colour.object.for_docx)
+        if code is not None and hasattr(found, "font"):
+            paintListing(found, code)
 
     def structure(self, rdf):
         """Expand the ladder and fill nothing: a document to *read*, not to ship.

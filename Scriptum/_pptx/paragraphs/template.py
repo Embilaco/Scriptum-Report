@@ -12,12 +12,14 @@ from typing import Any
 from pptx.oxml.ns import qn
 
 from ...element.base import replaceTextInRuns
+from ...element.code import isCode, listing
 from ...tag.tag import RECOMPILEFLAGS, getReTag
 from ..base import paintRun
 from ..template_utils import (
     compute_template_bounds,
     resolve_template_box,
 )
+from .code import paintListing
 
 debug = True
 
@@ -123,6 +125,15 @@ class TextTemplate:
                 modifier = actions.get(element.tags[0].child)
                 content = "undefined" if modifier is None else modifier.words()
 
+            # source code: cut, numbered and coloured below
+            code = None
+            if not element.tags[0].child and isCode(element.tags[0], actions):
+                missing = value.type in ("file", "parfile") and not value.object.exists
+                if not missing:
+                    filename = getattr(value.object, "filename", None)
+                    code = listing(content, element.tags[0], actions, filename)
+                    content = code.text
+
             # the break that ends a block scalar or a file is no line
             content = content.rstrip("\n")
             written = replaceInFrame(text_frame, oldre, content)
@@ -132,6 +143,8 @@ class TextTemplate:
                 # (descriptions and friends) keep the template's own style
                 paintRun(written, actions)
             splitLines(text_frame)
+            if code is not None:
+                paintListing(text_frame, code)
 
             # the sample is as high as its own lines: more of them take more,
             # as far as the marker goes

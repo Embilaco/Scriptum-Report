@@ -19,7 +19,7 @@ pyright inside the suite where they are installed and skips them elsewhere.
   - `parameter` — the parameter-file reader (`.par`/`.nv`)
   - `tag` — the `<tag arg=.../>` parser
   - `element` — the shared element layer, back-end free: the table
-    role model both back ends fill by
+    role model both back ends fill by, and the source-code listing they paint
   - `docx_basic` — one directory per Word case (document + template +
     `expected/` reference + `CheckReport.ipynb`): `simple`, `text`, `images`,
     `tables`; plus `ladder` — a clean template down every rung of the ladder
