@@ -594,8 +594,8 @@ def _build(key, entries, selector, source, settings, diagnostics, path, report):
         if not ok:
             return None
         filename, exists = getCorrectFile(written, False, settings.datadir)
-        object = NameValue(filename, exists, settings, str(parameter), format=spec)
-        return Value("parfile", object, tostring=False, subtype=object.subtype)
+        loaded = NameValue(filename, exists, settings, str(parameter), format=spec)
+        return Value("parfile", loaded, tostring=False, subtype=loaded.subtype)
 
     if key == "text":
         return Value("str", StringValue(written), tostring=True)
@@ -612,10 +612,10 @@ def _build(key, entries, selector, source, settings, diagnostics, path, report):
 def _file(written, selector, settings):
     filename, exists = getCorrectFile(written, False, settings.datadir)
     if selector == "table":
-        object = TableValue(filename, exists, settings)
+        loaded = TableValue(filename, exists, settings)
     else:
-        object = _FILE_CLASSES.get(selector, FileValue)(filename, exists)
-    return Value("file", object, tostring=False, subtype=object.subtype)
+        loaded = _FILE_CLASSES.get(selector, FileValue)(filename, exists)
+    return Value("file", loaded, tostring=False, subtype=loaded.subtype)
 
 
 def _number_spec(entries, scalar, report):
@@ -755,11 +755,11 @@ def _length(name, node, source, settings, diagnostics, path):
         )
         return None
 
-    object = LengthValue(written.strip())
+    length = LengthValue(written.strip())
     # a length writes its own number and unit: `floatformat` was copied
     # here and never read, and it now says only how a float the document
     # itself carries is written
-    return Value("length", object, tostring=True)
+    return Value("length", length, tostring=True)
 
 
 __all__ = [
