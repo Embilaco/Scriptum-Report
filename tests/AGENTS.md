@@ -19,7 +19,7 @@ pyright inside the suite where they are installed and skips them elsewhere.
   - `parameter` — the parameter-file reader (`.par`/`.nv`)
   - `tag` — the `<tag arg=.../>` parser
   - `element` — the shared element layer, back-end free: the table
-    role model both back ends fill by, and the source-code listing they paint
+    role model both back ends fill by
   - `docx_basic` — one directory per Word case (document + template +
     `expected/` reference + `CheckReport.ipynb`): `simple`, `text`, `images`,
     `tables`; plus `ladder` — a clean template down every rung of the ladder
@@ -37,6 +37,13 @@ pyright inside the suite where they are installed and skips them elsewhere.
   - `agendaSlides` — section slides end to end (PowerPoint only): a simple
     agenda and a complex one on one template, every title saying what has to
     be highlighted on its slide; one `CheckReport.ipynb` for both
+  - `colorCode` — source code with syntax colours (Pygments), one document
+    per back end in one directory: every option of a listing, each title or
+    head saying what it shows; beside them the unit tests of the listing
+    (`test_code_listing.py`, back-end free) and of its painting
+    (`test_pptx_code.py`, `test_docx_code.py`), and `make_templates.py`,
+    which made both templates from those of `conditions`; one
+    `CheckReport.ipynb` for both
   - `differential` — `test_references.py`, the registry of all cases plus
     cross-case checks
   - `convert` — `scripts/rdf2yaml.py`, the `.rdf` → `.yaml` converter

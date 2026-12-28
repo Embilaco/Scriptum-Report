@@ -97,6 +97,8 @@ extend-exclude = [
   "tests/9*",
   "tests/xx*",
   "tests/test_debug.py",
+  # source code shown by the colorCode case: kept as it is written
+  "tests/02_basetest/colorCode/data",
 ]
 
 [tool.ruff.format]

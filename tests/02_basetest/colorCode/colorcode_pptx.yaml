@@ -1,0 +1,59 @@
+# Source code on slides: every option of a listing, one slide each.
+# The titles say what a slide shows; docs/rdf.md, "Source code", says how.
+
+_scriptum_:
+  version: 5
+  documenttype: pptx
+  datadir: ./data
+
+_content_:
+  - TitleContent:
+      - title: A whole file, the language from its name
+      - marker:content:
+          - text:code: {file: snippet.py}
+
+  - TitleContent:
+      - title: Lines 3-7, numbered, 5-6 highlighted, 18 pt
+      - marker:content:
+          - text:code: {file: snippet.py, lines: 3-7, linenumbers: yes, highlight: 5-6, fontsize: 18pt}
+
+  - TitleContent:
+      - title: A method by name, with its decorator
+      - marker:content:
+          - text:code: {file: shapes.py, function: Circle.area, linenumbers: yes}
+
+  - TitleContent:
+      - title: Code written in the document
+      - marker:content:
+          - text:code:
+              text: |
+                _content_:
+                  - TitleContent:
+                      - title: 'Hello'   # a comment
+              language: yaml
+
+  - TitleContent:
+      - title: A dark block names its own style
+      - marker:content:
+          - text:darkcode: {file: settings.yaml, language: yaml}
+
+  - TitleContent:
+      - title: Fixed-form Fortran is shown as written
+      - marker:content:
+          - text:code: {file: area.f}
+
+  - CodeBeside:
+      - title: In a placeholder, the language named
+      - what: job.inp names no language, so the document does
+      - text:code: {file: job.inp, language: python}
+      - marker:right:
+          - text:code: {file: shapes.py, function: unit, fontsize: 12pt}
+
+  - TitleContent:
+      - title: Without colours - unknown language, missing file
+      - marker:content:
+          - text:code: {file: snippet.py, language: klingon, lines: 1-2}
+  - TitleContent:
+      - title: A file that is not there is named, not coloured
+      - marker:content:
+          - text:code: {file: nothere.py}

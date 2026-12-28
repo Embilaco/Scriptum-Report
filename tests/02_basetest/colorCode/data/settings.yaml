@@ -1,0 +1,5 @@
+# settings of a simulation run
+run:
+  name: seal-01          # shown in the report
+  steps: 3
+  tolerance: 1.0e-6
