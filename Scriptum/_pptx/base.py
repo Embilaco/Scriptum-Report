@@ -11,6 +11,7 @@ from pptx.dml.color import RGBColor
 
 from ..element import Element
 from ..element.code import CODE_MODIFIERS, isCode, listing
+from ..element.fit import current
 from ..rdf.tasks import ReportTask
 from ..tag.tag import CLOSING, OPENING, Tag
 from .attrs import ShapeAttrs
@@ -136,6 +137,7 @@ def genericFill(
             onlyOne,
             filename=value.object.filename,
             missing=not value.object.exists,
+            fromfile=True,
         )
 
     elif value.type == "parfile":
@@ -153,6 +155,7 @@ def genericFill(
             actions,
             onlyOne,
             missing=not value.object.exists,
+            fromfile=True,
         )
 
     elif value.type == "float":
@@ -192,11 +195,14 @@ def _fillText(
     onlyOne: bool,
     filename: str | None = None,
     missing: bool = False,
+    fromfile: bool = False,
 ) -> None:
     """Write *text* at *target*; a listing is cut, numbered and coloured.
 
     A note standing in for a file or a parameter that is not there is never
-    taken for code.
+    taken for code. A text from a file -- a listing among them -- that is
+    all its placeholder holds is fitted into it the way PowerPoint fits,
+    the placeholder keeping its size (``paragraphs/fitting.py``).
     """
     for element in elements:
         # an element that cannot name its tags writes plain text
@@ -205,14 +211,37 @@ def _fillText(
         code = None
         if tag and not missing and isCode(tag, actions):
             code = listing(text, tag, actions, filename)
-        found = element.replaceTagInAll(target, code.text if code else text)
-        paintRun(found, actions)
-        frame = getattr(getattr(element, "thing", None), "text_frame", None)
-        if found and code is not None and frame is not None:
+        shape = getattr(element, "thing", None)
+        frame = getattr(shape, "text_frame", None)
+
+        box = fitted = None
+        fit = current("pptx")
+        alone = (
+            frame is not None
+            and tag is not None
+            and frame.text.strip() == getattr(tag, "rawtag", None)
+        )
+        if alone and (code is not None or fromfile):
             # paragraphs/ imports this module: asked for when it is needed
+            from .paragraphs.fitting import Box, fitListing, fitText
+
+            box = Box(shape)
+            if code is not None:
+                code, fitted = fitListing(box, code, None, fit)
+            else:
+                fitted = fitText(box, text.rstrip("\n"), None, fit)
+
+        written = code.text if code else text
+        found = element.replaceTagInAll(target, written)
+        paintRun(found, actions)
+        if found and code is not None and frame is not None:
             from .paragraphs.code import paintListing
 
             paintListing(frame, code)
+        if found and box is not None and fitted is not None:
+            from .paragraphs.fitting import place
+
+            place(box, fitted, written.count("\n") + 1, None, fit, target)
         if found and onlyOne:
             break
 

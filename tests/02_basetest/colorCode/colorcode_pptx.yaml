@@ -50,6 +50,21 @@ _content_:
           - text:code: {file: shapes.py, function: unit, fontsize: 12pt}
 
   - TitleContent:
+      - title: Too wide at 14 pt - shrunk to fit
+      - marker:content:
+          - text:code: {file: wide.py, lines: 1-2}
+
+  - TitleContent:
+      - title: Too wide at 10 pt - broken, with a mark
+      - marker:content:
+          - text:code: {file: wide.py, continuation: "»"}
+
+  - TitleContent:
+      - title: Too high - 10 pt, then it runs over
+      - marker:content:
+          - text:code: {file: tall.py}
+
+  - TitleContent:
       - title: Without colours - unknown language, missing file
       - marker:content:
           - text:code: {file: snippet.py, language: klingon, lines: 1-2}

@@ -149,3 +149,52 @@ def test_a_placeholder_is_painted_too():
     assert body.text_frame.text == "return x  # same"
     assert [r.text for r in runs][:2] == ["return", " "]
     assert runs[0].font.bold
+
+
+# ------------------------------------------------------------ the fit
+
+
+def in_placeholder(code, size=28):
+    """A body placeholder holding only its tag, at *size* pt Consolas,
+    filled with *code* as a listing; returns the placeholder and its height
+    before the fill."""
+    prs = Presentation()
+    slide = prs.slides.add_slide(prs.slide_layouts[1])
+    body = slide.placeholders[1]
+    body.text_frame.text = "<text:code/>"
+    run = body.text_frame.paragraphs[0].runs[0]
+    run.font.size, run.font.name = Pt(size), "Consolas"
+    height = body.height
+    element = PptTextElement(body, getTag("<text:code/>"))
+    task = SimpleNamespace(
+        target="text:code",
+        value=Words(code),
+        modified=True,
+        actions=said(language="python"),
+    )
+    genericFill([element], task)
+    return body, height
+
+
+def sizes_in(body):
+    return {r.font.size for p in body.text_frame.paragraphs for r in p.runs if r.text}
+
+
+def test_a_short_listing_keeps_the_placeholder_s_size():
+    body, height = in_placeholder("x = 1\ny = 2\n")
+    assert sizes_in(body) <= {None, Pt(28)}  # nothing shrunk: as it inherits
+    assert body.height == height
+
+
+def test_a_long_listing_shrinks_in_a_placeholder_that_keeps_its_size():
+    body, height = in_placeholder("".join(f"x{i} = {i}\n" for i in range(14)))
+    (size,) = sizes_in(body)
+    assert Pt(10) <= size < Pt(28)
+    assert body.height == height
+
+
+def test_too_long_for_a_placeholder_stays_at_the_minimum_and_says_so(capsys):
+    body, height = in_placeholder("".join(f"x{i} = {i}\n" for i in range(60)))
+    assert sizes_in(body) == {Pt(10)}
+    assert body.height == height
+    assert "does not fit its box even at 10 pt (60 lines)" in capsys.readouterr().out

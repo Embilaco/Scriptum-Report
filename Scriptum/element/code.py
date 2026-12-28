@@ -30,11 +30,20 @@ import re
 import textwrap
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from itertools import groupby
 from typing import Any
 
 #: the modifiers that say how a listing is shown, not what is written
 CODE_MODIFIERS = frozenset(
-    {"language", "lines", "function", "linenumbers", "highlight", "fontsize"}
+    {
+        "language",
+        "lines",
+        "function",
+        "linenumbers",
+        "highlight",
+        "fontsize",
+        "continuation",
+    }
 )
 
 #: what a document writes for yes and no
@@ -77,6 +86,10 @@ class Listing:
     highlighted: set[int] = field(default_factory=set)
     highlight: str | None = None
     fontsize: float | None = None
+    #: characters of the line number at the front of every line, 0 for none
+    gutter: int = 0
+    #: what a line broken for width starts its continuation with
+    continuation: str = ""
 
 
 def isCode(tag: Any, actions: Mapping[str, Any] | None) -> bool:
@@ -354,8 +367,10 @@ def listing(
     else:
         lines = [[Piece(line)] if line else [] for line in shown]
 
+    gutter = 0
     if _flag(actions, "linenumbers"):
         width = len(str(first + len(shown) - 1))
+        gutter = width + 2
         tint = _hex(getattr(look, "line_number_color", None)) or NUMBER_COLOUR
         lines = [
             [Piece(f"{first + i:>{width}}  ", tint, False, False), *pieces]
@@ -384,4 +399,68 @@ def listing(
         highlighted=highlighted,
         highlight=tint,
         fontsize=_fontsize(actions),
+        gutter=gutter,
+        continuation=_words(actions, "continuation") or "",
+    )
+
+
+#: how far a continued line is indented past the line it continues
+STEP = 4
+
+
+def _prefix(listing: Listing, line: str, room: int) -> str:
+    """What a continuation of *line* starts with: the gutter left blank, the
+    line's own indent, and the mark at the end of a step of indent."""
+    mark = listing.continuation
+    slot = f"{mark:>{STEP}}" if len(mark) < STEP else mark + " "
+    body = line[listing.gutter :]
+    indent = body[: len(body) - len(body.lstrip(" "))]
+    prefix = " " * listing.gutter + indent + slot
+    if len(prefix) > room // 2:  # deep code: no indent, so a line stays a line
+        prefix = " " * listing.gutter + slot
+    return prefix
+
+
+def wrapped(listing: Listing, width: int) -> Listing:
+    """*listing* with every line longer than *width* characters broken.
+
+    A continuation keeps its colours and starts with :func:`_prefix`. The
+    highlight follows its line onto the continuations; a broken line is cut
+    where the width ends, not between words: code has no words to break at
+    that would not change how it reads.
+    """
+    if width < 1:
+        return listing
+    lines: list[list[Piece]] = []
+    highlighted: set[int] = set()
+    for index, pieces in enumerate(listing.lines):
+        text = "".join(p.text for p in pieces)
+        start = len(lines)
+        if len(text) <= width:
+            lines.append(pieces)
+        else:
+            prefix = _prefix(listing, text, width)
+            room = max(1, width - len(prefix))
+            chars = [(c, p) for p in pieces for c in p.text]
+            cuts = [(0, width)]
+            at = width
+            while at < len(chars):
+                cuts.append((at, at + room))
+                at += room
+            for number, (low, high) in enumerate(cuts):
+                part = [Piece(prefix, NUMBER_COLOUR, False, False)] if number else []
+                for look, run in groupby(chars[low:high], key=lambda c: c[1]):
+                    text = "".join(char for char, _ in run)
+                    part.append(Piece(text, look.color, look.bold, look.italic))
+                lines.append(part)
+        if index in listing.highlighted:
+            highlighted.update(range(start, len(lines)))
+    return Listing(
+        text="\n".join("".join(p.text for p in pieces) for pieces in lines),
+        lines=lines,
+        highlighted=highlighted,
+        highlight=listing.highlight,
+        fontsize=listing.fontsize,
+        gutter=listing.gutter,
+        continuation=listing.continuation,
     )

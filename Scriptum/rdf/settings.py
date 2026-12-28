@@ -1,3 +1,7 @@
+#
+# part of:
+#   S C R I P T U M
+#
 class SETTINGS:
     """store all current settings for every current report document"""
 
@@ -25,6 +29,10 @@ class SETTINGS:
     floatformat = ".6g"  # new in version 3
     documenttitle = "Autoreport"  # new in version 3
     documenttype = None  # new and important in version 3
+    # How a text from a file is fitted into its box (`fit:` in _scriptum_):
+    # the keys given, validated; the back end fills in the rest by its
+    # documenttype. None = every default.
+    fit = None
     # allowed keys
     allowed = (
         "version",
@@ -35,6 +43,7 @@ class SETTINGS:
         "csvseparator",
         "floatformat",
         "documenttitle",
+        "fit",
     )
 
     def __init__(self, settings=None):
@@ -48,6 +57,7 @@ class SETTINGS:
             self.floatformat = settings.floatformat
             self.documenttitle = settings.documenttitle
             self.documenttype = settings.documenttype
+            self.fit = dict(settings.fit) if settings.fit else None
         else:
             pass  # keep the default
 

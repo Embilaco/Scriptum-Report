@@ -47,6 +47,12 @@ _content_:
               - text:code: {file: area.f}
 
       - subsection:group:
+          - head: Too wide for the page - shrunk, then broken with a mark
+          - text:description: Shrunk down to 8 pt, the longest line broken there; a listing up to 15 lines stays on one page.
+          - marker:content:
+              - text:code: {file: wide.py, continuation: "»"}
+
+      - subsection:group:
           - head: Without colours - unknown language, missing file
           - text:description: Both say why in a WARNING; the missing file is named.
           - marker:content:

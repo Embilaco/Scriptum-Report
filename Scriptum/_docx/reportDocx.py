@@ -20,10 +20,11 @@ from docx.oxml.ns import qn
 from docx.shared import RGBColor
 
 from ..element.code import isCode, listing
+from ..element.fit import current, fitOf, use
 from ..rdf.tasks.report_task import GLOBAL_ROOT, ReportTask
 from ..tag import Tag, puretagOf
 from ..version import version
-from .paragraphs.code import paintListing
+from .paragraphs.code import fitListing, paintListing
 from .paragraphs.element import renderedText
 from .section import Sections
 from .template import nodesAddedBefore, takeIndentFrom
@@ -276,6 +277,7 @@ class ManagedDocx:
             if colour is not None and colour.type == "color":
                 found.font.color.rgb = RGBColor.from_string(colour.object.for_docx)
         if code is not None and hasattr(found, "font"):
+            code = fitListing(found, code, current("docx"), target)
             paintListing(found, code)
 
     def structure(self, rdf):
@@ -351,6 +353,9 @@ class ManagedDocx:
         * setproperties - set document properties
         """
         print("check consistency")
+        # how a listing is fitted to the page: the document's `fit:`
+        # setting, the rest by default for Word
+        use(fitOf(getattr(rdf.settings, "fit", None), "docx"), "docx")
 
         # Blueprints that were cloned in place of being filled. They leave the
         # tree when their first instance is cloned, so the pruning pass at the

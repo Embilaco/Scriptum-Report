@@ -64,7 +64,7 @@ def test_the_document_says_what_the_reference_says(built):
 
 
 def test_one_paragraph_per_listing_lines_broken_inside(document):
-    assert len(listings(document)) == 8
+    assert len(listings(document)) == 9
     (whole,) = listings(document, "A whole file, the language from its name")
     assert len(whole._p.findall(".//" + qn("w:br"))) == 7
 
@@ -105,3 +105,22 @@ def test_without_colours_nothing_is_painted(document):
     )
     assert {str(r.font.color.rgb) for r in runs(plain)} == {"333333"}
     assert missing.text.endswith("nothere.py' not found")
+
+
+# ------------------------------------------------------------ the fit
+
+
+def test_too_wide_for_the_page_shrinks_to_8_pt_and_breaks_with_the_mark(document):
+    (wide,) = listings(
+        document, "Too wide for the page - shrunk, then broken with a mark"
+    )
+    lines = wide.text.split("\n")
+    assert {r.font.size for r in wide.runs if r.text.strip()} == {Pt(8)}
+    assert len(lines) > 3
+    assert any(line.lstrip().startswith("»") for line in lines)
+
+
+def test_a_short_listing_is_kept_on_one_page(document):
+    for paragraph in listings(document):
+        if "not found" not in paragraph.text:  # a note, no listing
+            assert paragraph.paragraph_format.keep_together, paragraph.text[:30]

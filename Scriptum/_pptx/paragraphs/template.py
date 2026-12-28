@@ -13,6 +13,7 @@ from pptx.oxml.ns import qn
 
 from ...element.base import replaceTextInRuns
 from ...element.code import isCode, listing
+from ...element.fit import current
 from ...tag.tag import RECOMPILEFLAGS, getReTag
 from ..base import paintRun
 from ..template_utils import (
@@ -20,6 +21,10 @@ from ..template_utils import (
     resolve_template_box,
 )
 from .code import paintListing
+from .fitting import Box, fitListing, fitText, place
+
+#: the kinds of value whose text comes from a file and is fitted to its box
+FROM_FILE = ("file", "parfile")
 
 debug = True
 
@@ -127,12 +132,28 @@ class TextTemplate:
 
             # source code: cut, numbered and coloured below
             code = None
-            if not element.tags[0].child and isCode(element.tags[0], actions):
-                missing = value.type in ("file", "parfile") and not value.object.exists
-                if not missing:
-                    filename = getattr(value.object, "filename", None)
-                    code = listing(content, element.tags[0], actions, filename)
-                    content = code.text
+            missing = value.type in ("file", "parfile") and not value.object.exists
+            main = not element.tags[0].child
+            if main and isCode(element.tags[0], actions) and not missing:
+                filename = getattr(value.object, "filename", None)
+                code = listing(content, element.tags[0], actions, filename)
+
+            # a text from a file -- code among them -- is fitted the way
+            # PowerPoint fits: measured before the tag is replaced, since
+            # the tag's run holds the template's size and font
+            fitting = fitted = None
+            fit = current("pptx")
+            limit = attrs.height
+            if main and (code is not None or value.type in FROM_FILE):
+                fitting = Box(shape)
+                if fit.grow:
+                    limit = max(attrs.height, box.height - attrs.top)
+                if code is not None:
+                    code, fitted = fitListing(fitting, code, limit, fit)
+                else:
+                    fitted = fitText(fitting, content.rstrip("\n"), limit, fit)
+            if code is not None:
+                content = code.text
 
             # the break that ends a block scalar or a file is no line
             content = content.rstrip("\n")
@@ -146,9 +167,18 @@ class TextTemplate:
             if code is not None:
                 paintListing(text_frame, code)
 
+            if fitting is not None and fitted is not None:
+                place(
+                    fitting,
+                    fitted,
+                    content.count("\n") + 1,
+                    limit,
+                    fit,
+                    element.tags[0].puretag,
+                )
             # the sample is as high as its own lines: more of them take more,
             # as far as the marker goes
-            if more := content.count("\n"):
+            elif more := content.count("\n"):
                 sample = len(element.thing.text_frame.paragraphs)
                 shape.height = max(
                     attrs.height,

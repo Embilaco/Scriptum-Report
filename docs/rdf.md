@@ -103,6 +103,7 @@ A mapping in the root document, and only there. Unknown keys are an error.
 | `csvseparator` | one character | between CSV columns, default `;` |
 | `floatformat` | Python format spec, or `auto` | how a float the **document itself** carries is written, default `.6g` — six significant digits, no width; `auto` keeps the precision each number was written with. A number read out of a file is not written with it: a CSV cell and a parameter say what their file said unless a `format` beside the value says otherwise |
 | `documenttitle` | text | default `Autoreport` |
+| `fit` | mapping | how a text from a file is fitted into its box, see *Fitting a text into its box* below; left out, every default holds |
 
 See <https://docs.python.org/3/library/datetime.html> for the strftime
 patterns; an empty pattern, or one `strftime` rejects, is refused.
@@ -111,6 +112,45 @@ spec, or one it cannot use, is refused where it is written rather than ending
 the run on the first number of the render. There is
 deliberately no `timeformat`: times come from `datetimeformat` or from a
 `format` on the value.
+
+**Fitting a text into its box.** A text from a file — a listing, a
+`file:` text, a `parfile:` value — is fitted the way PowerPoint's own "resize
+shape to fit text" fits: a box as high as its insets and its lines, a wrapped
+line counting as a line. When the text does not fit, this happens in order:
+
+1. too wide: prose wraps as it always does; code is shrunk until its longest
+   line fits, down to `minsize`, and below that its lines are broken
+   (`wrap`), a continued line indented one step past its line;
+2. too high: in PowerPoint a box at a marker grows down to the marker's
+   bottom (`grow`), a placeholder keeps its size; then the text is shrunk,
+   down to `minsize`. In Word the height does not matter: a listing runs on
+   over the page, and one of up to `keeptogether` lines is kept on one page;
+3. still too high: the text stays at `minsize` and runs over, and the run says
+   so (`overflow: warn`) or stops (`overflow: error`). Nothing is ever cut.
+
+A fit never enlarges: a short text keeps the template's size and its box gets
+shorter. A `fontsize` on the value is taken as written, and the box is fitted
+around it.
+
+```yaml
+_scriptum_:
+  version: 5
+  documenttype: pptx
+  fit: {minsize: 10pt, wrap: yes, grow: yes, keeptogether: 15, overflow: warn}
+```
+
+| Key | Default | Meaning |
+|---|---|---|
+| `minsize` | `10pt` in PowerPoint, `8pt` in Word | the smallest size a text is shrunk to |
+| `wrap` | `yes` | code too wide at `minsize` is broken; `no` lets it run over |
+| `grow` | `yes` | PowerPoint: a box at a marker grows down to the marker's bottom; `no` keeps the template box's height |
+| `keeptogether` | `15` | Word: a listing of up to this many lines is kept on one page; `0` never |
+| `overflow` | `warn` | `error` stops the run when a text does not fit at `minsize` |
+
+Measured against PowerPoint, the box heights agree to a hundredth of a
+centimetre. The width of a line is measured with the font where its file is
+found (Windows, macOS); elsewhere it is reckoned from the characters, which is
+exact for the usual monospaced fonts of code and close for prose.
 
 **The format version.** `version` says which *syntax* the document is written
 in: which keys there are and what they mean. It is not the version of Scriptum
@@ -709,8 +749,8 @@ give such a block one placeholder even if the prose does not need it.
 
 A text becomes a **listing** — source code with syntax colours, as real text
 that stays editable and searchable — at a tag named `text:code`, or at any
-text tag whose entry says `language`, `lines`, `function`, `linenumbers` or
-`highlight`:
+text tag whose entry says `language`, `lines`, `function`, `linenumbers`,
+`highlight` or `continuation`:
 
 ```yaml
 - text:code: {file: snippet.py}                       # language from the file name
@@ -732,6 +772,7 @@ text tag whose entry says `language`, `lines`, `function`, `linenumbers` or
 | `linenumbers` | `yes` numbers the lines, with the file's own numbers for a range or a function |
 | `highlight` | lines to mark, by the file's numbers: `12`, `12-14`, `3, 5-7` |
 | `fontsize` | the size in points, `12pt` or `12`; everything else of the font is the template's |
+| `continuation` | what a line broken for width starts with, e.g. `"»"`: set at the end of the indent of its continuation; none by default (*Fitting a text into its box* above) |
 
 The **look is the template's**: font, colour of plain text, background and
 border come from the placeholder or the template block, in PowerPoint the

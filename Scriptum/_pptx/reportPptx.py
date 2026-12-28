@@ -16,12 +16,14 @@ import os
 
 from pptx import Presentation
 
+from ..element.fit import fitOf, use
 from ..rdf.tasks.report_task import GLOBAL_ROOT, ReportTask
 from ..tag.tag import getTag, puretagOf
 from ..version import version
 from .attrs import getColorFromSolidFill
 from .base import extractFontAndDecorators, genericFill
 from .items import NAMESPACE, collectItems, fillItems
+from .paragraphs.fitting import FITTED
 from .shapes import getShapes
 from .slide import Slide
 from .templates import makeTemplate
@@ -386,6 +388,10 @@ class ManagedPptx:
     ):
         """the final marriage between document and rdf"""
         print("painting the shapes:")
+        # how a text from a file is fitted into its box: the document's
+        # `fit:` setting, the rest by default for slides
+        use(fitOf(getattr(rdf.settings, "fit", None), "pptx"), "pptx")
+        FITTED.clear()
         if not directfill:
             print("   SKIP: fill the canvas...")
         else:
