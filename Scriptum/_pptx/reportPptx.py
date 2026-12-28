@@ -127,20 +127,22 @@ class ManagedPptx:
                 allshapes = getShapes(layout, placeholder=False)
                 for shape in allshapes:
                     # tags must be opened and closed in the same shape
-                    open = []
+                    _open = []
                     for tag in shape.tags:
                         if tag.tagtype == "open":
-                            open += [tag.puretag]
+                            _open += [tag.puretag]
                         elif (
-                            tag.tagtype == "close" and open and tag.puretag == open[-1]
+                            tag.tagtype == "close"
+                            and _open
+                            and tag.puretag == _open[-1]
                         ):
-                            open = open[:-1]
-                    if open:
+                            _open = _open[:-1]
+                    if _open:
                         errors += [
                             "xml element(s) are not fully closed in layout "
                             f"{layout.name!r}"
                         ]
-                        errors += [f"   {o!r} unclosed" for o in open]
+                        errors += [f"   {o!r} unclosed" for o in _open]
 
             elif lname.startswith("template:"):
                 # layouts which contain layouts
@@ -150,20 +152,22 @@ class ManagedPptx:
                 allshapes = getShapes(layout, placeholder=False)
                 for shape in allshapes:
                     # tags must be opened and closed in the same shape
-                    open = []
+                    _open = []
                     for tag in shape.tags:
                         if tag.tagtype == "open":
-                            open += [tag.puretag]
+                            _open += [tag.puretag]
                         elif (
-                            tag.tagtype == "close" and open and tag.puretag == open[-1]
+                            tag.tagtype == "close"
+                            and _open
+                            and tag.puretag == _open[-1]
                         ):
-                            open = open[:-1]
-                    if open:
+                            _open = _open[:-1]
+                    if _open:
                         errors += [
                             "xml element(s) are not fully closed in layout "
                             f"{layout.name!r}"
                         ]
-                        errors += [f"   {o!r} unclosed" for o in open]
+                        errors += [f"   {o!r} unclosed" for o in _open]
             else:
                 # normal pptx layout slides
                 self.layouts[lname] = layout

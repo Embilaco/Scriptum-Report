@@ -47,8 +47,8 @@ def replaceById(text: str) -> str:
     @TODO: is that still required? cross check with function getSimpleTag!
     """
 
-    all = text.lower().replace(OPENING, "").replace(CLOSING, "").split()
-    tagId = ":".join(all)
+    _all = text.lower().replace(OPENING, "").replace(CLOSING, "").split()
+    tagId = ":".join(_all)
     return tagId
 
 
