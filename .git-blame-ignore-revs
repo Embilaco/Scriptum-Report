@@ -63,3 +63,5 @@ cdfb1d987a48a263555a9aaea80f219fb79e1570
 39d7158f5e66a11a15d61535fd6b3e3680cb7c63
 # comments only: Session_2026-12-21.md pointers moved to the Spatial board
 c5c37cf3915f0531cc620977ebdb62e5266a738b
+# A001: pptx locals `all`/`open` renamed `_all`/`_open`, no behaviour change
+6bb9b6178ceffe758c0f337074d0fdac108b473f
