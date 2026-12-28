@@ -165,9 +165,16 @@ def fitListing(
     return code, fitted
 
 
-def fitText(box: Box, text: str, limit_emu: int | None, fit: Fit) -> Fitted | None:
-    """How a prose text from a file fits *box*."""
-    start = box.size
+def fitText(
+    box: Box,
+    text: str,
+    limit_emu: int | None,
+    fit: Fit,
+    fontsize: float | None = None,
+) -> Fitted | None:
+    """How a prose text from a file fits *box*; a *fontsize* the value asks
+    for is taken as written."""
+    start = fontsize or box.size
     if start is None:
         return None
     height = box.room(limit_emu if limit_emu is not None else box.shape.height)
@@ -178,6 +185,7 @@ def fitText(box: Box, text: str, limit_emu: int | None, fit: Fit) -> Fitted | No
         height,
         fit,
         box.measure(False),
+        fixed=fontsize is not None,
         spacing=box.spacing,
         gap=box.gap,
     )

@@ -12,7 +12,7 @@ from typing import Any
 from pptx.oxml.ns import qn
 
 from ...element.base import replaceTextInRuns
-from ...element.code import isCode, listing
+from ...element.code import fontsizeOf, isCode, listing
 from ...element.fit import current
 from ...tag.tag import RECOMPILEFLAGS, getReTag
 from ..base import paintRun
@@ -151,7 +151,9 @@ class TextTemplate:
                 if code is not None:
                     code, fitted = fitListing(fitting, code, limit, fit)
                 else:
-                    fitted = fitText(fitting, content.rstrip("\n"), limit, fit)
+                    fitted = fitText(
+                        fitting, content.rstrip("\n"), limit, fit, fontsizeOf(actions)
+                    )
             if code is not None:
                 content = code.text
 

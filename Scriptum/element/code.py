@@ -158,7 +158,7 @@ def numbers(written: str, name: str) -> list[tuple[int, int | None]] | None:
     return ranges
 
 
-def _fontsize(actions: Mapping[str, Any] | None) -> float | None:
+def fontsizeOf(actions: Mapping[str, Any] | None) -> float | None:
     written = _words(actions, "fontsize")
     if written is None:
         return None
@@ -398,7 +398,7 @@ def listing(
         lines=lines,
         highlighted=highlighted,
         highlight=tint,
-        fontsize=_fontsize(actions),
+        fontsize=fontsizeOf(actions),
         gutter=gutter,
         continuation=_words(actions, "continuation") or "",
     )

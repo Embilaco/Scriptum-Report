@@ -178,3 +178,11 @@ def test_the_run_says_what_does_not_fit(tmp_path_factory, capsys):
     said_ = capsys.readouterr().out
     assert said_.count("does not fit its box even at 10 pt (40 lines)") == 1
     assert "overflows its box" not in said_  # the fit has spoken for its boxes
+
+
+def test_a_fontsize_sizes_any_text_not_only_code(deck):
+    (slide,) = [
+        s for s in deck.slides if s.shapes.title.text == "Any text takes a fontsize"
+    ]
+    title = slide.shapes.title.text_frame
+    assert {r.font.size for p in title.paragraphs for r in p.runs} == {Pt(32)}

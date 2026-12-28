@@ -64,7 +64,7 @@ def test_the_document_says_what_the_reference_says(built):
 
 
 def test_one_paragraph_per_listing_lines_broken_inside(document):
-    assert len(listings(document)) == 9
+    assert len(listings(document)) == 10
     (whole,) = listings(document, "A whole file, the language from its name")
     assert len(whole._p.findall(".//" + qn("w:br"))) == 7
 
@@ -124,3 +124,10 @@ def test_a_short_listing_is_kept_on_one_page(document):
     for paragraph in listings(document):
         if "not found" not in paragraph.text:  # a note, no listing
             assert paragraph.paragraph_format.keep_together, paragraph.text[:30]
+
+
+def test_a_fontsize_sizes_any_text_not_only_code(document):
+    (line,) = [p for p in document.paragraphs if p.text.startswith("This line is")]
+    assert {r.font.size for r in line.runs} == {Pt(14)}
+    (listing,) = listings(document, "Any text takes a fontsize")
+    assert {r.font.size for r in listing.runs if r.text.strip()} == {Pt(9)}

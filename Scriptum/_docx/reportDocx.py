@@ -17,9 +17,9 @@ import os
 
 from docx import Document
 from docx.oxml.ns import qn
-from docx.shared import RGBColor
+from docx.shared import Pt, RGBColor
 
-from ..element.code import isCode, listing
+from ..element.code import fontsizeOf, isCode, listing
 from ..element.fit import current, fitOf, use
 from ..rdf.tasks.report_task import GLOBAL_ROOT, ReportTask
 from ..tag import Tag, puretagOf
@@ -276,6 +276,11 @@ class ManagedDocx:
             colour = actions.get("color")
             if colour is not None and colour.type == "color":
                 found.font.color.rgb = RGBColor.from_string(colour.object.for_docx)
+        # a fontsize modifier sizes the text this fill wrote; a listing's
+        # own size is set where it is painted
+        size = fontsizeOf(actions)
+        if size is not None and code is None and hasattr(found, "font"):
+            found.font.size = Pt(size)
         if code is not None and hasattr(found, "font"):
             code = fitListing(found, code, current("docx"), target)
             paintListing(found, code)

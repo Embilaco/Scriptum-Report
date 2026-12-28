@@ -8,9 +8,10 @@ from collections.abc import Sequence
 from typing import Any
 
 from pptx.dml.color import RGBColor
+from pptx.util import Pt
 
 from ..element import Element
-from ..element.code import CODE_MODIFIERS, isCode, listing
+from ..element.code import CODE_MODIFIERS, fontsizeOf, isCode, listing
 from ..element.fit import current
 from ..rdf.tasks import ReportTask
 from ..tag.tag import CLOSING, OPENING, Tag
@@ -73,7 +74,8 @@ def extractFontAndDecorators(paragraph: Any) -> dict[str, Any]:
 
 
 def paintRun(run: Any, actions) -> None:
-    """A ``color`` modifier paints the font of the text its fill wrote.
+    """A ``color`` modifier paints the font of the text its fill wrote, and
+    a ``fontsize`` modifier sizes it.
 
     ``run`` is whatever the replace handed back: the receiving run where the
     element can name one, ``True``/``False``/``None`` where it cannot (table
@@ -82,8 +84,12 @@ def paintRun(run: Any, actions) -> None:
     on a fill whose element cannot say where the text went is simply not
     painted rather than guessed at.
     """
+    if not hasattr(run, "font"):
+        return
+    if (size := fontsizeOf(actions)) is not None:
+        run.font.size = Pt(size)
     colour = actions.get("color") if actions else None
-    if colour is None or colour.type != "color" or not hasattr(run, "font"):
+    if colour is None or colour.type != "color":
         return
     run.font.color.rgb = RGBColor(*colour.object.for_pptx)
 
@@ -171,8 +177,9 @@ def genericFill(
             if ktag == "scale" and value.subtype in ("image", "video"):
                 # the size of the picture, read where it was placed
                 continue
-            if ktag in CODE_MODIFIERS and (
-                isCode(None, actions) or target == "text:code"
+            if ktag == "fontsize" or (
+                ktag in CODE_MODIFIERS
+                and (isCode(None, actions) or target == "text:code")
             ):
                 # how a listing is shown, read where it was written
                 continue
@@ -229,7 +236,7 @@ def _fillText(
             if code is not None:
                 code, fitted = fitListing(box, code, None, fit)
             else:
-                fitted = fitText(box, text.rstrip("\n"), None, fit)
+                fitted = fitText(box, text.rstrip("\n"), None, fit, fontsizeOf(actions))
 
         written = code.text if code else text
         found = element.replaceTagInAll(target, written)

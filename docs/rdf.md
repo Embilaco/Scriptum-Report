@@ -113,6 +113,11 @@ the run on the first number of the render. There is
 deliberately no `timeformat`: times come from `datetimeformat` or from a
 `format` on the value.
 
+**The size of a text.** Any text takes a `fontsize` beside it, in
+PowerPoint and Word, in a text box, a placeholder or a paragraph:
+`- title: {text: Results, fontsize: 32pt}`. Everything else of the font stays
+the template's, and only the text this value wrote is sized.
+
 **Fitting a text into its box.** A text from a file — a listing, a
 `file:` text, a `parfile:` value — is fitted the way PowerPoint's own "resize
 shape to fit text" fits: a box as high as its insets and its lines, a wrapped
@@ -771,7 +776,7 @@ text tag whose entry says `language`, `lines`, `function`, `linenumbers`,
 | `function` | a function or class of a Python file by name, a method as `Class.method`; its decorators come with it |
 | `linenumbers` | `yes` numbers the lines, with the file's own numbers for a range or a function |
 | `highlight` | lines to mark, by the file's numbers: `12`, `12-14`, `3, 5-7` |
-| `fontsize` | the size in points, `12pt` or `12`; everything else of the font is the template's |
+| `fontsize` | the size in points, `12pt` or `12`; everything else of the font is the template's. Works on every text, not only a listing |
 | `continuation` | what a line broken for width starts with, e.g. `"»"`: set at the end of the indent of its continuation; none by default (*Fitting a text into its box* above) |
 
 The **look is the template's**: font, colour of plain text, background and

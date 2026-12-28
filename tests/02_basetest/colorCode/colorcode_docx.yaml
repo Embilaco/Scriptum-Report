@@ -53,6 +53,12 @@ _content_:
               - text:code: {file: wide.py, continuation: "»"}
 
       - subsection:group:
+          - head: Any text takes a fontsize
+          - text:description: {text: 'This line is written at 14 pt, the listing at 9 pt.', fontsize: 14pt}
+          - marker:content:
+              - text:code: {file: snippet.py, lines: 1-2, fontsize: 9pt}
+
+      - subsection:group:
           - head: Without colours - unknown language, missing file
           - text:description: Both say why in a WARNING; the missing file is named.
           - marker:content:

@@ -65,6 +65,11 @@ _content_:
           - text:code: {file: tall.py}
 
   - TitleContent:
+      - title: {text: Any text takes a fontsize, fontsize: 32pt}
+      - marker:content:
+          - text:code: {file: snippet.py, lines: 1-2}
+
+  - TitleContent:
       - title: Without colours - unknown language, missing file
       - marker:content:
           - text:code: {file: snippet.py, language: klingon, lines: 1-2}
