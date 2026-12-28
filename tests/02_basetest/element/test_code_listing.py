@@ -230,3 +230,9 @@ def test_scriptum_does_not_import_pygments_on_its_own():
         [sys.executable, "-c", probe], capture_output=True, text=True, check=True
     )
     assert out.stdout.strip() == "False"
+
+
+def test_code_python_cannot_read_shows_the_whole_text(capsys):
+    result = listing("def f(:\n  x", tag(), said(function="f", language="python"))
+    assert result.text == "def f(:\n  x"
+    assert "not looked for" in capsys.readouterr().out

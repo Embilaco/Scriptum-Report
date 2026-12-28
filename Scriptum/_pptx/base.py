@@ -168,7 +168,9 @@ def genericFill(
             if ktag == "scale" and value.subtype in ("image", "video"):
                 # the size of the picture, read where it was placed
                 continue
-            if ktag in CODE_MODIFIERS:
+            if ktag in CODE_MODIFIERS and (
+                isCode(None, actions) or target == "text:code"
+            ):
                 # how a listing is shown, read where it was written
                 continue
             what = action.type

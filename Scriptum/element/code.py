@@ -163,10 +163,10 @@ def _function(code: str, name: str) -> tuple[int, int] | None:
     """First and last line of the function or class *name* in Python *code*."""
     try:
         tree = ast.parse(code)
-    except SyntaxError as error:
+    except (SyntaxError, ValueError) as error:  # ValueError: a NUL byte
         say(
             f"WARNING: function {name!r} not looked for: the code is no Python "
-            f"this interpreter reads ({error.msg}, line {error.lineno}) -- "
+            f"this interpreter reads ({error}) -- "
             "the whole text is shown"
         )
         return None
