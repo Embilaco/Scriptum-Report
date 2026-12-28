@@ -1,3 +1,7 @@
+#
+# part of:
+#   S C R I P T U M
+#
 """``Value.words()``: what a value says where words are wanted.
 
 A modifier that names no value class of its own carries words -- a
@@ -29,7 +33,7 @@ WORDS = [
     ("42", "42"),
     ("{date: 2022-12-15, format: '%Y-%m-%d'}", "2022-12-15"),
     ("{file: caption.txt}", "words from a file"),
-    ("{parfile: model.nv, parameter: Solver}", "Abaqus 2026"),
+    ("{parfile: model.nv, parameter: Solver}", "FESolver 2026"),
     ("{parfile: model.nv, parameter: NPoints}", "12474"),  # typed as int
     ("{parfile: model.nv, parameter: Nope}", "Not found: 'Nope'"),
 ]
@@ -42,7 +46,7 @@ def modifier(tmp_path, monkeypatch, written):
         "words from a file", encoding="utf-8"
     )
     (tmp_path / "data" / "model.nv").write_text(
-        "Solver:Abaqus 2026\nNPoints:12474\n", encoding="utf-8"
+        "Solver:FESolver 2026\nNPoints:12474\n", encoding="utf-8"
     )
     (tmp_path / "case.yaml").write_text(HEAD % written, encoding="utf-8")
     monkeypatch.chdir(tmp_path)
