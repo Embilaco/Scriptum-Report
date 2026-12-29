@@ -35,15 +35,22 @@ Windows only); `Scriptum-Report[dates]` installs `python-dateutil` for richer
 date parsing; `Scriptum-Report[code]` installs `Pygments` for source code with
 syntax colours.
 
-### What's new in 3.0
+### What's new in 3.1
 
-- **Format version 5:** only YAML documents with `version: 5` are read. To
-  update an existing document, change `version: 4` to `version: 5` and remove
-  `numbering`, which no longer exists.
-- **Conditional content:** `_if_` chooses content by a parameter, a file or a
-  date ([details](https://github.com/Embilaco/Scriptum-Report/blob/main/docs/rdf.md#conditional-content)).
-- **Section slides (PowerPoint):** a slide lists all sections of the report
-  and highlights the current one ([details](https://github.com/Embilaco/Scriptum-Report/blob/main/docs/rdf.md#section-slides)).
+- **Source code with syntax colours:** a listing in PowerPoint or Word is
+  coloured by Pygments as real text in the template's font, with a choice of
+  lines, a Python function, line numbers and highlighted lines
+  ([details](https://github.com/Embilaco/Scriptum-Report/blob/main/docs/rdf.md#source-code)).
+- **Text fitted into its box:** a text from a file is shrunk, wrapped or grown
+  the way PowerPoint fits text, with a WARNING where it still does not fit;
+  `fontsize` now sizes any text
+  ([details](https://github.com/Embilaco/Scriptum-Report/blob/main/docs/rdf.md#settings--_scriptum_)).
+- **A value chosen by a test:** `_if_` can stand where a value goes, also in
+  `_global_`
+  ([details](https://github.com/Embilaco/Scriptum-Report/blob/main/docs/rdf.md#conditional-content)).
+- **Word:** tables of contents are emptied to a field Word fills on update,
+  `takestyle` lends a marker's paragraph style to what is added, and removing
+  the last section leaves the one before it intact.
 
 All changes are in the [CHANGELOG](https://github.com/Embilaco/Scriptum-Report/blob/main/CHANGELOG).
 
