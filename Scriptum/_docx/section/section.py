@@ -204,9 +204,9 @@ class Section(StructuredElement):
         it. So the previous section's ``w:sectPr``
         is moved down to the body's end, in place of the deleted one: it is
         the same settings block, so its text keeps all of its headers,
-        footers (first page, even pages) and page setup, and the paragraph
-        that carried it stays as an ordinary paragraph (``</section:...>``,
-        emptied by the clean-up).
+        footers (first page, even pages) and page setup. The paragraph that
+        carried it (``</section:...>``) stays as an ordinary paragraph if
+        anything is left in it, and goes if the clean-up left it empty.
 
         Setting "link to previous" on the deleted section, tried before, is
         no fix: it hands the previous section the header of the section
@@ -234,8 +234,18 @@ class Section(StructuredElement):
                 print(f"how to delete this? {e}")
 
         if body is not None and previous is not None:
+            carrier = previous.getparent().getparent()  # w:pPr -> w:p
             previous.getparent().remove(previous)
             body.replace(own, previous)
+            # no longer a break: a section's last paragraph is never cleared
+            # as dust because it carries the break, so one left with nothing
+            # in it (`</section:...>` alone, blanked by the clean-up) would
+            # end the document as an empty line, or a blank page
+            # (delete_paragraph_if_empty's test, on the bare element)
+            said = "".join(carrier.xpath(".//w:t/text()"))
+            shown = carrier.xpath(".//w:drawing | .//*[local-name()='oMath']")
+            if not said and not shown:
+                body.remove(carrier)
         # a first and only section keeps the body's sectPr: a document has one
 
         if previous is not None or not is_last:
