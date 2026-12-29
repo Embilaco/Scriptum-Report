@@ -1,3 +1,9 @@
+#!/usr/bin/env python3
+#
+# part of:
+#   S C R I P T U M
+#
+
 """Reusable helpers for docx and pptx creation tests.
 
 This module extracts the reusable pieces from the legacy notebook-based
@@ -294,25 +300,36 @@ def fold(line) -> str:
 #: and a plain run disagree on them by construction; see :func:`comparable`.
 FIELD_ENTRY = re.compile(r"\t#$")
 
+#: What a plain run leaves in a table of contents in place of its entries
+#: (``Scriptum._docx.fields.PLACEHOLDER``, digits collapsed); a finished run
+#: has Word's entries there instead, so it is a field result like them.
+FIELD_PLACEHOLDER = "Update this field (F#) to build the table."
+
 
 def comparable(lines) -> list:
     """*lines* without the field results only Word updates.
 
     A Word template carries a *list of tables* and a *list of figures* -- TOC
     fields whose stored result is whatever Word last wrote into them. A plain
-    run (``save()`` without ``finish``) leaves that result as the template had
-    it; a ``finish=True`` run -- Windows with Word, the only thing that can
+    run (``save()`` without ``finish``) empties that result down to one
+    placeholder line (since 2026-12-29; it used to keep the template's
+    entries); a ``finish=True`` run -- Windows with Word, the only thing that can
     update a field -- rewrites it with one entry per caption actually in the
     document. So the same document says two different things in those lines
     depending on where it was built, and a reference captured one way can
     never match a run made the other way. The entries are the one shape
-    ``caption<TAB>page`` and are dropped from **both** sides; nothing is lost,
+    ``caption<TAB>page``, the placeholder one line, and both are dropped from
+    **both** sides; nothing is lost,
     every caption is also a caption paragraph of its own, which stays compared.
     The wordreport reference was captured with ``finish=True`` (``e60f4e0``),
     the others without, and all compare against a plain run anywhere and a
     finished run where Word is.
     """
-    return [line for line in lines if not FIELD_ENTRY.search(line)]
+    return [
+        line
+        for line in lines
+        if not FIELD_ENTRY.search(line) and line != FIELD_PLACEHOLDER
+    ]
 
 
 def normalise(lines) -> list:

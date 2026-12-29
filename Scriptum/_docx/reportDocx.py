@@ -16,7 +16,6 @@
 import os
 
 from docx import Document
-from docx.oxml.ns import qn
 from docx.shared import Pt, RGBColor
 
 from ..element.code import fontsizeOf, isCode, listing
@@ -24,6 +23,7 @@ from ..element.fit import current, fitOf, use
 from ..rdf.tasks.report_task import GLOBAL_ROOT, ReportTask
 from ..tag import Tag, puretagOf
 from ..version import version
+from .fields import askToUpdateFields, emptyTablesOfContents
 from .paragraphs.code import fitListing, paintListing
 from .paragraphs.element import renderedText
 from .section import Sections
@@ -77,8 +77,6 @@ class ManagedDocx:
         else:
             # get usable templates
             self.templates = self.sections.templates
-
-            self.toc = self.findTableOfContents()
 
     def apply(self, what, task: ReportTask) -> None:
         """change the tag given as list == path or as string == tag
@@ -303,7 +301,7 @@ class ManagedDocx:
         * no value is written, so every fill tag is still readable as the
           address it is.
 
-        It is the seven switches of :meth:`typesetting` in the one combination
+        It is the eight switches of :meth:`typesetting` in the one combination
         that answers "what did it think I meant?" -- all of them off but the
         add-and-copy stage. Nothing is cleaned, nothing is pruned, the
         template section stays, and the document properties are not stamped:
@@ -329,6 +327,7 @@ class ManagedDocx:
             removetemplate=False,  # show the blueprints too
             cleardust=False,  # keep the opening paragraphs
             setproperties=False,
+            emptytoc=False,  # the tables of contents as the template has them
         )  # this is not a report
 
     def typesetting(
@@ -341,6 +340,7 @@ class ManagedDocx:
         removetemplate=True,
         cleardust=True,
         setproperties=True,
+        emptytoc=True,
     ):
         """the final marriage between document and rdf and content
 
@@ -356,6 +356,9 @@ class ManagedDocx:
         * removetemplate - remove the template section
         * cleardust - remove paragraphs initially marked for deletion
         * setproperties - set document properties
+        * emptytoc - empty the tables of contents (and lists of tables and
+          figures): their entries are the template's, and only Word can
+          build new ones -- ``save(finish=True)`` does, or an update in Word
         """
         print("check consistency")
         # how a listing is fitted to the page: the document's `fit:`
@@ -634,10 +637,11 @@ class ManagedDocx:
                 for e in sec.markedForDeletion:
                     e.deleteIfEmpty()
 
-        # Switched off, kept on purpose (2026-12-21): the TOC cleaner is not
-        # used yet. Reminder on the Scriptum Spatial board (DOCX:
-        # "cleanTableOfContent is switched off -- reminder"); not urgent.
-        # self.cleanTableOfContent()  # noqa: ERA001
+        if not emptytoc:
+            print("   SKIP: empty the tables of contents...")
+        else:
+            print("   empty the tables of contents...")
+            emptyTablesOfContents(self.document.element.body)
 
         if not setproperties:
             print("   SKIP: set properties...")
@@ -682,44 +686,24 @@ class ManagedDocx:
         for e in found:
             e.delete(verbose=False)
 
-    def findTableOfContents(self):
-        """find the table of contents, other tables untouched for now"""
-        b = self.document._body._body
-        if (m := b.find(qn("w:sdt"))) is not None:
-            try:
-                n = (
-                    m.find(qn("w:sdtPr"))
-                    .find(qn("w:docPartObj"))
-                    .find(qn("w:docPartGallery"))
-                    .attrib[qn("w:val")]
-                )
-            except (AttributeError, KeyError):
-                return None
-            if n != "Table of Contents":
-                return None  # check for localization?
-            # lxml's find answers None for a missing child, it does not raise
-            return m.find(qn("w:sdtContent"))
-        return None
+    def save(self, filename, finish=False, createpdf=False, updatefields=False):
+        """do a final cleanup and save the result
 
-    def cleanTableOfContent(self):
-        """reduce table of content since it will be updated only manually either way
-
-        yet not working, TOC broken afterwards
+        * finish - Windows with Word: update all fields and tables of
+          contents, and save the file again through Word
+        * createpdf - with finish: export a PDF beside it
+        * updatefields - have Word offer to update all fields when the file
+          is opened, for a document that is not finished here; Word asks
+          until it has saved the file once
         """
-
-        assert self.toc is not None  # only called with a table of contents
-        for i, c in enumerate(self.toc.iterchildren()):
-            if i < 2:
-                continue
-            c.clear()
-
-    def save(self, filename, finish=False, createpdf=False):
-        """do a final cleanup and save the result"""
 
         # save from with python-docx
         if filename == self.document_name:
             print("Sorry, overwriting by same name is yet not allowed!")
             return
+
+        if updatefields:
+            askToUpdateFields(self.document)
 
         self.document.save(filename)
 

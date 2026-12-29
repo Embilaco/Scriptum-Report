@@ -1,3 +1,9 @@
+#!/usr/bin/env python3
+#
+# part of:
+#   S C R I P T U M
+#
+
 """The wordreport example, built and read back.
 
 ``word_input.yaml`` is the full Word example: a title section with the main
@@ -10,8 +16,8 @@ there proves none of that, so this module reads the document back:
 
 * what it *says*, against ``expected/word_input.json`` -- which the user
   captured from a ``finish=True`` run (`e60f4e0`), so Word had refreshed the
-  lists of tables and figures in the appendix; a plain run leaves the
-  template's stale entries there. ``comparable()`` drops those field results
+  lists of tables and figures in the appendix; a plain run empties them to
+  a placeholder line. ``comparable()`` drops those field results
   from both sides; every caption is still compared as the paragraph it is;
 * what it *shows*: the pictures with their sizes, the tables' shapes and
   headers, the captions, the outline, the globals in every section header.
@@ -24,6 +30,8 @@ from pathlib import Path
 import pytest
 
 docx = pytest.importorskip("docx")
+
+from Scriptum._docx.fields import PLACEHOLDER  # needs python-docx, so after the skip
 
 THIS_DIR = Path(__file__).resolve().parent
 CASE_ROOT = Path(__file__).resolve().parent.parent
@@ -171,10 +179,11 @@ def test_pictures_tables_captions_and_headers(tmp_path):
         "Appendix",
     ]
 
-    # the appendix lists are field results -- a plain run keeps the template's
+    # the appendix lists are field results -- a plain run empties them, the
+    # template's entries being stale, and leaves the fields for Word to fill
     assert [
         p.text for p in document.paragraphs if p.style.name.startswith("table of f")
-    ][:2] == ["Table 1: Tools used\t7", "Table 2: <description/>\t11"]
+    ] == [PLACEHOLDER, PLACEHOLDER]
 
     # the global report:id reached the header of all six sections
     assert len(document.sections) == 6
@@ -190,8 +199,8 @@ def test_the_checkreport_notebook_would_say_identical(tmp_path):
     """The plain comparison, without ``comparable()``, on a ``finish=True``
     build -- the way the notebook builds. The reference was captured from a
     finished run (`e60f4e0`), so where Word refreshes the appendix lists the
-    comparison is IDENTICAL. On a system without Word the lists keep the
-    template's stale entries and differ in exactly those field lines --
+    comparison is IDENTICAL. On a system without Word the lists hold only
+    their placeholder and differ in exactly those field lines --
     expected behaviour there, reported as xfailed, never as a failure."""
     config = CaseConfig(
         name="report",

@@ -114,6 +114,8 @@ myppt.save('result_powerpoint.pptx',finish=True, createpdf=True)
 
 The arguments `finish=True` and `createpdf=True` take effect on Windows only, with an installed Word or PowerPoint respectively: the finished file is re-saved by the Office application itself and, with `createpdf=True`, exported as a PDF beside it. Elsewhere they are ignored with a message.
 
+Only Word can build a table of contents, since only Word knows the page numbers. So `typesetting` empties every table of contents of a Word document (and every list of tables and figures) down to one line, *Update this field (F9) to build the table.*, and leaves the field itself for Word to fill: `finish=True` does that, as does F9 in Word. For a document that is not finished here, `mydoc.save('result_word.docx', updatefields=True)` has Word offer to update the fields when the file is opened; Word asks until it has saved the file once. `typesetting(rdf, emptytoc=False)` keeps the entries the template had.
+
 ## 5. Looking at the structure — `structure()`
 
 When a document does not come out as expected, the question is usually *what
