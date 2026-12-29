@@ -930,10 +930,14 @@ def read_global(global_node, source, settings, diagnostics):
             # mappings where the ones in `_content_` are sequences; and a
             # global fill has no position, where a condition is read where
             # it stands. Refused in words of its own, the address rule
-            # having nothing useful to say about it.
+            # having nothing useful to say about it. What stands here
+            # instead is a value chosen by a test (decided 2026-12-29,
+            # fills._from_condition), and the message points at it.
             diagnostics.error(
-                f"{IF_KEY} is not read in {GLOBAL_KEY}: a global fill is "
-                "applied everywhere and is not conditional. Write the "
+                f"{IF_KEY} is not read in {GLOBAL_KEY} as an entry: a global "
+                "fill is applied everywhere. Let the test choose the value "
+                f"instead -- report:status: {{{IF_KEY}: {{{TEST_KEY}: ..., "
+                f"{THEN_KEY}: Final, {ELSE_KEY}: Draft}}}} -- or write the "
                 f"condition in {CONTENT_KEY}, around the entries it decides.",
                 node=key_node,
                 filename=source.filename,

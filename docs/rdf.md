@@ -522,13 +522,43 @@ A test that is written wrongly — no operator, an unknown one, two sources,
 a word where `greaterthan` wants a number — is an error like any other, and
 refuses the document.
 
-**`_if_` is not read in `_global_`.** `_global_` is a mapping, so the key
-could be written there once and never twice; its branches would have to be
-mappings of address to value where the branches here are sequences of
-entries; and a global fill has no position, where a condition is read where
-it stands. So a document-wide fill cannot be made conditional — the same
-tag can be filled conditionally where it stands in the content. Written in
-`_global_` anyway, `_if_` is refused with a message saying where it belongs.
+**A value chosen by a test.** Where a fill takes a value, `_if_` can stand
+in its place and choose it. The keys are those of the entry, with a value in
+each branch where the entry has a sequence of entries:
+
+```yaml
+_global_:
+  report:status:
+    _if_:
+      _test_: {parfile: job.nv, parameter: Status, is: completed}
+      _then_: Final
+      _else_: Draft
+```
+
+This is the only way to make a fill in `_global_` conditional, and in
+`_content_` it is the alternative to an `_if_` entry around the fill. It
+works for a modifier as well, such as one placeholder of a text block. A
+branch is read as the fill would read it, so it takes every form a value
+takes: `{parfile: ..., parameter: ...}`, `{file: ...}`, a date, another
+`_if_`. The `_if_` stands alone in the value; anything beside it, such as a
+`width`, goes into the branches.
+
+- The test is decided as above, when the document is read, and the branch
+  not taken is checked in the same way.
+- **A branch that is missing fills the empty string, with a warning.** An
+  `_if_` with no `_else_` whose test is false fills `''` and says so; so
+  does one with no `_then_` whose test is true. Write `_else_: ''` to ask
+  for the empty string without the warning.
+- **A picture, video, table or colour with a missing branch fills
+  nothing**, with a warning. There is no empty one of those, so the
+  template keeps what it has.
+
+**`_if_` is not read as an entry of `_global_`.** `_global_` is a mapping,
+so the key could be written there once and never twice; its branches would
+have to be mappings of address to value where the branches here are
+sequences of entries; and a global fill has no position, where a condition
+is read where it stands. Written there anyway, `_if_` is refused with a
+message pointing to the value chosen by a test above.
 
 **A limitation in Word: `_if_` does not remove a section.** A Word section is
 special. It stands in the template with its own page setup, headers and

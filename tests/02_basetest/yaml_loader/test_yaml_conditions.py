@@ -776,7 +776,246 @@ def test_an_if_is_not_read_in_global(tmp_path):
     assert len(diagnostics) == 1
     assert "_if_ is not read in _global_" in report
     assert "_content_" in report
+    assert "Let the test choose the value" in report
     assert [f.address.puretag for f in fills] == ["report:status"]
+
+
+# ------------------------------------------------- a value chosen by a test
+
+
+def read_globals(tmp_path, body):
+    """Read *body* as the ``_global_`` mapping; ``{puretag: value}``."""
+    workspace(tmp_path)
+    path = write(tmp_path, "doc.yaml", SETTINGS + "_global_:\n" + body)
+    diagnostics = Diagnostics()
+    source = YamlSource.from_path(path, diagnostics)
+    header = read_root(source, diagnostics)
+    fills = read_global(header.global_node, source, header.settings, diagnostics)
+    return {f.address.puretag: f for f in fills}, diagnostics
+
+
+STATUS = """\
+  report:status:
+    _if_:
+      _test_: {{parfile: run.nv, parameter: Status, is: {wanted}}}
+{branches}"""
+
+
+def status(tmp_path, wanted, branches):
+    return read_globals(
+        tmp_path,
+        STATUS.format(wanted=wanted, branches=textwrap.indent(branches, " " * 6)),
+    )
+
+
+def test_a_global_value_is_chosen_by_its_test(tmp_path):
+    branches = "_then_: Final\n_else_: Draft\n"
+
+    fills, diagnostics = status(tmp_path, "completed", branches)
+    assert not diagnostics, diagnostics.report()
+    assert not diagnostics.warnings
+    assert str(fills["report:status"].value) == "Final"
+
+    fills, diagnostics = status(tmp_path, "running", branches)
+    assert not diagnostics, diagnostics.report()
+    assert str(fills["report:status"].value) == "Draft"
+
+
+def test_a_missing_else_fills_the_empty_string_and_says_so(tmp_path):
+    fills, diagnostics = status(tmp_path, "running", "_then_: Final\n")
+
+    assert not diagnostics, diagnostics.report()
+    assert str(fills["report:status"].value) == ""
+    warnings = diagnostics.warning_report()
+    assert "the test is false and there is no _else_" in warnings
+    assert "empty string" in warnings
+
+
+def test_an_else_written_empty_fills_it_without_a_word(tmp_path):
+    fills, diagnostics = status(tmp_path, "running", "_then_: Final\n_else_: ''\n")
+
+    assert not diagnostics, diagnostics.report()
+    assert not diagnostics.warnings
+    assert str(fills["report:status"].value) == ""
+
+
+def test_a_missing_then_works_the_same_way(tmp_path):
+    fills, diagnostics = status(tmp_path, "completed", "_else_: Draft\n")
+
+    assert not diagnostics, diagnostics.report()
+    assert str(fills["report:status"].value) == ""
+    assert "the test is true and there is no _then_" in diagnostics.warning_report()
+
+
+def test_a_branch_takes_every_form_a_value_takes(tmp_path):
+    fills, diagnostics = status(
+        tmp_path,
+        "completed",
+        "_then_: {parfile: run.nv, parameter: ValueX}\n_else_: {file: status.txt}\n",
+    )
+
+    assert not diagnostics, diagnostics.report()
+    assert fills["report:status"].value.type == "parfile"
+
+
+def test_the_branch_not_taken_is_checked(tmp_path):
+    _, diagnostics = status(
+        tmp_path, "completed", "_then_: Final\n_else_: {parfile: run.nv}\n"
+    )
+
+    assert len(diagnostics) == 1
+    assert "parameter" in diagnostics.report()
+
+
+def test_the_branch_not_taken_says_no_warning(tmp_path):
+    fills, diagnostics = status(
+        tmp_path,
+        "completed",
+        "_then_: Final\n_else_: {parfile: run.nv, parameter: Nowhere}\n",
+    )
+
+    assert not diagnostics, diagnostics.report()
+    assert not diagnostics.warnings
+    assert str(fills["report:status"].value) == "Final"
+
+
+def test_a_missing_parameter_makes_the_test_false_and_says_so(tmp_path):
+    fills, diagnostics = read_globals(
+        tmp_path,
+        """\
+  report:status:
+    _if_:
+      _test_: {parfile: run.nv, parameter: Nowhere, is: done}
+      _then_: Final
+      _else_: Draft
+""",
+    )
+
+    assert not diagnostics, diagnostics.report()
+    assert str(fills["report:status"].value) == "Draft"
+    assert "Nowhere" in diagnostics.warning_report()
+
+
+def test_a_wrong_test_drops_the_fill_and_is_refused(tmp_path):
+    fills, diagnostics = status(
+        tmp_path, "completed", "_then_: Final\n_else_: Draft\n_when_: x\n"
+    )
+
+    assert "'_when_' is not a key of _if_" in diagnostics.report()
+
+    fills, diagnostics = read_globals(
+        tmp_path,
+        """\
+  report:status:
+    _if_:
+      _test_: {parfile: run.nv, parameter: Status, equals: done}
+      _then_: Final
+""",
+    )
+    assert diagnostics
+    assert "report:status" not in fills
+
+
+def test_nothing_stands_beside_the_if(tmp_path):
+    fills, diagnostics = read_globals(
+        tmp_path,
+        """\
+  report:status:
+    text: Draft
+    _if_:
+      _test_: {parfile: run.nv, parameter: Status, is: completed}
+      _then_: Final
+""",
+    )
+
+    assert "'text' stands beside _if_" in diagnostics.report()
+
+
+PICTURE = """\
+  image:logo:
+    _if_:
+      _test_: {{parfile: run.nv, parameter: Status, is: {wanted}}}
+      _then_: {{file: status.txt}}
+"""
+
+
+def test_a_picture_with_a_missing_branch_leaves_the_template_alone(tmp_path):
+    """Decided 2026-12-29: there is no empty picture, so nothing is filled,
+    with a warning, and the template keeps its own."""
+    fills, diagnostics = read_globals(tmp_path, PICTURE.format(wanted="running"))
+
+    assert not diagnostics, diagnostics.report()
+    assert "image:logo" not in fills
+    warnings = diagnostics.warning_report()
+    assert "the test is false and there is no _else_" in warnings
+    assert "nothing is filled" in warnings
+
+
+def test_a_picture_whose_branch_is_there_is_filled(tmp_path):
+    fills, diagnostics = read_globals(tmp_path, PICTURE.format(wanted="completed"))
+
+    assert not diagnostics, diagnostics.report()
+    assert not diagnostics.warnings
+    assert "image:logo" in fills
+
+
+def test_a_value_chosen_by_a_test_works_in_content_too(tmp_path):
+    tree, diagnostics = read(
+        tmp_path,
+        """
+        _content_:
+          - section:a:
+              - head:
+                  _if_:
+                    _test_: {parfile: run.nv, parameter: ValueX, is: 1}
+                    _then_: one
+                    _else_: other
+    """,
+    )
+
+    assert not diagnostics, diagnostics.report()
+    heads = [str(e.value) for e in walk(tree) if e.address.name == "head"]
+    assert heads == ["one"]
+
+
+def test_a_modifier_can_be_chosen_by_a_test(tmp_path):
+    tree, diagnostics = read(
+        tmp_path,
+        """
+        _content_:
+          - section:a:
+              - text:block:
+                  placeholder:state:
+                    _if_:
+                      _test_: {parfile: run.nv, parameter: ValueX, is: 2}
+                      _then_: two
+                      _else_: not two
+    """,
+    )
+
+    assert not diagnostics, diagnostics.report()
+    (block,) = [e for e in walk(tree) if e.address.name == "block"]
+    assert str(block.actions["placeholder:state"]) == "not two"
+
+
+def test_inside_a_branch_not_taken_the_test_says_nothing(tmp_path):
+    _, diagnostics = read(
+        tmp_path,
+        """
+        _content_:
+          - section:a:
+              - _if_:
+                  _test_: {parfile: run.nv, parameter: ValueX, is: 1}
+                  _else_:
+                    - head:
+                        _if_:
+                          _test_: {parfile: run.nv, parameter: Nowhere, is: 1}
+                          _then_: x
+    """,
+    )
+
+    assert not diagnostics, diagnostics.report()
+    assert not diagnostics.warnings
 
 
 # ------------------------------------------------------- through load()
