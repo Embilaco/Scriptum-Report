@@ -78,11 +78,19 @@ The flag goes on the marker rather than on the block because the marker is what 
 
 The shift is **relative**. Everything added moves by the same amount — the marker's indent less the block's own first line — so a block that indents internally keeps its shape rather than being flattened onto a single measurement, and a table inside it moves with its caption. An indent is never driven below zero. The marker's own indent is read as Word shows it, whether it is written on the paragraph or comes from its style.
 
-Only the indentation is taken; everything else — the style, the fonts, the colours, the spacing — is still the block's own. See *Markers and adding content* in [rdf.md](./rdf.md).
+Only the indentation is taken; everything else — the style, the fonts, the colours, the spacing — is still the block's own, unless the marker also writes `takestyle`. See *Markers and adding content* in [rdf.md](./rdf.md).
 
 ### Example:
 
 `<marker:content takeindent/>`
+
+ - `takestyle` — on a **marker** tag (not used in Powerpoint)
+
+Content added at the marker takes the marker's **paragraph style**. Every added paragraph still in the default style (Normal) wears it; a paragraph whose block chose a style of its own — a caption, a list item, a heading — keeps it, and so does a paragraph that shows nothing. Only the style name is taken: the marker's direct formatting and the formatting of its characters are not, a run keeps its own, and paragraphs inside a table are left alone. A marker in the default style changes nothing. With `takeindent` the style is applied first, so an indent the style brings is not counted twice. See *Markers and adding content* in [rdf.md](./rdf.md).
+
+### Example:
+
+`<marker:content takestyle/>`
 
  - `highlight` — on an **item** tag (Powerpoint only)
 

@@ -59,5 +59,13 @@
  "After the subsections",
  "Marker in the section, no indent to be cared for",
  "Where will this end?",
+ "Marker in the section taking its style (takestyle):",
+ "a generic text in the marker's style",
+ "a green text in the marker's style",
+ "Whenever we need to add a text that is already fully defined, we can use such a block.",
+ "And we are able to enter lists this way",
+ "Item",
+ "After",
+ "Item",
  "Date published: #. August #"
 ]

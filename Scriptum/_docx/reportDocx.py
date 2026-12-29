@@ -27,7 +27,7 @@ from .fields import askToUpdateFields, emptyTablesOfContents
 from .paragraphs.code import fitListing, paintListing
 from .paragraphs.element import renderedText
 from .section import Sections
-from .template import nodesAddedBefore, takeIndentFrom
+from .template import nodesAddedBefore, takeIndentFrom, takeStyleFrom
 
 
 class ManagedDocx:
@@ -501,12 +501,19 @@ class ManagedDocx:
                             # each copy() answers with an element of its own
                             # shape, and this has to reach every paragraph and
                             # table of the clone alike.
+                            # `takestyle` likewise donates the marker's
+                            # paragraph style; it goes first, because
+                            # takeindent reads the indent through the style.
                             marker = where[0][0]
-                            takeindent = isinstance(marker, Tag) and "takeindent" in (
-                                marker.args or {}
+                            flags = (
+                                (marker.args or {}) if isinstance(marker, Tag) else {}
                             )
+                            takeindent = "takeindent" in flags
+                            takestyle = "takestyle" in flags
                             standing = (
-                                anchor.thing._p.getprevious() if takeindent else None
+                                anchor.thing._p.getprevious()
+                                if takeindent or takestyle
+                                else None
                             )
 
                             tpl.copy(
@@ -517,11 +524,12 @@ class ManagedDocx:
                                 section=root,
                             )
 
-                            if takeindent:
-                                takeIndentFrom(
-                                    anchor.thing,
-                                    nodesAddedBefore(anchor.thing._p, standing),
-                                )
+                            if takeindent or takestyle:
+                                added = nodesAddedBefore(anchor.thing._p, standing)
+                                if takestyle:
+                                    takeStyleFrom(anchor.thing, added)
+                                if takeindent:
+                                    takeIndentFrom(anchor.thing, added)
 
                     elif t.what == "copy":
                         # 'copy' is used in any case we need to duplicate e.g. a section

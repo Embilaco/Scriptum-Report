@@ -304,16 +304,30 @@ writes `takeindent` donates its own indentation to whatever is added there:
 Everything added moves by the same amount — the marker's indent less the
 block's own first line — so a block that indents internally keeps its shape,
 and a table moves with its caption. Nothing else is taken: the style, the
-fonts, the colours and the spacing stay the block's own. The flag sits on the
+fonts, the colours and the spacing stay the block's own unless the marker also
+writes `takestyle`. The flag sits on the
 marker because the marker is the donor: one blueprint is added at many markers
 of many depths, and only the marker knows which of them it is. Word only — a
 PowerPoint paragraph indents by outline `level`, which is not a measurement.
 
-Taking the marker's *style* as well is a separate question and is deliberately
-not implemented: a marker paragraph's style would be imposed on every
-paragraph of a multi-paragraph block, flattening the one thing a block is for,
-and its character formatting belongs to a run nobody ever styled on purpose,
-the marker being invisible in the finished document.
+**A marker can lend its paragraph style as well.** A marker that writes
+`takestyle` gives its style to whatever is added there:
+
+```
+<marker:content takestyle/>
+```
+
+Only the style *name* is taken. Every added paragraph still in the default
+style (Normal) wears the marker's style. A paragraph whose block chose a style
+of its own, such as a caption, a list item or a heading, keeps it, and so does
+a paragraph that shows nothing (the emptied paragraph of the block's opening
+tag, a page break). The marker's direct formatting and its character formatting are
+not taken: the first carries list membership and section breaks, the second
+belongs to the `<marker:.../>` text, which never shows. A run that sets its
+own colour or weight keeps it, and paragraphs inside a table keep the table's
+look. A marker in the default style has nothing to give. Combined with
+`takeindent` the style is applied first, so an indent the style brings is not
+counted twice. Word only.
 
 ### Includes
 

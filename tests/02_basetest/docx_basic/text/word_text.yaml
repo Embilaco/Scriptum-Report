@@ -21,6 +21,13 @@ _content_:
       - text:description: This is the second section
       - marker:content:
           - text:blue: Where will this end?
+      # `takestyle`: what is added here wears the marker's paragraph style,
+      # unless its blueprint chose a style of its own -- the list items of
+      # text:prefilled keep theirs; text:green keeps its green characters
+      - marker:styled:
+          - text:generic: a generic text in the marker's style
+          - text:green: a green text in the marker's style
+          - text:prefilled: the words I do write here will never reach the document
 
       - subsection:secondsuba:
           - head: Header 1
