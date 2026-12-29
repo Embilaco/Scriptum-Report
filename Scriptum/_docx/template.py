@@ -6,6 +6,7 @@
 #
 from copy import deepcopy
 
+from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.text import WD_BREAK
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
@@ -259,6 +260,79 @@ def takeIndentFrom(marker, nodes):
     for node in nodes:
         if isinstance(node, CT_Tbl):
             _shiftTable(node, delta)
+
+
+# ---------------------------------------------------------------- takestyle
+#
+# `<marker:content takestyle/>` -- what is added here takes my paragraph
+# style. Only the style *name* (`w:pStyle`) is taken: the marker's direct
+# paragraph formatting carries list membership and section breaks, and its
+# character formatting belongs to the `<marker:.../>` text, which nobody ever
+# sees. And only a paragraph still in the default style takes it: a caption,
+# a list item or a heading in a blueprint chose its style on purpose, and a
+# caption that loses `Caption` also drops out of the table of figures.
+# Decided with the user, 2026-12-29 -- see the DOCX board.
+
+
+def _defaultParagraphStyleId(paragraph):
+    """The style id Word uses for a paragraph that names none, or ``None``."""
+    try:
+        default = paragraph.part.styles.default(WD_STYLE_TYPE.PARAGRAPH)
+    except (AttributeError, KeyError, ValueError):
+        return None
+    return None if default is None else default.style_id
+
+
+def _styleIdOf(paragraph, default):
+    """The style id *paragraph* wears; one that names none wears *default*."""
+    pPr = paragraph._p.pPr
+    style = None if pPr is None else pPr.style
+    return default if style is None else style
+
+
+def _carriesNoContent(paragraph):
+    """True for a paragraph that will show nothing of the block.
+
+    Two of them ride along with a clone: the empty paragraph ``breakbefore``
+    puts in front of it, and the paragraph carrying the block's own opening
+    tag (``<text:block>``), which holds nothing else and is emptied once the
+    tag is spent. Dressed in a heading style either would be an empty entry
+    in the table of contents, so both keep the style they came with. A
+    paragraph holding only a picture, or only a fill tag such as
+    ``<text:generic/>``, is content and is not one of them.
+    """
+    if paragraph._p.find(".//" + qn("w:drawing")) is not None:
+        return False
+    tags = getTag(paragraph.text)
+    if any(tag.tagtype not in ("open", "close") for tag in tags):
+        return False
+    return not _saysSomething(paragraph)
+
+
+def takeStyleFrom(marker, nodes):
+    """Give freshly cloned *nodes* the paragraph style of the *marker*.
+
+    Every top-level paragraph of the clone that is still in the document's
+    default paragraph style is set to the marker's style; a paragraph whose
+    blueprint named a style of its own keeps it, and so does a paragraph
+    that carries nothing but mark-up or a page break. Paragraphs inside a table are the
+    table style's business and are not touched, nor is any run's formatting.
+    A marker in the default style has nothing to give.
+    """
+    default = _defaultParagraphStyleId(marker)
+    donor = _styleIdOf(marker, default)
+    if donor is None or donor == default:
+        return
+
+    for node in nodes:
+        if not isinstance(node, CT_P):
+            continue
+        paragraph = Paragraph(node, marker._parent)
+        if _styleIdOf(paragraph, default) != default:
+            continue
+        if _carriesNoContent(paragraph):
+            continue
+        node.get_or_add_pPr().style = donor
 
 
 def nodesAddedBefore(anchor, previous):

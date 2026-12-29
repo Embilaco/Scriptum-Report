@@ -1,3 +1,7 @@
+#
+# part of:
+#   S C R I P T U M
+#
 """Does a filled text fit its box? -- a check that warns and changes nothing.
 
 A text placeholder or a text box is filled with whatever the document says,
@@ -112,7 +116,11 @@ def _listStyle(text_frame: Any) -> Style | None:
         ):
             size = defRPr.get("sz")
             if size:
-                return (int(size) / 100, "", False, False)
+                latin = defRPr.find(
+                    "{http://schemas.openxmlformats.org/drawingml/2006/main}latin"
+                )
+                family = latin.get("typeface", "") if latin is not None else ""
+                return (int(size) / 100, family, False, False)
     return None
 
 
@@ -137,7 +145,7 @@ def textStyle(shape: Any) -> Style | None:
     for frame in frames:
         style = _listStyle(frame)
         if style:
-            return style[0], DEFAULT_FAMILY, False, False
+            return style[0], style[1] or DEFAULT_FAMILY, False, False
     return None
 
 
@@ -154,6 +162,10 @@ class FitCheck:
         """The warning for *shape* filled at tag *where*, printed, or None."""
         if not getattr(shape, "has_text_frame", False):
             return None
+        from .paragraphs.fitting import FITTED
+
+        if id(shape._element) in FITTED:
+            return None  # fitted to its text, and said so if it could not be
         text_frame = shape.text_frame
         text = text_frame.text
         if not text.strip():

@@ -42,7 +42,7 @@ Arguments after a ` ` blank cannot include colons `:` or blanks themselves; the 
 ## Other characters
 
  * Comma `,` or semicolon `;` are useful only in `<comment: bla, bla, bla/>` which is an ignored tag
- * The equal character `=` gives an argument a value. Three kinds are read: `width=` and `height=` on an image — a number with a unit, `mm`, `cm`, `in`/`inch` or `pt`, as in `width=9cm`, and anything else is ignored — `volume=`, `trimstart=` and `trimend=` on a video, plain numbers (*Playback arguments* below), and `id=` below. Sizes and offsets can also come from the report document as *modifiers* (`width`, `height`, `top`, `left`, `bottom`, `right` — see [rdf.md](./rdf.md)); those are written in the document, never in the tag.
+ * The equal character `=` gives an argument a value. Four kinds are read: `style=` on a text tag holding source code, a Pygments style name; `width=` and `height=` on an image — a number with a unit, `mm`, `cm`, `in`/`inch` or `pt`, as in `width=9cm`, and anything else is ignored — `volume=`, `trimstart=` and `trimend=` on a video, plain numbers (*Playback arguments* below), and `id=` below. Sizes and offsets can also come from the report document as *modifiers* (`width`, `height`, `top`, `left`, `bottom`, `right` — see [rdf.md](./rdf.md)); those are written in the document, never in the tag.
 
 ## Special arguments:
 
@@ -78,11 +78,19 @@ The flag goes on the marker rather than on the block because the marker is what 
 
 The shift is **relative**. Everything added moves by the same amount — the marker's indent less the block's own first line — so a block that indents internally keeps its shape rather than being flattened onto a single measurement, and a table inside it moves with its caption. An indent is never driven below zero. The marker's own indent is read as Word shows it, whether it is written on the paragraph or comes from its style.
 
-Only the indentation is taken; everything else — the style, the fonts, the colours, the spacing — is still the block's own. See *Markers and adding content* in [rdf.md](./rdf.md).
+Only the indentation is taken; everything else — the style, the fonts, the colours, the spacing — is still the block's own, unless the marker also writes `takestyle`. See *Markers and adding content* in [rdf.md](./rdf.md).
 
 ### Example:
 
 `<marker:content takeindent/>`
+
+ - `takestyle` — on a **marker** tag (not used in Powerpoint)
+
+Content added at the marker takes the marker's **paragraph style**. Every added paragraph still in the default style (Normal) wears it; a paragraph whose block chose a style of its own — a caption, a list item, a heading — keeps it, and so does a paragraph that shows nothing. Only the style name is taken: the marker's direct formatting and the formatting of its characters are not, a run keeps its own, and paragraphs inside a table are left alone. A marker in the default style changes nothing. With `takeindent` the style is applied first, so an indent the style brings is not counted twice. See *Markers and adding content* in [rdf.md](./rdf.md).
+
+### Example:
+
+`<marker:content takestyle/>`
 
  - `highlight` — on an **item** tag (Powerpoint only)
 
@@ -91,6 +99,17 @@ Marks the one box of a section slide that shows how the current item looks. The 
 ### Example:
 
 `<item:chapter id=2 highlight/>`
+
+ - `style=NAME` — on a **text** tag that holds source code
+
+The [Pygments style](https://pygments.org/styles/) the listing is coloured
+with, `default` unless the tag names one. The colours belong to the template
+because the background does: a dark box wants a dark style. See *Source code*
+in [rdf.md](./rdf.md).
+
+### Example:
+
+`<text:code style=monokai/>`
 
  - `loop`, `autoplay`, `mute`, `hide`, `fullscreen`, `volume=N`, `trimstart=N`, `trimend=N` — on a **video** tag (Powerpoint only)
 
@@ -109,6 +128,7 @@ These tags are predefined
  - Videos - `video:foo` (Powerpoint only)
  - Tables – `table:foo`
  - Markers – `marker:foo`
+ - Items – `item:foo` (Powerpoint only): the boxes of a section slide, see `highlight` above
  - Comments - `comment`
  - Text - `text:foo` - in general everything might be a text, so `text` is not reserved, but good practice. An **open/close** `text:` block in `<section:template>` keeps several paragraphs together, and any tag standing inside it is a *placeholder* the report document fills by name — see *Text blocks and their placeholders* in [rdf.md](./rdf.md). Name a placeholder `<placeholder:one/>` rather than `<one/>`: a bare name shares its space with the source keys (`file`, `text`, `date`, `parfile`, `from`, `rows`) and the lengths (`width`, `height`, `top`, `left`, `bottom`, `right`), and a slot called `<text/>` will be read as one of those instead. A placeholder the document never names is removed with the rest of the markup.
  - Ignore - `<ignore:foo all below/>` - everything after it in that section is left alone, tags and all. Written for a documentation section that shows tags as text and would otherwise report them as errors; it takes **both** arguments or it does nothing.

@@ -276,6 +276,63 @@ def _directory(key, value, report, base):
     return path
 
 
+def _yesno(key, value, report, base):
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str) and value.strip().lower() in (
+        "yes",
+        "no",
+        "true",
+        "false",
+    ):
+        return value.strip().lower() in ("yes", "true")
+    report(f"{key} must be yes or no, not {_kind_of(value)}")
+    return None
+
+
+def _points(key, value, report, base):
+    """A font size in points: ``8pt`` or ``8``, above 0."""
+    number = value
+    if isinstance(value, str):
+        text = value.strip().lower().removesuffix("pt").strip()
+        try:
+            number = float(text)
+        except ValueError:
+            number = None
+    if isinstance(number, bool) or not isinstance(number, (int, float)) or number <= 0:
+        report(f"{key} must be a font size such as 8pt, not {_kind_of(value)}")
+        return None
+    return float(number)
+
+
+def _lines(key, value, report, base):
+    number = _integer(key, value, report, base)
+    if number is not None and number < 0:
+        report(f"{key} must be 0 or more lines, not {number}")
+        return None
+    return number
+
+
+def _overflow(key, value, report, base):
+    text = _text(key, value, report, base)
+    if text is None:
+        return None
+    if text.strip().lower() not in ("warn", "error"):
+        report(f"{key} must be warn or error, not {text!r}")
+        return None
+    return text.strip().lower()
+
+
+#: the keys of ``fit:`` -> validator: how a text from a file is fitted into
+#: its box. Each has a default the back end chooses by documenttype.
+FIT_SCHEMA = {
+    "minsize": _points,
+    "wrap": _yesno,
+    "grow": _yesno,
+    "keeptogether": _lines,
+    "overflow": _overflow,
+}
+
 #: setting name -> validator. Membership here is what makes a key legal, so
 #: adding a setting is one line and an unknown key cannot slip through.
 SCHEMA = {
@@ -288,6 +345,7 @@ SCHEMA = {
     "csvseparator": _single_character,
     "floatformat": _number_format,
     "documenttitle": _text,
+    "fit": None,  # a mapping, read by _read_fit against FIT_SCHEMA
 }
 
 
@@ -336,6 +394,13 @@ def read_settings(node, source, diagnostics, path=(SETTINGS_KEY,)):
             )
             continue
 
+        if name == "fit":
+            provided.add(name)
+            fit = _read_fit(value_node, source, diagnostics, path + (key,))
+            if fit is not None:
+                settings.fit = fit
+            continue
+
         if (
             not hasattr(value_node, "value")
             or is_mapping(value_node)
@@ -359,6 +424,47 @@ def read_settings(node, source, diagnostics, path=(SETTINGS_KEY,)):
             )
 
     return settings
+
+
+def _read_fit(node, source, diagnostics, path):
+    """The ``fit:`` mapping: each key validated, unknown keys refused."""
+    if not is_mapping(node):
+        diagnostics.error(
+            f"fit must be a mapping such as {{minsize: 8pt, wrap: yes}}, "
+            f"not {describe(node)}",
+            node=node,
+            filename=source.filename,
+            path=path,
+        )
+        return None
+    fit = {}
+    for key, key_node, value_node in items(node, source, diagnostics, path):
+        name = key.lower()
+
+        def report(message, _node=value_node):
+            diagnostics.error(message, node=_node, filename=source.filename, path=path)
+
+        if name not in FIT_SCHEMA:
+            diagnostics.error(
+                f"unknown fit setting {key!r}. Known: {', '.join(sorted(FIT_SCHEMA))}",
+                node=key_node,
+                filename=source.filename,
+                path=path,
+            )
+            continue
+        if (
+            not hasattr(value_node, "value")
+            or is_mapping(value_node)
+            or is_sequence(value_node)
+        ):
+            report(f"fit {name} must be a single value, not {describe(value_node)}")
+            continue
+        accepted = FIT_SCHEMA[name](
+            f"fit {name}", source.value(value_node), report, None
+        )
+        if accepted is not None:
+            fit[name] = accepted
+    return fit
 
 
 def read_root(source, diagnostics):

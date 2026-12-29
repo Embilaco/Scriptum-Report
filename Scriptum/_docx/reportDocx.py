@@ -16,15 +16,18 @@
 import os
 
 from docx import Document
-from docx.oxml.ns import qn
-from docx.shared import RGBColor
+from docx.shared import Pt, RGBColor
 
+from ..element.code import fontsizeOf, isCode, listing
+from ..element.fit import current, fitOf, use
 from ..rdf.tasks.report_task import GLOBAL_ROOT, ReportTask
 from ..tag import Tag, puretagOf
 from ..version import version
+from .fields import askToUpdateFields, emptyTablesOfContents
+from .paragraphs.code import fitListing, paintListing
 from .paragraphs.element import renderedText
 from .section import Sections
-from .template import nodesAddedBefore, takeIndentFrom
+from .template import nodesAddedBefore, takeIndentFrom, takeStyleFrom
 
 
 class ManagedDocx:
@@ -74,8 +77,6 @@ class ManagedDocx:
         else:
             # get usable templates
             self.templates = self.sections.templates
-
-            self.toc = self.findTableOfContents()
 
     def apply(self, what, task: ReportTask) -> None:
         """change the tag given as list == path or as string == tag
@@ -257,7 +258,15 @@ class ManagedDocx:
         # afterwards: `found.text = ...` overwrites the whole run, which ate
         # the words either side of a tag that shared one with them.
         text = renderedText(tag, value)
-        found = elem.replaceTagInAll(target, str(value) if text is None else text)
+        text = str(value) if text is None else text
+        # source code: cut, numbered and coloured once it is written; a note
+        # standing in for a file or a parameter that is not there is no code
+        code = None
+        missing = value.type in ("file", "parfile") and not value.object.exists
+        if isCode(tag, actions) and not missing:
+            code = listing(text, tag, actions, getattr(value.object, "filename", None))
+            text = code.text
+        found = elem.replaceTagInAll(target, text)
 
         # a color modifier paints the font of the text this fill wrote --
         # only where a run came back, so template text is never touched
@@ -265,6 +274,14 @@ class ManagedDocx:
             colour = actions.get("color")
             if colour is not None and colour.type == "color":
                 found.font.color.rgb = RGBColor.from_string(colour.object.for_docx)
+        # a fontsize modifier sizes the text this fill wrote; a listing's
+        # own size is set where it is painted
+        size = fontsizeOf(actions)
+        if size is not None and code is None and hasattr(found, "font"):
+            found.font.size = Pt(size)
+        if code is not None and hasattr(found, "font"):
+            code = fitListing(found, code, current("docx"), target)
+            paintListing(found, code)
 
     def structure(self, rdf):
         """Expand the ladder and fill nothing: a document to *read*, not to ship.
@@ -284,7 +301,7 @@ class ManagedDocx:
         * no value is written, so every fill tag is still readable as the
           address it is.
 
-        It is the seven switches of :meth:`typesetting` in the one combination
+        It is the eight switches of :meth:`typesetting` in the one combination
         that answers "what did it think I meant?" -- all of them off but the
         add-and-copy stage. Nothing is cleaned, nothing is pruned, the
         template section stays, and the document properties are not stamped:
@@ -310,6 +327,7 @@ class ManagedDocx:
             removetemplate=False,  # show the blueprints too
             cleardust=False,  # keep the opening paragraphs
             setproperties=False,
+            emptytoc=False,  # the tables of contents as the template has them
         )  # this is not a report
 
     def typesetting(
@@ -322,6 +340,7 @@ class ManagedDocx:
         removetemplate=True,
         cleardust=True,
         setproperties=True,
+        emptytoc=True,
     ):
         """the final marriage between document and rdf and content
 
@@ -337,8 +356,14 @@ class ManagedDocx:
         * removetemplate - remove the template section
         * cleardust - remove paragraphs initially marked for deletion
         * setproperties - set document properties
+        * emptytoc - empty the tables of contents (and lists of tables and
+          figures): their entries are the template's, and only Word can
+          build new ones -- ``save(finish=True)`` does, or an update in Word
         """
         print("check consistency")
+        # how a listing is fitted to the page: the document's `fit:`
+        # setting, the rest by default for Word
+        use(fitOf(getattr(rdf.settings, "fit", None), "docx"), "docx")
 
         # Blueprints that were cloned in place of being filled. They leave the
         # tree when their first instance is cloned, so the pruning pass at the
@@ -476,12 +501,19 @@ class ManagedDocx:
                             # each copy() answers with an element of its own
                             # shape, and this has to reach every paragraph and
                             # table of the clone alike.
+                            # `takestyle` likewise donates the marker's
+                            # paragraph style; it goes first, because
+                            # takeindent reads the indent through the style.
                             marker = where[0][0]
-                            takeindent = isinstance(marker, Tag) and "takeindent" in (
-                                marker.args or {}
+                            flags = (
+                                (marker.args or {}) if isinstance(marker, Tag) else {}
                             )
+                            takeindent = "takeindent" in flags
+                            takestyle = "takestyle" in flags
                             standing = (
-                                anchor.thing._p.getprevious() if takeindent else None
+                                anchor.thing._p.getprevious()
+                                if takeindent or takestyle
+                                else None
                             )
 
                             tpl.copy(
@@ -492,11 +524,12 @@ class ManagedDocx:
                                 section=root,
                             )
 
-                            if takeindent:
-                                takeIndentFrom(
-                                    anchor.thing,
-                                    nodesAddedBefore(anchor.thing._p, standing),
-                                )
+                            if takeindent or takestyle:
+                                added = nodesAddedBefore(anchor.thing._p, standing)
+                                if takestyle:
+                                    takeStyleFrom(anchor.thing, added)
+                                if takeindent:
+                                    takeIndentFrom(anchor.thing, added)
 
                     elif t.what == "copy":
                         # 'copy' is used in any case we need to duplicate e.g. a section
@@ -612,10 +645,11 @@ class ManagedDocx:
                 for e in sec.markedForDeletion:
                     e.deleteIfEmpty()
 
-        # Switched off, kept on purpose (2026-12-21): the TOC cleaner is not
-        # used yet. Reminder on the Scriptum Spatial board (DOCX:
-        # "cleanTableOfContent is switched off -- reminder"); not urgent.
-        # self.cleanTableOfContent()  # noqa: ERA001
+        if not emptytoc:
+            print("   SKIP: empty the tables of contents...")
+        else:
+            print("   empty the tables of contents...")
+            emptyTablesOfContents(self.document.element.body)
 
         if not setproperties:
             print("   SKIP: set properties...")
@@ -660,44 +694,24 @@ class ManagedDocx:
         for e in found:
             e.delete(verbose=False)
 
-    def findTableOfContents(self):
-        """find the table of contents, other tables untouched for now"""
-        b = self.document._body._body
-        if (m := b.find(qn("w:sdt"))) is not None:
-            try:
-                n = (
-                    m.find(qn("w:sdtPr"))
-                    .find(qn("w:docPartObj"))
-                    .find(qn("w:docPartGallery"))
-                    .attrib[qn("w:val")]
-                )
-            except (AttributeError, KeyError):
-                return None
-            if n != "Table of Contents":
-                return None  # check for localization?
-            # lxml's find answers None for a missing child, it does not raise
-            return m.find(qn("w:sdtContent"))
-        return None
+    def save(self, filename, finish=False, createpdf=False, updatefields=False):
+        """do a final cleanup and save the result
 
-    def cleanTableOfContent(self):
-        """reduce table of content since it will be updated only manually either way
-
-        yet not working, TOC broken afterwards
+        * finish - Windows with Word: update all fields and tables of
+          contents, and save the file again through Word
+        * createpdf - with finish: export a PDF beside it
+        * updatefields - have Word offer to update all fields when the file
+          is opened, for a document that is not finished here; Word asks
+          until it has saved the file once
         """
-
-        assert self.toc is not None  # only called with a table of contents
-        for i, c in enumerate(self.toc.iterchildren()):
-            if i < 2:
-                continue
-            c.clear()
-
-    def save(self, filename, finish=False, createpdf=False):
-        """do a final cleanup and save the result"""
 
         # save from with python-docx
         if filename == self.document_name:
             print("Sorry, overwriting by same name is yet not allowed!")
             return
+
+        if updatefields:
+            askToUpdateFields(self.document)
 
         self.document.save(filename)
 

@@ -46,6 +46,9 @@ windows = ["pywin32>=306"]
 # parser that understands fewer formats, so date handling differs between
 # environments unless this is installed.
 dates = ["python-dateutil>=2.8.2"]
+# Coloured source code (docs/rdf.md, Source code). Imported only when a
+# listing is made, so the package works without it: the code is then plain.
+code = ["Pygments>=2.12"]
 # Linting, formatting and type checking -- see tool.ruff and tool.pyright
 # below. Pinned exactly: a new release of either tool changes what is
 # reported, and that must be a decision, not something that happens to the
@@ -54,7 +57,7 @@ dates = ["python-dateutil>=2.8.2"]
 lint = ["ruff==0.17.8", "pyright==1.1.414", "types-python-dateutil",
         "types-pywin32"]
 # Everything needed to develop and test this package on Windows.
-dev = ["pytest>=7.0", "pywin32>=306", "python-dateutil>=2.8.2",
+dev = ["pytest>=7.0", "pywin32>=306", "python-dateutil>=2.8.2", "Pygments>=2.12",
        "ruff==0.17.8", "pyright==1.1.414", "types-python-dateutil",
        "types-pywin32"]
 # Building and uploading a release -- see Distribution.md.
@@ -94,6 +97,8 @@ extend-exclude = [
   "tests/9*",
   "tests/xx*",
   "tests/test_debug.py",
+  # source code shown by the colorCode case: kept as it is written
+  "tests/02_basetest/colorCode/data",
 ]
 
 [tool.ruff.format]

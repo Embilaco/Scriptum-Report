@@ -1,0 +1,4 @@
+# the extension names no language: the document says which one
+steps = 3
+for step in range(steps):
+    print(f"step {step}")

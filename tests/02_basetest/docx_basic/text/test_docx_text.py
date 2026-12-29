@@ -1,3 +1,8 @@
+#!/usr/bin/env python3
+#
+# part of:
+#   S C R I P T U M
+#
 """The text docx case, built and read back.
 
 ``word_text.yaml`` is the ladder at work on ``template.docx``: a title
@@ -22,7 +27,9 @@ proves none of that, so this module reads the document back:
   when the test stopped linking the shared ``data_source`` pool, and last
   for the rewrite in `e8a897c`, which renamed every blueprint, gave each
   ladder level a marker of its own and left ``subsection:secondb`` out of
-  the document;
+  the document; its last line, ``END section:second``, came in when removing
+  ``section:template`` stopped deleting the paragraph that closes the
+  section before it (docs/Intro.md 2.1, *Removing a section*);
 * what it *shows*: the outline -- which heading style each ladder level got,
   something the text comparison cannot see -- and the globals in the header
   and footer of both sections. Where a clone lands is the business of
@@ -228,10 +235,43 @@ def test_takeindent_places_what_each_marker_adds(tmp_path):
 
     # both multi-paragraph blocks are added at an unflagged marker, so they
     # keep the indent their blueprint was written at -- every paragraph of
-    # them, which is what tells a block moving as a unit from one flattened
+    # them, which is what tells a block moving as a unit from one flattened.
+    # text:prefilled lands a second time at the takestyle marker, which
+    # indents through its style and writes no direct indent
     assert indents("We may add more complex texts") == [None]
-    assert indents("Whenever we need to add a text") == [None]
-    assert indents("And we are able to enter lists") == [None]
+    assert indents("Whenever we need to add a text") == [None, None]
+    assert indents("And we are able to enter lists") == [None, None]
+
+
+def test_takestyle_dresses_what_its_marker_adds(tmp_path):
+    """``<marker:styled takestyle/>`` wears the style ``Styled Marker``, and
+    what is added there wears it too -- unless its blueprint chose a style of
+    its own. A style is not text either, so the reference cannot see this.
+    """
+    document = docx.Document(build(tmp_path))
+
+    def styles(text):
+        found = [
+            p.style.name for p in document.paragraphs if p.text.strip().startswith(text)
+        ]
+        assert found, f"{text!r} is not in the document"
+        return found
+
+    # the marker's own neighbour, and both plain texts added at the marker
+    assert styles("Marker in the section taking its style") == ["Styled Marker"]
+    assert styles("a generic text in the marker's style") == ["Styled Marker"]
+    # the style, not the runs: the green characters stay green
+    assert styles("a green text in the marker's style") == ["Styled Marker"]
+    green = next(p for p in document.paragraphs if p.text.startswith("a green text"))
+    assert {str(run.font.color.rgb) for run in green.runs if run.text} == {"00B050"}
+
+    # text:prefilled, once at an unflagged marker and once here: its Normal
+    # opening line takes the style the second time, its list items never do
+    assert styles("Whenever we need to add a text") == ["Normal", "Styled Marker"]
+    assert styles("And we are able to enter lists") == [
+        "List Paragraph",
+        "List Paragraph",
+    ]
 
 
 def test_a_linked_header_gets_its_global_text_once(tmp_path):

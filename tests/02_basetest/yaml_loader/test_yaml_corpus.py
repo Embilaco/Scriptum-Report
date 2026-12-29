@@ -1,3 +1,7 @@
+#
+# part of:
+#   S C R I P T U M
+#
 """Every fixture in the corpus, translated to YAML, loads cleanly.
 
 The conversion could not be mechanical, and this file is where that is pinned
@@ -78,6 +82,8 @@ def tracked(pattern):
 ROOT_DOCUMENTS = [
     "02_basetest/agendaSlides/agenda_complex.yaml",
     "02_basetest/agendaSlides/agenda_simple.yaml",
+    "02_basetest/colorCode/colorcode_docx.yaml",
+    "02_basetest/colorCode/colorcode_pptx.yaml",
     "02_basetest/conditions/conditions_docx.yaml",
     "02_basetest/conditions/conditions_pptx.yaml",
     "02_basetest/docx_basic/images/word_images.yaml",

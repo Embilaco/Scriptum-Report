@@ -25,4 +25,4 @@ international users can read what they agree to.
 
 If you are unsure whether your use is commercial, please contact the author.
 
-Copyright (c) 2020 - 2026 Thomas EMMEL <temmel007@gmail.com>
+Copyright (c) 2020 - 2027 Thomas EMMEL <temmel007@gmail.com>

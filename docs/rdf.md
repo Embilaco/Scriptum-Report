@@ -16,6 +16,11 @@ the template, `head` is `<head/>`.
 > point, marking what needs a human with `# CHECK:` comments (see
 > [tools.md](./tools.md)).
 
+On a first read, take *The whole format on one screen* and *General rules*,
+then look up the rest when a document needs it: the sections after them are a
+reference, ordered as a document is (settings, content, global content,
+values).
+
 ## The whole format on one screen
 
 ```yaml
@@ -103,6 +108,7 @@ A mapping in the root document, and only there. Unknown keys are an error.
 | `csvseparator` | one character | between CSV columns, default `;` |
 | `floatformat` | Python format spec, or `auto` | how a float the **document itself** carries is written, default `.6g` — six significant digits, no width; `auto` keeps the precision each number was written with. A number read out of a file is not written with it: a CSV cell and a parameter say what their file said unless a `format` beside the value says otherwise |
 | `documenttitle` | text | default `Autoreport` |
+| `fit` | mapping | how a text from a file is fitted into its box, see *Fitting a text into its box* below; left out, every default holds |
 
 See <https://docs.python.org/3/library/datetime.html> for the strftime
 patterns; an empty pattern, or one `strftime` rejects, is refused.
@@ -111,6 +117,50 @@ spec, or one it cannot use, is refused where it is written rather than ending
 the run on the first number of the render. There is
 deliberately no `timeformat`: times come from `datetimeformat` or from a
 `format` on the value.
+
+**The size of a text.** Any text takes a `fontsize` beside it, in
+PowerPoint and Word, in a text box, a placeholder or a paragraph:
+`- title: {text: Results, fontsize: 32pt}`. Everything else of the font stays
+the template's, and only the text this value wrote is sized.
+
+**Fitting a text into its box.** A text from a file — a listing, a
+`file:` text, a `parfile:` value — is fitted the way PowerPoint's own "resize
+shape to fit text" fits: a box as high as its insets and its lines, a wrapped
+line counting as a line. When the text does not fit, this happens in order:
+
+1. too wide: prose wraps as it always does; code is shrunk until its longest
+   line fits, down to `minsize`, and below that its lines are broken
+   (`wrap`), a continued line indented one step past its line;
+2. too high: in PowerPoint a box at a marker grows down to the marker's
+   bottom (`grow`), a placeholder keeps its size; then the text is shrunk,
+   down to `minsize`. In Word the height does not matter: a listing runs on
+   over the page, and one of up to `keeptogether` lines is kept on one page;
+3. still too high: the text stays at `minsize` and runs over, and the run says
+   so (`overflow: warn`) or stops (`overflow: error`). Nothing is ever cut.
+
+A fit never enlarges: a short text keeps the template's size and its box gets
+shorter. A `fontsize` on the value is taken as written, and the box is fitted
+around it.
+
+```yaml
+_scriptum_:
+  version: 5
+  documenttype: pptx
+  fit: {minsize: 10pt, wrap: yes, grow: yes, keeptogether: 15, overflow: warn}
+```
+
+| Key | Default | Meaning |
+|---|---|---|
+| `minsize` | `10pt` in PowerPoint, `8pt` in Word | the smallest size a text is shrunk to |
+| `wrap` | `yes` | code too wide at `minsize` is broken; `no` lets it run over |
+| `grow` | `yes` | PowerPoint: a box at a marker grows down to the marker's bottom; `no` keeps the template box's height |
+| `keeptogether` | `15` | Word: a listing of up to this many lines is kept on one page; `0` never |
+| `overflow` | `warn` | `error` stops the run when a text does not fit at `minsize` |
+
+Measured against PowerPoint, the box heights agree to a hundredth of a
+centimetre. The width of a line is measured with the font where its file is
+found (Windows, macOS); elsewhere it is reckoned from the characters, which is
+exact for the usual monospaced fonts of code and close for prose.
 
 **The format version.** `version` says which *syntax* the document is written
 in: which keys there are and what they mean. It is not the version of Scriptum
@@ -238,6 +288,14 @@ Anything added at a marker takes its formatting from the block in the
 template, not from the marker — the template owns how a thing looks, and the
 block is where that was decided.
 
+In PowerPoint, a text added at a marker is a copy of its template box: font,
+size, colour, bullets, alignment, fill and outline. Only the size of the box is
+not copied. It is as wide as the marker, or as the `width` given with the text,
+at most up to the marker's right edge; several boxes of one template share that
+width in the proportions they were drawn in. Every line of the text is a
+paragraph of its own, and the box starts at the height it was drawn with and
+grows with the lines down to the marker's lower edge.
+
 **Indentation is the exception a template can ask for.** A blueprint carries
 the indent of wherever it was written, and `<section:template>` is nowhere in
 particular, so a block added at a marker deep inside a subsection arrives at
@@ -251,16 +309,30 @@ writes `takeindent` donates its own indentation to whatever is added there:
 Everything added moves by the same amount — the marker's indent less the
 block's own first line — so a block that indents internally keeps its shape,
 and a table moves with its caption. Nothing else is taken: the style, the
-fonts, the colours and the spacing stay the block's own. The flag sits on the
+fonts, the colours and the spacing stay the block's own unless the marker also
+writes `takestyle`. The flag sits on the
 marker because the marker is the donor: one blueprint is added at many markers
 of many depths, and only the marker knows which of them it is. Word only — a
 PowerPoint paragraph indents by outline `level`, which is not a measurement.
 
-Taking the marker's *style* as well is a separate question and is deliberately
-not implemented: a marker paragraph's style would be imposed on every
-paragraph of a multi-paragraph block, flattening the one thing a block is for,
-and its character formatting belongs to a run nobody ever styled on purpose,
-the marker being invisible in the finished document.
+**A marker can lend its paragraph style as well.** A marker that writes
+`takestyle` gives its style to whatever is added there:
+
+```
+<marker:content takestyle/>
+```
+
+Only the style *name* is taken. Every added paragraph still in the default
+style (Normal) wears the marker's style. A paragraph whose block chose a style
+of its own, such as a caption, a list item or a heading, keeps it, and so does
+a paragraph that shows nothing (the emptied paragraph of the block's opening
+tag, a page break). The marker's direct formatting and its character formatting are
+not taken: the first carries list membership and section breaks, the second
+belongs to the `<marker:.../>` text, which never shows. A run that sets its
+own colour or weight keeps it, and paragraphs inside a table keep the table's
+look. A marker in the default style has nothing to give. Combined with
+`takeindent` the style is applied first, so an indent the style brings is not
+counted twice. Word only.
 
 ### Includes
 
@@ -455,13 +527,43 @@ A test that is written wrongly — no operator, an unknown one, two sources,
 a word where `greaterthan` wants a number — is an error like any other, and
 refuses the document.
 
-**`_if_` is not read in `_global_`.** `_global_` is a mapping, so the key
-could be written there once and never twice; its branches would have to be
-mappings of address to value where the branches here are sequences of
-entries; and a global fill has no position, where a condition is read where
-it stands. So a document-wide fill cannot be made conditional — the same
-tag can be filled conditionally where it stands in the content. Written in
-`_global_` anyway, `_if_` is refused with a message saying where it belongs.
+**A value chosen by a test.** Where a fill takes a value, `_if_` can stand
+in its place and choose it. The keys are those of the entry, with a value in
+each branch where the entry has a sequence of entries:
+
+```yaml
+_global_:
+  report:status:
+    _if_:
+      _test_: {parfile: job.nv, parameter: Status, is: completed}
+      _then_: Final
+      _else_: Draft
+```
+
+This is the only way to make a fill in `_global_` conditional, and in
+`_content_` it is the alternative to an `_if_` entry around the fill. It
+works for a modifier as well, such as one placeholder of a text block. A
+branch is read as the fill would read it, so it takes every form a value
+takes: `{parfile: ..., parameter: ...}`, `{file: ...}`, a date, another
+`_if_`. The `_if_` stands alone in the value; anything beside it, such as a
+`width`, goes into the branches.
+
+- The test is decided as above, when the document is read, and the branch
+  not taken is checked in the same way.
+- **A branch that is missing fills the empty string, with a warning.** An
+  `_if_` with no `_else_` whose test is false fills `''` and says so; so
+  does one with no `_then_` whose test is true. Write `_else_: ''` to ask
+  for the empty string without the warning.
+- **A picture, video, table or colour with a missing branch fills
+  nothing**, with a warning. There is no empty one of those, so the
+  template keeps what it has.
+
+**`_if_` is not read as an entry of `_global_`.** `_global_` is a mapping,
+so the key could be written there once and never twice; its branches would
+have to be mappings of address to value where the branches here are
+sequences of entries; and a global fill has no position, where a condition
+is read where it stands. Written there anyway, `_if_` is refused with a
+message pointing to the value chosen by a test above.
 
 **A limitation in Word: `_if_` does not remove a section.** A Word section is
 special. It stands in the template with its own page setup, headers and
@@ -499,13 +601,18 @@ A mapping in the root document. Each address in it is filled **everywhere** in
 the document where the tag occurs — headers, footers and body alike, every
 clone included — and it is applied **after** everything else. It is a mapping
 rather than a sequence because each address there is filled once, everywhere;
-there is nothing for a repeat to mean. For the same reason a global fill is
-unconditional: `_if_` is not read here (*Conditional content* above).
+there is nothing for a repeat to mean. For the same reason the `_if_` *entry*
+is not read here; a *value* can still be chosen by a test (*A value chosen by
+a test*, under *Conditional content* above).
 
 ```yaml
 _global_:
   report:id: ID 4711
-  report:status: Draft
+  report:status:
+    _if_:
+      _test_: {parfile: job.nv, parameter: Status, is: completed}
+      _then_: Final
+      _else_: Draft
   date:creation: {date: now, format: '%d. %b %Y'}
 ```
 
@@ -696,6 +803,56 @@ Until there is a spelling for *nothing to supply*, either accept the INFO or
 give such a block one placeholder even if the prose does not need it.
 
 `text:prefilled` in `tests/02_basetest/docx_basic/text` is this case end to end.
+
+#### Source code
+
+A text becomes a **listing** — source code with syntax colours, as real text
+that stays editable and searchable — at a tag named `text:code`, or at any
+text tag whose entry says `language`, `lines`, `function`, `linenumbers`,
+`highlight` or `continuation`:
+
+```yaml
+- text:code: {file: snippet.py}                       # language from the file name
+- text:code: {file: job.inp, language: python}        # language named
+- text:code: {file: shapes.py, function: Circle.area, linenumbers: yes}
+- text:code: {file: run.py, lines: 10-25, highlight: 12-14, fontsize: 12pt}
+- text:code:                                          # code in the document
+    text: |
+      _content_:
+        - title: Hello
+    language: yaml
+```
+
+| Modifier | Meaning |
+|---|---|
+| `language` | a language name [Pygments](https://pygments.org/languages/) knows (`python`, `yaml`, `c`, `fortran`, ...); without it the file name decides |
+| `lines` | one range of lines of the file: `10-25`, `10-` (to the end), `12` |
+| `function` | a function or class of a Python file by name, a method as `Class.method`; its decorators come with it |
+| `linenumbers` | `yes` numbers the lines, with the file's own numbers for a range or a function |
+| `highlight` | lines to mark, by the file's numbers: `12`, `12-14`, `3, 5-7` |
+| `fontsize` | the size in points, `12pt` or `12`; everything else of the font is the template's. Works on every text, not only a listing |
+| `continuation` | what a line broken for width starts with, e.g. `"»"`: set at the end of the indent of its continuation; none by default (*Fitting a text into its box* above) |
+
+The **look is the template's**: font, colour of plain text, background and
+border come from the placeholder or the template block, in PowerPoint the
+width from the placeholder or the marker. The colours are those of a Pygments
+style, `default` unless the tag names another — a dark box wants a dark style,
+`<text:code style=monokai/>`. A highlighted line takes the style's highlight
+colour. A range or a function is moved to the left margin; a whole file is
+shown as written, and a tab is four blanks.
+
+In PowerPoint every line is a paragraph of its own; in Word the listing stays
+in the paragraph of its tag, the lines separated by line breaks, so a
+paragraph style with shading and a border frames all of it. Text the template
+writes beside the tag keeps its own look.
+
+Colouring needs Pygments, the optional extra `pip install Scriptum-Report[code]`;
+it is imported only when a listing is made. Without it, with a language
+Pygments does not know, or with a file name that names none (`.inp`, `.nv`),
+the listing is plain text and the run says why in a `WARNING`. `lines`,
+`function`, `linenumbers` and `fontsize` work without it. A file that is not
+there is named where the listing would have stood, uncoloured, and a range or a
+function that cannot be found shows the whole text with a `WARNING`.
 
 ### Tables
 
@@ -987,8 +1144,8 @@ evaluates anything.
 Every key of a value mapping that is neither the source key nor one of its
 companions is a **modifier** — `description`, `width`, `height`, `scale`,
 `top`, `left`, `bottom`, `right`, `image:poster`, the video playback
-options (*Videos* above), and free-form ones the template's child tags
-name. A modifier's value takes the same forms as a main
+options (*Videos* above), the options of a listing (*Source code* above),
+and free-form ones the template's child tags name. A modifier's value takes the same forms as a main
 value (`description: {from: row1}`), but no modifiers of its own.
 
 **Lengths** — `width`, `height`, `top`, `left`, `bottom`, `right` — need a

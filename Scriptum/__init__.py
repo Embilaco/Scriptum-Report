@@ -1,28 +1,26 @@
 #!/usr/bin/env python3
-#
-#   ___   ___  ____  ____  ____  ____  __  __  __  __
-#  / __) / __)(  _ \(_  _)(  _ \(_  _)(  )(  )(  \/  )
-#  \__ \( (__  )   / _)(_  )___/  )(   )(__)(  )    (
-#  (___/ \___)(_)\_)(____)(__)   (__) (______)(_/\/\_)
-#
-#
+r"""
+  ___   ___  ____  ____  ____  ____  __  __  __  __
+ / __) / __)(  _ \(_  _)(  _ \(_  _)(  )(  )(  \/  )
+ \__ \( (__  )   / _)(_  )___/  )(   )(__)(  )    (
+ (___/ \___)(_)\_)(____)(__)   (__) (______)(_/\/\_)
 
-# Origin:
-#   from latin Scriptum "written", participle perfect to scribere "write"
+Origin:
+  from latin Scriptum "written", participle perfect to scribere "write"
 
-# collect classes and functions to create reports
-# based on a template and the python-docx and python-pptx packages
-#
-# for details on
-# python-docx see https://python-docx.readthedocs.io
-# python-pptx see https://python-pptx.readthedocs.io
-# openxml by Microsoft see http://officeopenxml.com/
-#
-# by  temmel007@gmail.com
-# 2020-2026
+collect classes and functions to create reports
+based on a template and the python-docx and python-pptx packages
 
-# License, see licenses and LICENSE.md
-#
+for details on
+python-docx see https://python-docx.readthedocs.io
+python-pptx see https://python-pptx.readthedocs.io
+Open XML by Microsoft see https://learn.microsoft.com/en-us/office/open-xml/open-xml-sdk
+
+by  temmel007@gmail.com
+2020-2027
+
+License, see licenses and LICENSE.md
+"""
 
 import sys
 from importlib import import_module

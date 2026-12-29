@@ -15,7 +15,20 @@ this document is "work in progress"
  2. The templates
  3. The report documents
  4. Run and finish
- 
+ 5. Looking at the structure — `structure()`
+
+### Where to read on
+
+New to Scriptum? Read in this order:
+
+ 1. this page, sections 1 to 4: the idea, the templates, the report document, a run;
+ 2. the worked examples in the source tree, `tests/04_examples` (`wordreport`, `pptreport`, `essay`): a template, a YAML document and a notebook each, ready to run and change;
+ 3. [tags.md](./tags.md): how tags are written in a template;
+ 4. [rdf.md](./rdf.md): the report document, *The whole format on one screen* and *General rules* first, the rest as a reference;
+ 5. [tools.md](./tools.md): the checkers to run on a template or a document before a build.
+
+Section 5 of this page and the background on removing a Word section (2.1) help when a result is not what you expected; skip them on a first read.
+
 
 ## 1. Overview
 
@@ -44,7 +57,7 @@ Microsoft Office files are themselves based on a XML-Spec (https://en.wikipedia.
 
 Word can structure documents in so-called "sections" (Layout -> Breaks -> Section Breaks) which are used in the templates and "connected" to the XML `<section:name>`+`</section:name>`. A Word template needs no particular section. `<section:template>` is where blueprints that belong to no section of its own live — everything that can be added at a `<marker:foo/>` — and typesetting removes it at the end of the run; a template without one builds normally and says so once, since a blueprint flagged `template` anywhere in the content works just as well. The content sections may be named anything and there may be any number of them, `<section:title>` being a convention of the shipped templates rather than a rule. Any tag between a closing section and the next opening is ignored. All text in that space between may appear or not in the final document.
 
-The `<section:template>` contains several templates for tables, figures and paragraphs that can be reused at most locations in the document. The `<section:title>` contains - o wonder - the title and things in that context like a table of contents if required. 
+The `<section:template>` contains several templates for tables, figures and paragraphs that can be reused at most locations in the document. The `<section:title>` contains - no wonder - the title and things in that context like a table of contents if required. 
 
 Every other `<section:xxx>` stays where it is and as it is.
 
@@ -56,17 +69,51 @@ A `<marker:foo/>` tag is used to place the content into different nested levels.
 
 Headers and Footers contains only simple self-closing tags. At least complex open/closed tags were not tested intensively.
 
+#### Removing a section: why its headers and footers do not wander
+
+*Background for template authors; skip it on a first read.* Typesetting removes `<section:template>`, and that section always stands at the end of the template. Removing the *last* section of a Word document is where Word itself misbehaves, and the reason is where Word keeps a section's settings.
+
+Every section has a settings block, `w:sectPr`, with its headers and footers (default, first page, even pages), its page size, orientation, margins and columns. Word stores that block at the **end** of the section, not at its start: in the paragraph mark of the section break that closes it. The last section has no break after it, so its block stands at the very end of the body, and a document always has that last block. With three sections the XML reads:
+
+```
+<w:p> BODY-1 … <w:pPr><w:sectPr> H1, F1, page 1 </w:sectPr></w:pPr></w:p>   section break 1
+<w:p> BODY-2 … <w:pPr><w:sectPr> H2, F2, page 2 </w:sectPr></w:pPr></w:p>   section break 2
+<w:p> BODY-3 … </w:p>
+<w:sectPr> H3, F3, page 3 </w:sectPr>                                        end of the body
+```
+
+A block describes the text **above** it, up to the break before. So removing a section is removing its text together with the block below it:
+
+- **The first section or one in the middle:** its last paragraph carries its block and goes with the text. The other sections keep their blocks, and nothing changes for them.
+- **The last section:** its block is the body's last one and cannot go. Emptying the section leaves break 2 in place, followed by an empty section that still has H3, F3 and an extra page. Removing break 2 as well, which is what Word does when you select the end of a document from a section break and delete it, puts BODY-2 directly above the body's last block: **section 2 now shows the deleted section's header and footer** (H3, F3) and takes its page setup. This is the "the deleted header overwrites the one before" effect, and it is no Word bug, only the rule that the settings stand at the end.
+
+Tested in Word 16 with three sections whose headers and footers differ (H1/F1, H2/F2, H3/F3); the second line of each cell is what the remaining sections show:
+
+| removed | Word, deleting from the break to the end | Scriptum up to 3.0.0 | the previous header copied into the removed section first | Scriptum now |
+|---|---|---|---|---|
+| section 1 | H2, H3 | H2, H3 | H2, H3 | H2, H3 |
+| section 2 | H1, H3 | H1, H3 | H1, H3 | H1, H3 |
+| section 3 | H1, **H3** | H1, **H1** | H1, **H1** | H1, H2 |
+
+Scriptum used to do what Word does and then set "link to previous" on the deleted section's block, which gave section 2 the header of section 1. Copying the previous header into the section about to go, an earlier idea, does not help either: the link set afterwards overrides it, it misses the first-page and even-page headers and the page setup, and a header copied as XML loses its pictures, whose references belong to the header part they came from.
+
+**What Scriptum does now** when it removes the last section: it removes its text, then takes the block of break 2 out of its paragraph and puts it at the end of the body in place of the removed section's block. It is the same block, moved, so section 2 keeps every header and footer it had and its page setup. The paragraph that carried break 2 (the one with `</section:...>`) is no longer a break once the block has left it, so no extra section or break remains. If text stands beside the closing tag, the paragraph stays as an ordinary one and keeps it. If it held only the tag, which the clean-up has blanked by then, it is removed, so the document does not end in an empty line or a blank page. Clean-up never removes a section's last paragraph itself, because normally that paragraph carries the break. The header and footer parts only the removed section used are dropped from the file, so the template section's header text does not ride along unseen in the finished document.
+
+**One case no strategy fixes, and Scriptum does not meet it:** a header set to *link to previous* has no content of its own and shows the header of the section before it. If section 3 is linked and section 2 is removed, section 3 now shows section 1's header. Scriptum only ever removes the last section, so it does not arise; a template that relies on a linked header should link it to a section that stays.
+
 ### 2.2 Powerpoint templates
 
-Powerpoint uses itself uses so-called "layouts" (View -> Slide Master) to define new type of slides and layouts. Scriptum just takes these layouts and place them as new slides into the final presentation. `<tag>` + `</tag>` is usually an exception since most elements can be addressed directly with a self-closed `<tag/>`.
+PowerPoint uses so-called "layouts" (View -> Slide Master) to define new type of slides and layouts. Scriptum just takes these layouts and place them as new slides into the final presentation. `<tag>` + `</tag>` is usually an exception since most elements can be addressed directly with a self-closed `<tag/>`.
 
 A `<marker:foo/>` tag is used to place more content usually on the free area of the slide.
 
 The size of the content depends on the final requirements and it is simple to mess up a slide.
 
-PowerPoint does not shrink a text that is too long for its box when the file is opened (it does so only once the text is edited), so Scriptum checks every filled text placeholder and text box when the presentation is built and prints a `WARNING: text at 'tag' overflows its box: written at 10.5 pt, fits at 9 pt or less` for one that does not fit. It warns and changes nothing. A one-line field drawn lower than its line counts as fitting while the line fits its width; the largest size in a text is the one measured; a text whose size neither it nor its layout placeholder states is not checked. Measuring needs the font file, which is found on Windows and macOS; elsewhere (WSL, CI) the check is skipped with one `NOTE` per presentation.
+A text that comes from a file (a `file:` text, a `parfile:` value, a source code listing) is fitted into its box the way PowerPoint's own "resize shape to fit text" does; see *Fitting a text into its box* in [rdf.md](./rdf.md).
 
-Color management is yet in development as many other features are.
+Any other text is not changed. PowerPoint does not shrink a text that is too long for its box when the file is opened (it does so only once the text is edited), so Scriptum checks every filled text placeholder and text box when the presentation is built and prints a `WARNING: text at 'tag' overflows its box: written at 10.5 pt, fits at 9 pt or less` for one that does not fit. It warns and changes nothing. A one-line field drawn lower than its line counts as fitting while the line fits its width; the largest size in a text is the one measured; a text whose size neither it nor its layout placeholder states is not checked. Measuring needs the font file, which is found on Windows and macOS; elsewhere (WSL, CI) the check is skipped with one `NOTE` per presentation.
+
+A colour is written in the report document beside the text it paints, `{text: Draft, color: B00020}`, or read from a parameter file; see *Values* in [rdf.md](./rdf.md). Everything else about the look (fonts, sizes, fills, borders) comes from the template.
 
 ## 3. The report documents
 
@@ -113,6 +160,8 @@ myppt.save('result_powerpoint.pptx',finish=True, createpdf=True)
 
 
 The arguments `finish=True` and `createpdf=True` take effect on Windows only, with an installed Word or PowerPoint respectively: the finished file is re-saved by the Office application itself and, with `createpdf=True`, exported as a PDF beside it. Elsewhere they are ignored with a message.
+
+Only Word can build a table of contents, since only Word knows the page numbers. So `typesetting` empties every table of contents of a Word document (and every list of tables and figures) down to one line, *Update this field (F9) to build the table.*, and leaves the field itself for Word to fill: `finish=True` does that, as does F9 in Word. For a document that is not finished here, `mydoc.save('result_word.docx', updatefields=True)` has Word offer to update the fields when the file is opened; Word asks until it has saved the file once. `typesetting(rdf, emptytoc=False)` keeps the entries the template had.
 
 ## 5. Looking at the structure — `structure()`
 

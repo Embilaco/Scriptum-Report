@@ -38,8 +38,33 @@ This is a python application using python-pptx and python-docx to create documen
 ## Working rules
 - One logical change per commit, reasoning in the message; stage explicit paths.
 - A user-visible change gets a terse line in the CHANGELOG `unreleased` block.
+- A Python file changed for any reason that has no Scriptum header comment
+  gets one in the same change, at the top of the file (after the `#!` line if
+  there is one), before the docstring and imports:
+  ```python
+  #!/usr/bin/env python3
+  #
+  # part of:
+  #   S C R I P T U M
+  #
+  ```
+  Only files being changed anyway: the rest follow over time, never in one
+  sweep. `Scriptum/__init__.py` is the exception: its header is the banner in
+  the module docstring, so it gets no comment block.
 - Nothing tracked carries an absolute path of this machine, and tracked
   notebooks store no outputs — run `python scripts/strip_notebook_outputs.py`
   after a notebook session; `tests/02_basetest/architecture/test_repo_hygiene.py`
   enforces both.
+- Everything tracked is free to use (the owner, 2026-12-28): no template,
+  fixture or text may carry a trace of a corporate origin -- no company or
+  brand name, no corporate template, theme, colour-scheme or font name, no
+  company/manager/template field in Office document properties, no
+  sensitivity label. Office files hide this where nobody looks (theme names,
+  `docProps/app.xml`), so check once before every commit:
+  `tests/02_basetest/architecture/test_free_to_use.py` does it inside the
+  gate's pytest run and must pass; its docstring says how to add a mark.
+  Pictures and video are not read by it -- look at a new one yourself. A
+  file made from a corporate template (such as the prototype decks under
+  `tests/xx_prototypes`) is never committed, and neither is anything derived
+  from it.
 - The architecture is mapped in a Spatial project (MCP connector `spatial-scriptum`, registered per worktree); when the connector is available, prefer its briefing and stale-check over re-deriving structure, and record decisions there.

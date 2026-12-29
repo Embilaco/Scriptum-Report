@@ -1,0 +1,66 @@
+# Source code in Word: every option of a listing, one group each.
+# The heads say what a group shows; docs/rdf.md, "Source code", says how.
+
+_scriptum_:
+  version: 5
+  documenttype: docx
+  datadir: ./data
+
+_content_:
+  - section:listings:
+      - text:description: A listing filled where its tag stands - a method by name, numbered, two lines highlighted.
+      - text:code: {file: shapes.py, function: Circle, linenumbers: yes, highlight: 10-12}
+
+      - subsection:group:
+          - head: A whole file, the language from its name
+          - text:description: Added at a marker from the block in the template section.
+          - marker:content:
+              - text:code: {file: snippet.py}
+
+      - subsection:group:
+          - head: Lines 3-7, numbered, 5-6 highlighted, 9 pt
+          - text:description: The numbers are the file's own.
+          - marker:content:
+              - text:code: {file: snippet.py, lines: 3-7, linenumbers: yes, highlight: 5-6, fontsize: 9pt}
+
+      - subsection:group:
+          - head: Code written in the document
+          - text:description: YAML, named with language.
+          - marker:content:
+              - text:code:
+                  text: |
+                    _content_:
+                      - section:listings:
+                          - head: 'Hello'   # a comment
+                  language: yaml
+
+      - subsection:group:
+          - head: A dark block names its own style
+          - text:description: The block in the template says style=monokai.
+          - marker:content:
+              - text:darkcode: {file: settings.yml, language: yaml}
+
+      - subsection:group:
+          - head: Fixed-form Fortran is shown as written
+          - text:description: A whole file keeps its columns.
+          - marker:content:
+              - text:code: {file: area.f}
+
+      - subsection:group:
+          - head: Too wide for the page - shrunk, then broken with a mark
+          - text:description: Shrunk down to 8 pt, the longest line broken there; a listing up to 15 lines stays on one page.
+          - marker:content:
+              - text:code: {file: wide.py, continuation: "»"}
+
+      - subsection:group:
+          - head: Any text takes a fontsize
+          - text:description: {text: 'This line is written at 14 pt, the listing at 9 pt.', fontsize: 14pt}
+          - marker:content:
+              - text:code: {file: snippet.py, lines: 1-2, fontsize: 9pt}
+
+      - subsection:group:
+          - head: Without colours - unknown language, missing file
+          - text:description: Both say why in a WARNING; the missing file is named.
+          - marker:content:
+              - text:code: {file: job.inp, language: klingon}
+              - text:code: {file: nothere.py}

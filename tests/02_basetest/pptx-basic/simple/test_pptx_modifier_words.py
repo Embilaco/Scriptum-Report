@@ -1,3 +1,7 @@
+#
+# part of:
+#   S C R I P T U M
+#
 """A caption on a slide says its words, wherever they come from.
 
 ``description`` on a picture, a video or a table and the child tags of a
@@ -40,7 +44,7 @@ _content_:
 WORDS = [
     ("a literal", "a literal"),
     ("{file: caption.txt}", "words from a file"),
-    ("{parfile: model.nv, parameter: Solver}", "Abaqus 2026"),
+    ("{parfile: model.nv, parameter: Solver}", "FESolver 2026"),
     ("{parfile: model.nv, parameter: NPoints}", "12474"),
     ("{date: 2022-12-15, format: '%Y-%m-%d'}", "2022-12-15"),
 ]
@@ -57,7 +61,7 @@ def build(tmp_path, monkeypatch, entry):
         "words from a file", encoding="utf-8"
     )
     (tmp_path / "data" / "model.nv").write_text(
-        "Solver:Abaqus 2026\nNPoints:12474\n", encoding="utf-8"
+        "Solver:FESolver 2026\nNPoints:12474\n", encoding="utf-8"
     )
     (tmp_path / "data" / "small.csv").write_text("A;B\n1;2\n", encoding="utf-8")
     (tmp_path / "case.yaml").write_text(

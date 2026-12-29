@@ -1,3 +1,8 @@
+#!/usr/bin/env python3
+#
+# part of:
+#   S C R I P T U M
+#
 """The ladder case: which block a repeat lands behind, and where the gap is.
 
 ``test_docx_clone_order.py`` in the ``text`` case beside this one pins *which*
@@ -569,6 +574,7 @@ def test_repeating_an_unflagged_block_is_refused_and_says_what_to_add(tmp_path, 
         "PLAIN P1",
         "plain: body",
         "main: after plain",
+        "main: end",
     ], "instance 1 fills the block where it stands; instance 2 is refused"
 
     refusals = [line for line in out.splitlines() if "cannot repeat" in line]
@@ -595,6 +601,7 @@ def test_the_same_block_flagged_repeats_without_a_word(tmp_path, capsys):
         "PLAIN P2",
         "plain: body",
         "main: after plain",
+        "main: end",
     ]
     assert "WARNING" not in out, out
 

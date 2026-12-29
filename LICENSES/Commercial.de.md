@@ -2,7 +2,7 @@
 
 SPDX-License-Identifier: LicenseRef-SCRIPTUM-Commercial
 
-Copyright (c) 2020 - 2026 Thomas Emmel <temmel007@gmail.com>
+Copyright (c) 2020 - 2027 Thomas Emmel <temmel007@gmail.com>
 
 > **Diese deutsche Fassung ist die maßgebliche Fassung dieser Lizenz.**
 > Streitigkeiten entscheidet ein deutsches Gericht; die Gerichtssprache ist

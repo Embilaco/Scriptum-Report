@@ -8,8 +8,11 @@ from collections.abc import Sequence
 from typing import Any
 
 from pptx.dml.color import RGBColor
+from pptx.util import Pt
 
 from ..element import Element
+from ..element.code import CODE_MODIFIERS, fontsizeOf, isCode, listing
+from ..element.fit import current
 from ..rdf.tasks import ReportTask
 from ..tag.tag import CLOSING, OPENING, Tag
 from .attrs import ShapeAttrs
@@ -44,8 +47,8 @@ def replaceById(text: str) -> str:
     @TODO: is that still required? cross check with function getSimpleTag!
     """
 
-    all = text.lower().replace(OPENING, "").replace(CLOSING, "").split()
-    tagId = ":".join(all)
+    _all = text.lower().replace(OPENING, "").replace(CLOSING, "").split()
+    tagId = ":".join(_all)
     return tagId
 
 
@@ -71,7 +74,8 @@ def extractFontAndDecorators(paragraph: Any) -> dict[str, Any]:
 
 
 def paintRun(run: Any, actions) -> None:
-    """A ``color`` modifier paints the font of the text its fill wrote.
+    """A ``color`` modifier paints the font of the text its fill wrote, and
+    a ``fontsize`` modifier sizes it.
 
     ``run`` is whatever the replace handed back: the receiving run where the
     element can name one, ``True``/``False``/``None`` where it cannot (table
@@ -80,8 +84,12 @@ def paintRun(run: Any, actions) -> None:
     on a fill whose element cannot say where the text went is simply not
     painted rather than guessed at.
     """
+    if not hasattr(run, "font"):
+        return
+    if (size := fontsizeOf(actions)) is not None:
+        run.font.size = Pt(size)
     colour = actions.get("color") if actions else None
-    if colour is None or colour.type != "color" or not hasattr(run, "font"):
+    if colour is None or colour.type != "color":
         return
     run.font.color.rgb = RGBColor(*colour.object.for_pptx)
 
@@ -127,12 +135,16 @@ def genericFill(
 
     elif value.type == "file" and value.subtype == "text":
         value.load()
-        text = value.content
-        for element in iterable:
-            found = element.replaceTagInAll(target, text)
-            paintRun(found, actions)
-            if found and onlyOne:
-                break
+        _fillText(
+            iterable,
+            target,
+            value.content,
+            actions,
+            onlyOne,
+            filename=value.object.filename,
+            missing=not value.object.exists,
+            fromfile=True,
+        )
 
     elif value.type == "parfile":
         value.load()
@@ -142,28 +154,21 @@ def genericFill(
         # float -- and a shape takes text only: python-pptx splits what it
         # is given on newlines, so a number ended the run. Word's fill and
         # the marker route have always written str() of it.
-        text = str(value.content)
-        for element in iterable:
-            found = element.replaceTagInAll(target, text)
-            paintRun(found, actions)
-            if found and onlyOne:
-                break
+        _fillText(
+            iterable,
+            target,
+            str(value.content),
+            actions,
+            onlyOne,
+            missing=not value.object.exists,
+            fromfile=True,
+        )
 
     elif value.type == "float":
-        val = str(value.object)
-        for element in iterable:
-            found = element.replaceTagInAll(target, val)
-            paintRun(found, actions)
-            if found and onlyOne:
-                break
+        _fillText(iterable, target, str(value.object), actions, onlyOne)
 
     else:
-        val = str(value)
-        for element in iterable:
-            found = element.replaceTagInAll(target, val)
-            paintRun(found, actions)
-            if found and onlyOne:
-                break
+        _fillText(iterable, target, str(value), actions, onlyOne)
 
     # finally look in the task modifier if there is any
     if task.modified:
@@ -171,6 +176,12 @@ def genericFill(
         for ktag, action in actions.items():
             if ktag == "scale" and value.subtype in ("image", "video"):
                 # the size of the picture, read where it was placed
+                continue
+            if ktag == "fontsize" or (
+                ktag in CODE_MODIFIERS
+                and (isCode(None, actions) or target == "text:code")
+            ):
+                # how a listing is shown, read where it was written
                 continue
             what = action.type
             val = action.object
@@ -181,6 +192,65 @@ def genericFill(
                     # replaceAndBurnTag exists on the matching back-end elements,
                     # not on Element
                     match[0].replaceAndBurnTag(match[1], val)  # pyright: ignore[reportAttributeAccessIssue]
+
+
+def _fillText(
+    elements: Sequence[Element],
+    target: str,
+    text: str,
+    actions: Any,
+    onlyOne: bool,
+    filename: str | None = None,
+    missing: bool = False,
+    fromfile: bool = False,
+) -> None:
+    """Write *text* at *target*; a listing is cut, numbered and coloured.
+
+    A note standing in for a file or a parameter that is not there is never
+    taken for code. A text from a file -- a listing among them -- that is
+    all its placeholder holds is fitted into it the way PowerPoint fits,
+    the placeholder keeping its size (``paragraphs/fitting.py``).
+    """
+    for element in elements:
+        # an element that cannot name its tags writes plain text
+        hastag = getattr(element, "hastag", None)
+        tag = hastag(target) if hastag else None
+        code = None
+        if tag and not missing and isCode(tag, actions):
+            code = listing(text, tag, actions, filename)
+        shape = getattr(element, "thing", None)
+        frame = getattr(shape, "text_frame", None)
+
+        box = fitted = None
+        fit = current("pptx")
+        alone = (
+            frame is not None
+            and tag is not None
+            and frame.text.strip() == getattr(tag, "rawtag", None)
+        )
+        if alone and (code is not None or fromfile):
+            # paragraphs/ imports this module: asked for when it is needed
+            from .paragraphs.fitting import Box, fitListing, fitText
+
+            box = Box(shape)
+            if code is not None:
+                code, fitted = fitListing(box, code, None, fit)
+            else:
+                fitted = fitText(box, text.rstrip("\n"), None, fit, fontsizeOf(actions))
+
+        written = code.text if code else text
+        found = element.replaceTagInAll(target, written)
+        paintRun(found, actions)
+        if found and code is not None and frame is not None:
+            from .paragraphs.code import paintListing
+
+            paintListing(frame, code)
+        if found and box is not None and fitted is not None:
+            from .paragraphs.fitting import place
+
+            place(box, fitted, written.count("\n") + 1, None, fit, target)
+        if found and onlyOne:
+            break
 
 
 def findTargetAndTagInElements(

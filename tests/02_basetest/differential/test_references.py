@@ -1,3 +1,7 @@
+#
+# part of:
+#   S C R I P T U M
+#
 """Every case keeps what its document must say, and compares against it itself.
 
 Where this comes from
@@ -82,6 +86,8 @@ CASES = [
     ("02_basetest/agendaSlides", "agenda_complex", "test_agenda_slides.py"),
     ("02_basetest/conditions", "conditions_docx", "test_conditions_docx.py"),
     ("02_basetest/conditions", "conditions_pptx", "test_conditions_pptx.py"),
+    ("02_basetest/colorCode", "colorcode_docx", "test_colorcode_docx.py"),
+    ("02_basetest/colorCode", "colorcode_pptx", "test_colorcode_pptx.py"),
 ]
 
 

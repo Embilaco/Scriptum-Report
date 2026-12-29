@@ -37,6 +37,15 @@ pyright inside the suite where they are installed and skips them elsewhere.
   - `agendaSlides` — section slides end to end (PowerPoint only): a simple
     agenda and a complex one on one template, every title saying what has to
     be highlighted on its slide; one `CheckReport.ipynb` for both
+  - `colorCode` — source code with syntax colours (Pygments), one document
+    per back end in one directory: every option of a listing, each title or
+    head saying what it shows; beside them the unit tests of the listing
+    (`test_code_listing.py`, back-end free) and of its painting
+    (`test_pptx_code.py`, `test_docx_code.py`), of fitting a text from a
+    file into its box (`test_fit.py`, `test_fit_settings.py`), and
+    `make_templates.py`,
+    which made both templates from those of `conditions`; one
+    `CheckReport.ipynb` for both
   - `differential` — `test_references.py`, the registry of all cases plus
     cross-case checks
   - `convert` — `scripts/rdf2yaml.py`, the `.rdf` → `.yaml` converter

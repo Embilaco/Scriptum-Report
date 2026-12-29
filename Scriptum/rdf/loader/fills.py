@@ -96,6 +96,7 @@ from ..values import (
     is_auto,
     spec_problem,
 )
+from .document import ELSE_KEY, IF_KEY, TEST_KEY, THEN_KEY
 from .nodes import describe, is_mapping, is_null, is_scalar, is_sequence, items
 
 #: In the order they are listed to an author who used none of them.
@@ -155,6 +156,11 @@ _FILE_CLASSES = {
 #: content.
 _SELECTORS = frozenset(_FILE_CLASSES) | {"color", "table"}
 
+#: Selectors with no empty value. A text can be the empty string; there is no
+#: empty picture, video, table or colour, so a value of one of these chosen by
+#: a test whose branch is missing fills nothing and leaves the template's own.
+_NO_EMPTY = frozenset({"image", "video", "table", "color"})
+
 
 def selector_for(address):
     """The namespace that chooses the value class.
@@ -187,6 +193,11 @@ def read(
         )
         return None, {}
 
+    if is_mapping(node) and _is_conditional(node):
+        return _from_condition(
+            node, selector, source, settings, diagnostics, path, modifiers, dry
+        )
+
     if is_mapping(node):
         return _from_mapping(
             node, selector, source, settings, diagnostics, path, modifiers, dry
@@ -194,6 +205,155 @@ def read(
 
     value = _from_scalar(node, selector, source, settings, diagnostics, path)
     return value, {}
+
+
+# ------------------------------------------------------ conditional values
+
+
+def _is_conditional(node):
+    """Whether a value mapping is an ``_if_``: one of its keys is that key."""
+    return any(
+        isinstance(key_node.value, str) and key_node.value.lower() == IF_KEY
+        for key_node, _ in node.value
+    )
+
+
+def _from_condition(
+    node, selector, source, settings, diagnostics, path, modifiers, dry
+):
+    """A value chosen by a test, when the document is read. ::
+
+        report:status:
+          _if_:
+            _test_: {parfile: run.nv, parameter: Status, is: done}
+            _then_: Final
+            _else_: Draft
+
+    The same keys as the ``_if_`` entry of ``_content_``, with a **value** in
+    each branch where the entry has a sequence of entries -- which is what
+    lets it stand in ``_global_``, a mapping, where the entry is refused. A
+    branch is read as the fill would read it, so it takes every form a value
+    takes, an ``_if_`` included. The branch not taken is read dry: checked
+    for errors, silent about warnings.
+
+    A taken branch that is missing, or written with no value, fills the empty
+    string and says so (decided 2026-12-29); ``''`` written out is the way to
+    ask for that without a word. A picture, video, table or colour has no
+    empty value, so for those a missing branch fills nothing, with a warning,
+    and the template keeps what it has (decided 2026-12-29).
+    """
+    # conditions reads its operands with this module, so it is imported here
+    from . import conditions
+
+    def report(message, at):
+        diagnostics.error(message, node=at, filename=source.filename, path=path)
+
+    def warn(message, at, where=path):
+        if not dry:
+            diagnostics.warning(message, node=at, filename=source.filename, path=where)
+
+    known = (TEST_KEY, THEN_KEY, ELSE_KEY)
+
+    if_key = if_node = None
+    for key, key_node, value_node in items(node, source, diagnostics, path):
+        if key.lower() == IF_KEY and if_node is None:
+            if_key, if_node = key_node, value_node
+            continue
+        report(
+            f"{key!r} stands beside {IF_KEY}. A value chosen by a test is the "
+            f"{IF_KEY} alone: what each branch fills goes into "
+            f"{THEN_KEY} and {ELSE_KEY}.",
+            key_node,
+        )
+    if if_node is None:
+        return None, {}
+
+    if not is_mapping(if_node):
+        report(
+            f"{IF_KEY} takes a mapping of {', '.join(known)}, not {describe(if_node)}",
+            if_node,
+        )
+        return None, {}
+
+    inner = path + (IF_KEY,)
+    parts = {}
+    for key, part_key, part_node in items(if_node, source, diagnostics, inner):
+        name = key.lower()
+        if name not in known:
+            report(
+                f"{key!r} is not a key of {IF_KEY}. Known: {', '.join(known)}", part_key
+            )
+        elif name in parts:
+            report(
+                f"{key!r} is written twice: keys are read without regard to case",
+                part_key,
+            )
+        else:
+            parts[name] = (part_key, part_node)
+
+    result = None
+    if TEST_KEY not in parts:
+        report(
+            f"{IF_KEY} needs a {TEST_KEY}: the value to ask about and what is "
+            "asked of it, such as {parfile: run.nv, parameter: Status, is: done}",
+            if_key,
+        )
+    else:
+        where = inner + (TEST_KEY,)
+        result = conditions.evaluate(
+            parts[TEST_KEY][1],
+            source,
+            settings,
+            diagnostics,
+            where,
+            lambda message, at: warn(message, at, where),
+        )
+
+    def given(name):
+        return name in parts and not is_null(parts[name][1])
+
+    if THEN_KEY not in parts and ELSE_KEY not in parts:
+        report(f"{IF_KEY} needs a branch: {THEN_KEY}, {ELSE_KEY} or both", if_key)
+
+    chosen = None, {}
+    for name, taken in ((THEN_KEY, result is True), (ELSE_KEY, result is False)):
+        if not given(name):
+            continue
+        value, actions = read(
+            parts[name][1],
+            selector,
+            source,
+            settings,
+            diagnostics,
+            inner + (name,),
+            modifiers,
+            dry or not taken,
+        )
+        if taken:
+            chosen = value, actions
+
+    if result is None:
+        return None, {}
+
+    name = THEN_KEY if result else ELSE_KEY
+    if given(name):
+        return chosen
+    state = "true" if result else "false"
+    if selector in _NO_EMPTY:
+        warn(
+            f"the test is {state} and there is no {name}, so nothing is filled "
+            f"here: there is no empty {selector}, and the template's own stays "
+            "as it is.",
+            if_key,
+        )
+        return None, {}
+    warn(
+        f"the test is {state} and there is no {name}, "
+        "so this is filled with the empty string. Write "
+        f"{name}: '' to ask for that without this warning.",
+        if_key,
+    )
+    return Value("str", StringValue(""), tostring=True), {}
 
 
 # ---------------------------------------------------------------- scalars
@@ -594,8 +754,8 @@ def _build(key, entries, selector, source, settings, diagnostics, path, report):
         if not ok:
             return None
         filename, exists = getCorrectFile(written, False, settings.datadir)
-        object = NameValue(filename, exists, settings, str(parameter), format=spec)
-        return Value("parfile", object, tostring=False, subtype=object.subtype)
+        loaded = NameValue(filename, exists, settings, str(parameter), format=spec)
+        return Value("parfile", loaded, tostring=False, subtype=loaded.subtype)
 
     if key == "text":
         return Value("str", StringValue(written), tostring=True)
@@ -612,10 +772,10 @@ def _build(key, entries, selector, source, settings, diagnostics, path, report):
 def _file(written, selector, settings):
     filename, exists = getCorrectFile(written, False, settings.datadir)
     if selector == "table":
-        object = TableValue(filename, exists, settings)
+        loaded = TableValue(filename, exists, settings)
     else:
-        object = _FILE_CLASSES.get(selector, FileValue)(filename, exists)
-    return Value("file", object, tostring=False, subtype=object.subtype)
+        loaded = _FILE_CLASSES.get(selector, FileValue)(filename, exists)
+    return Value("file", loaded, tostring=False, subtype=loaded.subtype)
 
 
 def _number_spec(entries, scalar, report):
@@ -755,11 +915,11 @@ def _length(name, node, source, settings, diagnostics, path):
         )
         return None
 
-    object = LengthValue(written.strip())
+    length = LengthValue(written.strip())
     # a length writes its own number and unit: `floatformat` was copied
     # here and never read, and it now says only how a float the document
     # itself carries is written
-    return Value("length", object, tostring=True)
+    return Value("length", length, tostring=True)
 
 
 __all__ = [
