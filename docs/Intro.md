@@ -15,7 +15,20 @@ this document is "work in progress"
  2. The templates
  3. The report documents
  4. Run and finish
- 
+ 5. Looking at the structure — `structure()`
+
+### Where to read on
+
+New to Scriptum? Read in this order:
+
+ 1. this page, sections 1 to 4: the idea, the templates, the report document, a run;
+ 2. the worked examples in the source tree, `tests/04_examples` (`wordreport`, `pptreport`, `essay`): a template, a YAML document and a notebook each, ready to run and change;
+ 3. [tags.md](./tags.md): how tags are written in a template;
+ 4. [rdf.md](./rdf.md): the report document, *The whole format on one screen* and *General rules* first, the rest as a reference;
+ 5. [tools.md](./tools.md): the checkers to run on a template or a document before a build.
+
+Section 5 of this page and the background on removing a Word section (2.1) help when a result is not what you expected; skip them on a first read.
+
 
 ## 1. Overview
 
@@ -44,7 +57,7 @@ Microsoft Office files are themselves based on a XML-Spec (https://en.wikipedia.
 
 Word can structure documents in so-called "sections" (Layout -> Breaks -> Section Breaks) which are used in the templates and "connected" to the XML `<section:name>`+`</section:name>`. A Word template needs no particular section. `<section:template>` is where blueprints that belong to no section of its own live — everything that can be added at a `<marker:foo/>` — and typesetting removes it at the end of the run; a template without one builds normally and says so once, since a blueprint flagged `template` anywhere in the content works just as well. The content sections may be named anything and there may be any number of them, `<section:title>` being a convention of the shipped templates rather than a rule. Any tag between a closing section and the next opening is ignored. All text in that space between may appear or not in the final document.
 
-The `<section:template>` contains several templates for tables, figures and paragraphs that can be reused at most locations in the document. The `<section:title>` contains - o wonder - the title and things in that context like a table of contents if required. 
+The `<section:template>` contains several templates for tables, figures and paragraphs that can be reused at most locations in the document. The `<section:title>` contains - no wonder - the title and things in that context like a table of contents if required. 
 
 Every other `<section:xxx>` stays where it is and as it is.
 
@@ -58,7 +71,7 @@ Headers and Footers contains only simple self-closing tags. At least complex ope
 
 #### Removing a section: why its headers and footers do not wander
 
-Typesetting removes `<section:template>`, and that section always stands at the end of the template. Removing the *last* section of a Word document is where Word itself misbehaves, and the reason is where Word keeps a section's settings.
+*Background for template authors; skip it on a first read.* Typesetting removes `<section:template>`, and that section always stands at the end of the template. Removing the *last* section of a Word document is where Word itself misbehaves, and the reason is where Word keeps a section's settings.
 
 Every section has a settings block, `w:sectPr`, with its headers and footers (default, first page, even pages), its page size, orientation, margins and columns. Word stores that block at the **end** of the section, not at its start: in the paragraph mark of the section break that closes it. The last section has no break after it, so its block stands at the very end of the body, and a document always has that last block. With three sections the XML reads:
 
@@ -90,15 +103,17 @@ Scriptum used to do what Word does and then set "link to previous" on the delete
 
 ### 2.2 Powerpoint templates
 
-Powerpoint uses itself uses so-called "layouts" (View -> Slide Master) to define new type of slides and layouts. Scriptum just takes these layouts and place them as new slides into the final presentation. `<tag>` + `</tag>` is usually an exception since most elements can be addressed directly with a self-closed `<tag/>`.
+PowerPoint uses so-called "layouts" (View -> Slide Master) to define new type of slides and layouts. Scriptum just takes these layouts and place them as new slides into the final presentation. `<tag>` + `</tag>` is usually an exception since most elements can be addressed directly with a self-closed `<tag/>`.
 
 A `<marker:foo/>` tag is used to place more content usually on the free area of the slide.
 
 The size of the content depends on the final requirements and it is simple to mess up a slide.
 
-PowerPoint does not shrink a text that is too long for its box when the file is opened (it does so only once the text is edited), so Scriptum checks every filled text placeholder and text box when the presentation is built and prints a `WARNING: text at 'tag' overflows its box: written at 10.5 pt, fits at 9 pt or less` for one that does not fit. It warns and changes nothing. A one-line field drawn lower than its line counts as fitting while the line fits its width; the largest size in a text is the one measured; a text whose size neither it nor its layout placeholder states is not checked. Measuring needs the font file, which is found on Windows and macOS; elsewhere (WSL, CI) the check is skipped with one `NOTE` per presentation.
+A text that comes from a file (a `file:` text, a `parfile:` value, a source code listing) is fitted into its box the way PowerPoint's own "resize shape to fit text" does; see *Fitting a text into its box* in [rdf.md](./rdf.md).
 
-Color management is yet in development as many other features are.
+Any other text is not changed. PowerPoint does not shrink a text that is too long for its box when the file is opened (it does so only once the text is edited), so Scriptum checks every filled text placeholder and text box when the presentation is built and prints a `WARNING: text at 'tag' overflows its box: written at 10.5 pt, fits at 9 pt or less` for one that does not fit. It warns and changes nothing. A one-line field drawn lower than its line counts as fitting while the line fits its width; the largest size in a text is the one measured; a text whose size neither it nor its layout placeholder states is not checked. Measuring needs the font file, which is found on Windows and macOS; elsewhere (WSL, CI) the check is skipped with one `NOTE` per presentation.
+
+A colour is written in the report document beside the text it paints, `{text: Draft, color: B00020}`, or read from a parameter file; see *Values* in [rdf.md](./rdf.md). Everything else about the look (fonts, sizes, fills, borders) comes from the template.
 
 ## 3. The report documents
 

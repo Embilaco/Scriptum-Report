@@ -16,6 +16,11 @@ the template, `head` is `<head/>`.
 > point, marking what needs a human with `# CHECK:` comments (see
 > [tools.md](./tools.md)).
 
+On a first read, take *The whole format on one screen* and *General rules*,
+then look up the rest when a document needs it: the sections after them are a
+reference, ordered as a document is (settings, content, global content,
+values).
+
 ## The whole format on one screen
 
 ```yaml
@@ -596,13 +601,18 @@ A mapping in the root document. Each address in it is filled **everywhere** in
 the document where the tag occurs — headers, footers and body alike, every
 clone included — and it is applied **after** everything else. It is a mapping
 rather than a sequence because each address there is filled once, everywhere;
-there is nothing for a repeat to mean. For the same reason a global fill is
-unconditional: `_if_` is not read here (*Conditional content* above).
+there is nothing for a repeat to mean. For the same reason the `_if_` *entry*
+is not read here; a *value* can still be chosen by a test (*A value chosen by
+a test*, under *Conditional content* above).
 
 ```yaml
 _global_:
   report:id: ID 4711
-  report:status: Draft
+  report:status:
+    _if_:
+      _test_: {parfile: job.nv, parameter: Status, is: completed}
+      _then_: Final
+      _else_: Draft
   date:creation: {date: now, format: '%d. %b %Y'}
 ```
 

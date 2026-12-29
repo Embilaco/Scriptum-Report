@@ -70,9 +70,21 @@ SPDX identifiers:
 If you plan to use this software in a commercial setting,
 please see [`LICENSES/Commercial.md`](LICENSES/Commercial.md).
 
-### Further reading
+### Getting started: what to read, in this order
 
-See [`documentation`](docs/Intro.md) or [here](https://github.com/Embilaco/Scriptum-Report/blob/main/docs/Intro.md) and other files in that folder.
+1. [docs/Intro.md](https://github.com/Embilaco/Scriptum-Report/blob/main/docs/Intro.md),
+   sections 1 to 4: the idea, the templates, the report document and a first run.
+2. The worked examples in [tests/04_examples](https://github.com/Embilaco/Scriptum-Report/tree/main/tests/04_examples)
+   (`wordreport`, `pptreport`, `essay`): a template, a YAML document and a
+   notebook each, to run and then change. They are in the source repository,
+   not in the package from PyPI.
+3. [docs/tags.md](https://github.com/Embilaco/Scriptum-Report/blob/main/docs/tags.md):
+   how tags are written in a Word or PowerPoint template.
+4. [docs/rdf.md](https://github.com/Embilaco/Scriptum-Report/blob/main/docs/rdf.md):
+   the report document. Read *The whole format on one screen* and *General
+   rules*; the rest is a reference.
+5. [docs/tools.md](https://github.com/Embilaco/Scriptum-Report/blob/main/docs/tools.md):
+   the checkers to run on a template or a document before a build.
 
-For a start, take the examples found on https://github.com/Embilaco/Scriptum-Report
-in the folders of `tests`
+What changed between versions is in the
+[CHANGELOG](https://github.com/Embilaco/Scriptum-Report/blob/main/CHANGELOG).
