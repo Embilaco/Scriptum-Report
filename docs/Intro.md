@@ -56,6 +56,38 @@ A `<marker:foo/>` tag is used to place the content into different nested levels.
 
 Headers and Footers contains only simple self-closing tags. At least complex open/closed tags were not tested intensively.
 
+#### Removing a section: why its headers and footers do not wander
+
+Typesetting removes `<section:template>`, and that section always stands at the end of the template. Removing the *last* section of a Word document is where Word itself misbehaves, and the reason is where Word keeps a section's settings.
+
+Every section has a settings block, `w:sectPr`, with its headers and footers (default, first page, even pages), its page size, orientation, margins and columns. Word stores that block at the **end** of the section, not at its start: in the paragraph mark of the section break that closes it. The last section has no break after it, so its block stands at the very end of the body, and a document always has that last block. With three sections the XML reads:
+
+```
+<w:p> BODY-1 … <w:pPr><w:sectPr> H1, F1, page 1 </w:sectPr></w:pPr></w:p>   section break 1
+<w:p> BODY-2 … <w:pPr><w:sectPr> H2, F2, page 2 </w:sectPr></w:pPr></w:p>   section break 2
+<w:p> BODY-3 … </w:p>
+<w:sectPr> H3, F3, page 3 </w:sectPr>                                        end of the body
+```
+
+A block describes the text **above** it, up to the break before. So removing a section is removing its text together with the block below it:
+
+- **The first section or one in the middle:** its last paragraph carries its block and goes with the text. The other sections keep their blocks, and nothing changes for them.
+- **The last section:** its block is the body's last one and cannot go. Emptying the section leaves break 2 in place, followed by an empty section that still has H3, F3 and an extra page. Removing break 2 as well, which is what Word does when you select the end of a document from a section break and delete it, puts BODY-2 directly above the body's last block: **section 2 now shows the deleted section's header and footer** (H3, F3) and takes its page setup. This is the "the deleted header overwrites the one before" effect, and it is no Word bug, only the rule that the settings stand at the end.
+
+Tested in Word 16 with three sections whose headers and footers differ (H1/F1, H2/F2, H3/F3); the second line of each cell is what the remaining sections show:
+
+| removed | Word, deleting from the break to the end | Scriptum up to 3.0.0 | the previous header copied into the removed section first | Scriptum now |
+|---|---|---|---|---|
+| section 1 | H2, H3 | H2, H3 | H2, H3 | H2, H3 |
+| section 2 | H1, H3 | H1, H3 | H1, H3 | H1, H3 |
+| section 3 | H1, **H3** | H1, **H1** | H1, **H1** | H1, H2 |
+
+Scriptum used to do what Word does and then set "link to previous" on the deleted section's block, which gave section 2 the header of section 1. Copying the previous header into the section about to go, an earlier idea, does not help either: the link set afterwards overrides it, it misses the first-page and even-page headers and the page setup, and a header copied as XML loses its pictures, whose references belong to the header part they came from.
+
+**What Scriptum does now** when it removes the last section: it removes its text, then takes the block of break 2 out of its paragraph and puts it at the end of the body in place of the removed section's block. It is the same block, moved, so section 2 keeps every header and footer it had and its page setup. The paragraph that carried break 2 (the one with `</section:...>`) stays as an ordinary paragraph and is emptied with the rest of the markup. The header and footer parts only the removed section used are dropped from the file, so the template section's header text does not ride along unseen in the finished document.
+
+**One case no strategy fixes, and Scriptum does not meet it:** a header set to *link to previous* has no content of its own and shows the header of the section before it. If section 3 is linked and section 2 is removed, section 3 now shows section 1's header. Scriptum only ever removes the last section, so it does not arise; a template that relies on a linked header should link it to a section that stays.
+
 ### 2.2 Powerpoint templates
 
 Powerpoint uses itself uses so-called "layouts" (View -> Slide Master) to define new type of slides and layouts. Scriptum just takes these layouts and place them as new slides into the final presentation. `<tag>` + `</tag>` is usually an exception since most elements can be addressed directly with a self-closed `<tag/>`.

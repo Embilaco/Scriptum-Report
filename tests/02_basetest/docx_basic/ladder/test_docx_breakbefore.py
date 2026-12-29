@@ -1,3 +1,8 @@
+#!/usr/bin/env python3
+#
+# part of:
+#   S C R I P T U M
+#
 """``breakbefore``: which instances get a page break.
 
 The argument puts a page break in front of a block — **in front of every
@@ -161,6 +166,7 @@ def test_a_block_used_once_gets_no_break(tmp_path):
         (0, "alpha: before one"),
         (0, "alpha: after one"),
         (0, "after alpha"),
+        (0, "main: end"),
     ]
 
 
@@ -218,6 +224,7 @@ def test_the_rule_counts_instances_per_level(tmp_path):
         (0, "alpha: before one"),
         (0, "alpha: after one"),
         (0, "after alpha"),
+        (0, "main: end"),
     ]
 
 
@@ -247,7 +254,12 @@ def test_an_unused_blueprint_leaves_no_stray_break(tmp_path):
     said = broken(generate(tmp_path, "      - text:description: nothing used\n"))
 
     assert sum(n for n, _ in said) == 0, said
-    assert [text for _, text in said] == ["MAIN", "before alpha", "after alpha"]
+    assert [text for _, text in said] == [
+        "MAIN",
+        "before alpha",
+        "after alpha",
+        "main: end",
+    ]
 
 
 # ------------------------------------------- what a reversal would move

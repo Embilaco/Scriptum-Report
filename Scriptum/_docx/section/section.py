@@ -6,6 +6,7 @@
 
 from itertools import chain
 
+from docx.oxml.ns import qn
 from docx.table import Table
 from docx.text.paragraph import Paragraph
 
@@ -15,9 +16,6 @@ from ..paragraphs import (
 )
 from ..structure import StructuredElement
 from ..tables import DocTableElement, delete_table
-
-# for the unfinished header/footer copy in delete() -- see there
-# from ..template import copy_paragraph_before, copy_table_before  # noqa: ERA001
 
 
 class Section(StructuredElement):
@@ -182,24 +180,51 @@ class Section(StructuredElement):
         self.buildAddressbook()
 
     def delete(self, verbose=True):
-        """remove the whole section
+        """Remove the whole section: its content, its break and its own
+        header/footer parts, leaving every other section as it was.
 
-        ``verbose`` as in ``StructuredElement.delete``: it says whether the run
-        reports what it does (here the header/footer corrections). A section
-        has no wrapped children to pass it on to, and an element it cannot
-        delete is reported either way.
+        ``verbose`` as in ``StructuredElement.delete``; a section has no
+        wrapped children to pass it on to and nothing to report, and an
+        element it cannot delete is reported either way.
 
-        we link this header to the previous
+        Why the last section is different (docs/Intro.md, 2.1, *Removing a
+        section*, has the long form): Word keeps a section's settings --
+        headers, footers, page setup -- in a ``w:sectPr`` at its *end*,
+        inside the paragraph that carries the section break, and the last
+        section's at the end of the body. A section that is not the last
+        takes its ``w:sectPr`` along with its own last paragraph, and the
+        rest is untouched. The body's
+        ``w:sectPr`` cannot go, though: emptying the last section leaves the
+        previous break in place, followed by an empty last section with the
+        deleted settings -- and removing that break as well (what Word itself
+        does, and what this method did until 2026-12-29) puts the previous
+        section's text under the *deleted* section's settings, so it shows
+        the deleted header and footer -- and the paragraph that carried the
+        break went too, the closing ``</section:...>`` with any text beside
+        it. So the previous section's ``w:sectPr``
+        is moved down to the body's end, in place of the deleted one: it is
+        the same settings block, so its text keeps all of its headers,
+        footers (first page, even pages) and page setup, and the paragraph
+        that carried it stays as an ordinary paragraph (``</section:...>``,
+        emptied by the clean-up).
 
-        since:
-
-        > *a common cause is that deleting a section break merges the formatting from
-        > the section below it, not the one above. To fix this, you may need to link the
-        > header/footer to the previous section before deleting the break, or if the
-        > problem occurs at the end of the document, copy the header from the previous
-        > section to the new one and then delete the old section break.*
-
+        Setting "link to previous" on the deleted section, tried before, is
+        no fix: it hands the previous section the header of the section
+        before *that* one. Copying the previous header into the doomed
+        section is no fix either: it misses the first-page and even headers
+        and the page setup, and copied header XML loses its pictures, whose
+        relationship ids belong to the part it came from.
         """
+        own = self.section._sectPr
+        parent = own.getparent()
+        body = parent if parent is not None and parent.tag == qn("w:body") else None
+        is_last = body is not None
+        previous = None
+        if body is not None:
+            # the last paragraph-level sectPr of the body ends the section before
+            breaks = body.xpath("./w:p/w:pPr/w:sectPr")
+            previous = breaks[-1] if breaks else None
+
         for e in self.section.iter_inner_content():
             if type(e) is Paragraph:
                 delete_paragraph(e)
@@ -208,74 +233,13 @@ class Section(StructuredElement):
             else:
                 print(f"how to delete this? {e}")
 
-        if not self.section.header.is_linked_to_previous:
-            if verbose:
-                print(
-                    "INFO: Correcting header to be linked to previous to save "
-                    "previous header"
-                )
-            self.section.header.is_linked_to_previous = True
+        if body is not None and previous is not None:
+            previous.getparent().remove(previous)
+            body.replace(own, previous)
+        # a first and only section keeps the body's sectPr: a document has one
 
-        if not self.section.footer.is_linked_to_previous:
-            if verbose:
-                print(
-                    "INFO: Correcting footer to be linked to previous to save "
-                    "previous footer"
-                )
-            self.section.footer.is_linked_to_previous = True
-
-        # Draft, kept on purpose (2026-12-21): carry the header/footer content
-        # over when a section is deleted. Unfinished; a todo on the Scriptum
-        # Spatial board (DOCX: "Deleting a section leaves its header/footer
-        # content behind -- unfinished"). ERA001 is silenced line by line.
-        # hp = None  # noqa: ERA001
-        # for e in self.section.header.iter_inner_content():
-        #     if type(e) == Paragraph:
-        #         if not hp:
-        #             hp = e  # noqa: ERA001
-        #             e.text = ''  # noqa: ERA001
-        #         else:  # noqa: ERA001
-        #             delete_paragraph(e)  # noqa: ERA001
-        #     elif type(e) == Table:  # noqa: ERA001
-        #         delete_table(e)  # noqa: ERA001
-        #     else:  # noqa: ERA001
-
-        # fp = None  # noqa: ERA001
-        # for e in self.section.footer.iter_inner_content():
-        #     if type(e) == Paragraph:
-        #         if not fp:
-        #             fp = e  # noqa: ERA001
-        #             e.text = ''  # noqa: ERA001
-        #         else:  # noqa: ERA001
-        #             delete_paragraph(e)  # noqa: ERA001
-        #     elif type(e) == Table:  # noqa: ERA001
-        #         delete_table(e)  # noqa: ERA001
-        #     else:  # noqa: ERA001
-
-        # # fix header (and footer) as described above
-        # for e in keepheader.section.header.iter_inner_content():
-        #     if type(e) == Paragraph:
-        #         copy_paragraph_before(hp,deepcopy(e._p))  # noqa: ERA001
-        #     elif type(e) == Table:  # noqa: ERA001
-        #         copy_table_before(hp,deepcopy(e._tbl))  # noqa: ERA001
-
-        # for e in keepheader.section.footer.iter_inner_content():
-        #     if type(e) == Paragraph:
-        #         copy_paragraph_before(fp,e._p)  # noqa: ERA001
-        #     elif type(e) == Table:  # noqa: ERA001
-        #         copy_table_before(fp,e._tbl)  # noqa: ERA001
-
-        # finally remove the paragraph at which the section is anchored
-        try:
-            p = self.section._sectPr.getprevious()
-            # delete_paragraph(last)  # noqa: ERA001
-            if p.getparent() is not None:
-                p.getparent().remove(p)
-                p._p = p._element = None
-        except (AttributeError, ValueError):
-            # no paragraph before the sectPr (None), or lxml refusing the
-            # removal: the anchoring paragraph then stays, as it always did
-            pass
+        if previous is not None or not is_last:
+            drop_unused_parts(self.section._document_part, own)
 
     def markForDeletion(self, elem):
         # overwrite the base class
@@ -293,3 +257,14 @@ class Section(StructuredElement):
 
         for e in self.iterOnStructures():
             self.addressbook[".".join(e.path)] = e
+
+
+def drop_unused_parts(part, sectPr):
+    """Drop the header/footer parts a removed ``sectPr`` referred to and
+    nothing else refers to any more -- otherwise they ride along in the saved
+    package, unseen, with whatever text the template gave them."""
+    refs = sectPr.xpath("./w:headerReference/@r:id | ./w:footerReference/@r:id")
+    used = part.element.xpath("//@r:id")
+    for rId in refs:
+        if rId not in used and rId in part.rels:
+            part.drop_rel(rId)

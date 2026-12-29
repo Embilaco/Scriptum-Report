@@ -27,7 +27,9 @@ proves none of that, so this module reads the document back:
   when the test stopped linking the shared ``data_source`` pool, and last
   for the rewrite in `e8a897c`, which renamed every blueprint, gave each
   ladder level a marker of its own and left ``subsection:secondb`` out of
-  the document;
+  the document; its last line, ``END section:second``, came in when removing
+  ``section:template`` stopped deleting the paragraph that closes the
+  section before it (docs/Intro.md 2.1, *Removing a section*);
 * what it *shows*: the outline -- which heading style each ladder level got,
   something the text comparison cannot see -- and the globals in the header
   and footer of both sections. Where a clone lands is the business of
