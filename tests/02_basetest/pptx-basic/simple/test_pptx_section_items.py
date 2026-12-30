@@ -423,3 +423,23 @@ def test_an_item_keeps_the_level_of_its_prompt(tmp_path, monkeypatch):
             levels = [p.level for p in box(slide, number).text_frame.paragraphs]
             assert set(levels) == {1}, (number, levels)
     assert len(box(slides[3], 3).text_frame.paragraphs) == 2
+
+
+def test_a_swapped_look_brings_the_level_of_its_prompt(tmp_path, monkeypatch):
+    """The two looks may stand at different levels: the highlight box's prompt
+    at level 2, the others at level 1. A box that swaps its look writes its
+    text at the level of the look it takes, where that look is styled."""
+
+    def edit(layout):
+        drawn(layout, 1).text_frame.paragraphs[0].level = 1
+
+    first, _between, second, _third = build(tmp_path, monkeypatch, THREE, edit=edit)
+
+    def levels(slide):
+        return [
+            {p.level for p in box(slide, number).text_frame.paragraphs}
+            for number in (1, 2, 3)
+        ]
+
+    assert levels(first) == [{1}, {0}, {0}]
+    assert levels(second) == [{0}, {1}, {0}]

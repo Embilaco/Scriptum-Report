@@ -34,6 +34,7 @@ from ..rdf.tasks.report_task import GLOBAL_ROOT, ReportTask
 from ..tag.tag import Tag, getTag
 from .base import paintRun
 from .paragraphs import PptTextElement
+from .paragraphs.element import levelOf
 
 NAMESPACE = "item"
 HIGHLIGHT = "highlight"
@@ -232,6 +233,10 @@ def fillItems(slide: Any, places: Mapping[str, int], lists: Mapping[str, list[It
             look = (special if current else normal).get(tag.puretag)
             if look is not None:
                 dress(element.thing, look)
+                # the look is the one its own prompt's level shows
+                level = levelOf(look, tag)
+                for paragraph in element.thing.text_frame.paragraphs:
+                    paragraph.level = level
         paintRun(painted, actions)
 
 

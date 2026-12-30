@@ -58,10 +58,15 @@ def promptLevel(shape: Any, tag: Tag) -> int:
     takes the look of the layout's ``lvl2pPr``. Written plainly, the text
     would fall back to level 1 and show the look meant for another line.
     """
-    base = getattr(shape, "_base_placeholder", None)
-    if base is None or not base.has_text_frame:
+    return levelOf(getattr(shape, "_base_placeholder", None), tag)
+
+
+def levelOf(box: Any, tag: Tag) -> int:
+    """The outline level of the paragraph of *box*, a layout placeholder,
+    that holds *tag*; 0 where it holds none."""
+    if box is None or not box.has_text_frame:
         return 0
-    for paragraph in base.text_frame.paragraphs:
+    for paragraph in box.text_frame.paragraphs:
         if any(t.puretag == tag.puretag for t in getTag(paragraph.text)):
             return paragraph.level
     return 0
