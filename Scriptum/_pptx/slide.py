@@ -136,7 +136,7 @@ class Slide:
                 f"{layout.name!r}"
             )
             lost_tags = " ".join(
-                tag.rawtag for phid, tags in layout_ph_tags for tag in tags
+                tag.rawtag for _phid, _phtype, tags in layout_ph_tags for tag in tags
             )
             print(f"         tags lost: {lost_tags}")
 
