@@ -4,12 +4,32 @@
 #   S C R I P T U M
 #
 
+from pptx.enum.shapes import PP_PLACEHOLDER_TYPE
+
 from ..tag.tag import getTag
 from . import PPTXTypes
 from .images import PptImageElement
 from .paragraphs import PptTextElement
 from .shapes import extract_placeholder_type
 from .tables import PptTableElement
+
+#: What a slide number placeholder shows on a layout: PowerPoint's own field,
+#: a hash between single angle quotation marks, or the same typed with plain
+#: angle brackets.
+SLIDE_NUMBER_TEXTS = frozenset({"‹#›", "<#>"})
+
+
+def isSlideNumber(placeholder) -> bool:
+    """A layout's slide number placeholder holding nothing but the number.
+
+    PowerPoint numbers the slide itself, so Scriptum neither fills it nor
+    names it among the placeholders it cannot use. One carrying a tag is
+    still reported: that tag would be lost.
+    """
+    return (
+        placeholder.placeholder_format.type == PP_PLACEHOLDER_TYPE.SLIDE_NUMBER
+        and placeholder.text.strip() in SLIDE_NUMBER_TEXTS
+    )
 
 
 class Slide:
@@ -50,6 +70,9 @@ class Slide:
 
         # extract the placeholders we can use
         for ph in layout.placeholders:
+            if isSlideNumber(ph):
+                continue  # PowerPoint fills it, nothing to say
+
             tags = getTag(ph.text)
             if not tags:
                 unusable += [ph.text]
