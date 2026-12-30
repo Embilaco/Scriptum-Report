@@ -1,4 +1,11 @@
+#!/usr/bin/env python3
+#
+# part of:
+#   S C R I P T U M
+#
 """Paragraph-related element implementations for PowerPoint rendering."""
+
+from typing import Any
 
 from ...element import ParagraphElement
 from ...tag import Tag, getTag
@@ -24,8 +31,12 @@ class PptTextElement(PptElement):
         boolean consumer keeps working): it is what lets a ``color``
         modifier paint exactly the text its fill wrote and nothing else."""
         if self.isplaceholder:
+            level = promptLevel(self.thing, tag)
             self.thing.text = replace
             paragraphs = self.thing.text_frame.paragraphs
+            if level:
+                for paragraph in paragraphs:
+                    paragraph.level = level
             if paragraphs and paragraphs[0].runs:
                 return paragraphs[0].runs[0]
             return True  # an empty replace leaves no run to hand back
@@ -37,6 +48,23 @@ class PptTextElement(PptElement):
                     placeholder_tag.burn()
                 return run
         return False
+
+
+def promptLevel(shape: Any, tag: Tag) -> int:
+    """The outline level of the layout paragraph that held *tag*.
+
+    The text of a slide placeholder starts at the level of the layout's
+    prompt, as it does when it is typed in PowerPoint: a prompt at level 2
+    takes the look of the layout's ``lvl2pPr``. Written plainly, the text
+    would fall back to level 1 and show the look meant for another line.
+    """
+    base = getattr(shape, "_base_placeholder", None)
+    if base is None or not base.has_text_frame:
+        return 0
+    for paragraph in base.text_frame.paragraphs:
+        if any(t.puretag == tag.puretag for t in getTag(paragraph.text)):
+            return paragraph.level
+    return 0
 
 
 class PptParagraphElement(ParagraphElement):

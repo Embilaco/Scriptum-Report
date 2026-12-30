@@ -377,3 +377,21 @@ def test_a_slide_written_with_its_namespace_is_built(tmp_path, monkeypatch):
     slides = build(tmp_path, monkeypatch, THREE.replace("- Agenda", "- slide:Agenda"))
     assert texts(slides[2]) == ["Introduction", "Method", "Results"]
     assert looks(slides[2]) == [NORMAL, HIGHLIGHT, NORMAL]
+
+
+def test_an_item_keeps_the_level_of_its_prompt(tmp_path, monkeypatch):
+    """A box whose prompt stands at level 2 shows the layout's look for
+    level 2: its text is written at that level, every line of it."""
+
+    def edit(layout):
+        for number in (1, 2, 3):
+            drawn(layout, number).text_frame.paragraphs[0].level = 1
+
+    body = THREE.replace("Results", "|\n          Results\n          Fatigue")
+    slides = build(tmp_path, monkeypatch, body, edit=edit)
+
+    for slide in (slides[0], slides[2], slides[3]):
+        for number in (1, 2, 3):
+            levels = [p.level for p in box(slide, number).text_frame.paragraphs]
+            assert set(levels) == {1}, (number, levels)
+    assert len(box(slides[3], 3).text_frame.paragraphs) == 2
