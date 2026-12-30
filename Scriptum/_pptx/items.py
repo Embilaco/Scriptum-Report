@@ -9,6 +9,7 @@
 # PROVIDES
 #   function collectItems - every item the document writes, per layout
 #   function fillItems - write the boxes of one slide, highlight the current one
+#   function linkItems - let the boxes jump to the slides of their items
 #
 """Section slides: the whole list of items on each, the current one highlighted.
 
@@ -19,6 +20,10 @@ collected from the task list up front.
 
 A box is an item box only where its layout numbers or highlights that name. A
 lone ``<item:foo/>`` stays the plain placeholder it always was.
+
+Where one box of a name says ``link``, every box of that name but the current
+item's jumps to the slide of its item in the slide show. The slide may come
+later than the box, so the links are set once all slides are there.
 """
 
 import copy
@@ -38,6 +43,7 @@ from .paragraphs.element import levelOf
 
 NAMESPACE = "item"
 HIGHLIGHT = "highlight"
+LINK = "link"
 
 #: What an item says: the child tag (None for the item itself) -> its
 #: words and modifiers.
@@ -197,11 +203,17 @@ def _checkBoxes(section: str, layout: Any, lists: dict[str, list[Item]]) -> None
 # ------------------------------------------------------------------ one slide
 
 
-def fillItems(slide: Any, places: Mapping[str, int], lists: Mapping[str, list[Item]]):
+def fillItems(
+    slide: Any, places: Mapping[str, int], lists: Mapping[str, list[Item]]
+) -> list[tuple[Any, str, int]]:
     """Write the item boxes of *slide* and give the current one the highlight.
 
     Boxes sharing an id belong to one item. A box with nothing to say is
     removed: left empty, a coloured one would look like a mistake.
+
+    What comes back are the boxes to link: (shape, item name, item number),
+    for every box left of a name one of whose boxes says ``link``, the
+    current item's excepted.
     """
     boxes = [
         (element, tag)
@@ -210,6 +222,8 @@ def fillItems(slide: Any, places: Mapping[str, int], lists: Mapping[str, list[It
         and (tag := itemTag(element.tags))
         and tag.name in lists
     ]
+    linked = {str(tag.name) for _, tag in boxes if LINK in tag.args}
+    links = []
     # the looks are read off the layout, which no slide changes
     special: dict[str, Any] = {}
     normal: dict[str, Any] = {}
@@ -238,6 +252,25 @@ def fillItems(slide: Any, places: Mapping[str, int], lists: Mapping[str, list[It
                 for paragraph in element.thing.text_frame.paragraphs:
                     paragraph.level = level
         paintRun(painted, actions)
+        if name in linked and not current:
+            links.append((element.thing, name, number))
+    return links
+
+
+def linkItems(
+    links: Iterable[tuple[Any, str, str, int]], slides: Mapping[tuple, Any]
+) -> None:
+    """Let each box of *links*, (shape, layout, item name, item number), jump
+    to the slide of its item, found in *slides* by (layout, name, number).
+
+    A click action on the shape, not a hyperlink on its text: PowerPoint
+    paints linked text in the theme's link colour, which would set every item
+    but the current one apart. The action works in the slide show.
+    """
+    for shape, section, name, number in links:
+        target = slides.get((section, name, number))
+        if target is not None:
+            shape.click_action.target_slide = target
 
 
 def layoutBox(shape: Any) -> Any:

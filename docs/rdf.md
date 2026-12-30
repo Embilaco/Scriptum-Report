@@ -1035,6 +1035,13 @@ matter, and boxes with the same `id` belong to the same item.
   none.
 - **A slide of that layout without an item** shows the list, highlights
   nothing and is not counted: an overview.
+- **Links.** Where one box of a name says `link`, say
+  `<item:chapter id=1 highlight link/>`, every box of that name -- the
+  entries beside it included -- jumps to the section slide of its item when
+  clicked in the slide show; the current item's boxes do not jump, and on an
+  overview all of them do. The link is a click action on the box, not on
+  its text, so the words keep the template's look; it works in the slide
+  show and not while editing.
 
 An `item:` tag whose layout gives that name neither an `id` nor `highlight`
 is an ordinary tag.

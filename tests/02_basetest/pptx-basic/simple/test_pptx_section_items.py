@@ -443,3 +443,42 @@ def test_a_swapped_look_brings_the_level_of_its_prompt(tmp_path, monkeypatch):
 
     assert levels(first) == [{1}, {0}, {0}]
     assert levels(second) == [{0}, {1}, {0}]
+
+
+def jumps(slide, slides, boxes=3):
+    """Where each box jumps to in the slide show: the number of the target
+    slide among *slides*, None for no jump or a gone box."""
+    found = []
+    for number in range(1, boxes + 1):
+        shape = box(slide, number)
+        target = shape and shape.click_action.target_slide
+        found.append(None if target is None else slides.index(target))
+    return found
+
+
+def test_linked_items_jump_to_their_slides(tmp_path, monkeypatch):
+    """One box saying ``link`` links every box of the name. Each jumps to the
+    slide of its item, a later one included; the current item does not jump,
+    and an overview links all."""
+
+    def edit(layout):
+        drawn(layout, 2).text = "<item:chapter id=2 link/>"
+
+    body = "  - AgendaSlide:\n      - title: Agenda\n" + THREE
+    slides = build(tmp_path, monkeypatch, body, edit=edit)
+    overview, first, _between, second, third = slides
+
+    assert jumps(overview, slides) == [1, 3, 4]
+    assert jumps(first, slides) == [None, 3, 4]
+    assert jumps(second, slides) == [1, None, 4]
+    assert jumps(third, slides) == [1, 3, None]
+    # a click action on the box, the text keeps its look
+    for slide in slides:
+        for link in slide._element.iter(qn("a:hlinkClick")):
+            assert link.getparent().tag == qn("p:cNvPr")
+
+
+def test_items_without_link_do_not_jump(tmp_path, monkeypatch):
+    slides = build(tmp_path, monkeypatch, THREE)
+    for slide in slides:
+        assert not list(slide._element.iter(qn("a:hlinkClick")))

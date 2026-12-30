@@ -22,7 +22,7 @@ from ..tag.tag import getTag, puretagOf
 from ..version import version
 from .attrs import getColorFromSolidFill
 from .base import extractFontAndDecorators, genericFill
-from .items import NAMESPACE, collectItems, fillItems
+from .items import NAMESPACE, collectItems, fillItems, linkItems
 from .paragraphs.fitting import FITTED
 from .shapes import getShapes
 from .slide import Slide
@@ -88,6 +88,8 @@ class ManagedPptx:
         self.allelements = {}
         self.items = {}  # what the section slides list, see items.py
         self.itemsWritten = set()  # the item names of the current slide
+        self.itemLinks = []  # (shape, layout, name, number) to link, see items.py
+        self.itemSlides = {}  # (layout, name, number) -> the slide of that item
 
     # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     def extractLayouts(self) -> list:
@@ -316,7 +318,10 @@ class ManagedPptx:
             # highlighted: written here, the fills below leave them alone
             places, lists = self.items.get(task.serial, ({}, {}))
             self.itemsWritten = set(lists)
-            fillItems(slide, places, lists)
+            for shape, name, number in fillItems(slide, places, lists):
+                self.itemLinks.append((shape, section, name, number))
+            for name, number in places.items():
+                self.itemSlides[(section, name, number)] = slide.slide
 
             # however we need to collect all elements to do the global tasks later, just
             # before saving
@@ -403,6 +408,8 @@ class ManagedPptx:
             self.items = collectItems(rdf.tasks, self.layouts)
             for task in rdf.tasks:
                 self.applyTask(task)
+            # every slide is there now, the later ones included
+            linkItems(self.itemLinks, self.itemSlides)
 
         if not globalfill:
             print("   SKIP: fill the global canvas...")
