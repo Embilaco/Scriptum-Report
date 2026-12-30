@@ -23,6 +23,7 @@ from pathlib import Path
 import pytest
 
 pptx = pytest.importorskip("pptx")
+from pptx.oxml import parse_xml
 from pptx.oxml.ns import qn
 
 THIS_DIR = Path(__file__).resolve().parent
@@ -377,6 +378,33 @@ def test_a_slide_written_with_its_namespace_is_built(tmp_path, monkeypatch):
     slides = build(tmp_path, monkeypatch, THREE.replace("- Agenda", "- slide:Agenda"))
     assert texts(slides[2]) == ["Introduction", "Method", "Results"]
     assert looks(slides[2]) == [NORMAL, HIGHLIGHT, NORMAL]
+
+
+def test_a_fill_from_the_shape_style_moves_with_the_highlight(tmp_path, monkeypatch):
+    """The highlight box coloured with a shape style: its fill is a reference
+    to the theme, not a property of its own. The box that takes the highlight
+    gets it all the same, written out, and the box that gives it up shows none.
+    """
+
+    def edit(layout):
+        element = drawn(layout, 1)._element
+        for fill in element.spPr.findall(qn("a:solidFill")):
+            element.spPr.remove(fill)
+        a = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"'
+        style = parse_xml(
+            f'<p:style {a} xmlns:p="http://schemas.openxmlformats.org/'
+            'presentationml/2006/main">'
+            '<a:lnRef idx="0"><a:schemeClr val="tx1"/></a:lnRef>'
+            '<a:fillRef idx="1"><a:schemeClr val="tx1"/></a:fillRef>'
+            '<a:effectRef idx="0"><a:schemeClr val="tx1"/></a:effectRef>'
+            '<a:fontRef idx="minor"><a:schemeClr val="bg1"/></a:fontRef>'
+            "</p:style>"
+        )
+        element.spPr.addnext(style)
+
+    second = build(tmp_path, monkeypatch, THREE, edit=edit)[2]
+
+    assert looks(second) == [NORMAL, HIGHLIGHT, NORMAL]
 
 
 def test_an_item_keeps_the_level_of_its_prompt(tmp_path, monkeypatch):

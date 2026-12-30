@@ -26,6 +26,8 @@ from collections.abc import Iterable, Mapping
 from typing import Any
 
 from pptx.enum.shapes import PP_PLACEHOLDER_TYPE
+from pptx.opc.constants import RELATIONSHIP_TYPE as RT
+from pptx.oxml import parse_xml
 from pptx.oxml.ns import qn
 
 from ..rdf.tasks.report_task import GLOBAL_ROOT, ReportTask
@@ -254,10 +256,12 @@ def dress(shape: Any, look: Any) -> None:
         sources.insert(0, master)
 
     properties = shape._element.spPr
+    stated = []
     for source in sources:
-        _merge(properties, source._element.spPr, SHAPE_SLOTS, attributes=False)
-    own = layoutBox(shape)._element.spPr
-    stated = [element.tag for s in sources for element in s._element.spPr]
+        for element in shapeLook(source):
+            _put(properties, copy.deepcopy(element), SHAPE_SLOTS)
+            stated.append(element.tag)
+    own = shapeLook(layoutBox(shape))
     for slot, nothing in zip(SHAPE_SLOTS, ("noFill", "ln", "effectLst"), strict=True):
         if any(tag in slot for tag in stated) or not any(
             element.tag in slot for element in own
@@ -278,6 +282,82 @@ def dress(shape: Any, look: Any) -> None:
     styles = [source._element.txBody.find(qn("a:lstStyle")) for source in sources]
     for level in range(1, 10):
         _dressLevel(style, _masterStyle(look), styles, qn(f"a:lvl{level}pPr"))
+
+
+#: The reference of a shape style (``p:style``) standing in for each slot of
+#: SHAPE_SLOTS, and the list of the theme's format scheme it points into.
+STYLE_REFS = (
+    ("fillRef", "fillStyleLst"),
+    ("lnRef", "lnStyleLst"),
+    ("effectRef", "effectStyleLst"),
+)
+
+
+def shapeLook(source: Any) -> list[Any]:
+    """The fill, line and effects of the placeholder *source*, one element a
+    slot: what its shape properties state, and for a slot they leave out, what
+    its shape style takes from the theme.
+
+    A box coloured in PowerPoint's "Shape Styles" has its fill there, as a
+    ``fillRef`` to the theme, not in its properties. A slide placeholder does
+    not see the style of another layout box, so the reference is resolved here
+    and written out.
+    """
+    found = [
+        element
+        for element in source._element.spPr
+        if any(element.tag in slot for slot in SHAPE_SLOTS)
+    ]
+    style = source._element.find(qn("p:style"))
+    if style is None:
+        return found
+    for slot, (name, listed) in zip(SHAPE_SLOTS, STYLE_REFS, strict=True):
+        ref = style.find(qn(f"a:{name}"))
+        if ref is None or any(element.tag in slot for element in found):
+            continue
+        if (element := _themed(source, ref, listed, slot)) is not None:
+            found.append(element)
+    return found
+
+
+def _themed(source: Any, ref: Any, listed: str, slot: tuple) -> Any:
+    """What the style reference *ref* stands for: the entry of the theme's
+    format scheme it numbers, its placeholder colour replaced by the colour
+    the reference gives. None for index 0, which means none."""
+    index = int(ref.get("idx", "0"))
+    if index <= 0:
+        return None
+    if listed == "fillStyleLst" and index >= 1000:
+        listed, index = "bgFillStyleLst", index - 1000
+    theme = _theme(source)
+    if theme is None:
+        return None
+    entries = theme.find(f".//{qn('a:fmtScheme')}/{qn(f'a:{listed}')}")
+    if entries is None or index > len(entries):
+        return None
+    entry = entries[index - 1]
+    if entry.tag == qn("a:effectStyle"):
+        entry = next((e for e in entry if e.tag in slot), None)
+        if entry is None:
+            return None
+    entry = copy.deepcopy(entry)
+    colour = next(iter(ref), None)
+    for placeholder in list(entry.iter(qn("a:schemeClr"))):
+        if placeholder.get("val") != "phClr" or colour is None:
+            continue
+        given = copy.deepcopy(colour)
+        given.extend(copy.deepcopy(child) for child in placeholder)
+        placeholder.getparent().replace(placeholder, given)
+    return entry
+
+
+def _theme(source: Any) -> Any:
+    """The theme of the master behind *source*, None if it has none."""
+    master = source.part.slide_master.part
+    try:
+        return parse_xml(master.part_related_by(RT.THEME).blob)
+    except KeyError:
+        return None
 
 
 def _masterStyle(look: Any) -> Any:
